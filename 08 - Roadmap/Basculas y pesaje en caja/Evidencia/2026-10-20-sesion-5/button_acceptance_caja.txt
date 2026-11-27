@@ -1,0 +1,51 @@
+Window: "PRUEBA BASCULAS S5", App: pos_weighing_s5.exe.
+	0 ventana PRUEBA BASCULAS S5 Secondary Actions: Raise
+		7 panel
+			4508 grupo
+				4509 grupo
+					4510 grupo
+						4511 grupo
+							4512 grupo
+								4513 botón Open navigation menu
+								4514 grupo PASTOR
+								4515 botón
+								4516 botón
+							4517 grupo
+								4518 botón Venta 1
+								4519 botón Venta 2
+							4520 botón Agregar venta
+							4521 botón Ventas cobradas
+							4522 texto Quiero vender…
+							4523 botón Escanear código de barras
+							4524 texto Lector físico
+							4525 editar (settable, string) Escanea un código y envía Enter
+							4526 texto Lector en pausa · 0 lecturas pendientes
+							4527 botón Reanudar lector
+							4528 grupo
+								4529 grupo
+									4530 texto La venta está vacía.
+									4531 grupo
+										4532 botón Añadir artículo nuevo
+										4533 botón Escanear código de barras
+									4534 grupo
+										4535 grupo Subtotal $0.00 Total general $0.00 0 artículos
+											4536 botón Agregar impuesto
+											4537 botón Agregar descuento
+											4538 botón Agregar otros cargos
+							4539 grupo
+								4540 botón Limpiar venta
+								4541 botón Cotizar
+								4542 botón Cobrar: $0.00
+							4543 botón Informes Tab 1 of 5
+							4544 botón Hoy Tab 2 of 5
+							4545 botón Caja Tab 3 of 5
+							4546 botón Artículos Tab 4 of 5
+							4547 botón Clientes Tab 5 of 5
+		1 barra de título (settable, string) Value: PRUEBA BASCULAS S5
+			2 barra de menús Sistema ID: MenuBar
+				3 elemento de menú Sistema
+			4 botón Minimizar
+			5 botón Maximizar
+			6 botón Cerrar
+
+The focused UI element is 4525 editar (settable, string) Escanea un código y envía Enter.

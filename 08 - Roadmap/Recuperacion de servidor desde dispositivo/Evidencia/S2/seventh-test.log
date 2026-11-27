@@ -1,0 +1,297 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts (7.204 s)
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 412
+
+      85 |     const health=await request(first.url,'/sync/health');expect(health.body.latest_server_sequence).toBe(0);
+      86 |     const e=await request(first.url,'/recovery/eligibility');expect(e.body.counts.products).toBe(1);expect(e.body.counts.events).toBe(1);expect(e.body.eligible).toBe(false);
+    > 87 |     expect((await start()).status).toBe(409);
+         |                                    ^
+      88 |     expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe('empty');
+      89 |   });
+      90 |   test('R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair',async()=> {
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:87:36)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      89 |   });
+      90 |   test('R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair',async()=> {
+    > 91 |     expect((await request(first.url,'/recovery/eligibility')).body.eligible).toBe(true);
+         |                                                                              ^
+      92 |     await db.query('UPDATE units SET name=$1 WHERE unit_id=$2',['Changed',INVENTORY_UNIT_SEED[0].unitId]);
+      93 |     await new InventoryUnitSeedService(db).onApplicationBootstrap();
+      94 |     expect((await request(first.url,'/recovery/eligibility')).body.invalid_unit_ids).toEqual([INVENTORY_UNIT_SEED[0].unitId]);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:91:78)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: simultaneous starts in distinct Node processes reserve only one session; retry stable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   201,
+    -   201,
+    +   412,
+    +   412,
+      ]
+
+      104 |   });
+      105 |   test('R06: simultaneous starts in distinct Node processes reserve only one session; retry stable',async()=> {
+    > 106 |     const responses=await Promise.all([start(first.url),start(second.url)]);expect(responses.map(r=>r.status)).toEqual([201,201]);
+          |                                                                                                                ^
+      107 |     expect(responses[0].body.recovery_id).toBe(responses[1].body.recovery_id);
+      108 |     expect((await db.query('SELECT count(*)::int AS count FROM recovery_sessions'))[0].count).toBe(1);
+      109 |     expect((await start()).body.recovery_id).toBe(recoveryId);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:106:112)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: two distinct authorized packages race across separate processes; only one reserves
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   201,
+    -   409,
+    +   412,
+    +   412,
+      ]
+
+      116 |     const one=request(first.url,'/recovery/sessions','POST',original.bytes,{'Content-Type':'application/json','X-Manifest-Sha256':original.digest,'Idempotency-Key':original.packageId,Authorization:'Bearer '+original.token});
+      117 |     const responses=await Promise.all([one,start(second.url)]);
+    > 118 |     expect(responses.map(r=>r.status).sort()).toEqual([201,409]);
+          |                                               ^
+      119 |     expect((await db.query('SELECT count(*)::int AS count FROM recovery_sessions'))[0].count).toBe(1);
+      120 |   });
+      121 |   test('R02: standalone references and resolved conflict participants still make health-0 destination nonempty',async()=> {
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:118:47)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R02: standalone references and resolved conflict participants still make health-0 destination nonempty
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 412
+
+      127 |     const e=await request(first.url,'/recovery/eligibility');
+      128 |     expect(e.body.counts).toMatchObject({event_refs:1,sync_conflicts:1,sync_conflict_participants:1});
+    > 129 |     expect((await start()).status).toBe(409);
+          |                                    ^
+      130 |   });
+      131 |   test('runtime SQL role cannot disable gate, bypass triggers or create unclassified tables',async()=> {
+      132 |     const runtime=await new DataSource({type:'postgres',host:'127.0.0.1',port:55482,username:'recovery_s2_runtime',password:'isolated_runtime_fixture',database:'pos_nest_test_recovery_s2'}).initialize();
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:129:36)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › runtime SQL role cannot disable gate, bypass triggers or create unclassified tables
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: [[], 0]
+
+      135 |       await expect(runtime.query("SET session_replication_role='replica'")).rejects.toMatchObject({driverError:{code:'42501'}});
+      136 |       await expect(runtime.query('CREATE TABLE bypass_business(id integer)')).rejects.toMatchObject({driverError:{code:'42501'}});
+    > 137 |       await start();await expect(runtime.query('DELETE FROM sync_conflicts WHERE false')).rejects.toMatchObject({driverError:{code:'55000'}});
+          |                           ^
+      138 |     } finally { await runtime.destroy(); }
+      139 |   });
+      140 |   test('R05: business writer in-flight wins before reservation; reservation waits and sees committed row',async()=> {
+
+      at expect (../node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:137:27)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05: business writer in-flight wins before reservation; reservation waits and sees committed row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 412
+
+      143 |     let settled=false;const pending=start(second.url).then(r=>{settled=true;return r;});
+      144 |     await new Promise(resolve=>setTimeout(resolve,100));expect(settled).toBe(false);
+    > 145 |     await writer.commitTransaction();await writer.release();expect((await pending).status).toBe(409);
+          |                                                                                            ^
+      146 |   });
+      147 |   test('R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked',async()=> {
+      148 |     expect((await start()).status).toBe(201);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:145:92)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 412
+
+      146 |   });
+      147 |   test('R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked',async()=> {
+    > 148 |     expect((await start()).status).toBe(201);
+          |                                    ^
+      149 |     for(const t of BUSINESS_TABLES) {
+      150 |       await expect(db.query(`DELETE FROM "${t}" WHERE false`)).rejects.toMatchObject({driverError:{code:'55000'}});
+      151 |       await expect(db.query(`TRUNCATE "${t}" CASCADE`)).rejects.toMatchObject({driverError:{code:'55000'}});
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:148:36)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 412
+
+      157 |     const modern={'X-POS-Protocol':'2','X-POS-Device':'source-A','Content-Type':'application/json'};
+      158 |     const results=await Promise.all([start(),request(second.url,'/sync/push','POST',{device_id:'source-A',events:[]},modern),request(second.url,'/sync/conflicts/report','POST',{device_id:'source-A',events:[]},modern)]);
+    > 159 |     expect(results[0].status).toBe(201);expect([409,423]).toContain(results[1].status);expect([409,423]).toContain(results[2].status);
+          |                               ^
+      160 |     expect((await db.query('SELECT count(*)::int AS count FROM events'))[0].count).toBe(0);
+      161 |   });
+      162 |   test('R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored',async()=> {
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:159:31)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 412
+
+      178 |   });
+      179 |   test('R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected',async()=> {
+    > 180 |     expect((await start()).status).toBe(201);
+          |                                    ^
+      181 |     const one=await upload();expect(one.status).toBe(201);expect(one.body.revision).toBe(1);
+      182 |     const two=await upload();expect(two.status).toBe(200);expect(two.body.revision).toBe(1);
+      183 |     expect((await upload(Buffer.from('changed'))).status).toBe(409);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:180:36)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 422
+    Received: 404
+
+      188 |   });
+      189 |   test('R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence',async()=> {
+    > 190 |     await start();expect((await upload(Buffer.from('changed'))).status).toBe(422);
+          |                                                                         ^
+      191 |     expect((await upload(Buffer.alloc(4194305,97))).status).toBe(413);
+      192 |     expect((await db.query('SELECT count(*)::int AS count FROM recovery_chunks'))[0].count).toBe(0);
+      193 |   });
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:190:73)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › S4 not installed: validate/finalize return explicit 501 and preserve receiving state
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 501
+    Received: 404
+
+      194 |   test('S4 not installed: validate/finalize return explicit 501 and preserve receiving state',async()=> {
+      195 |     await start();await upload();
+    > 196 |     expect((await request(first.url,`/recovery/sessions/${recoveryId}/validate`,'POST')).status).toBe(501);
+          |                                                                                                  ^
+      197 |     expect((await request(first.url,`/recovery/sessions/${recoveryId}/finalize`,'POST')).status).toBe(501);
+      198 |     expect((await db.query('SELECT state FROM recovery_sessions'))[0].state).toBe('receiving');
+      199 |   });
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:196:98)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "receiving"
+    Received: undefined
+
+      202 |     const crashed=first.process;const exited=once(crashed,'exit');crashed.kill('SIGKILL');await exited;
+      203 |     first=await server();
+    > 204 |     const progress=await request(first.url,`/recovery/sessions/${recoveryId}`);expect(progress.body.state).toBe('receiving');expect(progress.body.received).toHaveLength(1);
+          |                                                                                                            ^
+      205 |     expect((await upload()).status).toBe(200);
+      206 |     await db.query("UPDATE recovery_authorizations SET expires_at=now()-interval '1 second'");
+      207 |     expect((await request(first.url,`/recovery/sessions/${recoveryId}`)).status).toBe(403);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:204:108)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R23: completed session cannot abort or downgrade even with unrevoked scope
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 404
+
+      219 |   test('R23: completed session cannot abort or downgrade even with unrevoked scope',async()=> {
+      220 |     await start();await db.query("UPDATE recovery_sessions SET state='completed'");
+    > 221 |     expect((await request(first.url,`/recovery/sessions/${recoveryId}/abort`,'POST',{protocol_version:1,expected_revision:0,reason:'fixture'},{'Content-Type':'application/json'})).status).toBe(409);
+          |                                                                                                                                                                                             ^
+      222 |     const q=db.createQueryRunner();await q.startTransaction();try{await expect(migration.down(q)).rejects.toThrow('downgrade');}finally{await q.rollbackTransaction();await q.release();}
+      223 |   });
+      224 |   test('R33/R34: legacy, wrong identity, no bootstrap/binding on every business route',async()=> {
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:221:189)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R33/R34: legacy, wrong identity, no bootstrap/binding on every business route
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 423
+    Received: 409
+
+      226 |     for(const [path,method] of routes) expect((await request(first.url,path,method,method==='POST'?{}:undefined,{'Content-Type':'application/json','X-POS-Protocol':''})).status).toBe(426);
+      227 |     expect((await request(first.url,'/sync/pull?since=0','GET',undefined,{'X-POS-Protocol':'2','X-POS-Generation':randomUUID()})).status).toBe(409);
+    > 228 |     await start();for(const [path,method] of routes) expect((await request(first.url,path,method,method==='POST'?{}:undefined,{'Content-Type':'application/json','X-POS-Protocol':'2'})).status).toBe(423);
+          |                                                                                                                                                                                                  ^
+      229 |   });
+      230 |   test('R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark',async()=> {
+      231 |     const dataset=randomUUID(),binding=randomBytes(32).toString('hex');
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:228:194)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › no partial projection or notifications, WS generic channel cannot subscribe during recovery
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "recovering"
+    Received: "empty"
+
+      254 |     });
+      255 |     expect(messages.some(m=>m.includes('sync:events_available') || m.includes('messageFromServer'))).toBe(false);
+    > 256 |     expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe('recovering');
+          |                                                                       ^
+      257 |   });
+      258 |   test('explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL',async()=> {
+      259 |     await db.query('TRUNCATE recovery_authorizations');
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:256:71)
+
+Test Suites: 1 failed, 1 total
+Tests:       16 failed, 5 passed, 21 total
+Snapshots:   0 total
+Time:        7.345 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts.

@@ -1,0 +1,21 @@
+[
+  {
+    "KeyName": "DEVPKEY_Device_DriverVersion",
+    "Data": "3.9.2024.9"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_DriverProvider",
+    "Data": "wch.cn"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_DriverDate",
+    "Data": "2024-09-15T18:00:00-06:00"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_HardwareIds",
+    "Data": [
+      "USB\\VID_1A86&PID_7523&REV_8134",
+      "USB\\VID_1A86&PID_7523"
+    ]
+  }
+]

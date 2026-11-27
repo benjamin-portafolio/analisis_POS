@@ -1,0 +1,50 @@
+00:00 +0: loading /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/S1/base_inicial_viabilidad_test.dart
+00:00 +0: S1 baseline medido: cliente vacío conserva pago/ajuste y continúa 34/33
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:26399:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      SaleAdjustmentHarness.create (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_harness.dart:56:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My%20Drive/Projects/POS/analisis%20/08%20-%20Roadmap/Recuperacion%20de%20servidor%20desde%20dispositivo/Evidencia/S1/base_inicial_viabilidad_test.dart:32:57)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +1: S1 baseline crédito: conserva abono, devuelve remanente y recibe abono nuevo
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:26399:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      SaleAdjustmentHarness.create (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_harness.dart:56:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My%20Drive/Projects/POS/analisis%20/08%20-%20Roadmap/Recuperacion%20de%20servidor%20desde%20dispositivo/Evidencia/S1/base_inicial_viabilidad_test.dart:52:57)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +1 -1: S1 baseline crédito: conserva abono, devuelve remanente y recibe abono nuevo [E]
+  Expected: BigInt:<-500>
+    Actual: BigInt:<500>
+  
+  package:matcher                                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18                    expect
+  ../../../Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My  Drive/Projects/POS/analisis /08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/S1/base_inicial_viabilidad_test.dart 66:5  main.<fn>
+  
+00:00 +1 -1: Some tests failed.

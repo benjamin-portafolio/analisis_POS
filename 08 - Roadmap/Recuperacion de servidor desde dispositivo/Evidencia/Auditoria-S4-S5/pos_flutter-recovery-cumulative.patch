@@ -1,0 +1,919 @@
+diff --git a/lib/application/recovery/recovery_event_contract.dart b/lib/application/recovery/recovery_event_contract.dart
+new file mode 100644
+index 0000000..ed2a7f9
+--- /dev/null
++++ b/lib/application/recovery/recovery_event_contract.dart
+@@ -0,0 +1,236 @@
++import '../sync/payloads/abono_cliente_registrado_payload.dart';
++import '../sync/payloads/caja_abierta_payload.dart';
++import '../sync/payloads/caja_cerrada_payload.dart';
++import '../sync/payloads/categoria_actualizada_payload.dart';
++import '../sync/payloads/categoria_creada_payload.dart';
++import '../sync/payloads/categoria_eliminada_payload.dart';
++import '../sync/payloads/categoria_movida_payload.dart';
++import '../sync/payloads/categoria_financiera_creada_payload.dart';
++import '../sync/payloads/cliente_creado_payload.dart';
++import '../sync/payloads/cliente_actualizado_payload.dart';
++import '../sync/payloads/espacio_creado_payload.dart';
++import '../sync/payloads/movimiento_financiero_registrado_payload.dart';
++import '../sync/payloads/movimiento_inventario_registrado_payload.dart';
++import '../sync/payloads/operacion_venta_conciliada_payload.dart';
++import '../sync/payloads/producto_creado_payload.dart';
++import '../sync/payloads/producto_actualizado_payload.dart';
++import '../sync/payloads/proveedor_creado_payload.dart';
++import '../sync/payloads/proveedor_actualizado_payload.dart';
++import '../sync/payloads/recurso_inventario_creado_payload.dart';
++import '../sync/payloads/recurso_inventario_actualizado_payload.dart';
++import '../sync/payloads/recurso_inventario_eliminado_payload.dart';
++import '../sync/payloads/saldo_cuenta_inicial_declarado_payload.dart';
++import '../sync/payloads/venta_confirmada_payload.dart';
++import '../sync/payloads/venta_anulada_payload.dart';
++import '../sync/payloads/devolucion_venta_registrada_payload.dart';
++
++/// Parsers puros existentes; nunca ejecuta handlers ni reserializa la evidencia.
++class RecoveryEventContract {
++  static void _shape(
++    Object? original,
++    Object? typed, [
++    String path = '',
++    String eventType = '',
++  ]) {
++    if (original is Map && typed is Map) {
++      for (final key in original.keys) {
++        final next = path.isEmpty ? '$key' : '$path.$key';
++        if (!typed.containsKey(key)) {
++          if (original[key] == null &&
++              ((next == 'inventory_item.origin_variant_id' &&
++                      eventType == RecursoInventarioCreadoPayload.eventType) ||
++                  (next == 'cash' &&
++                      {
++                        AbonoClienteRegistradoPayload.eventType,
++                        MovimientoFinancieroRegistradoPayload.eventType,
++                        VentaConfirmadaPayload.eventType,
++                      }.contains(eventType)))) {
++            continue;
++          }
++          throw FormatException('Campo no admitido: $key');
++        }
++        _shape(original[key], typed[key], next, eventType);
++      }
++    } else if (original is List && typed is List) {
++      if (original.length != typed.length) {
++        throw FormatException('Forma de lista incompatible: $path');
++      }
++      for (var i = 0; i < original.length; i++) {
++        _shape(original[i], typed[i], '$path[$i]', eventType);
++      }
++    }
++  }
++
++  static bool supports(String type) => _aggregates.containsKey(type);
++  static const _aggregates = <String, String>{
++    AbonoClienteRegistradoPayload.eventType:
++        AbonoClienteRegistradoPayload.aggregateType,
++    CajaAbiertaPayload.eventType: CajaAbiertaPayload.aggregateType,
++    CajaCerradaPayload.eventType: CajaCerradaPayload.aggregateType,
++    CategoriaActualizadaPayload.eventType:
++        CategoriaActualizadaPayload.aggregateType,
++    CategoriaCreadaPayload.eventType: CategoriaCreadaPayload.aggregateType,
++    CategoriaEliminadaPayload.eventType:
++        CategoriaEliminadaPayload.aggregateType,
++    CategoriaMovidaPayload.eventType: CategoriaMovidaPayload.aggregateType,
++    CategoriaFinancieraCreadaPayload.eventType:
++        CategoriaFinancieraCreadaPayload.aggregateType,
++    ClienteCreadoPayload.eventType: ClienteCreadoPayload.aggregateType,
++    ClienteActualizadoPayload.eventType:
++        ClienteActualizadoPayload.aggregateType,
++    EspacioCreadoPayload.eventType: EspacioCreadoPayload.aggregateType,
++    MovimientoFinancieroRegistradoPayload.eventType:
++        MovimientoFinancieroRegistradoPayload.aggregateType,
++    MovimientoInventarioRegistradoPayload.eventType:
++        MovimientoInventarioRegistradoPayload.aggregateType,
++    OperacionVentaConciliadaPayload.eventType:
++        OperacionVentaConciliadaPayload.aggregateType,
++    ProductoCreadoPayload.eventType: ProductoCreadoPayload.aggregateType,
++    ProductoActualizadoPayload.eventType:
++        ProductoActualizadoPayload.aggregateType,
++    ProveedorCreadoPayload.eventType: ProveedorCreadoPayload.aggregateType,
++    ProveedorActualizadoPayload.eventType:
++        ProveedorActualizadoPayload.aggregateType,
++    RecursoInventarioCreadoPayload.eventType:
++        RecursoInventarioCreadoPayload.aggregateType,
++    RecursoInventarioActualizadoPayload.eventType:
++        RecursoInventarioActualizadoPayload.aggregateType,
++    RecursoInventarioEliminadoPayload.eventType:
++        RecursoInventarioEliminadoPayload.aggregateType,
++    SaldoCuentaInicialDeclaradoPayload.eventType:
++        SaldoCuentaInicialDeclaradoPayload.aggregateType,
++    VentaConfirmadaPayload.eventType: VentaConfirmadaPayload.aggregateType,
++    VentaAnuladaPayload.eventType: VentaAnuladaPayload.aggregateType,
++    DevolucionVentaRegistradaPayload.eventType:
++        DevolucionVentaRegistradaPayload.aggregateType,
++  };
++  static void assertAggregate(String type, String aggregate) {
++    if (_aggregates[type] != aggregate) {
++      throw const FormatException('Tipo de agregado incompatible.');
++    }
++  }
++
++  static Iterable<String> dependencies(String type, Map<String, Object?> json) {
++    switch (type) {
++      case AbonoClienteRegistradoPayload.eventType:
++        final p = AbonoClienteRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case CajaAbiertaPayload.eventType:
++        final p = CajaAbiertaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case CajaCerradaPayload.eventType:
++        final p = CajaCerradaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case CategoriaActualizadaPayload.eventType:
++        final p = CategoriaActualizadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case CategoriaCreadaPayload.eventType:
++        final p = CategoriaCreadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case CategoriaEliminadaPayload.eventType:
++        final p = CategoriaEliminadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [
++          p.baseEventId,
++          p.categoriaEliminada.createdEventId,
++          ?p.resolucionProductos.categoriaDestino?.baseEventId,
++          ...p.productosVinculados.map((x) => x.baseEventId),
++          ...p.categoriasDesplazadas.map((x) => x.baseEventId),
++        ];
++      case CategoriaMovidaPayload.eventType:
++        final p = CategoriaMovidaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId, p.categoriaDesplazadaBaseEventId];
++      case CategoriaFinancieraCreadaPayload.eventType:
++        final p = CategoriaFinancieraCreadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case ClienteCreadoPayload.eventType:
++        final p = ClienteCreadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case ClienteActualizadoPayload.eventType:
++        final p = ClienteActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case EspacioCreadoPayload.eventType:
++        final p = EspacioCreadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case MovimientoFinancieroRegistradoPayload.eventType:
++        final p = MovimientoFinancieroRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case MovimientoInventarioRegistradoPayload.eventType:
++        final p = MovimientoInventarioRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case OperacionVentaConciliadaPayload.eventType:
++        final p = OperacionVentaConciliadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case ProductoCreadoPayload.eventType:
++        final p = ProductoCreadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [
++          ?p.dependenciaCategoria?.dependsOnEventId,
++          ...p.dependenciasInventario
++              .map((d) => d.dependsOnEventId)
++              .whereType<String>(),
++          ...p.dependenciasProveedores
++              .map((d) => d.dependsOnEventId)
++              .whereType<String>(),
++        ];
++      case ProductoActualizadoPayload.eventType:
++        final p = ProductoActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.dependencyEventIds;
++      case ProveedorCreadoPayload.eventType:
++        final p = ProveedorCreadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case ProveedorActualizadoPayload.eventType:
++        final p = ProveedorActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case RecursoInventarioCreadoPayload.eventType:
++        final p = RecursoInventarioCreadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case RecursoInventarioActualizadoPayload.eventType:
++        final p = RecursoInventarioActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case RecursoInventarioEliminadoPayload.eventType:
++        final p = RecursoInventarioEliminadoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return [p.baseEventId];
++      case SaldoCuentaInicialDeclaradoPayload.eventType:
++        final p = SaldoCuentaInicialDeclaradoPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return const [];
++      case VentaConfirmadaPayload.eventType:
++        final p = VentaConfirmadaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return {
++          ...p.dependencyEventIds,
++          ...p.lines.map((l) => l.configurationEventId),
++        };
++      case VentaAnuladaPayload.eventType:
++        final p = VentaAnuladaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.adjustment.dependencyEventIds;
++      case DevolucionVentaRegistradaPayload.eventType:
++        final p = DevolucionVentaRegistradaPayload.fromJson(json);
++        _shape(json, p.toJson(), '', type);
++        return p.adjustment.dependencyEventIds;
++      default:
++        throw UnsupportedError('Contrato de evento incompatible: $type');
++    }
++  }
++}
+diff --git a/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart b/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
+new file mode 100644
+index 0000000..ff37e2b
+--- /dev/null
++++ b/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
+@@ -0,0 +1,370 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:drift/drift.dart';
++import '../../../application/recovery/baseline_bootstrap_installer.dart';
++import '../../../application/recovery/recovery_event_contract.dart';
++import '../../../application/recovery/recovery_json.dart';
++import '../../../application/recovery/recovery_logical_schema.dart';
++import '../drift/app_database.dart';
++import '../drift/current_database_schema.dart';
++import 'package:sqlite3/sqlite3.dart' as sqlite;
++import 'recovery_columns.dart';
++
++/// Materializa únicamente las familias acreditadas por el validador remoto S4.
++/// Base nueva v10 y privada; un fallo nunca reemplaza una base ya instalada.
++class SqliteBaselineBootstrapInstaller implements BaselineBootstrapInstaller {
++  SqliteBaselineBootstrapInstaller(this.privateDirectory);
++  final Directory privateDirectory;
++  @override
++  Future<String> install(
++    Map<String, Object?> descriptor,
++    Future<List<int>> Function(int index) download,
++  ) async {
++    final chunks = descriptor['chunks'];
++    final h = int.tryParse('${descriptor['baseline_high_watermark']}');
++    if (chunks is! List ||
++        chunks.length > 100000 ||
++        h == null ||
++        h < 0 ||
++        h >= 9007199254740991) {
++      throw const FormatException('Descriptor bootstrap inválido.');
++    }
++    await privateDirectory.create(recursive: true);
++    final staging = await privateDirectory.createTemp('bootstrap-');
++    final file = File('${staging.path}/database.sqlite');
++    final db = AppDatabase.forTesting(NativeDatabase(file));
++    var complete = false;
++    var closed = false;
++    try {
++      final counts = <String, int>{};
++      const supported = {
++        'units',
++        'events',
++        'event_refs',
++        'suppliers',
++        'clientes',
++        'inventory_items',
++        'inventory_balances',
++        'inventory_movements',
++        'financial_categories',
++        'financial_entries',
++        'customer_payments',
++        'account_balance_baselines',
++      };
++      final expected = Map<String, Object?>.from(descriptor['summary'] as Map);
++      final expectedHashes = Map<String, Object?>.from(
++        expected['row_digests'] as Map,
++      );
++      if (expectedHashes.keys.any((entity) => !supported.contains(entity))) {
++        throw const FormatException('Resumen bootstrap incompatible.');
++      }
++      final results = {for (final e in expectedHashes.keys) e: _DigestResult()};
++      final hashes = {
++        for (final e in results.entries)
++          e.key: sha256.startChunkedConversion(e.value),
++      };
++      final lastKeys = <String, List<String>>{};
++      await db.transaction(() async {
++        await db.customStatement('PRAGMA defer_foreign_keys=ON');
++        // Es una base nueva, sembrada por AppDatabase. Las unidades se contrastan.
++        for (var i = 0; i < chunks.length; i++) {
++          final c = Map<String, Object?>.from(chunks[i] as Map);
++          if (c['index'] != i ||
++              c['bytes'] is! int ||
++              (c['bytes'] as int) > 4194304 ||
++              c['rows'] is! int ||
++              (c['rows'] as int) < 1 ||
++              (c['rows'] as int) > 1000) {
++            throw const FormatException('Lote bootstrap inválido.');
++          }
++          final bytes = await download(i);
++          if (bytes.length != c['bytes'] ||
++              sha256.convert(bytes).toString() != c['sha256']) {
++            throw const FormatException('Integridad bootstrap inválida.');
++          }
++          final text = utf8.decode(bytes);
++          if (!text.endsWith('\n')) throw const FormatException('Falta LF.');
++          final lines = text.substring(0, text.length - 1).split('\n');
++          if (lines.length != c['rows']) {
++            throw const FormatException('Cantidad distinta.');
++          }
++          for (final line in lines) {
++            final envelope = Map<String, Object?>.from(jsonDecode(line) as Map);
++            if (recoveryCanonical(envelope) != line ||
++                envelope.length != 2 ||
++                envelope['entity'] != c['entity']) {
++              throw const FormatException('Fila bootstrap incompatible.');
++            }
++            final entity = envelope['entity'] as String;
++            if (!supported.contains(entity) && entity != 'event_provenance') {
++              throw UnsupportedError(
++                'Familia bootstrap no acreditada: $entity',
++              );
++            }
++            final row = Map<String, Object?>.from(envelope['row'] as Map);
++            final key = RecoveryLogicalSchema.key(entity, row);
++            final last = lastKeys[entity];
++            if (last != null && RecoveryLogicalSchema.compare(last, key) >= 0) {
++              throw const FormatException('Identidad duplicada/desordenada.');
++            }
++            lastKeys[entity] = key;
++            if (entity == 'event_provenance') {
++              if (row['non_official_evidence'] != null) {
++                throw UnsupportedError('Evidencia no oficial no acreditada.');
++              }
++              continue; // Su procedencia queda en el descriptor/artefacto durable.
++            }
++            final columns = recoveryColumns[entity]!;
++            if (row.length != columns.length ||
++                columns.keys.any((k) => !row.containsKey(k))) {
++              throw const FormatException('Columnas bootstrap incompatibles.');
++            }
++            counts[entity] = (counts[entity] ?? 0) + 1;
++            final hash = hashes[entity];
++            if (hash == null) {
++              throw const FormatException('Entidad sin resumen.');
++            }
++            hash.add(utf8.encode('${recoveryCanonical(row)}\n'));
++            final local = <String, Object?>{};
++            for (final field in columns.entries) {
++              if (entity == 'events' &&
++                  {
++                    'local_sequence',
++                    'updated_at_server',
++                    'sync_status',
++                  }.contains(field.key)) {
++                continue;
++              }
++              var name = field.key;
++              if (recoveryIdentityColumns[entity] == name) {
++                name = 'id';
++              }
++              final value = row[field.key];
++              local[name] = _convert(field.key, field.value, value);
++            }
++            if (entity == 'events') {
++              final payload = Map<String, Object?>.from(row['payload'] as Map);
++              RecoveryEventContract.assertAggregate(
++                row['event_type'] as String,
++                row['aggregate_type'] as String,
++              );
++              RecoveryEventContract.dependencies(
++                row['event_type'] as String,
++                payload,
++              ).toList();
++              local['application_status'] = 'applied';
++              local['delivery_status'] = row['sync_status'] == 'synced'
++                  ? 'delivered'
++                  : row['sync_status'];
++            }
++            if (entity == 'units') {
++              final actual = await db.customSelect('SELECT * FROM units').get();
++              final matching = actual
++                  .where((r) => r.data['unit_id'] == local['unit_id'])
++                  .toList();
++              if (matching.length != 1 ||
++                  recoveryCanonical(matching.single.data) !=
++                      recoveryCanonical(local)) {
++                throw const FormatException(
++                  'Unidad distinta del seed acreditado.',
++                );
++              }
++              continue;
++            }
++            final names = local.keys.map((k) => '"$k"').join(',');
++            final placeholders = local.keys.map((_) => '?').join(',');
++            await db.customStatement(
++              'INSERT INTO "$entity" ($names) VALUES ($placeholders)',
++              local.values.toList(),
++            );
++          }
++        }
++        for (final e in hashes.entries) {
++          e.value.close();
++          if (results[e.key]!.value != expectedHashes[e.key]) {
++            throw FormatException('Identidades/contenido distintos: ${e.key}');
++          }
++        }
++        for (final entity in expectedHashes.keys) {
++          if ('${counts[entity] ?? 0}' != expected[entity]) {
++            throw FormatException('Conteo distinto: $entity');
++          }
++        }
++        var cursor = 0;
++        while (true) {
++          final page =
++              await (db.select(db.events)
++                    ..where((t) => t.localSequence.isBiggerThanValue(cursor))
++                    ..orderBy([(t) => OrderingTerm.asc(t.localSequence)])
++                    ..limit(500))
++                  .get();
++          if (page.isEmpty) break;
++          for (final event in page) {
++            cursor = event.localSequence;
++            if (event.serverSequence == null ||
++                event.serverSequence! <= 0 ||
++                event.serverSequence! > h) {
++              throw const FormatException(
++                'Secuencia fuera del corte bootstrap.',
++              );
++            }
++            final payload = Map<String, Object?>.from(
++              jsonDecode(event.payload) as Map,
++            );
++            for (final dependency in RecoveryEventContract.dependencies(
++              event.eventType,
++              payload,
++            )) {
++              final prior = await db.eventDao.obtenerEventoPorId(dependency);
++              if (prior == null || prior.deliveryStatus != 'delivered') {
++                throw const FormatException(
++                  'Dependencia del bootstrap ausente.',
++                );
++              }
++            }
++          }
++        }
++        for (final table in [
++          'suppliers',
++          'clientes',
++          'inventory_items',
++          'financial_categories',
++          'financial_entries',
++          'customer_payments',
++          'account_balance_baselines',
++        ]) {
++          final invalid = await db
++              .customSelect(
++                'SELECT p.id FROM "$table" p LEFT JOIN events c ON c.event_id=p.created_event_id LEFT JOIN events e ON e.event_id=p.last_event_id WHERE c.delivery_status IS NOT \'delivered\' OR e.delivery_status IS NOT \'delivered\' OR e.server_sequence IS NOT p.last_server_sequence LIMIT 1',
++              )
++              .get();
++          if (invalid.isNotEmpty) {
++            throw FormatException('Procedencia local inválida: $table');
++          }
++        }
++        final invalidStock = await db.customSelect('''
++          SELECT b.inventory_item_id FROM inventory_balances b
++          LEFT JOIN inventory_items i ON i.id=b.inventory_item_id
++          LEFT JOIN events e ON e.event_id=b.last_event_id
++          WHERE i.id IS NULL OR e.delivery_status IS NOT 'delivered'
++            OR e.server_sequence IS NOT b.last_server_sequence
++            OR b.quantity_on_hand_atomic IS NOT (SELECT coalesce(sum(m.quantity_delta_atomic),0) FROM inventory_movements m WHERE m.inventory_item_id=b.inventory_item_id)
++            OR b.quantity_available_atomic IS NOT b.quantity_on_hand_atomic LIMIT 1
++        ''').get();
++        if (invalidStock.isNotEmpty) {
++          throw const FormatException(
++            'Libro de inventario bootstrap incompatible.',
++          );
++        }
++        await db.customStatement(
++          'INSERT INTO sync_checkpoints(checkpoint_id,last_full_pull_server_sequence,last_preflight_server_sequence) VALUES(?,?,?)',
++          ['full_pull', h, h],
++        );
++        await db.customStatement(
++          'UPDATE recovery_local_state SET server_instance_id=?,generation_id=?,dataset_id=? WHERE singleton=1',
++          [
++            descriptor['server_instance_id'],
++            descriptor['generation_id'],
++            descriptor['dataset_id'],
++          ],
++        );
++        if ((await db.customSelect('PRAGMA foreign_key_check').get())
++            .isNotEmpty) {
++          throw StateError('Dependencia SQLite ausente.');
++        }
++        if ((await db.customSelect('PRAGMA integrity_check').get())
++                .single
++                .data
++                .values
++                .single !=
++            'ok') {
++          throw StateError('SQLite no íntegro.');
++        }
++      });
++      await db.close();
++      closed = true;
++      final verify = sqlite.sqlite3.open(
++        file.path,
++        mode: sqlite.OpenMode.readOnly,
++      );
++      try {
++        if (!hasCurrentAppDatabaseSchema(verify)) {
++          throw StateError('Huella SQLite desconocida.');
++        }
++      } finally {
++        verify.close();
++      }
++      // No configuration points at this file before all checks and SQLite close.
++      await File(
++        '${staging.path}/bootstrap.json',
++      ).writeAsString(recoveryCanonical(descriptor), flush: true);
++      complete = true;
++      return file.path;
++    } finally {
++      if (!complete) {
++        if (!closed) await db.close();
++        if (await staging.exists()) await staging.delete(recursive: true);
++      }
++    }
++  }
++
++  Object? _convert(String field, String type, Object? value) {
++    if (value == null) return null;
++    switch (type) {
++      case 'boolean':
++        if (value is! bool) throw FormatException('Booleano inválido: $field');
++        return value ? 1 : 0;
++      case 'bigint':
++      case 'numeric':
++        if (value is! String ||
++            !RegExp(r'^(0|-?[1-9][0-9]*)$').hasMatch(value)) {
++          throw FormatException('Decimal inválido: $field');
++        }
++        final number = int.parse(value);
++        if (number.abs() > 9007199254740991) {
++          throw FormatException('Rango inválido: $field');
++        }
++        return number;
++      case 'integer':
++        if (value is! int || value.abs() > 2147483647) {
++          throw FormatException('Entero inválido: $field');
++        }
++        return value;
++      case 'timestamptz':
++        if (value is! String ||
++            !RegExp(
++              r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$',
++            ).hasMatch(value)) {
++          throw FormatException('Instante inválido: $field');
++        }
++        final date = DateTime.parse(value);
++        if (date.toIso8601String() != value) {
++          throw FormatException('Fecha inválida: $field');
++        }
++        return date.millisecondsSinceEpoch ~/ 1000;
++      case 'jsonb':
++        return jsonEncode(value);
++      case 'uuid':
++        if (value is! String ||
++            !RegExp(
++              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
++            ).hasMatch(value)) {
++          throw FormatException('UUID inválido: $field');
++        }
++        return value;
++      default:
++        if (value is! String) throw FormatException('Texto inválido: $field');
++        return value;
++    }
++  }
++}
++
++class _DigestResult implements Sink<Digest> {
++  String? value;
++  @override
++  void add(Digest data) => value = data.toString();
++  @override
++  void close() {}
++}
+diff --git a/test/data/local/recovery/recovery_event_contract_test.dart b/test/data/local/recovery/recovery_event_contract_test.dart
+new file mode 100644
+index 0000000..e2e9cb6
+--- /dev/null
++++ b/test/data/local/recovery/recovery_event_contract_test.dart
+@@ -0,0 +1,44 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/recovery/recovery_event_contract.dart';
++import 'package:pos_flutter/application/sync/payloads/recurso_inventario_creado_payload.dart';
++
++void main() {
++  Map<String, Object?> payload() => {
++    'inventory_item': {
++      'inventory_item_id': '10000000-0000-4000-8000-000000000001',
++      'name': 'Recurso legado',
++      'default_unit_id': '10000000-0000-4000-8000-000000000002',
++      'origin_variant_id': null,
++    },
++  };
++  test(
++    'legacy absence of initial movement and explicit unknown origin are admitted intact',
++    () {
++      final original = payload();
++      expect(
++        RecoveryEventContract.dependencies(
++          RecursoInventarioCreadoPayload.eventType,
++          original,
++        ),
++        isEmpty,
++      );
++      expect(
++        (original['inventory_item'] as Map).containsKey('origin_variant_id'),
++        isTrue,
++      );
++      expect(original.containsKey('initial_movement'), isFalse);
++    },
++  );
++  test('unknown null payload fields are still rejected', () {
++    for (final key in ['token', 'cash']) {
++      final original = payload()..[key] = null;
++      expect(
++        () => RecoveryEventContract.dependencies(
++          RecursoInventarioCreadoPayload.eventType,
++          original,
++        ),
++        throwsFormatException,
++      );
++    }
++  });
++}
+diff --git a/test/support/baseline_bootstrap_http_worker.dart b/test/support/baseline_bootstrap_http_worker.dart
+new file mode 100644
+index 0000000..3c60fb6
+--- /dev/null
++++ b/test/support/baseline_bootstrap_http_worker.dart
+@@ -0,0 +1,245 @@
++// Invoked only by the S4 isolated PostgreSQL harness; no production configuration.
++import 'dart:convert';
++import 'dart:io';
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/commands/creditos/credito_command_service.dart';
++import 'package:pos_flutter/application/commands/creditos/registrar_abono_command.dart';
++import 'package:pos_flutter/application/sync/event_processor.dart';
++import 'package:pos_flutter/application/sync/handlers/abono_cliente_event_handler.dart';
++import 'package:pos_flutter/application/sync/payloads/abono_cliente_registrado_payload.dart';
++import 'package:pos_flutter/data/local/drift/drift_local_event_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_cliente_projection_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_customer_credit_store.dart';
++import 'package:pos_flutter/application/commands/inventario/registrar_movimiento_inventario_command.dart';
++import 'package:pos_flutter/domain/inventario/tipo_movimiento_inventario.dart';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/commands/proveedores/editar_proveedor_command.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/baseline_bootstrap_service.dart';
++import 'package:pos_flutter/application/sync/models/sync_event.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/drift_synced_event_store.dart';
++import 'package:pos_flutter/data/local/recovery/http_baseline_bootstrap_transport.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart';
++import 'package:pos_flutter/data/repositories/proveedor_repository_impl.dart';
++import 'product_supplier_harness.dart';
++
++void main() {
++  test(
++    'real HTTP baseline → empty Flutter SQLite → command → push/pull/echo without replay',
++    () async {
++      final previousOverrides = HttpOverrides.current;
++      HttpOverrides.global = null;
++      addTearDown(() => HttpOverrides.global = previousOverrides);
++      final inputPath = Platform.environment['POS_RECOVERY_S4_BOOTSTRAP'];
++      if (inputPath == null || !inputPath.startsWith('/tmp/pos-recovery-s4-')) {
++        throw StateError('Explicit isolated S4 input required');
++      }
++      final input = jsonDecode(await File(inputPath).readAsString()) as Map;
++      final uri = Uri.parse(input['url'] as String);
++      if (uri.host != '127.0.0.1') {
++        throw StateError('Loopback fixture required');
++      }
++      final dir = await Directory.systemTemp.createTemp(
++        'pos-recovery-s4-client-',
++      );
++      addTearDown(() => dir.delete(recursive: true));
++      final transport = HttpBaselineBootstrapTransport(
++        baseUri: uri,
++        serverInstanceId: input['server_instance_id'] as String,
++        generationId: input['generation_id'] as String,
++        enrollmentToken: input['token'] as String,
++      );
++      addTearDown(transport.close);
++      final result = await BaselineBootstrapService().installEmpty(
++        mode: AppMode.serverSync,
++        expectedServer: input['server_instance_id'] as String,
++        expectedGeneration: input['generation_id'] as String,
++        expectedDigest: input['digest'] as String,
++        transport: transport,
++        installer: SqliteBaselineBootstrapInstaller(dir),
++      );
++      final binding = result['binding'] as Map;
++      final h = ProductSupplierHarness(
++        database: AppDatabase.forTesting(
++          NativeDatabase(File(result['database_path'] as String)),
++        ),
++        mode: AppMode.serverSync,
++        context: LocalCommandContext(
++          deviceId: binding['device_id'] as String,
++          userId: 'fixture-user-C',
++        ),
++      );
++      addTearDown(h.dispose);
++      final repo = ProveedorRepositoryImpl(h.db.proveedorDao);
++      final base = (await repo.watchProveedores().first).single;
++      expect(base.nombre, 'Proveedor acreditado');
++      final inventoryId = input['inventory_item_id'] as String?;
++      final financial = input['scenario'] == 'financial';
++      var processor = h.tracking.processor;
++      final beforeEvents = await h.db.select(h.db.events).get();
++      expect(
++        beforeEvents,
++        hasLength(
++          financial
++              ? 6
++              : inventoryId == null
++              ? 1
++              : 5,
++        ),
++      );
++      expect(
++        beforeEvents.every((e) => e.deliveryStatus == 'delivered'),
++        isTrue,
++      );
++      expect(
++        await h.db.syncCheckpointDao.obtenerLastFullPullServerSequence(),
++        99,
++      );
++      if (financial) {
++        final store = DriftCustomerCreditStore(h.db);
++        processor = EventProcessor(
++          handlers: {
++            AbonoClienteRegistradoPayload.eventType: AbonoClienteEventHandler(
++              store,
++            ).apply,
++          },
++        );
++        final local = DriftLocalEventStore(
++          db: h.db,
++          eventDao: h.db.eventDao,
++          eventRefDao: h.db.eventRefDao,
++          appConfigController: h.tracking.config,
++          eventProcessor: processor,
++        );
++        await CreditoCommandService(
++          store: store,
++          clientes: DriftClienteProjectionStore(h.db.clienteDao),
++          events: local,
++          context: h.tracking.context,
++        ).registrarAbono(
++          RegistrarAbonoCommand(
++            id: const Uuid().v4(),
++            clienteId: (await h.db.select(h.db.clientes).get()).single.id,
++            amountMinor: 300,
++            method: 'transfer',
++          ),
++        );
++      } else if (inventoryId == null) {
++        await h.supplierCommands.editarProveedor(
++          EditarProveedorCommand(
++            base: base,
++            nombre: 'Proveedor editado desde C',
++          ),
++        );
++      } else {
++        final balance =
++            (await h.db.select(h.db.inventoryBalances).get()).single;
++        expect(balance.quantityOnHandAtomic, 10);
++        expect(
++          (await h.db.select(h.db.inventoryItems).get()).single.version,
++          4,
++        );
++        await h.tracking.inventoryCommands.registrarMovimiento(
++          RegistrarMovimientoInventarioCommand(
++            inventoryItemId: inventoryId,
++            movementType: TipoMovimientoInventario.stockReceipt,
++            quantityDeltaAtomic: 7,
++          ),
++        );
++      }
++      final pending = await h.tracking.history.pendingEvents();
++      expect(pending, hasLength(1));
++      final client = HttpClient();
++      addTearDown(() => client.close(force: true));
++      Future<Map<String, Object?>> request(String path, [Object? body]) async {
++        final r = await client.openUrl(
++          body == null ? 'GET' : 'POST',
++          uri.resolve(path),
++        );
++        r.headers.set('X-POS-Protocol', '2');
++        r.headers.set('X-POS-Server', binding['server_instance_id'] as String);
++        r.headers.set('X-POS-Generation', binding['generation_id'] as String);
++        r.headers.set('X-POS-Device', binding['device_id'] as String);
++        r.headers.set('Authorization', 'Bearer ${binding['token']}');
++        if (body != null) {
++          r.headers.contentType = ContentType.json;
++          r.write(jsonEncode(body));
++        }
++        final response = await r.close();
++        final text = await utf8.decodeStream(response);
++        expect(response.statusCode, inInclusiveRange(200, 299));
++        return Map<String, Object?>.from(jsonDecode(text) as Map);
++      }
++
++      final pushBody = {
++        'device_id': binding['device_id'],
++        'last_full_pull_server_sequence': 99,
++        'last_preflight_server_sequence': 99,
++        'events': pending.map((e) => e.toPushJson()).toList(),
++      };
++      final pushed = await request('/sync/push', pushBody);
++      final accepted = (pushed['results'] as List).single as Map;
++      expect(accepted['status'], 'accepted');
++      expect(accepted['server_sequence'], greaterThan(99));
++      expect(
++        ((await request('/sync/push', pushBody))['results'] as List)
++            .single['status'],
++        'duplicate',
++      );
++      final pull = await request('/sync/pull?since=99');
++      final events = (pull['events'] as List)
++          .map((e) => SyncEvent.fromJson(Map<String, Object?>.from(e as Map)))
++          .toList();
++      expect(events, hasLength(1));
++      await DriftSyncedEventStore(db: h.db).applySyncedEvents(
++        events,
++        applyEvent: processor.apply,
++        acknowledgeEcho: (e) async {},
++        afterApply: () => h.db.syncCheckpointDao
++            .actualizarLastFullPullServerSequence(pull['next_cursor'] as int),
++      );
++      expect(await h.tracking.history.pendingEvents(), isEmpty);
++      if (financial) {
++        final payments = await h.db.select(h.db.customerPayments).get();
++        expect(payments, hasLength(2));
++        expect(
++          payments.fold<int>(0, (total, row) => total + row.amountMinor),
++          500,
++        );
++        expect(
++          (await h.db.select(h.db.accountBalanceBaselines).get())
++              .single
++              .amountMinor,
++          -1000,
++        );
++      } else if (inventoryId == null) {
++        expect(
++          (await repo.watchProveedores().first).single.nombre,
++          'Proveedor editado desde C',
++        );
++        expect((await h.db.select(h.db.suppliers).get()).single.version, 2);
++        expect(await h.db.select(h.db.inventoryMovements).get(), isEmpty);
++      } else {
++        expect(
++          (await h.db.select(h.db.inventoryBalances).get())
++              .single
++              .quantityOnHandAtomic,
++          17,
++        );
++        expect(
++          (await h.db.select(h.db.inventoryItems).get()).single.version,
++          5,
++        );
++        expect(await h.db.select(h.db.inventoryMovements).get(), hasLength(4));
++      }
++      expect(
++        await h.db.select(h.db.events).get(),
++        hasLength(beforeEvents.length + 1),
++      );
++      expect(await h.db.select(h.db.cashMovements).get(), isEmpty);
++    },
++  );
++}

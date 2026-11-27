@@ -1,0 +1,26 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts -t valid S3 package
+
+FAIL src/recovery/recovery-import.postgres.spec.ts (597.582 s)
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      74 |     await new InventoryUnitSeedService(db).onApplicationBootstrap();[state]=await db.query('SELECT * FROM server_state');
+      75 |   });
+    > 76 |   test('valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected',async()=>{
+         |   ^
+      77 |     await prepare();await upload();
+      78 |     const v=(await validate()).body;expect(v.state).toBe('ready_to_commit');expect(v.diagnostic.valid).toBe(true);
+      79 |     expect((await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n).toBe(0);
+
+      at recovery/recovery-import.postgres.spec.ts:76:3
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:17:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 skipped, 11 total
+Snapshots:   0 total
+Time:        597.691 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "valid S3 package".

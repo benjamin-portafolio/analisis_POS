@@ -1,0 +1,68 @@
+{
+  "products": [
+    {
+      "id": "s5-product",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "s5-seed",
+      "last_event_id": "s5-seed",
+      "last_server_sequence": null,
+      "name": "Croquetas de prueba",
+      "category_id": null,
+      "sale_mode": "measured",
+      "sale_unit_id": "10000000-0000-4000-8000-000000000003",
+      "price_reference_quantity_atomic": 1000
+    },
+    {
+      "id": "s5-piece-product",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "s5-seed",
+      "last_event_id": "s5-seed",
+      "last_server_sequence": null,
+      "name": "Pieza de prueba",
+      "category_id": null,
+      "sale_mode": "unit",
+      "sale_unit_id": null,
+      "price_reference_quantity_atomic": null
+    }
+  ],
+  "product_variants": [
+    {
+      "id": "s5-variant",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "s5-seed",
+      "last_event_id": "s5-seed",
+      "last_server_sequence": null,
+      "product_id": "s5-product",
+      "name": null,
+      "name_key": null,
+      "barcode": "604722012947",
+      "sale_price_minor": 5000,
+      "standard_cost_minor": null,
+      "inventory_item_id": null,
+      "minimum_stock_atomic": null,
+      "sort_order": 0
+    },
+    {
+      "id": "s5-piece",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "s5-seed",
+      "last_event_id": "s5-seed",
+      "last_server_sequence": null,
+      "product_id": "s5-piece-product",
+      "name": null,
+      "name_key": null,
+      "barcode": "005",
+      "sale_price_minor": 100,
+      "standard_cost_minor": null,
+      "inventory_item_id": null,
+      "minimum_stock_atomic": null,
+      "sort_order": 0
+    }
+  ],
+  "sales": [],
+  "events": []
+}

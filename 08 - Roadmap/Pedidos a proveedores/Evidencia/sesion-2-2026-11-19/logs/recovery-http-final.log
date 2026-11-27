@@ -1,0 +1,9 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand recovery-import.postgres --testNamePattern=complete authored commercial baseline
+
+Test Suites: 1 passed, 1 total
+Tests:       63 skipped, 1 passed, 64 total
+Snapshots:   0 total
+Time:        36.867 s
+Ran all test suites matching recovery-import.postgres with tests matching "complete authored commercial baseline".

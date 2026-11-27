@@ -1,0 +1,261 @@
+[
+  {
+    "id": "P01",
+    "estado": "Aprobado aislado",
+    "resultado": "Migración v8/v9/v10 a v11 conserva columnas previas en ambos modos; no respaldo operativo.",
+    "codigo": "offer_pricing_schema.dart; recognized_schema_v*.dart",
+    "prueba": "supplier_order_schema_test.dart; postgres-migration.log"
+  },
+  {
+    "id": "P02",
+    "estado": "Aprobado aislado",
+    "resultado": "Desconocida/sidecars conservados; staging, huella, integridad/FK y reapertura.",
+    "codigo": "database_restore_service.dart; safe_database_replacement.dart",
+    "prueba": "supplier_order_schema_test.dart; supplier_order_restore_test.dart"
+  },
+  {
+    "id": "P03",
+    "estado": "Aprobado",
+    "resultado": "Selección pertenece a pareja; reemplazo/retirada transaccionales en SQLite y PG.",
+    "codigo": "producto_dao.dart; producto-event.handler.ts; CreateSupplierOrders",
+    "prueba": "supplier_replenishment_local_test.dart; postgres-migration.log; configuration-http.log"
+  },
+  {
+    "id": "P04",
+    "estado": "Aprobado",
+    "resultado": "Ausencia/null/valor, tipos/rangos, exactitud monetaria y límites 50/51 y UTF-8.",
+    "codigo": "supplier_order_json.dart; payloads/supplier-*",
+    "prueba": "supplier_order_contract_test.dart; nest-global.log"
+  },
+  {
+    "id": "P05",
+    "estado": "Aprobado documental",
+    "resultado": "Exportación SQLite S6 idéntica byte a byte a captura S1; notas corregidas, ER regenerado/check. PG operativo no consultado S6.",
+    "codigo": "app_database.dart; migrations/1795046400000; tools/er",
+    "prueba": "comparacion-er.json; sqlite-schema.log; er-check.log"
+  },
+  {
+    "id": "P06",
+    "estado": "Aprobado automatizado",
+    "resultado": "Editor 320/1024, configuración por comando y receptor real sin cambios de stock/precios/mínimos.",
+    "codigo": "variant_editor_screen.dart; producto_command_service.dart",
+    "prueba": "supplier_replenishment_ui_test.dart; configuration-http.log"
+  },
+  {
+    "id": "P07",
+    "estado": "Aprobado",
+    "resultado": "Snapshots/escritores legados, barcode, catálogo y undo conservan campos; omisión no borra.",
+    "codigo": "supplier_replenishment_patch.dart; producto_actualizado_payload.dart",
+    "prueba": "supplier_replenishment_local_test.dart; configuration-http.log"
+  },
+  {
+    "id": "P08",
+    "estado": "Aprobado",
+    "resultado": "Reposición masiva, diario/reintento/acciones explícitas y UUID ante nombres iguales.",
+    "codigo": "capturar_reposicion_masiva.dart; articulo_import_csv.dart",
+    "prueba": "supplier_replenishment_bulk_test.dart; supplier_replenishment_task_test.dart"
+  },
+  {
+    "id": "P09",
+    "estado": "Aprobado",
+    "resultado": "CSV v2 exportar/importar/reexportar; unidad/pareja/UUID inválidos rechazan antes de aplicar.",
+    "codigo": "articulo_csv_contract.dart; articulo_catalog_csv.dart",
+    "prueba": "supplier_replenishment_local_test.dart; flutter-global-final.log (CSV)"
+  },
+  {
+    "id": "P10",
+    "estado": "Aprobado",
+    "resultado": "Fórmula 3/7→4, >=objetivo, negativos/cero/null y medidos.",
+    "codigo": "drift_supplier_order_store.dart: candidates",
+    "prueba": "supplier_order_local_test.dart; supplier_order_invariants_test.dart"
+  },
+  {
+    "id": "P11",
+    "estado": "Aprobado",
+    "resultado": "Actividad, receta, vínculo/seguimiento y configuración incompleta.",
+    "codigo": "drift_supplier_order_store.dart; drift_supplier_order_repository.dart",
+    "prueba": "supplier_order_local_test.dart"
+  },
+  {
+    "id": "P12",
+    "estado": "Aprobado",
+    "resultado": "Pendientes agregados de todos los proveedores; recepción/cierre y borradores no reservan incorrectamente.",
+    "codigo": "drift_supplier_order_store.dart: candidates",
+    "prueba": "supplier_order_local_test.dart; supplier_receipt_local_test.dart; flutter-http-final.log"
+  },
+  {
+    "id": "P13",
+    "estado": "Aprobado",
+    "resultado": "Borrador en archivo y navegación pública guardan notas/intención; confirmación sin stock.",
+    "codigo": "supplier_order_editor_screen.dart; supplier_order_command_service.dart",
+    "prueba": "supplier_orders_ui_test.dart; supplier_orders_public_server_test.dart; postgres-orders.log"
+  },
+  {
+    "id": "P14",
+    "estado": "Aprobado",
+    "resultado": "Proveedor/nombres/cotizaciones posteriores no reescriben snapshots ni acumulado causal del ticket.",
+    "codigo": "supplier_document_ticket.dart; SupplierOrderLine",
+    "prueba": "supplier_order_local_test.dart; supplier_documents_test.dart"
+  },
+  {
+    "id": "P15",
+    "estado": "Aprobado",
+    "resultado": "Bases/locks de confirmación/cancelación: una aceptación y conflicto explícito.",
+    "codigo": "supplier-order-event.handler.ts; supplier_order_event_handler.dart",
+    "prueba": "postgres-orders.log; supplier_orders_server_test.dart"
+  },
+  {
+    "id": "P16",
+    "estado": "Aprobado automatizado",
+    "resultado": "Conforme precarga remanente, exige revisión/confirmación; conserva pedido original.",
+    "codigo": "supplier_receipt_screen.dart",
+    "prueba": "supplier_receipts_ui_test.dart (ambos modos/anchos)"
+  },
+  {
+    "id": "P17",
+    "estado": "Aprobado",
+    "resultado": "Parcial 3/4 deja 1; segunda recepción agota; documentos únicos.",
+    "codigo": "drift_supplier_order_store.dart: receive",
+    "prueba": "supplier_receipt_local_test.dart; supplier_receipts_ui_test.dart; flutter-http-final.log"
+  },
+  {
+    "id": "P18",
+    "estado": "Aprobado",
+    "resultado": "Cero omitido; todo cero/recepción vacía rechazados, sin movimiento cero.",
+    "codigo": "confirm_supplier_receipt_command.dart; supplier_receipt_line.dart",
+    "prueba": "supplier_receipt_local_test.dart; supplier_receipts_ui_test.dart"
+  },
+  {
+    "id": "P19",
+    "estado": "Aprobado automatizado",
+    "resultado": "Exceso requiere aceptación; precio cero/real/desconocido no muta pedido ni venta/costo/cotización.",
+    "codigo": "supplier_receipt_screen.dart; supplier-receipt-effects.ts",
+    "prueba": "supplier_receipts_ui_test.dart; supplier_receipt_local_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P20",
+    "estado": "Aprobado",
+    "resultado": "Cerrar parcial/cancelar sin recibos libera pendiente sin entrada ni reversión del stock recibido.",
+    "codigo": "supplier_order_detail_screen.dart; closeRemainder",
+    "prueba": "supplier_receipt_local_test.dart; supplier_receipts_ui_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P21",
+    "estado": "Aprobado",
+    "resultado": "3 → pedido 4 → venta real 2 → recepción 4 = 5, persistido y convergente.",
+    "codigo": "supplier-receipt-effects.ts; drift_supplier_order_store.dart",
+    "prueba": "supplier_receipts_server_test.dart / flutter-http-final.log"
+  },
+  {
+    "id": "P22",
+    "estado": "Aprobado",
+    "resultado": "Fallo de segunda partida revierte evento y todos los efectos en SQLite/PG.",
+    "codigo": "DriftLocalEventStore; SyncService; receipt effects",
+    "prueba": "supplier_receipt_local_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P23",
+    "estado": "Aprobado",
+    "resultado": "Doble toque/reintento/reentrega/replay/SIGKILL; otra intención con misma identidad rechazada. Restore reintenta sin duplicar.",
+    "codigo": "supplier_intent.dart; _alreadyApplied; receiptApplied",
+    "prueba": "supplier_receipt_crash_test.dart; supplier_receipt_local_test.dart; supplier_receipt_backup_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P24",
+    "estado": "Aprobado automatizado real",
+    "resultado": "Dos archivos SQLite reciben sobre misma base; conflicto remoto real mostrado en UI; revisión nueva y convergencia.",
+    "codigo": "SyncService; supplier_order_detail_screen.dart",
+    "prueba": "supplier_orders_public_server_test.dart; supplier_receipts_server_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P25",
+    "estado": "Aprobado",
+    "resultado": "Actividad/recurso/unidad/dimensión/factor modificados bloquean sin redirección.",
+    "codigo": "supplier_order_event_handler.dart; supplier-order-event.handler.ts",
+    "prueba": "supplier_receipt_local_test.dart; postgres-receipts.log"
+  },
+  {
+    "id": "P26",
+    "estado": "Aprobado automatizado real",
+    "resultado": "Inversa completa por delta conserva venta posterior y sucesores; UI revisa intención del rechazo real.",
+    "codigo": "drift_supplier_order_store.dart: restore; sync.service.ts",
+    "prueba": "supplier_receipts_server_test.dart; supplier_orders_public_server_test.dart; supplier_receipt_local_test.dart"
+  },
+  {
+    "id": "P27",
+    "estado": "Aprobado automatizado",
+    "resultado": "Refs declaradas/validadas; standalone not_required/cero event_refs; gate bloquea health/push/pull/preflight/WS; no promoción.",
+    "codigo": "DriftLocalEventStore; SyncNetworkGate; SupplierReplenishmentAvailability",
+    "prueba": "supplier_receipt_local_test.dart; supplier_receipt_backup_test.dart; sync_network_gate_test.dart; product_suppliers_transport_safety_test.dart"
+  },
+  {
+    "id": "P28",
+    "estado": "Aprobado aislado",
+    "resultado": "Preflight/dependencias/push/pull/eco, rechazo, reapertura, replay a tercera terminal y convergencia real.",
+    "codigo": "sync_preflight_service.dart; sync_push_service.dart; sync_pull_service.dart",
+    "prueba": "flutter-http-final.log; configuration-http.log"
+  },
+  {
+    "id": "P29",
+    "estado": "Aprobado automatizado",
+    "resultado": "Tres accesos al módulo; filtro/borrador conservados; detalle/historial/recuperación pública.",
+    "codigo": "inventory_management_screen.dart; proveedor_form_screen.dart; remaining_stock_screen.dart",
+    "prueba": "supplier_order_navigation_test.dart; supplier_orders_ui_test.dart; supplier_orders_public_server_test.dart"
+  },
+  {
+    "id": "P30",
+    "estado": "Aprobado aplicación",
+    "resultado": "Dos tickets congelados correctos, cantidades/unidades/precios/acumulado; PNG reales. Entrega externa no acreditada.",
+    "codigo": "SupplierDocumentTicket; TicketImageGenerator",
+    "prueba": "supplier_documents_test.dart; performance-final.log; visual/*.png"
+  },
+  {
+    "id": "P31",
+    "estado": "Aprobado aplicación",
+    "resultado": "Compartir/reimprimir/error/reintento/cancelación con gateways falsos no cambia documentos/eventos/stock; físico P35.",
+    "codigo": "SupplierDocumentScreen; TicketPrintAction",
+    "prueba": "supplier_documents_test.dart; flutter-focused-final.log (printing)"
+  },
+  {
+    "id": "P32",
+    "estado": "Aprobado aislado",
+    "resultado": "Restore staging y reintento en ambos modos conserva catálogo/configuración/venta/caja/eventos/docs/stock; recuperación real parcial+cierre/bootstrap/binder. Sin respaldo operativo disponible.",
+    "codigo": "DriftDatabaseRestoreService; RecoveryPublicationService; SqliteBaselineBootstrapInstaller",
+    "prueba": "supplier_receipt_backup_test.dart; recovery-http.log; recovery-commercial-flutter.log; flutter-http-final.log"
+  },
+  {
+    "id": "P33",
+    "estado": "Parcial",
+    "resultado": "50 partidas y 1000 variantes medidos; 2 SELECT sugerencias/1 listado, PNG ~33 mil px/116 MB RGBA. No presupuesto aprobado ni memoria/transporte físico de terminal.",
+    "codigo": "drift_supplier_order_store.dart; TicketImageGenerator",
+    "prueba": "performance.json; performance-final.log; supplier_order_delivery_test.dart; nest-global.log (HTTP parser)"
+  },
+  {
+    "id": "P34",
+    "estado": "Parcial",
+    "resultado": "320/1024 y texto 1.5, foco/scroll/cierre/reapertura/offline automatizados; teléfono/tablet físicos no ejecutados.",
+    "codigo": "supplier_receipt_screen.dart; supplier_order_editor_screen.dart",
+    "prueba": "flutter-focused-final.log; logs/devices.log; capturas S5"
+  },
+  {
+    "id": "P35",
+    "estado": "No ejecutado físico",
+    "resultado": "Cola Brother_DCP_T530DW detectada en macOS; gateway POS solo Windows o Bluetooth Android, macOS unsupported. Sin papel/legibilidad/reintento físicos observables.",
+    "codigo": "printer_gateway_factory.dart; AndroidBluetoothPrinterGateway",
+    "prueba": "logs/printers.log; flutter-focused-final.log acredita solo fakes"
+  },
+  {
+    "id": "P36",
+    "estado": "Parcial",
+    "resultado": "Analyze/builds y regresión pertinente ejecutados; resultado global final y fallos previos detallados en README. No convertir omisiones en aprobación.",
+    "codigo": "repositorios Flutter/NestJS y sus suites",
+    "prueba": "analyze-final.log; flutter-global-final.log; flutter-build-macos.log; flutter-build-apk.log; nest-global.log; nest-build.log"
+  },
+  {
+    "id": "P37",
+    "estado": "Aprobado",
+    "resultado": "Dos pedidos distintos offline conservados; advertencia de solapamiento después de sync sin exclusividad global.",
+    "codigo": "watchOrders/overlapping; SupplierOrdersScreen",
+    "prueba": "supplier_orders_server_test.dart / flutter-http-final.log"
+  }
+]

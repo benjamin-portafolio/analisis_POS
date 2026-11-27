@@ -1,0 +1,3456 @@
+--- /dev/null
++++ b/docs/offer_pricing_catalog.md
+@@ -0,0 +1,80 @@
++# Precio de oferta en catálogo — sesión 3
++
++La variante conserva precio normal, oferta opcional y costo estándar independientes.
++Oferta es un importe exacto positivo de hasta dos decimales, máximo
++9007199254740991 centavos, menor o igual al normal. Bajar normal revalida la
++oferta conservada; retirarla exige una intención explícita.
++
++## Captura y eventos
++
++El editor de variantes precarga oferta y muestra «Sin oferta» al estar vacío.
++Guardar sin tocarla conserva; vaciar una oferta existente retira. El resultado y
++sus copias retienen por separado el valor leído y `CambioExplicito<String?>`.
++El formulario sencillo, barcode, proveedores, receta y seguimiento conservan el
++campo al reconstruir snapshots completos. Editar solo oferta no mueve stock,
++no cambia receta, costo ni la clave de consumo. Caja sigue usando precio normal.
++
++`ProductoCommandService` relee la base dentro de la transacción y superpone la
++intención. Promueve todas las variantes de una base legada al conocer oferta,
++incluido null explícito; before/after mantienen presencia uniforme. El contrato
++v2 tipado, handlers, proyección, base y undo de sesión 2 conservan el campo.
++No se reescriben eventos anteriores. Undo restaura el respaldo exacto y no pisa
++sucesores oficiales. Refs se declaran y validan en ambos modos, se persisten solo
++en server_sync; standalone conserva not_required sin servicios de red.
++
++## Edición masiva
++
++La tarea «Precio de oferta» abre captura con Conservar, Establecer y Retirar.
++Establecer vacío es un error. Cancelar no cambia la intención. La revisión incluye
++antes/después y N1. Cambiar de vista conserva el borrador de oferta.
++`CambioVarianteMasiva.oferta` es `CambioExplicito<int?>`; el diario v1 omite
++`offer_minor` para conservar y lo incluye con null para retirar. Un diario viejo
++omite la clave y conserva. Confirmación, reanudación y consulta del resultado
++aplicado mantienen identidad e intención; el reintento no exige de nuevo la base
++que ya cambió por su propia aplicación. No se agregan entradas de mercancía por
++cambiar oferta.
++
++## CSV
++
++El formato actual de 14 columnas añade `precio_oferta,accion_oferta` al formato
++con product_id/variant_id. También se aceptan los formatos anteriores de 10
++columnas (altas) y 12 (altas/actualizaciones por IDs). Se conservan pertenencia,
++variantes omitidas, revisión y protección frente a bases obsoletas.
++
++| Acción | Importe | Intención |
++|---|---|---|
++| Vacía o conservar | Vacío | Conservar; alta sin oferta |
++| Vacía o establecer | Positivo exacto | Establecer |
++| Retirar | Vacío | Retirar explícitamente |
++| Establecer | Vacío | Error |
++| Conservar o retirar | Con importe | Error |
++
++No se acepta texto `null`, cero, exceso de decimales ni combinaciones
++contradictorias. Conforme al contrato cerrado, **todos los importes monetarios**
++se leen sin redondeo silencioso; esto sustituye el redondeo del importador anterior.
++Exportar oferta conocida produce establecer+importe o retirar+vacío. Una oferta
++null desconocida se exporta conservar+vacío, sin fabricar conocimiento. La lectura
++para revisión añade una consulta por conjunto de eventos base (hasta 500 IDs),
++sin cargar todo el historial ni hacer una consulta por fila.
++
++## Compatibilidad
++
++`OfferPricingAvailability` usa la última capacidad acreditada del endpoint actual;
++un endpoint desconocido/incompatible bloquea nuevas escrituras v2. El health
++existente guarda capacidades; una captura offline puede usar el conocimiento ya
++persistido. Ambas composiciones productivas de comandos (DI y diario masivo)
++inyectan la misma comprobación. Standalone la omite sin acceder al store.
++El push comprueba también `offer_pricing_v2` antes de enviar productos nuevos del
++contrato. Recursos independientes pueden viajar antes que sus productos según
++las dependencias existentes; carecer de capacidad no permite enviar el producto.
++
++## Verificación y límites
++
++Pruebas específicas en `offer_catalog_test.dart`, `offer_editor_test.dart`,
++`offer_pricing_availability_test.dart` y `offer_catalog_server_test.dart`.
++Las terminales de ensayo son SQLite separadas en disco con identidades ficticias,
++contra NestJS/PostgreSQL en loopback. No son tablets físicas ni producción.
++El respaldo instalado real, hardware y preparación de piloto siguen pendientes.
++No cambian esquema SQLite 9, migraciones, motor de precios del borrador ni botón
++de Caja. La evidencia y comandos exactos están en el roadmap del proyecto de
++análisis, `Evidencia/sesion-3-2026-10-30/Verificacion sesion 3.md`.
+--- a/lib/application/commands/articulos/actualizar_articulo_variante_csv_command.dart
++++ b/lib/application/commands/articulos/actualizar_articulo_variante_csv_command.dart
+@@ -1,9 +1,13 @@
++import '../../edicion_masiva/cambio_explicito.dart';
++
+ /// Valores comerciales completos de una variante incluida en el CSV.
+-/// Los opcionales vacíos retiran el valor; no significan conservarlo.
++/// Costo/barcode vacíos retiran; oferta usa intención explícita y conserva
++/// por defecto, incluidos los archivos que desconocen el campo.
+ class ActualizarArticuloVarianteCsvCommand {
+   const ActualizarArticuloVarianteCsvCommand({
+     required this.variantId,
+     required this.nombre,
++    this.offerPrice = const CambioExplicito.conservar(),
+     required this.precioVentaMinor,
+     required this.precioCosteMinor,
+     required this.codigoBarras,
+@@ -12,6 +16,7 @@
+   final String variantId;
+   final String? nombre;
+   final int precioVentaMinor;
++  final CambioExplicito<int?> offerPrice;
+   final int? precioCosteMinor;
+   final String? codigoBarras;
+ }
+--- a/lib/application/commands/articulos/crear_articulo_variante_command.dart
++++ b/lib/application/commands/articulos/crear_articulo_variante_command.dart
+@@ -12,6 +12,7 @@
+     this.initialStockQuantity,
+     this.existingInventoryItemId,
+     this.recipeComponents = const [],
++    this.offerPrice = const CambioExplicito.conservar(),
+     this.minimumStock = const CambioExplicito.conservar(),
+   }) : proveedores = null;
+ 
+@@ -27,6 +28,7 @@
+     this.initialStockQuantity,
+     this.existingInventoryItemId,
+     this.recipeComponents = const [],
++    this.offerPrice = const CambioExplicito.conservar(),
+     this.minimumStock = const CambioExplicito.conservar(),
+     List<ProveedorVariante>? proveedores,
+   }) : proveedores = ProveedorVariante.canonical(proveedores);
+@@ -34,6 +36,9 @@
+   final String? nombre;
+   final String precioVenta;
+   final String? costoEstandar;
++
++  /// Ausente conserva; establecer(null) retira; texto exige importe exacto.
++  final CambioExplicito<String?> offerPrice;
+ 
+   /// Código de barras capturado; vacío significa variante sin código.
+   final String? codigoBarras;
+--- a/lib/application/commands/articulos/editar_articulo_comercial_command.dart
++++ b/lib/application/commands/articulos/editar_articulo_comercial_command.dart
+@@ -4,7 +4,7 @@
+ /// Intención comercial acotada por producto: identidad, base confirmada y
+ /// cambios explícitos de variantes.
+ ///
+-/// Solo expresa venta, costo estándar y la pareja de proveedor solicitada.
++/// Solo expresa venta, oferta, costo estándar y la pareja de proveedor solicitada.
+ /// `CambioVarianteMasiva.entrada` pertenece a la recepción (sesión 3) y este
+ /// comando la ignora: una fila con solo entrada no emite `producto_actualizado`.
+ class EditarArticuloComercialCommand {
+--- a/lib/application/commands/articulos/producto_command_service.dart
++++ b/lib/application/commands/articulos/producto_command_service.dart
+@@ -1,3 +1,4 @@
++import '../../edicion_masiva/cambio_explicito.dart';
+ import '../../../domain/articulos/proveedor_variante.dart';
+ import '../../sync/payloads/producto_proveedor_precio.dart';
+ import '../../sync/payloads/producto_proveedor_dependencia.dart';
+@@ -48,6 +49,7 @@
+ 
+ class ProductoCommandService {
+   ProductoCommandService({
++    Future<void> Function()? requireOfferPricing,
+     required LocalEventStore eventStore,
+     required LocalCommandContext commandContext,
+     required CategoriaProjectionStore categoriaProjectionStore,
+@@ -58,7 +60,8 @@
+     ProveedorProjectionStore? proveedorProjectionStore,
+     VariantInventoryMemoryStore? variantInventoryMemoryStore,
+     VariantInventoryTrackingStore? variantInventoryTrackingStore,
+-  }) : _proveedorProjectionStore = proveedorProjectionStore,
++  }) : _requireOfferPricingCallback = requireOfferPricing,
++       _proveedorProjectionStore = proveedorProjectionStore,
+        _productoProjectionStore = productoProjectionStore,
+        _eventStore = eventStore,
+        _commandContext = commandContext,
+@@ -81,6 +84,12 @@
+     return _proveedorProjectionStore != null
+         ? current.withKnownSuppliers()
+         : current;
++  }
++
++  final Future<void> Function()? _requireOfferPricingCallback;
++
++  Future<void> _requireOfferPricing() async {
++    if (!_isStandalone) await _requireOfferPricingCallback?.call();
+   }
+ 
+   final LocalEventStore _eventStore;
+@@ -174,6 +183,8 @@
+             nombre: v.nombre,
+             codigoBarras: codigo,
+             precioVentaMenor: v.precioVentaMenor,
++            offerPriceMinor: v.offerPriceMinor,
++            knowsOfferPrice: v.knowsOfferPrice,
+             costoEstandarMenor: v.costoEstandarMenor,
+             inventoryItemId: v.inventoryItemId,
+             minimumStockAtomic: v.minimumStockAtomic,
+@@ -286,7 +297,10 @@
+     }
+ 
+     // No usar _snapshotForEdit: el CSV no promueve proveedores legados a [].
+-    final before = await _productoProjectionStore!.snapshot(product.id);
++    final current = await _productoProjectionStore!.snapshot(product.id);
++    final before = command.variantes.any((v) => v.offerPrice.establecer)
++        ? current.withKnownOfferPrice()
++        : current;
+     final variants = [
+       for (final v in before.variantes)
+         if (changes[v.id] case final change?)
+@@ -295,6 +309,10 @@
+             nombre: change.nombre,
+             codigoBarras: change.codigoBarras,
+             precioVentaMenor: change.precioVentaMinor,
++            offerPriceMinor: change.offerPrice.establecer
++                ? change.offerPrice.valor
++                : v.offerPriceMinor,
++            knowsOfferPrice: before.knowsOfferPrice,
+             costoEstandarMenor: change.precioCosteMinor,
+             inventoryItemId: v.inventoryItemId,
+             minimumStockAtomic: v.minimumStockAtomic,
+@@ -382,9 +400,12 @@
+     final incorporaPareja = command.cambios.any(
+       (cambio) => cambio.precioProveedor != null,
+     );
+-    final before = legado && incorporaPareja
++    final suppliers = legado && incorporaPareja
+         ? actual.withKnownSuppliers()
+         : actual;
++    final before = command.cambios.any((c) => c.oferta.establecer)
++        ? suppliers.withKnownOfferPrice()
++        : suppliers;
+     final variants = [
+       for (final v in before.variantes)
+         if (changes[v.id] case final cambio?)
+@@ -445,6 +466,10 @@
+       precioVentaMenor: cambio.venta.establecer
+           ? cambio.venta.valor
+           : actual.precioVentaMenor,
++      offerPriceMinor: cambio.oferta.establecer
++          ? cambio.oferta.valor
++          : actual.offerPriceMinor,
++      knowsOfferPrice: actual.knowsOfferPrice,
+       costoEstandarMenor: cambio.costo.establecer
+           ? cambio.costo.valor
+           : actual.costoEstandarMenor,
+@@ -573,7 +598,10 @@
+     if (product.lastEventId != baseEventId) {
+       throw StateError('El artículo cambió. Vuelve a abrirlo.');
+     }
+-    final current = await _snapshotForEdit(productId);
++    final read = await _snapshotForEdit(productId);
++    final current = command.variantes.any((v) => v.offerPrice.establecer)
++        ? read.withKnownOfferPrice()
++        : read;
+     final before = command.variantes.any((v) => v.minimumStock.establecer)
+         ? current.withKnownMinimumStock()
+         : current;
+@@ -708,24 +736,27 @@
+     ProductoProjection product,
+     ProductoActualizadoPayload payload, {
+     String? eventId,
+-  }) async => SyncEvent(
+-    eventId: eventId ?? _uuid.v4(),
+-    aggregateType: ProductoActualizadoPayload.aggregateType,
+-    aggregateId: product.id,
+-    eventType: ProductoActualizadoPayload.eventType,
+-    deviceId: _commandContext.deviceId,
+-    userId: _commandContext.userId,
+-    baseVersion: product.version,
+-    baseServerSequence:
+-        (await _syncedEventHistory.eventById(
+-              payload.baseEventId,
+-            ))?.deliveryStatus ==
+-            'pending'
+-        ? null
+-        : product.lastServerSequence,
+-    createdAtLocal: DateTime.now(),
+-    payload: payload.toJson(),
+-  );
++  }) async {
++    if (payload.after.knowsOfferPrice) await _requireOfferPricing();
++    return SyncEvent(
++      eventId: eventId ?? _uuid.v4(),
++      aggregateType: ProductoActualizadoPayload.aggregateType,
++      aggregateId: product.id,
++      eventType: ProductoActualizadoPayload.eventType,
++      deviceId: _commandContext.deviceId,
++      userId: _commandContext.userId,
++      baseVersion: product.version,
++      baseServerSequence:
++          (await _syncedEventHistory.eventById(
++                payload.baseEventId,
++              ))?.deliveryStatus ==
++              'pending'
++          ? null
++          : product.lastServerSequence,
++      createdAtLocal: DateTime.now(),
++      payload: payload.toJson(),
++    );
++  }
+ 
+   Future<void> crearArticulo(CrearArticuloCommand command) =>
+       _runInTransaction(() => _crearArticulo(command));
+@@ -787,6 +818,7 @@
+     ProductoCreadoPayload? before,
+     List<String?>? existingVariantIds,
+   }) async {
++    if (before == null || before.knowsOfferPrice) await _requireOfferPricing();
+     final nombre = NombreProducto.fromInput(command.nombre);
+     final saleConfiguration = await _validateSaleConfiguration(
+       command.saleConfiguration,
+@@ -881,6 +913,15 @@
+           )?.unidadMenor,
+           codigoBarras: CodigoBarras.fromInput(captured.codigoBarras).value,
+           inventory: directInventory,
++          offerPrice: captured.offerPrice.establecer
++              ? CambioExplicito.establecer(
++                  captured.offerPrice.valor == null
++                      ? null
++                      : PrecioVenta.fromInput(
++                          captured.offerPrice.valor!,
++                        ).unidadMenor,
++                )
++              : const CambioExplicito.conservar(),
+           changesMinimumStock: captured.minimumStock.establecer,
+           minimumStockAtomic: _normalizeMinimumStock(captured, directInventory),
+           recipeComponents: recipeComponents,
+@@ -1113,6 +1154,13 @@
+                     .where((v) => v.id == variantIds[index])
+                     .firstOrNull
+                     ?.minimumStockAtomic,
++          offerPriceMinor: normalizedVariants[index].offerPrice.establecer
++              ? normalizedVariants[index].offerPrice.valor
++              : before?.variantes
++                    .where((v) => v.id == variantIds[index])
++                    .firstOrNull
++                    ?.offerPriceMinor,
++          knowsOfferPrice: before?.knowsOfferPrice ?? true,
+           knowsMinimumStock: before?.knowsMinimumStock ?? true,
+           // Una binding existe siempre que la variante conserva o recupera
+           // seguimiento directo; su `inventoryItemId` manda sobre `before`,
+@@ -1622,6 +1670,7 @@
+     required this.codigoBarras,
+     required this.inventory,
+     required this.recipeComponents,
++    required this.offerPrice,
+     required this.changesMinimumStock,
+     required this.minimumStockAtomic,
+     this.existingInventoryItemId,
+@@ -1633,6 +1682,7 @@
+   final int? costoEstandarMenor;
+   final String? codigoBarras;
+   final _NormalizedInventory? inventory;
++  final CambioExplicito<int?> offerPrice;
+   final bool changesMinimumStock;
+   final int? minimumStockAtomic;
+   final List<_NormalizedRecipeComponent> recipeComponents;
+--- a/lib/application/edicion_masiva/cambio_variante_masiva.dart
++++ b/lib/application/edicion_masiva/cambio_variante_masiva.dart
+@@ -9,6 +9,7 @@
+   const CambioVarianteMasiva({
+     required this.clave,
+     required this.baseProducto,
++    this.oferta = const CambioExplicito.conservar(),
+     required this.venta,
+     required this.costo,
+     required this.precioProveedor,
+@@ -18,6 +19,7 @@
+   final ClaveVariante clave;
+   final BaseRevisionMasiva baseProducto;
+   final CambioExplicito<int> venta;
++  final CambioExplicito<int?> oferta;
+   final CambioExplicito<int> costo;
+ 
+   /// Null conserva todas las parejas; un valor modifica solo esta pareja.
+@@ -25,6 +27,7 @@
+   final EntradaMercanciaMasiva? entrada;
+ 
+   bool get tieneCambios =>
++      oferta.establecer ||
+       venta.establecer ||
+       costo.establecer ||
+       precioProveedor != null ||
+--- a/lib/application/edicion_masiva/fila_catalogo_masivo.dart
++++ b/lib/application/edicion_masiva/fila_catalogo_masivo.dart
+@@ -14,6 +14,7 @@
+     required this.baseProducto,
+     required this.nombreProducto,
+     required this.nombreVariante,
++    this.ofertaMinor,
+     required this.ventaMinor,
+     required this.costoMinor,
+     required this.configuracionVenta,
+@@ -28,6 +29,7 @@
+   final String nombreProducto;
+   final String? nombreVariante;
+   final int ventaMinor;
++  final int? ofertaMinor;
+   final int? costoMinor;
+   final SaleConfiguration configuracionVenta;
+   final UnidadInventario? unidadVenta;
+--- a/lib/application/edicion_masiva/operacion_edicion_masiva.dart
++++ b/lib/application/edicion_masiva/operacion_edicion_masiva.dart
+@@ -48,6 +48,9 @@
+       if (fila.venta.establecer) {
+         PrecioVenta.fromUnidadMenor(fila.venta.valor);
+       }
++      if (fila.oferta.establecer && fila.oferta.valor != null) {
++        PrecioVenta.fromUnidadMenor(fila.oferta.valor!);
++      }
+       if (fila.costo.establecer) {
+         CostoEstandar.fromUnidadMenor(fila.costo.valor);
+       }
+@@ -74,6 +77,7 @@
+             'product_id': c.clave.productId,
+             'variant_id': c.clave.variantId,
+             'product_base': _baseJson(c.baseProducto),
++            if (c.oferta.establecer) 'offer_minor': c.oferta.valor,
+             'sale_minor': c.venta.establecer ? c.venta.valor : null,
+             'cost_minor': c.costo.establecer ? c.costo.valor : null,
+             'supplier': c.precioProveedor == null
+@@ -111,6 +115,9 @@
+           venta: c['sale_minor'] == null
+               ? const CambioExplicito.conservar()
+               : CambioExplicito.establecer(c['sale_minor'] as int),
++          oferta: c.containsKey('offer_minor')
++              ? CambioExplicito.establecer(c['offer_minor'] as int?)
++              : const CambioExplicito.conservar(),
+           costo: c['cost_minor'] == null
+               ? const CambioExplicito.conservar()
+               : CambioExplicito.establecer(c['cost_minor'] as int),
+--- a/lib/application/import/articulo_catalog_import_service.dart
++++ b/lib/application/import/articulo_catalog_import_service.dart
+@@ -1,3 +1,4 @@
++import '../edicion_masiva/cambio_explicito.dart';
+ import 'articulo_import_actualizacion.dart';
+ import 'articulo_import_producto_error.dart';
+ import 'articulo_import_producto_local.dart';
+@@ -78,6 +79,7 @@
+   const ArticuloImportVariante({
+     required this.linea,
+     required this.sortOrder,
++    this.offerPrice = const CambioExplicito.conservar(),
+     required this.precioVentaMinor,
+     this.nombre,
+     this.precioCosteMinor,
+@@ -94,6 +96,7 @@
+ 
+   final String? nombre;
+   final int precioVentaMinor;
++  final CambioExplicito<int?> offerPrice;
+   final int? precioCosteMinor;
+   final String? codigoBarras;
+   final bool seguimientoExistencias;
+--- a/lib/application/import/articulo_csv_contract.dart
++++ b/lib/application/import/articulo_csv_contract.dart
+@@ -14,9 +14,14 @@
+     'existencias',
+     'codigo_barras',
+   ];
+-  static const columnas = <String>[
++  static const columnasConIdsAnteriores = <String>[
+     'product_id',
+     'variant_id',
+     ...columnasAnteriores,
+   ];
++  static const columnas = <String>[
++    ...columnasConIdsAnteriores,
++    'precio_oferta',
++    'accion_oferta',
++  ];
+ }
+--- a/lib/application/import/articulo_import_batch_service.dart
++++ b/lib/application/import/articulo_import_batch_service.dart
+@@ -1,3 +1,4 @@
++import '../edicion_masiva/cambio_explicito.dart';
+ import '../commands/articulos/crear_articulo_command.dart';
+ import '../commands/articulos/crear_articulo_variante_command.dart';
+ import '../commands/articulos/producto_command_service.dart';
+@@ -128,6 +129,7 @@
+         ActualizarArticuloVarianteCsvCommand(
+           variantId: variante.id,
+           nombre: variante.nombre,
++          offerPrice: variante.offerPrice,
+           precioVentaMinor: variante.precioVentaMinor,
+           precioCosteMinor: variante.precioCosteMinor,
+           codigoBarras: variante.codigoBarras,
+@@ -152,6 +154,13 @@
+       for (final variante in producto.variantes)
+         CrearArticuloVarianteCommand(
+           nombre: variante.nombre,
++          offerPrice: variante.offerPrice.establecer
++              ? CambioExplicito.establecer(
++                  variante.offerPrice.valor == null
++                      ? null
++                      : _dinero(variante.offerPrice.valor!),
++                )
++              : const CambioExplicito.conservar(),
+           precioVenta: _dinero(variante.precioVentaMinor),
+           costoEstandar: variante.precioCosteMinor == null
+               ? null
+@@ -182,7 +191,7 @@
+       'No se pudo guardar el lote. Revisa los artículos e inténtalo de nuevo.',
+   };
+ 
+-  // Reconstrucción decimal exacta: la regla half-up ya se aplicó al leer el CSV.
++  // Reconstrucción decimal exacta de los importes validados al leer el CSV.
+   String _dinero(int minor) =>
+       '${minor ~/ 100}.${(minor % 100).toString().padLeft(2, '0')}';
+ }
+--- a/lib/application/import/articulo_import_variante_cambio.dart
++++ b/lib/application/import/articulo_import_variante_cambio.dart
+@@ -1,8 +1,11 @@
++import '../edicion_masiva/cambio_explicito.dart';
++
+ /// Valores editables de una variante identificada. No admite inventario ni orden.
+ class ArticuloImportVarianteCambio {
+   const ArticuloImportVarianteCambio({
+     required this.id,
+     required this.linea,
++    this.offerPrice = const CambioExplicito.conservar(),
+     required this.precioVentaMinor,
+     this.nombre,
+     this.precioCosteMinor,
+@@ -12,6 +15,7 @@
+   final int linea;
+   final String? nombre;
+   final int precioVentaMinor;
++  final CambioExplicito<int?> offerPrice;
+   final int? precioCosteMinor;
+   final String? codigoBarras;
+ }
+--- a/lib/application/import/articulo_import_variante_local.dart
++++ b/lib/application/import/articulo_import_variante_local.dart
+@@ -5,6 +5,8 @@
+     required this.productId,
+     required this.activa,
+     required this.sortOrder,
++    this.offerPriceMinor,
++    this.knowsOfferPrice = false,
+     required this.precioVentaMinor,
+     required this.seguimientoExistencias,
+     this.nombre,
+@@ -17,6 +19,8 @@
+   final int sortOrder;
+   final String? nombre;
+   final int precioVentaMinor;
++  final int? offerPriceMinor;
++  final bool knowsOfferPrice;
+   final int? precioCosteMinor;
+   final String? codigoBarras;
+   final bool seguimientoExistencias;
+--- /dev/null
++++ b/lib/application/sync/offer_pricing_availability.dart
+@@ -0,0 +1,30 @@
++import '../config/app_config.dart';
++import '../config/app_config_controller.dart';
++import 'sync_capability_store.dart';
++import 'sync_endpoint_config.dart';
++
++/// Permite captura offline solo tras acreditar el receptor seleccionado.
++/// Standalone no consulta capacidades ni inicia servicios de red.
++class OfferPricingAvailability {
++  const OfferPricingAvailability({
++    required this.config,
++    required this.endpoint,
++    required this.store,
++  });
++  final AppConfigController config;
++  final SyncEndpointConfig endpoint;
++  final SyncCapabilityStore store;
++
++  Future<void> requireCompatible() async {
++    if (config.mode == AppMode.standalone) return;
++    final server = endpoint.baseUrl;
++    final capabilities = await store.read(server);
++    if (server != endpoint.baseUrl ||
++        capabilities == null ||
++        !capabilities.contains('offer_pricing_v2')) {
++      throw StateError(
++        'Verifica la conexión con un servidor compatible con offer_pricing_v2 antes de guardar oferta.',
++      );
++    }
++  }
++}
+--- a/lib/application/sync/sync_push_service.dart
++++ b/lib/application/sync/sync_push_service.dart
+@@ -125,6 +125,29 @@
+       );
+     }
+ 
++    final needsOffer = events.any(
++      (e) => switch (e.eventType) {
++        ProductoCreadoPayload.eventType => ProductoCreadoPayload.fromJson(
++          e.payload,
++        ).knowsOfferPrice,
++        ProductoActualizadoPayload.eventType =>
++          ProductoActualizadoPayload.fromJson(e.payload).after.knowsOfferPrice,
++        _ => false,
++      },
++    );
++    if (needsOffer) {
++      final health = await SyncHealthService(
++        endpointConfig: _endpointConfig,
++        capabilityStore: _capabilityStore,
++        client: _client,
++      ).check();
++      if (!health.isAvailable ||
++          !health.capabilities.contains('offer_pricing_v2')) {
++        throw const SyncPushException(
++          'Servidor incompatible con offer_pricing_v2. Los cambios siguen pendientes.',
++        );
++      }
++    }
+     final needsSuppliers = events.any(
+       (e) => switch (e.eventType) {
+         ProveedorCreadoPayload.eventType ||
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,4 @@
++import '../../application/sync/offer_pricing_availability.dart';
+ import '../../application/sync/sync_capability_store.dart';
+ import '../../application/sync/sale_adjustment_availability.dart';
+ import '../../data/local/sync/sync_capability_file_store.dart';
+@@ -716,8 +717,17 @@
+       productoProjectionStore: getIt<ProductoProjectionStore>(),
+     ),
+   );
++  getIt.registerLazySingleton<OfferPricingAvailability>(
++    () => OfferPricingAvailability(
++      config: getIt<AppConfigController>(),
++      endpoint: getIt<SyncEndpointConfig>(),
++      store: getIt<SyncCapabilityStore>(),
++    ),
++  );
+   getIt.registerLazySingleton<ProductoCommandService>(
+     () => ProductoCommandService(
++      requireOfferPricing: () =>
++          getIt<OfferPricingAvailability>().requireCompatible(),
+       proveedorProjectionStore: getIt<ProveedorProjectionStore>(),
+       productoProjectionStore: getIt<ProductoProjectionStore>(),
+       eventStore: getIt<LocalEventStore>(),
+@@ -736,6 +746,8 @@
+   getIt.registerLazySingleton<EdicionMasivaCommandService>(
+     () => EdicionMasivaCommandService(
+       DriftDiarioEdicionMasiva(
++        requireOfferPricing: () =>
++            getIt<OfferPricingAvailability>().requireCompatible(),
+         db: getIt<AppDatabase>(),
+         config: getIt<AppConfigController>(),
+         context: getIt<LocalCommandContext>(),
+--- a/lib/data/local/drift/drift_diario_edicion_masiva.dart
++++ b/lib/data/local/drift/drift_diario_edicion_masiva.dart
+@@ -28,6 +28,7 @@
+ /// transacción exterior. No admite almacenes arbitrarios ni fallback serial.
+ class DriftDiarioEdicionMasiva implements DiarioEdicionMasiva {
+   DriftDiarioEdicionMasiva({
++    Future<void> Function()? requireOfferPricing,
+     required AppDatabase db,
+     required AppConfigController config,
+     required LocalCommandContext context,
+@@ -71,6 +72,7 @@
+       ),
+     );
+     _products = ProductoCommandService(
++      requireOfferPricing: requireOfferPricing,
+       eventStore: events,
+       commandContext: context,
+       categoriaProjectionStore: DriftCategoriaProjectionStore(
+--- a/lib/data/local/drift/drift_producto_projection_store.dart
++++ b/lib/data/local/drift/drift_producto_projection_store.dart
+@@ -105,6 +105,18 @@
+         ProductoActualizadoPayload.knowsMinimumStock(json),
+       _ => false,
+     };
++  }
++
++  static bool offerPriceKnownFromEvent(drift.EventRecord? event) {
++    if (event == null) return false;
++    final json = Map<String, Object?>.from(jsonDecode(event.payload) as Map);
++    final state = event.eventType == ProductoActualizadoPayload.eventType
++        ? (json['after'] ?? json['before'])
++        : json;
++    return state is Map &&
++        ProductoCreadoPayload.knowsOfferPriceJson(
++          Map<String, Object?>.from(state),
++        );
+   }
+ 
+   Future<bool> knowsOfferPrice(String productId) async {
+--- a/lib/data/local/export/articulo_catalog_csv.dart
++++ b/lib/data/local/export/articulo_catalog_csv.dart
+@@ -1,3 +1,4 @@
++import '../drift/drift_producto_projection_store.dart';
+ import 'dart:convert';
+ import 'dart:typed_data';
+ 
+@@ -64,6 +65,18 @@
+           [
+             if (incluirIds) ...[row.producto.id, row.variante!.id],
+             ..._campos(row),
++            if (incluirIds) ...[
++              row.variante!.offerPriceMinor == null
++                  ? ''
++                  : _importe(row.variante!.offerPriceMinor!),
++              row.variante!.offerPriceMinor == null
++                  ? (DriftProductoProjectionStore.offerPriceKnownFromEvent(
++                          row.eventoBase,
++                        )
++                        ? 'retirar'
++                        : 'conservar')
++                  : 'establecer',
++            ],
+           ].map(_campo).join(separador),
+         );
+       }
+@@ -80,6 +93,7 @@
+         [
+           if (incluirIds) ...['', ''],
+           ...campos,
++          if (incluirIds) ...['', 'conservar'],
+         ].map(_campo).join(separador),
+     ];
+     return '${lineas.join('\n')}\n';
+@@ -176,6 +190,20 @@
+                   'Debe pertenecer al producto activo. No repetir ni informar solo uno de los IDs. Las variantes omitidas se conservan.',
+             ),
+             for (final nota in _notas) _notaConIds(nota),
++            const _NotaColumna(
++              columna: 'precio_oferta',
++              obligatoria: 'no',
++              valoresPermitidos: 'decimal positivo con hasta dos decimales',
++              descripcion:
++                  'Oferta <= precio de venta. Vacío por sí solo conserva; no equivale a cero.',
++            ),
++            const _NotaColumna(
++              columna: 'accion_oferta',
++              obligatoria: 'no',
++              valoresPermitidos: 'conservar; establecer; retirar',
++              descripcion:
++                  'Sin acción ni importe conserva. Importe sin acción establece. Retirar exige importe vacío; establecer exige importe.',
++            ),
+           ]
+         : _notas;
+     for (final nota in notas) {
+@@ -366,8 +394,7 @@
+     columna: 'precio_venta',
+     obligatoria: 'si',
+     valoresPermitidos: 'decimal mayor que 0',
+-    descripcion:
+-        'Se redondea a centavos en el límite exacto, con redondeo half-up a dos decimales.',
++    descripcion: 'Importe exacto con hasta dos decimales; no se redondea.',
+   ),
+   _NotaColumna(
+     columna: 'precio_coste',
+--- a/lib/data/local/import/articulo_import_csv.dart
++++ b/lib/data/local/import/articulo_import_csv.dart
+@@ -1,3 +1,5 @@
++import '../../../application/edicion_masiva/cambio_explicito.dart';
++import '../../../domain/articulos/importe_comercial_codec.dart';
+ import 'dart:math' as math;
+ 
+ import 'package:unorm_dart/unorm_dart.dart' as unorm;
+@@ -24,9 +26,8 @@
+ /// Reglas que no se negocian aquí:
+ /// - el encabezado tiene que coincidir exactamente; una columna desconocida o
+ ///   faltante es error, no se ignora (R2);
+-/// - diez columnas son altas; doce columnas identifican ediciones por ambos IDs;
+-/// - los importes se convierten a centavos una sola vez, en este límite, con
+-///   redondeo half-up a dos decimales (D7).
++/// - diez columnas son altas; doce identifican ediciones; catorce agregan oferta;
++/// - importes exactos con hasta dos decimales, sin redondeo silencioso (oferta v2).
+ class ArticuloImportCsv implements ArticuloCatalogImportService {
+   const ArticuloImportCsv();
+ 
+@@ -224,7 +225,10 @@
+     required bool conIds,
+   }) {
+     final columnas = conIds
+-        ? ArticuloCsvContract.columnas
++        ? (encabezado.contains('precio_oferta') ||
++                  encabezado.contains('accion_oferta')
++              ? ArticuloCsvContract.columnas
++              : ArticuloCsvContract.columnasConIdsAnteriores)
+         : ArticuloCsvContract.columnasAnteriores;
+     final errores = <ArticuloImportError>[];
+     for (final columna in columnas) {
+@@ -420,6 +424,19 @@
+           );
+         }
+       }
++      for (final fila in grupo) {
++        final v = catalogo.variantesPorId[fila.variantId]!;
++        final offer = fila.offerPrice.establecer
++            ? fila.offerPrice.valor
++            : v.offerPriceMinor;
++        if (offer != null && offer > fila.precioVentaMinor) {
++          error(
++            fila,
++            'precio_oferta',
++            'La oferta conservada supera el precio normal. Retírala o corrígela explícitamente.',
++          );
++        }
++      }
+       if (errores.length != inicio) continue;
+       final propuesta = ArticuloImportActualizacion(
+         actual: actual,
+@@ -431,6 +448,7 @@
+               id: fila.variantId!,
+               linea: fila.linea,
+               nombre: fila.nombreVariante,
++              offerPrice: fila.offerPrice,
+               precioVentaMinor: fila.precioVentaMinor,
+               precioCosteMinor: fila.precioCosteMinor,
+               codigoBarras: fila.codigoBarras,
+@@ -444,6 +462,9 @@
+             final v = catalogo.variantesPorId[fila.variantId]!;
+             return NombreVariante.fromInput(v.nombre).value !=
+                     fila.nombreVariante ||
++                (fila.offerPrice.establecer &&
++                    (!v.knowsOfferPrice ||
++                        v.offerPriceMinor != fila.offerPrice.valor)) ||
+                 v.precioVentaMinor != fila.precioVentaMinor ||
+                 v.precioCosteMinor != fila.precioCosteMinor ||
+                 _opcional(v.codigoBarras) != fila.codigoBarras;
+@@ -532,6 +553,47 @@
+       existente: existente,
+     );
+     final codigoBarras = _codigoBarras(campos[9], deFila);
++    var offerPrice = const CambioExplicito<int?>.conservar();
++    if (campos.length > 10) {
++      try {
++        final text = campos[10].trim();
++        final action = campos[11].trim();
++        if (action == 'retirar') {
++          if (text.isNotEmpty) {
++            throw const FormatException('Retirar exige precio_oferta vacío.');
++          }
++          offerPrice = const CambioExplicito.establecer(null);
++        } else if (action == 'establecer' ||
++            (action.isEmpty && text.isNotEmpty)) {
++          offerPrice = CambioExplicito.establecer(
++            const ImporteComercialCodec().parse(text, admiteCero: false),
++          );
++        } else if (action == 'conservar' || action.isEmpty) {
++          if (text.isNotEmpty) {
++            throw const FormatException('Conservar exige precio_oferta vacío.');
++          }
++        } else {
++          throw const FormatException(
++            'Acción de oferta inválida: conservar, establecer o retirar.',
++          );
++        }
++        if (offerPrice.establecer &&
++            offerPrice.valor != null &&
++            precioVenta != null &&
++            offerPrice.valor! > precioVenta) {
++          throw const FormatException(
++            'La oferta no puede superar el precio normal.',
++          );
++        }
++      } on FormatException catch (e) {
++        deFila.add(
++          ArticuloImportError(
++            columna: 'precio_oferta/accion_oferta',
++            motivo: e.message,
++          ),
++        );
++      }
++    }
+ 
+     if (deFila.isNotEmpty) {
+       errores.addAll(deFila.map((error) => error.enLinea(linea)));
+@@ -545,6 +607,7 @@
+       modoVenta: modoVenta!,
+       unidadVenta: unidadVenta,
+       nombreVariante: nombreVariante,
++      offerPrice: offerPrice,
+       precioVentaMinor: precioVenta!,
+       precioCosteMinor: precioCoste,
+       seguimiento: seguimiento!,
+@@ -688,9 +751,7 @@
+     return normalizado;
+   }
+ 
+-  /// Conversión a centavos una sola vez, en este límite (D7): el archivo guarda
+-  /// decimales y el redondeo es half-up a dos decimales, así que 18.005 entra
+-  /// como 18.01 y 18.004 como 18.00.
++  /// Importes monetarios exactos; rechaza exceso de decimales en todos los formatos.
+   int? _precio(
+     String valor,
+     List<ArticuloImportError> errores, {
+@@ -708,45 +769,33 @@
+       );
+       return null;
+     }
+-    final centavosBig = _aCentavos(normalizado);
+-    if (centavosBig == null) {
++    try {
++      return const ImporteComercialCodec().parse(
++        normalizado,
++        admiteCero: !obligatorio,
++      );
++    } on FormatException catch (e) {
++      final text = e.message;
+       errores.add(
+         ArticuloImportError(
+           columna: columna,
+-          motivo: '"$normalizado" no es un importe válido.',
+-        ),
+-      );
+-      return null;
+-    }
+-    final centavos = centavosBig.toInt();
+-    final minimo = obligatorio ? 1 : 0;
+-    if (centavos < minimo) {
+-      errores.add(
+-        ArticuloImportError(
+-          columna: columna,
+-          motivo: obligatorio
++          motivo: normalizado.startsWith('-')
++              ? (obligatorio
++                    ? 'El precio de venta tiene que ser mayor que 0.'
++                    : 'El precio de coste no puede ser negativo.')
++              : text.contains('mayor que cero')
+               ? 'El precio de venta tiene que ser mayor que 0.'
+-              : 'El precio de coste no puede ser negativo.',
+-        ),
+-      );
+-      return null;
+-    }
+-    if (centavosBig > _maxImporte) {
+-      errores.add(
+-        ArticuloImportError(
+-          columna: columna,
+-          motivo: 'El importe excede el máximo permitido.',
+-        ),
+-      );
+-      return null;
+-    }
+-    return centavos;
+-  }
+-
+-  static final BigInt _maxImporte = BigInt.from(9007199254740991);
+-
+-  /// Decimal del archivo a centavos enteros, con redondeo half-up a dos
+-  /// decimales. Devuelve null cuando no es un número.
++              : text.contains('hasta dos decimales')
++              ? '"$normalizado" no es un importe válido. Usa hasta dos decimales.'
++              : text,
++        ),
++      );
++      return null;
++    }
++  }
++
++  /// Auxiliar legado para validar magnitudes de existencias antes de su codec
++  /// atómico. Los importes monetarios no usan esta conversión.
+   static BigInt? _aCentavos(String entrada) {
+     final coincidencia = _decimal.firstMatch(entrada);
+     if (coincidencia == null) return null;
+@@ -963,6 +1012,7 @@
+             linea: fila.linea,
+             sortOrder: variantes.length,
+             nombre: fila.nombreVariante,
++            offerPrice: fila.offerPrice,
+             precioVentaMinor: fila.precioVentaMinor,
+             precioCosteMinor: fila.precioCosteMinor,
+             codigoBarras: fila.codigoBarras,
+@@ -1053,9 +1103,11 @@
+     this.nombreVariante,
+     this.precioCosteMinor,
+     this.codigoBarras,
++    this.offerPrice = const CambioExplicito.conservar(),
+     this.variantId,
+   });
+ 
++  final CambioExplicito<int?> offerPrice;
+   final String? variantId;
+   final int linea;
+   final String nombre;
+--- a/lib/data/local/import/drift_articulo_import_catalog_reader.dart
++++ b/lib/data/local/import/drift_articulo_import_catalog_reader.dart
+@@ -1,3 +1,4 @@
++import '../drift/drift_producto_projection_store.dart';
+ import '../../../application/import/articulo_catalog_import_service.dart';
+ import '../../../application/import/articulo_import_catalog_reader.dart';
+ import '../../../application/import/articulo_import_producto_local.dart';
+@@ -45,6 +46,21 @@
+             : await (db.select(
+                 db.productVariants,
+               )..where((t) => t.id.isIn(solicitud.variantIds))).get();
++        final baseIds = productos
++            .map((p) => p.lastEventId)
++            .whereType<String>()
++            .toSet();
++        final known = <String>{};
++        if (baseIds.isNotEmpty) {
++          final events = await (db.select(
++            db.events,
++          )..where((e) => e.eventId.isIn(baseIds))).get();
++          for (final e in events) {
++            if (DriftProductoProjectionStore.offerPriceKnownFromEvent(e)) {
++              known.add(e.aggregateId);
++            }
++          }
++        }
+         final variantes = {
+           for (final v in [...delProducto, ...porIdentidad])
+             v.id: ArticuloImportVarianteLocal(
+@@ -54,6 +70,9 @@
+               sortOrder: v.sortOrder,
+               nombre: v.name,
+               precioVentaMinor: v.salePriceMinor,
++              offerPriceMinor: v.offerPriceMinor,
++              knowsOfferPrice:
++                  known.contains(v.productId) || v.offerPriceMinor != null,
+               precioCosteMinor: v.standardCostMinor,
+               codigoBarras: v.barcode,
+               seguimientoExistencias: v.inventoryItemId != null,
+--- a/lib/data/repositories/drift_catalogo_edicion_masiva.dart
++++ b/lib/data/repositories/drift_catalogo_edicion_masiva.dart
+@@ -122,6 +122,7 @@
+           nombreProducto: r.read('product_name'),
+           nombreVariante: r.readNullable('variant_name'),
+           ventaMinor: r.read('sale_price_minor'),
++          ofertaMinor: r.readNullable('offer_price_minor'),
+           costoMinor: r.readNullable('standard_cost_minor'),
+           configuracionVenta: r.read<String>('sale_mode') == 'unit'
+               ? const UnitSaleConfiguration()
+@@ -184,7 +185,7 @@
+ SELECT p.id product_id, p.name product_name, p.version product_version,
+  p.last_event_id product_event, p.last_server_sequence product_sequence,
+  p.sale_mode, p.sale_unit_id, p.price_reference_quantity_atomic,
+- v.id variant_id, v.name variant_name, v.sale_price_minor, v.standard_cost_minor,
++ v.id variant_id, v.name variant_name, v.sale_price_minor, v.offer_price_minor, v.standard_cost_minor,
+  EXISTS(SELECT 1 FROM recipe_components c WHERE c.variant_id = v.id) has_recipe,
+  i.id resource_id, i.active resource_active, i.version resource_version,
+  i.last_event_id resource_event, i.last_server_sequence resource_sequence,
+--- a/lib/data/repositories/producto_repository_impl.dart
++++ b/lib/data/repositories/producto_repository_impl.dart
+@@ -105,6 +105,7 @@
+               .toList(),
+           nombre: row.name,
+           precioVentaMenor: row.salePriceMinor,
++          offerPriceMinor: row.offerPriceMinor,
+           costoEstandarMenor: row.standardCostMinor,
+           codigoBarras: row.barcode,
+           inventoryItemId: row.inventoryItemId,
+@@ -190,6 +191,7 @@
+             nombre: variante.name,
+             codigoBarras: variante.barcode,
+             precioVentaMenor: variante.salePriceMinor,
++            offerPriceMinor: variante.offerPriceMinor,
+             costoEstandarMenor: variante.standardCostMinor,
+             orden: variante.sortOrder,
+             minimumStockAtomic: variante.minimumStockAtomic,
+--- a/lib/domain/articulos/precio_venta.dart
++++ b/lib/domain/articulos/precio_venta.dart
+@@ -14,12 +14,19 @@
+     }
+ 
+     final parts = normalized.split('.');
+-    final whole = int.parse(parts.first);
++    final whole = BigInt.parse(parts.first);
+     final decimals = parts.length == 1
+         ? 0
+         : int.parse(parts.last.padRight(2, '0'));
+-    final unidadMenor = whole * 100 + decimals;
+-    return PrecioVenta.fromUnidadMenor(unidadMenor);
++    final unidadMenor = whole * BigInt.from(100) + BigInt.from(decimals);
++    if (unidadMenor > BigInt.from(maxUnidadMenor)) {
++      throw ArgumentError.value(
++        input,
++        'precio',
++        'El importe excede el límite permitido.',
++      );
++    }
++    return PrecioVenta.fromUnidadMenor(unidadMenor.toInt());
+   }
+ 
+   factory PrecioVenta.fromUnidadMenor(int value) {
+--- a/lib/domain/articulos/variante_detalle.dart
++++ b/lib/domain/articulos/variante_detalle.dart
+@@ -9,6 +9,7 @@
+     required this.inventoryItemId,
+     required this.componentesReceta,
+     this.codigoBarras,
++    this.offerPriceMinor,
+     this.minimumStockAtomic,
+     this.knowsMinimumStock = false,
+     List<ProveedorVariante>? proveedores,
+@@ -18,6 +19,9 @@
+   final String? nombre;
+   final int precioVentaMenor;
+   final int? costoEstandarMenor;
++
++  /// Oferta opcional, independiente del costo y del precio normal.
++  final int? offerPriceMinor;
+ 
+   /// Umbral atómico y conocimiento del contrato, independiente de SQL null.
+   final int? minimumStockAtomic;
+--- a/lib/domain/articulos/variante_listado.dart
++++ b/lib/domain/articulos/variante_listado.dart
+@@ -6,6 +6,7 @@
+     required this.nombre,
+     required this.precioVentaMenor,
+     this.costoEstandarMenor,
++    this.offerPriceMinor,
+     this.minimumStockAtomic,
+     this.knowsMinimumStock = false,
+     required this.orden,
+@@ -20,6 +21,9 @@
+   final int precioVentaMenor;
+   final int? costoEstandarMenor;
+ 
++  /// Oferta opcional, independiente del costo y del precio normal.
++  final int? offerPriceMinor;
++
+   /// Umbral atómico y conocimiento del contrato, independiente de SQL null.
+   final int? minimumStockAtomic;
+   final bool knowsMinimumStock;
+--- a/lib/presentation/pages/gestion_inventario/articulos/article_form_screen.dart
++++ b/lib/presentation/pages/gestion_inventario/articulos/article_form_screen.dart
+@@ -698,6 +698,10 @@
+             ArticuloFormVarianteResult.conProveedores(
+               id: _advancedVariants?.firstOrNull?.id,
+               proveedores: _advancedVariants?.firstOrNull?.proveedores,
++              offerPriceMinor: _advancedVariants?.firstOrNull?.offerPriceMinor,
++              offerPrice:
++                  _advancedVariants?.firstOrNull?.offerPrice ??
++                  const CambioExplicito.conservar(),
+               minimumStockAtomic:
+                   _advancedVariants?.firstOrNull?.minimumStockAtomic,
+               minimumStock:
+--- a/lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart
++++ b/lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart
+@@ -18,6 +18,7 @@
+             proveedores: variant.proveedores,
+             inventoryUnitId: variant.inventoryUnitId,
+             initialStockQuantity: variant.existenciaInicial,
++            offerPrice: variant.offerPrice,
+             minimumStock: variant.minimumStock,
+             recipeComponents: variant.recipeComponents
+                 .map(
+--- a/lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart
++++ b/lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart
+@@ -34,6 +34,8 @@
+     this.existenciaInicial,
+     this.recipeComponents = const [],
+     this.linkedInventoryItemId,
++    this.offerPriceMinor,
++    this.offerPrice = const CambioExplicito.conservar(),
+     this.minimumStockAtomic,
+     this.minimumStock = const CambioExplicito.conservar(),
+   }) : proveedores = null;
+@@ -48,6 +50,8 @@
+     this.existenciaInicial,
+     this.recipeComponents = const [],
+     this.linkedInventoryItemId,
++    this.offerPriceMinor,
++    this.offerPrice = const CambioExplicito.conservar(),
+     this.minimumStockAtomic,
+     this.minimumStock = const CambioExplicito.conservar(),
+     List<ProveedorVariante>? proveedores,
+@@ -67,6 +71,8 @@
+   final String? existenciaInicial;
+ 
+   /// Valor persistido para precargar; no expresa una intención de escritura.
++  final int? offerPriceMinor;
++  final CambioExplicito<String?> offerPrice;
+   final int? minimumStockAtomic;
+ 
+   /// Conserva por defecto, incluso para formularios de contratos legados.
+@@ -99,6 +105,7 @@
+     List<RecipeComponentFormResult>? recipeComponents,
+     bool clearRecipeComponents = false,
+     List<ProveedorVariante>? proveedores,
++    CambioExplicito<String?>? offerPrice,
+     CambioExplicito<String?>? minimumStock,
+   }) {
+     return ArticuloFormVarianteResult.conProveedores(
+@@ -122,6 +129,8 @@
+           ? const []
+           : recipeComponents ?? this.recipeComponents,
+       linkedInventoryItemId: linkedInventoryItemId,
++      offerPriceMinor: offerPriceMinor,
++      offerPrice: offerPrice ?? this.offerPrice,
+       minimumStockAtomic: minimumStockAtomic,
+       minimumStock: minimumStock ?? this.minimumStock,
+     );
+--- a/lib/presentation/pages/gestion_inventario/articulos/models/articulo_preview_form.dart
++++ b/lib/presentation/pages/gestion_inventario/articulos/models/articulo_preview_form.dart
+@@ -34,6 +34,7 @@
+                   ? null
+                   : money(variant.costoEstandarMenor!),
+               codigoBarras: variant.codigoBarras,
++              offerPriceMinor: variant.offerPriceMinor,
+               minimumStockAtomic: variant.minimumStockAtomic,
+               inventoryUnitId: variant.inventoryItemId == null
+                   ? null
+--- a/lib/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart
++++ b/lib/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart
+@@ -90,6 +90,8 @@
+   late final TextEditingController _nameController;
+   late final TextEditingController _barcodeController;
+   late final TextEditingController _priceController;
++  late final TextEditingController _offerController;
++  late final String _initialOfferText;
+   late final TextEditingController _costController;
+   late final TextEditingController _initialStockController;
+   late final TextEditingController _minimumStockController;
+@@ -115,6 +117,12 @@
+       text: initial?.codigoBarras ?? '',
+     );
+     _priceController = TextEditingController(text: initial?.precioVenta ?? '');
++    _initialOfferText = initial?.offerPrice.establecer == true
++        ? initial!.offerPrice.valor ?? ''
++        : initial?.offerPriceMinor == null
++        ? ''
++        : '${initial!.offerPriceMinor! ~/ 100}.${(initial.offerPriceMinor! % 100).toString().padLeft(2, '0')}';
++    _offerController = TextEditingController(text: _initialOfferText);
+     _costController = TextEditingController(text: initial?.costoEstandar ?? '');
+     _initialStockController = TextEditingController(
+       text: initial?.existenciaInicial ?? '',
+@@ -169,6 +177,7 @@
+     _nameController.dispose();
+     _barcodeController.dispose();
+     _priceController.dispose();
++    _offerController.dispose();
+     _costController.dispose();
+     _initialStockController.dispose();
+     _minimumStockController.dispose();
+@@ -342,6 +351,22 @@
+                   ),
+                 ),
+                 const SizedBox(height: 12),
++                TextFormField(
++                  key: const Key('variant_offer_price_field'),
++                  controller: _offerController,
++                  readOnly: widget.preview,
++                  keyboardType: const TextInputType.numberWithOptions(
++                    decimal: true,
++                  ),
++                  decoration: const InputDecoration(
++                    labelText: 'Precio de oferta (opcional)',
++                    hintText: 'Sin oferta',
++                    helperText:
++                        'Vaciar retira la oferta. No modifica el costo.',
++                  ),
++                  validator: _validateOffer,
++                ),
++                const SizedBox(height: 12),
+                 _EditorCard(
+                   child: Row(
+                     key: const Key('variant_pricing_row'),
+@@ -709,6 +734,28 @@
+     }
+   }
+ 
++  String? _validateOffer(String? value) {
++    if (value == null || value.trim().isEmpty) return null;
++    try {
++      final offer = PrecioVenta.fromInput(value).unidadMenor;
++      final normal = PrecioVenta.fromInput(_priceController.text).unidadMenor;
++      return offer > normal
++          ? 'La oferta no puede superar el precio normal.'
++          : null;
++    } on ArgumentError catch (error) {
++      return error.message?.toString() ?? 'Oferta inválida.';
++    }
++  }
++
++  CambioExplicito<String?> get _offerChange {
++    if (_offerController.text == _initialOfferText) {
++      return widget.initialValue?.offerPrice ??
++          const CambioExplicito.conservar();
++    }
++    final text = _offerController.text.trim().replaceAll(',', '.');
++    return CambioExplicito.establecer(text.isEmpty ? null : text);
++  }
++
+   String? _validateCost(String? value) {
+     try {
+       CostoEstandar.fromInput(value);
+@@ -753,6 +800,8 @@
+           : _costController.text.trim().replaceAll(',', '.'),
+       codigoBarras: CodigoBarras.fromInput(_barcodeController.text).value,
+       inventoryUnitId: _trackingInventory ? widget.inventoryUnit.id : null,
++      offerPriceMinor: widget.initialValue?.offerPriceMinor,
++      offerPrice: _offerChange,
+       minimumStockAtomic: widget.initialValue?.minimumStockAtomic,
+       minimumStock: _minimumStockChange,
+       existenciaInicial:
+--- a/lib/presentation/pages/gestion_inventario/carga_masiva/bulk_import_review.dart
++++ b/lib/presentation/pages/gestion_inventario/carga_masiva/bulk_import_review.dart
+@@ -27,6 +27,7 @@
+       'precio de coste vacío significa costo desconocido. Nombre y precio de '
+       'venta son obligatorios; nombre de variante puede quedar vacío solo si '
+       'hay una variante.\n'
++      'Oferta: acción/celda vacías conservan; establecer exige importe; retirar exige celda vacía. '
+       'Las existencias de productos existentes son informativas: no ajustan '
+       'inventario. Se conservan las variantes omitidas, recetas y proveedores.';
+ 
+@@ -171,6 +172,17 @@
+         _importe(anterior.precioCosteMinor),
+         _importe(propuesta.precioCosteMinor),
+       );
++      if (propuesta.offerPrice.establecer) {
++        campo(
++          '$etiqueta · Precio de oferta',
++          anterior.offerPriceMinor == null
++              ? 'Sin oferta'
++              : _importe(anterior.offerPriceMinor),
++          propuesta.offerPrice.valor == null
++              ? 'Sin oferta'
++              : _importe(propuesta.offerPrice.valor),
++        );
++      }
+       campo(
+         '$etiqueta · Código de barras',
+         _texto(anterior.codigoBarras),
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart
+@@ -16,7 +16,7 @@
+ 
+ enum VistaEdicionMasiva { porTarea, recepcionCompacta }
+ 
+-enum TareaEdicionMasiva { venta, costoProveedor, agregarExistencias }
++enum TareaEdicionMasiva { oferta, venta, costoProveedor, agregarExistencias }
+ 
+ /// Único borrador de pantalla para ambas vistas; ninguna pulsación escribe.
+ class BorradorEdicionMasiva {
+@@ -66,6 +66,14 @@
+     _filas[clave] = _filas[clave]!.copiar(
+       venta: CambioExplicito.establecer(texto),
+     );
++  }
++
++  Future<void> editarOferta(
++    ClaveVariante clave,
++    CambioExplicito<String?> oferta,
++  ) async {
++    await _asegurarFila(clave);
++    _filas[clave] = _filas[clave]!.copiar(oferta: oferta);
+   }
+ 
+   Future<void> editarCosto(ClaveVariante clave, String texto) async {
+@@ -162,6 +170,7 @@
+         nombreProducto: actual.nombreProducto,
+         nombreVariante: actual.nombreVariante,
+         ventaMinor: actual.ventaMinor,
++        ofertaMinor: actual.ofertaMinor,
+         costoMinor: actual.costoMinor,
+         configuracionVenta: actual.configuracionVenta,
+         unidadVenta: actual.unidadVenta,
+@@ -172,6 +181,13 @@
+       nuevas[cambio.clave] = FilaEdicionForm(
+         original: original,
+         baseProducto: cambio.baseProducto,
++        oferta: cambio.oferta.establecer
++            ? CambioExplicito.establecer(
++                cambio.oferta.valor == null
++                    ? null
++                    : _importes.format(cambio.oferta.valor!),
++              )
++            : const CambioExplicito.conservar(),
+         venta: cambio.venta.establecer
+             ? _importes.format(cambio.venta.valor)
+             : null,
+@@ -239,6 +255,7 @@
+       nuevas[actual.clave] = FilaEdicionForm(
+         original: actual,
+         baseProducto: actual.baseProducto,
++        oferta: fila.oferta,
+         venta: fila.venta,
+         costo: fila.costo,
+         cantidad: fila.cantidad,
+@@ -318,6 +335,7 @@
+     }
+     var venta = const CambioExplicito<int>.conservar();
+     var costo = const CambioExplicito<int>.conservar();
++    var oferta = const CambioExplicito<int?>.conservar();
+     ProveedorVariante? proveedor;
+     EntradaMercanciaMasiva? entrada;
+     if (f.venta != null) {
+@@ -328,6 +346,24 @@
+       if (value != null && value != f.original.ventaMinor) {
+         venta = CambioExplicito.establecer(value);
+       }
++    }
++    if (f.oferta.establecer) {
++      final text = f.oferta.valor;
++      if (text == null) {
++        oferta = const CambioExplicito.establecer(null);
++      } else {
++        final value = validar(
++          CampoEdicionMasiva.oferta,
++          () => _importes.parse(text, admiteCero: false),
++        );
++        if (value != null) oferta = CambioExplicito.establecer(value);
++      }
++    }
++    final offer = oferta.establecer ? oferta.valor : f.original.ofertaMinor;
++    final normal = venta.establecer ? venta.valor : f.original.ventaMinor;
++    if (offer != null && offer > normal) {
++      errores[CampoEdicionMasiva.oferta] =
++          'La oferta no puede superar el precio normal.';
+     }
+     if (f.costo != null) {
+       final value = validar(
+@@ -414,6 +450,7 @@
+           : CambioVarianteMasiva(
+               clave: f.original.clave,
+               baseProducto: f.baseProducto,
++              oferta: oferta,
+               venta: venta,
+               costo: costo,
+               precioProveedor: proveedor,
+--- /dev/null
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/capturar_oferta_masiva.dart
+@@ -0,0 +1,115 @@
++import 'package:flutter/material.dart';
++import '../../../../application/edicion_masiva/cambio_explicito.dart';
++import '../../../../domain/articulos/importe_comercial_codec.dart';
++
++/// Cancelar conserva la intención anterior; vacío no significa retirar.
++Future<CambioExplicito<String?>?> capturarOfertaMasiva(
++  BuildContext context, {
++  required int? actual,
++  required CambioExplicito<String?> cambio,
++}) => showDialog<CambioExplicito<String?>>(
++  context: context,
++  builder: (_) => _OfertaDialog(actual: actual, cambio: cambio),
++);
++
++class _OfertaDialog extends StatefulWidget {
++  const _OfertaDialog({required this.actual, required this.cambio});
++  final int? actual;
++  final CambioExplicito<String?> cambio;
++  @override
++  State<_OfertaDialog> createState() => _OfertaDialogState();
++}
++
++class _OfertaDialogState extends State<_OfertaDialog> {
++  final form = GlobalKey<FormState>();
++  late String accion;
++  late TextEditingController text;
++  @override
++  void initState() {
++    super.initState();
++    final cambio = widget.cambio;
++    accion = !cambio.establecer
++        ? 'conservar'
++        : cambio.valor == null
++        ? 'retirar'
++        : 'establecer';
++    text = TextEditingController(
++      text: cambio.establecer
++          ? cambio.valor ?? ''
++          : widget.actual == null
++          ? ''
++          : const ImporteComercialCodec().format(widget.actual!),
++    );
++  }
++
++  @override
++  void dispose() {
++    text.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) => AlertDialog(
++    title: const Text('Precio de oferta'),
++    content: Form(
++      key: form,
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        children: [
++          DropdownButtonFormField<String>(
++            initialValue: accion,
++            isExpanded: true,
++            items: const [
++              DropdownMenuItem(value: 'conservar', child: Text('Conservar')),
++              DropdownMenuItem(value: 'establecer', child: Text('Establecer')),
++              DropdownMenuItem(value: 'retirar', child: Text('Retirar')),
++            ],
++            onChanged: (v) => setState(() => accion = v!),
++          ),
++          if (accion == 'establecer')
++            TextFormField(
++              key: const Key('bulk_offer_amount'),
++              controller: text,
++              decoration: const InputDecoration(labelText: 'Importe de oferta'),
++              keyboardType: const TextInputType.numberWithOptions(
++                decimal: true,
++              ),
++              validator: (value) {
++                try {
++                  const ImporteComercialCodec().parse(
++                    value ?? '',
++                    admiteCero: false,
++                  );
++                  return null;
++                } on FormatException catch (e) {
++                  return e.message;
++                }
++              },
++            ),
++          if (accion == 'retirar')
++            const Text('La variante quedará sin oferta.'),
++        ],
++      ),
++    ),
++    actions: [
++      TextButton(
++        onPressed: () => Navigator.pop(context),
++        child: const Text('Cancelar'),
++      ),
++      FilledButton(
++        onPressed: () {
++          if (!form.currentState!.validate()) return;
++          Navigator.pop(
++            context,
++            accion == 'conservar'
++                ? const CambioExplicito<String?>.conservar()
++                : CambioExplicito<String?>.establecer(
++                    accion == 'retirar' ? null : text.text.trim(),
++                  ),
++          );
++        },
++        child: const Text('Aplicar'),
++      ),
++    ],
++  );
++}
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/controlador_edicion_masiva.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/controlador_edicion_masiva.dart
+@@ -1,3 +1,4 @@
++import '../../../../application/edicion_masiva/cambio_explicito.dart';
+ import 'package:flutter/widgets.dart';
+ 
+ import 'package:uuid/uuid.dart';
+@@ -83,6 +84,14 @@
+   bool get cancelacionSolicitada => _guardado?.cancelado ?? false;
+   VistaEdicionMasiva get vista => borrador.vista;
+   TareaEdicionMasiva get tarea => borrador.tarea;
++
++  Future<void> editarOferta(
++    ClaveVariante clave,
++    CambioExplicito<String?> oferta,
++  ) async {
++    await borrador.editarOferta(clave, oferta);
++    _notificarEstructura();
++  }
+ 
+   void cambiarVista(VistaEdicionMasiva valor) {
+     borrador.vista = valor;
+@@ -258,6 +267,7 @@
+         (vista == VistaEdicionMasiva.recepcionCompacta
+             ? CampoTextoEdicion.costo
+             : switch (tarea) {
++                TareaEdicionMasiva.oferta => CampoTextoEdicion.venta,
+                 TareaEdicionMasiva.venta => CampoTextoEdicion.venta,
+                 TareaEdicionMasiva.costoProveedor => CampoTextoEdicion.costo,
+                 TareaEdicionMasiva.agregarExistencias =>
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_form.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_form.dart
+@@ -7,6 +7,7 @@
+   const FilaEdicionForm({
+     required this.original,
+     required this.baseProducto,
++    this.oferta = const CambioExplicito.conservar(),
+     this.venta,
+     this.costo,
+     this.cantidad,
+@@ -17,6 +18,7 @@
+ 
+   final FilaCatalogoMasivo original;
+   final BaseRevisionMasiva baseProducto;
++  final CambioExplicito<String?> oferta;
+   final String? venta;
+   final String? costo;
+   final String? cantidad;
+@@ -25,6 +27,7 @@
+   final DateTime? fechaInformada;
+ 
+   FilaEdicionForm copiar({
++    CambioExplicito<String?>? oferta,
+     CambioExplicito<String?> venta = const CambioExplicito.conservar(),
+     CambioExplicito<String?> costo = const CambioExplicito.conservar(),
+     CambioExplicito<String?> cantidad = const CambioExplicito.conservar(),
+@@ -34,6 +37,7 @@
+   }) => FilaEdicionForm(
+     original: original,
+     baseProducto: baseProducto,
++    oferta: oferta ?? this.oferta,
+     venta: venta.establecer ? venta.valor : this.venta,
+     costo: costo.establecer ? costo.valor : this.costo,
+     cantidad: cantidad.establecer ? cantidad.valor : this.cantidad,
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_masiva.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_masiva.dart
+@@ -1,3 +1,5 @@
++import 'capturar_oferta_masiva.dart';
++import '../../../../application/edicion_masiva/cambio_explicito.dart';
+ import 'package:flutter/material.dart';
+ 
+ import '../../../../application/edicion_masiva/clave_variante.dart';
+@@ -147,6 +149,41 @@
+       return _compacta(context, capturada, estilo);
+     }
+     switch (widget.controller.tarea) {
++      case TareaEdicionMasiva.oferta:
++        return [
++          Text(
++            widget.fila.ofertaMinor == null
++                ? 'Sin oferta'
++                : 'Oferta actual: ${_importes.format(widget.fila.ofertaMinor!)}',
++          ),
++          TextButton(
++            key: ValueKey('offer_edit_${widget.fila.clave.variantId}'),
++            onPressed: widget.controller.guardando
++                ? null
++                : () async {
++                    final change = await capturarOfertaMasiva(
++                      context,
++                      actual: widget.fila.ofertaMinor,
++                      cambio:
++                          capturada?.oferta ??
++                          const CambioExplicito.conservar(),
++                    );
++                    if (change != null) {
++                      await widget.controller.editarOferta(
++                        widget.fila.clave,
++                        change,
++                      );
++                    }
++                  },
++            child: Text(
++              capturada?.oferta.establecer != true
++                  ? 'Configurar oferta'
++                  : capturada!.oferta.valor == null
++                  ? 'Retirar oferta'
++                  : 'Oferta propuesta: ${capturada.oferta.valor}',
++            ),
++          ),
++        ];
+       case TareaEdicionMasiva.venta:
+         final venta = capturada?.venta;
+         return [
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_edicion_masiva.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_edicion_masiva.dart
+@@ -106,6 +106,13 @@
+ 
+   List<Widget> _cambios(CambioVarianteMasiva cambio) {
+     final widgets = <Widget>[];
++    if (cambio.oferta.establecer) {
++      widgets.add(
++        Text(
++          'Oferta: ${fila.captura.original.ofertaMinor == null ? "Sin oferta" : _importes.format(fila.captura.original.ofertaMinor!)} → ${cambio.oferta.valor == null ? "Sin oferta" : _importes.format(cambio.oferta.valor!)}',
++        ),
++      );
++    }
+     if (cambio.venta.establecer) {
+       widgets.add(
+         Text(
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_masiva.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_masiva.dart
+@@ -2,7 +2,15 @@
+ import '../../../../application/edicion_masiva/fila_catalogo_masivo.dart';
+ import 'fila_edicion_form.dart';
+ 
+-enum CampoEdicionMasiva { venta, costo, proveedor, fecha, cantidad, base }
++enum CampoEdicionMasiva {
++  oferta,
++  venta,
++  costo,
++  proveedor,
++  fecha,
++  cantidad,
++  base,
++}
+ 
+ enum EstadoFilaMasiva { sinCambios, cambios, error }
+ 
+--- a/lib/presentation/pages/gestion_inventario/edicion_masiva/pantalla_edicion_masiva_por_tarea.dart
++++ b/lib/presentation/pages/gestion_inventario/edicion_masiva/pantalla_edicion_masiva_por_tarea.dart
+@@ -218,6 +218,10 @@
+                       child: Text('Precio de venta'),
+                     ),
+                     DropdownMenuItem(
++                      value: TareaEdicionMasiva.oferta,
++                      child: Text('Precio de oferta'),
++                    ),
++                    DropdownMenuItem(
+                       value: TareaEdicionMasiva.costoProveedor,
+                       child: Text('Costo estándar y proveedor'),
+                     ),
+--- a/test/application/commands/articulos/actualizar_articulo_csv_test.dart
++++ b/test/application/commands/articulos/actualizar_articulo_csv_test.dart
+@@ -224,7 +224,7 @@
+             .split('\n')
+             .map((r) => r.split(','))
+             .toList();
+-        expect(rows.every((r) => r.length == 12), isTrue);
++        expect(rows.every((r) => r.length == 14), isTrue);
+         final header = rows.first;
+         expect(header.take(2), ['product_id', 'variant_id']);
+         final row = rows
+@@ -349,7 +349,12 @@
+             );
+         expect(noOp.lotesTotales, 0);
+         expect(audit.writes, 0);
+-        expect(audit.historyReads, 0);
++        expect(
++          audit.historyReads,
++          1,
++          reason:
++              'Una lectura acotada de los eventos base acredita presencia de oferta; no recorre el historial.',
++        );
+         expect(await _databaseState(h.db), committed);
+ 
+         // A projected update that throws must remain rolled back after reopen.
+--- /dev/null
++++ b/test/application/commands/articulos/offer_bulk_rollback_test.dart
+@@ -0,0 +1,55 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/edicion_masiva/cambio_explicito.dart';
++import 'package:pos_flutter/data/repositories/drift_catalogo_edicion_masiva.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart';
++import '../../../support/product_supplier_harness.dart';
++import '../../../support/recepcion_masiva_fixture.dart';
++
++void main() {
++  for (final mode in AppMode.values) {
++    test(
++      'oferta masiva rollback SQL y reintento exacto en ${mode.name}',
++      () async {
++        final h = ProductSupplierHarness(mode: mode);
++        addTearDown(h.dispose);
++        final rows = await seedRecepcion(h);
++        final key = rows.first.clave;
++        final draft = BorradorEdicionMasiva(
++          catalogo: DriftCatalogoEdicionMasiva(h.db),
++        );
++        await draft.editarOferta(key, const CambioExplicito.establecer('11'));
++        final service = coordinadorRecepcion(h);
++        final operation = (await service.confirmar(
++          batchId: 'rollback-offer',
++          cambios: (await draft.prepararRevision()).cambios,
++        )).single;
++        final before = await fotoRecepcion(h.db);
++        await h.db.customStatement(
++          "CREATE TRIGGER offer_rollback_probe BEFORE UPDATE ON product_variants WHEN NEW.offer_price_minor = 1100 BEGIN SELECT RAISE(ABORT, 'offer rollback probe'); END",
++        );
++        await expectLater(
++          service.ejecutar(operation),
++          throwsA(
++            predicate((e) => e.toString().contains('offer rollback probe')),
++          ),
++        );
++        expect(
++          await fotoRecepcion(h.db),
++          before,
++          reason: 'Evento, undo, refs, proyección y diario revierten juntos.',
++        );
++        await h.db.customStatement('DROP TRIGGER offer_rollback_probe');
++        final result = await service.ejecutar(operation);
++        expect(result.catalogEventId, isNotNull);
++        expect(result.entradas, isEmpty);
++        expect((await releerRecepcion(h.db, key)).ofertaMinor, 1100);
++        final committed = await fotoRecepcion(h.db);
++        expect(committed['inventory_balances'], before['inventory_balances']);
++        expect(committed['inventory_movements'], before['inventory_movements']);
++        expect((await service.ejecutar(operation)).json, result.json);
++        expect(await fotoRecepcion(h.db), committed);
++      },
++    );
++  }
++}
+--- /dev/null
++++ b/test/application/commands/articulos/offer_catalog_test.dart
+@@ -0,0 +1,589 @@
++import 'package:pos_flutter/application/commands/articulos/producto_command_service.dart';
++import 'dart:io';
++import 'package:drift/native.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/application/commands/inventario/crear_recurso_inventario_command.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_recipe_component_command.dart';
++import 'package:pos_flutter/domain/articulos/proveedor_variante.dart';
++import 'dart:convert';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/commands/articulos/asignar_codigo_barras_variante_command.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_command.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_variante_command.dart';
++import 'package:pos_flutter/application/commands/articulos/actualizar_articulo_csv_command.dart';
++import 'package:pos_flutter/application/commands/articulos/actualizar_articulo_variante_csv_command.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/edicion_masiva/cambio_explicito.dart';
++import 'package:pos_flutter/application/edicion_masiva/operacion_edicion_masiva.dart';
++import 'package:pos_flutter/application/import/articulo_import_preparation_service.dart';
++import 'package:pos_flutter/application/import/articulo_import_batch_service.dart';
++import 'package:pos_flutter/data/local/import/articulo_import_csv.dart';
++import 'package:pos_flutter/data/local/import/drift_articulo_import_catalog_reader.dart';
++import 'package:pos_flutter/data/local/export/articulo_catalog_csv.dart';
++import 'package:pos_flutter/data/repositories/drift_catalogo_edicion_masiva.dart';
++import 'package:pos_flutter/data/repositories/unidad_inventario_repository_impl.dart';
++import 'package:pos_flutter/domain/inventario/inventory_unit_ids.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart';
++import '../../../support/product_supplier_harness.dart';
++import '../../../support/recepcion_masiva_fixture.dart';
++
++void main() {
++  for (final mode in AppMode.values) {
++    group(mode.name, () {
++      late ProductSupplierHarness h;
++      setUp(() => h = ProductSupplierHarness(mode: mode));
++      tearDown(() => h.dispose());
++      Future<String> create() async {
++        await h.commands.crearArticulo(
++          const CrearArticuloCommand.conVariantes(
++            nombre: 'Oferta',
++            variantes: [
++              CrearArticuloVarianteCommand(
++                nombre: null,
++                precioVenta: '20',
++                costoEstandar: '3',
++                offerPrice: CambioExplicito.establecer('15'),
++                inventoryUnitId: InventoryUnitIds.piece,
++                initialStockQuantity: '6',
++              ),
++            ],
++          ),
++        );
++        return h.appends.last.event.aggregateId;
++      }
++
++      Future<void> save(
++        String id, {
++        CambioExplicito<String?> oferta = const CambioExplicito.conservar(),
++        String normal = '20',
++        CambioExplicito<String?> minimum = const CambioExplicito.conservar(),
++      }) async {
++        final s = await h.tracking.products.snapshot(id);
++        final p = (await h.tracking.products.findProductById(id))!;
++        await h.commands.actualizarArticulo(
++          productId: id,
++          baseEventId: p.lastEventId!,
++          variantIds: s.variantes.map((v) => v.id).toList(),
++          command: CrearArticuloCommand.conVariantes(
++            nombre: 'Oferta editada',
++            variantes: [
++              CrearArticuloVarianteCommand(
++                nombre: null,
++                precioVenta: normal,
++                costoEstandar: '3',
++                offerPrice: oferta,
++                inventoryUnitId: InventoryUnitIds.piece,
++                minimumStock: minimum,
++              ),
++            ],
++          ),
++        );
++      }
++
++      Future<int?> offer(String id) async =>
++          (await h.tracking.products.snapshot(
++            id,
++          )).variantes.single.offerPriceMinor;
++      test(
++        'alta/cambio/retiro, repositorio, inventario y refs por modo',
++        () async {
++          final id = await create();
++          final first = await fotoRecepcion(h.db);
++          final v = (await h.tracking.products.snapshot(id)).variantes.single;
++          final key = await h.tracking.products.consumptionConfigurationKey(
++            v.id,
++          );
++          expect(await offer(id), 1500);
++          expect(
++            (await h.repository.obtenerDetalle(
++              id,
++            ))!.variantes.single.offerPriceMinor,
++            1500,
++          );
++          expect(
++            (await h.repository.watchArticulos().first)
++                .single
++                .variantesActivas
++                .single
++                .offerPriceMinor,
++            1500,
++          );
++          await save(id, oferta: const CambioExplicito.establecer('12.34'));
++          await save(id);
++          expect(await offer(id), 1234);
++          await save(id, minimum: const CambioExplicito.establecer('3'));
++          expect(await offer(id), 1234);
++          expect(
++            (await h.tracking.products.snapshot(
++              id,
++            )).variantes.single.minimumStockAtomic,
++            3,
++          );
++          await h.commands.asignarCodigoBarrasVariante(
++            AsignarCodigoBarrasVarianteCommand(
++              productId: id,
++              variantId: v.id,
++              baseEventId: (await h.tracking.products.findProductById(
++                id,
++              ))!.lastEventId!,
++              codigoBarras: '00123',
++            ),
++          );
++          expect(await offer(id), 1234);
++          await save(id, oferta: const CambioExplicito.establecer(null));
++          expect(await offer(id), isNull);
++          expect(
++            (await h.tracking.products.snapshot(id)).knowsOfferPrice,
++            isTrue,
++          );
++          final last = await fotoRecepcion(h.db);
++          for (final t in [
++            'inventory_items',
++            'inventory_balances',
++            'inventory_movements',
++            'recipes',
++          ]) {
++            expect(last[t], first[t], reason: t);
++          }
++          expect(
++            await h.tracking.products.consumptionConfigurationKey(v.id),
++            key,
++          );
++          expect(
++            (await h.db.select(h.db.productVariants).get())
++                .single
++                .standardCostMinor,
++            300,
++          );
++          expect(
++            last['event_refs'],
++            mode == AppMode.standalone ? isEmpty : isNotEmpty,
++          );
++          final events = await h.tracking.storedEvents();
++          expect(
++            events.every(
++              (e) =>
++                  e.deliveryStatus ==
++                  (mode == AppMode.standalone ? 'not_required' : 'pending'),
++            ),
++            isTrue,
++          );
++        },
++      );
++      test(
++        'N1 y decimales inválidos rechazan sin escritura, también normal posterior',
++        () async {
++          final id = await create();
++          final before = await fotoRecepcion(h.db);
++          for (final input in [
++            '0',
++            '-1',
++            '1.001',
++            'NaN',
++            '90071992547409.92',
++            '99999999999999999999999999999999999',
++          ]) {
++            await expectLater(
++              save(id, oferta: CambioExplicito.establecer(input)),
++              throwsArgumentError,
++            );
++            expect(await fotoRecepcion(h.db), before);
++          }
++          await expectLater(save(id, normal: '14'), throwsFormatException);
++          expect(await fotoRecepcion(h.db), before);
++          await save(
++            id,
++            normal: '14',
++            oferta: const CambioExplicito.establecer(null),
++          );
++          expect(await offer(id), isNull);
++        },
++      );
++      test(
++        'CSV antiguo conserva y nuevo establece/retira con revisión real e idempotencia',
++        () async {
++          final id = await create();
++          final reader = DriftArticuloImportCatalogReader(h.db);
++          final preparation = ArticuloImportPreparationService(
++            parser: const ArticuloImportCsv(),
++            reader: reader,
++          );
++          final batch = ArticuloImportBatchService(
++            productoCommandService: h.commands,
++            unidadInventarioRepository: UnidadInventarioRepositoryImpl(
++              unitDao: h.db.unitDao,
++            ),
++          );
++          Future<void> run(String csv) async {
++            final report = await preparation.preparar(csv);
++            expect(report.errores, isEmpty);
++            final result = await batch.importar(
++              report.productos,
++              actualizaciones: report.productosConCambios,
++              omitidos: report.productosSinCambios,
++              onProgress: (_) {},
++            );
++            expect(result.productosFallidos, 0);
++          }
++
++          final exported = ArticuloCatalogCsv.catalogo(
++            await h.db.productoDao.watchProductosListado().first,
++          );
++          final rows = exported
++              .trim()
++              .split('\n')
++              .map((r) => r.split(','))
++              .toList();
++          expect(rows.last.sublist(12), ['15.00', 'establecer']);
++          final old = [
++            rows.first.take(12).join(','),
++            [
++              ...rows.last.take(7),
++              '21.00',
++              ...rows.last.sublist(8, 12),
++            ].join(','),
++          ].join('\n');
++          await run(old);
++          expect(await offer(id), 1500);
++          rows.last[7] = '21.00';
++          rows.last[12] = '13.00';
++          await run(rows.map((r) => r.join(',')).join('\n'));
++          expect(await offer(id), 1300);
++          final count = (await h.tracking.storedEvents()).length;
++          await run(rows.map((r) => r.join(',')).join('\n'));
++          expect((await h.tracking.storedEvents()).length, count);
++          rows.last[12] = '';
++          rows.last[13] = 'retirar';
++          await run(rows.map((r) => r.join(',')).join('\n'));
++          expect(await offer(id), isNull);
++        },
++      );
++      test(
++        'masiva revisión, diario, reintento aplicado y recuperación conservan retiro',
++        () async {
++          final id = await create();
++          final catalog = DriftCatalogoEdicionMasiva(h.db);
++          final key = (await catalog.buscar()).single.clave;
++          final draft = BorradorEdicionMasiva(catalogo: catalog);
++          await draft.editarOferta(key, const CambioExplicito.establecer('11'));
++          final review = await draft.prepararRevision();
++          expect(review.cambios.single.oferta.valor, 1100);
++          final op = OperacionEdicionMasiva.confirmada(
++            batchId: 'offer-batch',
++            modo: mode,
++            cambios: review.cambios,
++          );
++          final service = coordinadorRecepcion(h);
++          await service.confirmar(batchId: op.batchId, cambios: op.cambios);
++          final first = await service.ejecutar(op);
++          expect(first.catalogEventId, isNotNull);
++          expect(await offer(id), 1100);
++          final before = await fotoRecepcion(h.db);
++          expect(
++            (await service.ejecutar(
++              OperacionEdicionMasiva.fromJson(op.intencionJson),
++            )).catalogEventId,
++            isNotNull,
++          );
++          expect(await fotoRecepcion(h.db), before);
++          final remove = BorradorEdicionMasiva(catalogo: catalog);
++          await remove.editarOferta(
++            key,
++            const CambioExplicito.establecer(null),
++          );
++          final next = OperacionEdicionMasiva.confirmada(
++            batchId: 'offer-remove',
++            modo: mode,
++            cambios: (await remove.prepararRevision()).cambios,
++          );
++          expect(
++            (jsonDecode(next.intencionJson)['changes'] as List).single
++                .containsKey('offer_minor'),
++            isTrue,
++          );
++          final recovered = BorradorEdicionMasiva(catalogo: catalog);
++          await recovered.recuperar([
++            OperacionEdicionMasiva.fromJson(next.intencionJson),
++          ]);
++          expect(
++            (await recovered.prepararRevision()).cambios.single.oferta.valor,
++            isNull,
++          );
++          await service.confirmar(batchId: next.batchId, cambios: next.cambios);
++          expect((await service.ejecutar(next)).catalogEventId, isNotNull);
++          expect(await offer(id), isNull);
++        },
++      );
++      test(
++        'proveedores/precios informados y receta conservan oferta en snapshots completos',
++        () async {
++          await h.tracking.inventoryCommands.crearRecurso(
++            const CrearRecursoInventarioCommand(
++              nombre: 'Ingrediente',
++              defaultUnitId: InventoryUnitIds.piece,
++              quantityDeltaAtomic: 20,
++            ),
++          );
++          final resource =
++              (await h.db.select(h.db.inventoryItems).get()).single.id;
++          final supplier = await h.supplier('Proveedor');
++          await h.commands.crearArticulo(
++            CrearArticuloCommand.conVariantes(
++              nombre: 'Receta con oferta',
++              variantes: [
++                CrearArticuloVarianteCommand(
++                  nombre: null,
++                  precioVenta: '20',
++                  costoEstandar: '3',
++                  offerPrice: const CambioExplicito.establecer('15'),
++                  recipeComponents: [
++                    CrearArticuloRecipeComponentCommand(
++                      inventoryItemId: resource,
++                      quantity: '1',
++                    ),
++                  ],
++                ),
++              ],
++            ),
++          );
++          final id = h.appends.last.event.aggregateId;
++          for (final quantity in ['1', '2']) {
++            final state = await h.tracking.products.snapshot(id);
++            await h.commands.actualizarArticulo(
++              productId: id,
++              baseEventId: (await h.tracking.products.findProductById(
++                id,
++              ))!.lastEventId!,
++              variantIds: state.variantes.map((v) => v.id).toList(),
++              command: CrearArticuloCommand.conVariantes(
++                nombre: state.nombre,
++                variantes: [
++                  CrearArticuloVarianteCommand.conProveedores(
++                    nombre: null,
++                    precioVenta: '20',
++                    costoEstandar: '3',
++                    proveedores: [
++                      ProveedorVariante(
++                        proveedorId: supplier,
++                        precioInformadoMenor: 250,
++                        fechaInformadaMs: 1000,
++                      ),
++                    ],
++                    recipeComponents: [
++                      CrearArticuloRecipeComponentCommand(
++                        inventoryItemId: resource,
++                        quantity: quantity,
++                      ),
++                    ],
++                  ),
++                ],
++              ),
++            );
++            final actual = (await h.tracking.products.snapshot(
++              id,
++            )).variantes.single;
++            expect(actual.offerPriceMinor, 1500);
++            expect(actual.costoEstandarMenor, 300);
++            expect(actual.proveedores!.single.quotedPriceMinor, 250);
++            expect(
++              actual.componentesReceta.single.quantityAtomic,
++              int.parse(quantity),
++            );
++          }
++          expect(
++            (await h.db.select(h.db.inventoryBalances).get())
++                .single
++                .quantityOnHandAtomic,
++            20,
++          );
++        },
++      );
++      test(
++        'diario en disco reabre intención y resultado con oferta/retiro sin duplicar',
++        () async {
++          final dir = await Directory.systemTemp.createTemp('offer-journal-');
++          addTearDown(() => dir.delete(recursive: true));
++          await h.dispose();
++          h = ProductSupplierHarness(
++            mode: mode,
++            database: AppDatabase.forTesting(
++              NativeDatabase(File('${dir.path}/catalog.sqlite')),
++            ),
++          );
++          final id = await create();
++          final draft = BorradorEdicionMasiva(
++            catalogo: DriftCatalogoEdicionMasiva(h.db),
++          );
++          final key = (await DriftCatalogoEdicionMasiva(
++            h.db,
++          ).buscar()).single.clave;
++          await draft.editarOferta(key, const CambioExplicito.establecer(null));
++          final service = coordinadorRecepcion(h);
++          final op = (await service.confirmar(
++            batchId: 'disk-offer',
++            cambios: (await draft.prepararRevision()).cambios,
++          )).single;
++          await h.dispose();
++          h = ProductSupplierHarness(
++            mode: mode,
++            database: AppDatabase.forTesting(
++              NativeDatabase(File('${dir.path}/catalog.sqlite')),
++            ),
++          );
++          final reopened = coordinadorRecepcion(h);
++          final recovered = (await reopened.registros()).single.operacion;
++          expect(recovered.intencionJson, op.intencionJson);
++          final result = await reopened.ejecutar(recovered);
++          expect(await offer(id), isNull);
++          final photo = await fotoRecepcion(h.db);
++          await h.dispose();
++          h = ProductSupplierHarness(
++            mode: mode,
++            database: AppDatabase.forTesting(
++              NativeDatabase(File('${dir.path}/catalog.sqlite')),
++            ),
++          );
++          expect(
++            (await coordinadorRecepcion(h).ejecutar(op)).json,
++            result.json,
++          );
++          expect(await fotoRecepcion(h.db), photo);
++        },
++      );
++      test(
++        'CSV acciones vacías, contradictorias e importes inválidos no escriben al revisar',
++        () async {
++          await create();
++          final exported = ArticuloCatalogCsv.catalogo(
++            await h.db.productoDao.watchProductosListado().first,
++          );
++          final source = exported
++              .trim()
++              .split('\n')
++              .map((r) => r.split(','))
++              .toList();
++          final before = await fotoRecepcion(h.db);
++          final preparation = ArticuloImportPreparationService(
++            parser: const ArticuloImportCsv(),
++            reader: DriftArticuloImportCatalogReader(h.db),
++          );
++          for (final entry in [
++            ('', '', 'ok'),
++            ('', 'conservar', 'ok'),
++            ('13', '', 'ok'),
++            ('13', 'establecer', 'ok'),
++            ('', 'retirar', 'ok'),
++            ('13', 'conservar', 'error'),
++            ('13', 'retirar', 'error'),
++            ('', 'establecer', 'error'),
++            ('null', '', 'error'),
++            ('0', 'establecer', 'error'),
++            ('1.001', 'establecer', 'error'),
++            ('21', 'establecer', 'error'),
++            ('-1', 'establecer', 'error'),
++            ('90071992547409.92', 'establecer', 'error'),
++            ('', 'desconocida', 'error'),
++          ]) {
++            final row = [...source.last];
++            row[12] = entry.$1;
++            row[13] = entry.$2;
++            final report = await preparation.preparar(
++              '${source.first.join(',')}\n${row.join(',')}\n',
++            );
++            expect(
++              report.errores.isEmpty,
++              entry.$3 == 'ok',
++              reason: entry.toString(),
++            );
++            if (entry.$3 == 'ok' && entry.$1.isEmpty && entry.$2 != 'retirar') {
++              expect(report.productosConCambios, isEmpty);
++            }
++            expect(await fotoRecepcion(h.db), before);
++          }
++        },
++      );
++      test(
++        'capacidad se exige antes de escribir en server_sync, standalone no la consulta',
++        () async {
++          var compatible = false, calls = 0;
++          final guarded = ProductoCommandService(
++            requireOfferPricing: () async {
++              calls++;
++              if (!compatible) {
++                throw StateError('offer_pricing_v2 no acreditado');
++              }
++            },
++            eventStore: h.events,
++            commandContext: h.tracking.context,
++            categoriaProjectionStore: h.tracking.categories,
++            syncedEventHistory: h.tracking.history,
++            unidadInventarioRepository: UnidadInventarioRepositoryImpl(
++              unitDao: h.db.unitDao,
++            ),
++            inventoryProjectionStore: h.tracking.inventory,
++            productoProjectionStore: h.tracking.products,
++            proveedorProjectionStore: h.tracking.suppliers,
++          );
++          const command = CrearArticuloCommand.conVariantes(
++            nombre: 'Capacidad',
++            variantes: [
++              CrearArticuloVarianteCommand(
++                nombre: null,
++                precioVenta: '20',
++                costoEstandar: '3',
++                offerPrice: CambioExplicito.establecer('15'),
++              ),
++            ],
++          );
++          if (mode == AppMode.serverSync) {
++            final before = await fotoRecepcion(h.db);
++            await expectLater(guarded.crearArticulo(command), throwsStateError);
++            expect(await fotoRecepcion(h.db), before);
++            compatible = true;
++          }
++          await guarded.crearArticulo(command);
++          expect(calls, mode == AppMode.standalone ? 0 : 2);
++        },
++      );
++      test(
++        'CSV parcial directo valida conservación de oferta y base antigua',
++        () async {
++          final id = await create();
++          final s = await h.tracking.products.snapshot(id);
++          final base = (await h.tracking.products.findProductById(
++            id,
++          ))!.lastEventId!;
++          ActualizarArticuloCsvCommand command(int normal) =>
++              ActualizarArticuloCsvCommand(
++                productId: id,
++                baseEventId: base,
++                nombre: s.nombre,
++                categoriaId: null,
++                variantes: [
++                  ActualizarArticuloVarianteCsvCommand(
++                    variantId: s.variantes.single.id,
++                    nombre: null,
++                    precioVentaMinor: normal,
++                    precioCosteMinor: 300,
++                    codigoBarras: null,
++                  ),
++                ],
++              );
++          await expectLater(
++            h.commands.actualizarArticuloDesdeCsv(command(1400)),
++            throwsFormatException,
++          );
++          expect(
++            await h.commands.actualizarArticuloDesdeCsv(command(2100)),
++            isTrue,
++          );
++          expect(await offer(id), 1500);
++          await expectLater(
++            h.commands.actualizarArticuloDesdeCsv(command(2200)),
++            throwsStateError,
++          );
++        },
++      );
++    });
++  }
++}
+--- a/test/application/import/articulo_import_batch_service_test.dart
++++ b/test/application/import/articulo_import_batch_service_test.dart
+@@ -297,7 +297,7 @@
+ 
+   test('las variantes de un producto no se parten entre lotes', () async {
+     final texto =
+-        '${_csv(49)},Con variantes,unidad,,Chica,18.005,,si,0,00123\n'
++        '${_csv(49)},Con variantes,unidad,,Chica,18.01,,si,0,00123\n'
+         ',Con variantes,unidad,,Grande,20,0,si,2,\n';
+     final reporte = await validar(texto);
+     expect(reporte.errores, isEmpty);
+@@ -375,6 +375,15 @@
+       final enviados = <String>{};
+       final tamanos = <int>[];
+       final client = MockClient((request) async {
++        if (request.url.path.endsWith('/sync/health')) {
++          return http.Response(
++            jsonEncode({
++              'status': 'ok',
++              'capabilities': ['offer_pricing_v2'],
++            }),
++            200,
++          );
++        }
+         final body = jsonDecode(request.body) as Map<String, dynamic>;
+         final events = (body['events'] as List).cast<Map<String, dynamic>>();
+         tamanos.add(events.length);
+@@ -435,7 +444,7 @@
+ 
+ String _csv(int filas) =>
+     '${ArticuloCatalogCsv.columnasAnteriores.join(ArticuloCatalogCsv.separador)}\n'
+-    '${List.generate(filas, (i) => ',Artículo $i,fraccion,kg,,18.005,10,si,1.250,00123').join('\n')}\n';
++    '${List.generate(filas, (i) => ',Artículo $i,fraccion,kg,,18.01,10,si,1.250,00123').join('\n')}\n';
+ 
+ class _RecordingStore
+     implements
+--- a/test/application/import/articulo_import_mixed_batch_service_test.dart
++++ b/test/application/import/articulo_import_mixed_batch_service_test.dart
+@@ -483,7 +483,7 @@
+ }
+ 
+ String _file(List<String> rows) =>
+-    '${ArticuloCsvContract.columnas.join(',')}\n${rows.join('\n')}\n';
++    '${ArticuloCsvContract.columnasConIdsAnteriores.join(',')}\n${rows.join('\n')}\n';
+ String _row(_Target t, {String price = '10'}) =>
+     '${t.id},${t.variantId},,${t.name},unidad,,,$price,,no,9999,';
+ String _newRow(String name) => ',,,$name,unidad,,,10,,si,3,001';
+--- /dev/null
++++ b/test/application/sync/offer_pricing_availability_test.dart
+@@ -0,0 +1,49 @@
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/config/app_config_controller.dart';
++import 'package:pos_flutter/application/sync/offer_pricing_availability.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
++import 'package:pos_flutter/data/local/sync/sync_capability_file_store.dart';
++
++void main() {
++  test(
++    'capacidad por endpoint, persistencia offline, revocación y standalone sin lectura',
++    () async {
++      final dir = await Directory.systemTemp.createTemp('offer-capabilities-');
++      addTearDown(() => dir.delete(recursive: true));
++      final config = AppConfigController(
++        AppConfig.initial.copyWith(mode: AppMode.serverSync),
++      );
++      addTearDown(config.dispose);
++      final endpoint = SyncEndpointConfig(
++        initialBaseUrl: 'http://localhost:1234',
++      );
++      final store = SyncCapabilityFileStore(directoryProvider: () async => dir);
++      OfferPricingAvailability policy() => OfferPricingAvailability(
++        config: config,
++        endpoint: endpoint,
++        store: store,
++      );
++      await expectLater(policy().requireCompatible(), throwsStateError);
++      await store.write(endpoint.baseUrl, ['offer_pricing_v2']);
++      await policy().requireCompatible();
++      endpoint.updateFromInput('localhost:5678');
++      await expectLater(policy().requireCompatible(), throwsStateError);
++      endpoint.updateFromInput('localhost:1234');
++      await policy().requireCompatible();
++      await store.write(endpoint.baseUrl, []);
++      await expectLater(policy().requireCompatible(), throwsStateError);
++      config.update(config.config.copyWith(mode: AppMode.standalone));
++      final offline = OfferPricingAvailability(
++        config: config,
++        endpoint: endpoint,
++        store: SyncCapabilityFileStore(
++          directoryProvider: () async =>
++              throw StateError('standalone no lee capacidad'),
++        ),
++      );
++      await offline.requireCompatible();
++    },
++  );
++}
+--- a/test/core/di/edicion_masiva_dependencies_test.dart
++++ b/test/core/di/edicion_masiva_dependencies_test.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/sync/sync_capability_store.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
+ import 'dart:io';
+ 
+ import 'package:flutter/services.dart';
+@@ -53,6 +55,10 @@
+             );
+             await AppConfigFileStore().saveConfig(config);
+             await setupDependencyInjection();
++            await getIt<SyncCapabilityStore>().write(
++              getIt<SyncEndpointConfig>().baseUrl,
++              ['offer_pricing_v2'],
++            );
+             if (modo == AppMode.standalone) {
+               await startConfiguredRuntimeServices(config);
+             }
+--- a/test/data/local/drift/variant_tracking_phase3_test.dart
++++ b/test/data/local/drift/variant_tracking_phase3_test.dart
+@@ -721,6 +721,8 @@
+               proveedores: before.variantes.single.proveedores,
+               minimumStockAtomic: before.variantes.single.minimumStockAtomic,
+               knowsMinimumStock: before.knowsMinimumStock,
++              offerPriceMinor: before.variantes.single.offerPriceMinor,
++              knowsOfferPrice: before.knowsOfferPrice,
+               precioVentaMenor: 1000,
+               costoEstandarMenor: null,
+               inventoryItemId: officialId,
+--- a/test/data/local/export/drift_articulo_catalog_export_service_test.dart
++++ b/test/data/local/export/drift_articulo_catalog_export_service_test.dart
+@@ -49,7 +49,7 @@
+   const encabezado =
+       'product_id,variant_id,categoria,nombre_articulo,tipo_venta,unidad_venta,nombre_variante,'
+       'precio_venta,precio_coste,seguimiento_existencias,existencias,'
+-      'codigo_barras';
++      'codigo_barras,precio_oferta,accion_oferta';
+ 
+   Future<List<String>> leerLineas(String ruta) async {
+     final bytes = await File(ruta).readAsBytes();
+@@ -82,7 +82,7 @@
+       expect(lineas.first, encabezado);
+       final variante = (await db.select(db.productVariants).get()).single;
+       expect(lineas[1].split(',').take(2), ['cafe', variante.id]);
+-      expect(lineas[1].split(','), hasLength(12));
++      expect(lineas[1].split(','), hasLength(14));
+       final revision = await ArticuloImportPreparationService(
+         parser: const ArticuloImportCsv(),
+         reader: DriftArticuloImportCatalogReader(db),
+@@ -90,7 +90,7 @@
+       expect(revision.errores, isEmpty);
+       expect(revision.productosSinCambios.single.productId, 'cafe');
+       expect(revision.productos, isEmpty);
+-      // El servicio público activa el mismo contrato de doce columnas.
++      // El servicio público activa el mismo contrato de catorce columnas.
+       final publico = await service.exportarCatalogo(
+         ArticuloExportFiltro.sinFiltros,
+       );
+@@ -113,7 +113,7 @@
+       expect(
+         lineas
+             .skip(1)
+-            .every((l) => l.split(',').length == 12 && l.startsWith(',,')),
++            .every((l) => l.split(',').length == 14 && l.startsWith(',,')),
+         isTrue,
+       );
+       expect(
+@@ -125,7 +125,7 @@
+       expect(ArticuloCatalogCsv.productosPlantilla, 4);
+       final notas = await nuevo.exportarNotasColumnas();
+       final texto = await File(notas.ruta).readAsString();
+-      expect((await leerLineas(notas.ruta)), hasLength(13));
++      expect((await leerLineas(notas.ruta)), hasLength(15));
+       expect(texto, contains('variant_id'));
+       expect(texto, contains('nunca ajusta el saldo'));
+       expect(texto, contains('Vacío retira'));
+@@ -163,7 +163,7 @@
+   );
+ 
+   test(
+-    'escribe una fila por variante con las doce columnas del contrato',
++    'escribe una fila por variante con las catorce columnas del contrato',
+     () async {
+       await _articuloSinInventario(
+         db,
+@@ -191,6 +191,8 @@
+         'no',
+         '0',
+         '',
++        '',
++        'conservar',
+       ]);
+       expect(archivo.productos, 1);
+       expect(archivo.filas, 1);
+@@ -385,7 +387,7 @@
+     // duplican: es la forma de que un separador dentro del nombre no corra la fila.
+     expect(
+       lineas[1],
+-      'pan,variante-pan,"Panadería, Industrial","Pan ""Integral""",unidad,,,45.50,,no,0,',
++      'pan,variante-pan,"Panadería, Industrial","Pan ""Integral""",unidad,,,45.50,,no,0,,,conservar',
+     );
+   });
+ 
+@@ -512,9 +514,9 @@
+     expect(archivo.ruta.endsWith('catalogo_columnas.csv'), isTrue);
+     final lineas = await leerLineas(archivo.ruta);
+     expect(lineas.first, 'columna,obligatoria,valores_permitidos,descripcion');
+-    expect(lineas, hasLength(13));
++    expect(lineas, hasLength(15));
+     expect(lineas[1].split(',').first, 'product_id');
+-    expect(lineas.last.split(',').first, 'codigo_barras');
++    expect(lineas.last.split(',').first, 'accion_oferta');
+   });
+ 
+   test(
+--- a/test/data/local/import/articulo_import_csv_test.dart
++++ b/test/data/local/import/articulo_import_csv_test.dart
+@@ -1,3 +1,4 @@
++import 'package:pos_flutter/application/import/articulo_csv_contract.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:pos_flutter/application/import/articulo_catalog_import_service.dart';
+ import 'package:pos_flutter/data/local/export/articulo_catalog_csv.dart';
+@@ -216,7 +217,7 @@
+       });
+       test('admite encabezado de doce columnas $separador', () {
+         final contenido =
+-            '${ArticuloCatalogCsv.columnas.join(separador)}\n'
++            '${ArticuloCsvContract.columnasConIdsAnteriores.join(separador)}\n'
+             '${['', '', 'Bebidas', 'Cafe', 'unidad', '', '', '10', '', 'no', '0', '00001'].join(separador)}';
+         final reporte = servicio.validar(contenido, catalogo: catalogo());
+         expect(reporte.errores, isEmpty);
+@@ -1043,95 +1044,38 @@
+   });
+ 
+   group('conversión a centavos', () {
+-    test('redondeo half-up a dos decimales, una sola vez en el límite', () {
+-      final reporte = validar([
+-        fila([
+-          'Bebidas',
+-          'Naranja',
+-          'fraccion',
+-          'kg',
+-          '',
++    test(
++      'rechaza exceso de decimales sin redondeo silencioso en venta y costo',
++      () {
++        for (final value in [
+           '18.005',
+-          '',
+-          'no',
+-          '0',
+-          '',
+-        ]),
+-      ]);
+-
+-      expect(reporte.errores, isEmpty);
+-      expect(reporte.productos.single.variantes.single.precioVentaMinor, 1801);
+-    });
+-
+-    test('18.004 entra como 18.00', () {
+-      final reporte = validar([
+-        fila([
+-          'Bebidas',
+-          'Naranja',
+-          'fraccion',
+-          'kg',
+-          '',
+           '18.004',
+-          '',
+-          'no',
+-          '0',
+-          '',
+-        ]),
+-      ]);
+-
+-      expect(reporte.productos.single.variantes.single.precioVentaMinor, 1800);
+-    });
+-
+-    test('el tercer dígito decide el redondeo', () {
+-      for (final (importe, esperado) in [
+-        ('1.004', 100),
+-        ('1.005', 101),
+-        ('1.014', 101),
+-        ('1.015', 102),
+-      ]) {
+-        final reporte = validar([
+-          fila([
+-            'Bebidas',
+-            'Naranja',
+-            'fraccion',
+-            'kg',
+-            '',
+-            importe,
+-            '',
+-            'no',
+-            '0',
+-            '',
+-          ]),
+-        ]);
+-
+-        expect(
+-          reporte.productos.single.variantes.single.precioVentaMinor,
+-          esperado,
+-          reason: 'El importe $importe debería entrar como $esperado centavos.',
+-        );
+-      }
+-    });
+-
+-    test('el precio de coste también se redondea half-up', () {
+-      final reporte = validar([
+-        fila([
+-          'Bebidas',
+-          'Cafe',
+-          'unidad',
+-          '',
+-          '',
+-          '45.505',
+-          '10.005',
+-          'no',
+-          '0',
+-          '',
+-        ]),
+-      ]);
+-
+-      final variante = reporte.productos.single.variantes.single;
+-      expect(variante.precioVentaMinor, 4551);
+-      expect(variante.precioCosteMinor, 1001);
+-    });
++          '1.004',
++          '1.005',
++          '1.014',
++          '1.015',
++        ]) {
++          for (final cost in [false, true]) {
++            final report = validar([
++              fila([
++                'Bebidas',
++                'Naranja',
++                'unidad',
++                '',
++                '',
++                cost ? '20' : value,
++                cost ? value : '',
++                'no',
++                '0',
++                '',
++              ]),
++            ]);
++            expect(report.errores, isNotEmpty);
++            expect(report.productos, isEmpty);
++          }
++        }
++      },
++    );
+ 
+     test('el punto decimal es el separador del contrato, no la coma', () {
+       final reporte = validar([
+--- a/test/data/local/import/articulo_import_identity_test.dart
++++ b/test/data/local/import/articulo_import_identity_test.dart
+@@ -108,7 +108,7 @@
+   barcode,
+ ].join(',');
+ String _archivo(List<String> filas) =>
+-    '${ArticuloCsvContract.columnas.join(',')}\n${filas.join('\n')}\n';
++    '${ArticuloCsvContract.columnasConIdsAnteriores.join(',')}\n${filas.join('\n')}\n';
+ ArticuloImportReporte _validar(
+   List<String> filas, {
+   List<ArticuloImportProductoLocal>? productos,
+--- a/test/data/local/import/drift_articulo_import_preparation_test.dart
++++ b/test/data/local/import/drift_articulo_import_preparation_test.dart
+@@ -10,7 +10,7 @@
+ import 'package:pos_flutter/data/local/import/drift_articulo_import_catalog_reader.dart';
+ 
+ String _archivo(List<String> filas) =>
+-    '${ArticuloCsvContract.columnas.join(',')}\n${filas.join('\n')}\n';
++    '${ArticuloCsvContract.columnasConIdsAnteriores.join(',')}\n${filas.join('\n')}\n';
+ String _fila(
+   String p,
+   String v, {
+@@ -117,11 +117,10 @@
+         audit.reset();
+         final report = await service.preparar(_archivo(filas));
+         expect(audit.writes, 0);
+-        expect(audit.selects, hasLength(6));
++        expect(audit.selects, hasLength(7));
+         expect(
+           audit.selects.any(
+             (s) =>
+-                s.contains('events') ||
+                 s.contains('inventory_balances') ||
+                 s.contains('product_update_undo'),
+           ),
+@@ -177,7 +176,7 @@
+     }
+   });
+   test(
+-    '500 omitidos en catálogo de 10000: seis lecturas y cero escrituras',
++    '500 omitidos en catálogo de 10000: siete lecturas y cero escrituras',
+     () async {
+       await db.batch((b) {
+         b.insertAll(db.products, [
+@@ -212,7 +211,7 @@
+       expect(r.productosConCambios, isEmpty);
+       expect(r.productos, isEmpty);
+       expect(audit.writes, 0);
+-      expect(audit.selects, hasLength(6));
++      expect(audit.selects, hasLength(7));
+       expect(
+         r.productosSinCambios.every((p) => p.actual.variantes.length == 1),
+         isTrue,
+--- /dev/null
++++ b/test/integration/offer_catalog_server_test.dart
+@@ -0,0 +1,469 @@
++import 'package:http/testing.dart';
++import 'package:pos_flutter/application/sync/exceptions/sync_push_exception.dart';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_command.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_variante_command.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/edicion_masiva/cambio_explicito.dart';
++import 'package:pos_flutter/application/sync/models/sync_event.dart';
++import 'package:pos_flutter/application/sync/payloads/producto_creado_payload.dart';
++import 'package:pos_flutter/application/sync/sync_conflict_report_service.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/domain/articulos/sale_configuration.dart';
++import 'package:pos_flutter/domain/inventario/inventory_unit_ids.dart';
++
++import '../support/product_supplier_harness.dart';
++
++// Extiende los arneses product/supplier/tracking existentes. No simula servidor,
++// aceptación ni conflictos. SQL se limita al schema descartable del arnés HTTP.
++void main() {
++  final url = Platform.environment['POS_OFFER_SYNC_URL'];
++  final skip = url == null
++      ? 'Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).'
++      : false;
++  late Directory directory;
++  late String run;
++  final opened = <ProductSupplierHarness>[];
++  final oldWarning = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
++  setUpAll(() {
++    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
++    if (url != null) {
++      expect(Uri.parse(url).host, '127.0.0.1');
++      expect(Platform.environment['DATABASE_HOST'], '127.0.0.1');
++      expect(
++        Platform.environment['DATABASE_NAME'],
++        startsWith('pos_nest_test_'),
++      );
++      expect(
++        Platform.environment['POS_OFFER_PG_SCHEMA'],
++        matches(r'^seg_phase3_http_[0-9]+_[0-9]+$'),
++      );
++    }
++  });
++  tearDownAll(
++    () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = oldWarning,
++  );
++  setUp(() async {
++    directory = await Directory.systemTemp.createTemp('pos_offer_http_');
++    run = const Uuid().v4();
++  });
++  tearDown(() async {
++    for (final h in opened.toList()) {
++      await h.dispose();
++    }
++    opened.clear();
++    await directory.delete(recursive: true);
++  });
++  ProductSupplierHarness terminal(String letter) {
++    final h = ProductSupplierHarness(
++      database: AppDatabase.forTesting(
++        NativeDatabase(File('${directory.path}/$letter.sqlite')),
++      ),
++      mode: AppMode.serverSync,
++      context: LocalCommandContext(
++        deviceId: '$run-$letter',
++        userId: 'offer-session3',
++      ),
++    );
++    opened.add(h);
++    return h;
++  }
++
++  Future<void> close(ProductSupplierHarness h) async {
++    opened.remove(h);
++    await h.dispose();
++  }
++
++  Future<ProductoCreadoPayload> state(ProductSupplierHarness h, String id) =>
++      h.tracking.products.snapshot(id);
++  Future<String> create(
++    ProductSupplierHarness h, {
++    bool measured = false,
++    bool track = true,
++    String? minimum = '5',
++  }) async {
++    await h.commands.crearArticulo(
++      CrearArticuloCommand.conVariantes(
++        nombre: 'Ofertas $run',
++        saleConfiguration: measured
++            ? MeasuredSaleConfiguration(
++                saleUnitId: InventoryUnitIds.gram,
++                priceReferenceQuantityAtomic: 1,
++              )
++            : const UnitSaleConfiguration(),
++        variantes: [
++          for (var i = 0; i < 2; i++)
++            CrearArticuloVarianteCommand(
++              nombre: i == 0 ? 'Primera' : 'Segunda',
++              precioVenta: '10',
++              costoEstandar: null,
++              inventoryUnitId: !track
++                  ? null
++                  : measured
++                  ? InventoryUnitIds.kilogram
++                  : InventoryUnitIds.piece,
++              initialStockQuantity: !track
++                  ? null
++                  : measured
++                  ? '1.5'
++                  : '6',
++              offerPrice: i == 0 && minimum != null
++                  ? CambioExplicito.establecer(minimum)
++                  : const CambioExplicito.conservar(),
++            ),
++        ],
++      ),
++    );
++    return h.appends.last.event.aggregateId;
++  }
++
++  Future<void> save(
++    ProductSupplierHarness h,
++    String id, {
++    CambioExplicito<String?> minimum = const CambioExplicito.conservar(),
++    String? name,
++    String? secondBarcode,
++  }) async {
++    final snapshot = await state(h, id);
++    final p = (await h.tracking.products.findProductById(id))!;
++    await h.commands.actualizarArticulo(
++      productId: id,
++      baseEventId: p.lastEventId!,
++      variantIds: snapshot.variantes.map((v) => v.id).toList(),
++      command: CrearArticuloCommand.conVariantes(
++        nombre: name ?? snapshot.nombre,
++        saleConfiguration: snapshot.saleConfiguration,
++        variantes: [
++          for (var i = 0; i < snapshot.variantes.length; i++)
++            CrearArticuloVarianteCommand(
++              nombre: snapshot.variantes[i].nombre,
++              precioVenta: '10',
++              costoEstandar: null,
++              codigoBarras: i == 1
++                  ? secondBarcode ?? snapshot.variantes[i].codigoBarras
++                  : snapshot.variantes[i].codigoBarras,
++              inventoryUnitId: p.saleConfiguration is MeasuredSaleConfiguration
++                  ? InventoryUnitIds.kilogram
++                  : InventoryUnitIds.piece,
++              offerPrice: i == 0 ? minimum : const CambioExplicito.conservar(),
++            ),
++        ],
++      ),
++    );
++  }
++
++  Future<void> sync(ProductSupplierHarness h) async {
++    for (
++      var i = 0;
++      i < 30 && (await h.tracking.history.pendingEvents()).isNotEmpty;
++      i++
++    ) {
++      final pre = await h.tracking.preflight(url!).preflightPendingEvents();
++      if (pre.requiresFullPullBeforePush) {
++        await h.tracking.pull(url).pullAvailableEvents();
++      }
++      final report = await h.tracking.push(url).pushPendingEvents();
++      expect(
++        report.rejected,
++        0,
++        reason: (await h.tracking.storedEvents())
++            .where((e) => e.deliveryStatus == 'rejected')
++            .map((e) => e.rejectionReason)
++            .join(';'),
++      );
++      expect(report.conflicts, 0);
++      await h.tracking.pull(url).pullAvailableEvents(limit: 3);
++    }
++    expect(await h.tracking.history.pendingEvents(), isEmpty);
++  }
++
++  Future<Map<String, dynamic>> send(SyncEvent e) async {
++    final response = await http.post(
++      Uri.parse('$url/sync/push'),
++      headers: {'Content-Type': 'application/json'},
++      body: jsonEncode({
++        'device_id': e.deviceId,
++        'last_full_pull_server_sequence': 0,
++        'events': [e.toPushJson()],
++      }),
++    );
++    expect(response.statusCode, 201, reason: response.body);
++    return Map<String, dynamic>.from(
++      (jsonDecode(response.body)['results'] as List).single as Map,
++    );
++  }
++
++  Future<void> rewrite(
++    ProductSupplierHarness h,
++    SyncEvent e,
++    Map<String, Object?> payload,
++  ) => (h.db.update(h.db.events)..where((r) => r.eventId.equals(e.eventId)))
++      .write(EventsCompanion(payload: Value(jsonEncode(payload))));
++  Future<void> converged(
++    ProductSupplierHarness a,
++    ProductSupplierHarness b,
++    String id,
++  ) async {
++    await a.tracking.pull(url!).pullAvailableEvents(limit: 2);
++    await b.tracking.pull(url).pullAvailableEvents(limit: 2);
++    expect((await state(b, id)).toJson(), (await state(a, id)).toJson());
++    final left = (await a.tracking.products.findProductById(id))!,
++        right = (await b.tracking.products.findProductById(id))!;
++    expect(right.version, left.version);
++    expect(right.lastEventId, left.lastEventId);
++    expect(right.lastServerSequence, left.lastServerSequence);
++    for (final v in (await state(a, id)).variantes) {
++      expect(
++        (await b.tracking.inventory.findBalanceByItemId(
++          v.inventoryItemId!,
++        ))!.quantityOnHandAtomic,
++        (await a.tracking.inventory.findBalanceByItemId(
++          v.inventoryItemId!,
++        ))!.quantityOnHandAtomic,
++      );
++    }
++  }
++
++  test(
++    'S3 HTTP dos terminales: alta, cambio, retirada, duplicado, reinicio y replay',
++    () async {
++      var a = terminal('A');
++      final b = terminal('B');
++      final id = await create(a);
++      await sync(a);
++      await converged(a, b, id);
++      expect((await state(b, id)).variantes.first.offerPriceMinor, 500);
++      final stocks = await a.db.select(a.db.inventoryBalances).get();
++      final moves = await a.db.select(a.db.inventoryMovements).get();
++      await save(a, id, minimum: const CambioExplicito.establecer('7'));
++      final pending = (await a.tracking.history.pendingEvents()).single;
++      await close(a);
++      a = terminal('A');
++      await sync(a);
++      await converged(a, b, id);
++      expect((await send(pending))['status'], 'duplicate');
++      expect((await state(b, id)).variantes.first.offerPriceMinor, 700);
++      await save(b, id, minimum: const CambioExplicito.establecer(null));
++      await sync(b);
++      await converged(a, b, id);
++      expect((await state(a, id)).variantes.first.offerPriceMinor, isNull);
++      expect((await state(a, id)).knowsOfferPrice, isTrue);
++      expect(await a.db.select(a.db.inventoryBalances).get(), stocks);
++      expect(await a.db.select(a.db.inventoryMovements).get(), moves);
++      final c = terminal('C');
++      await converged(a, c, id);
++      expect((await state(c, id)).knowsOfferPrice, isTrue);
++    },
++    skip: skip,
++  );
++  test(
++    'S3 HTTP concurrencia, preflight, cadena, reporte y resolución posterior',
++    () async {
++      final a = terminal('A');
++      var b = terminal('B');
++      final id = await create(a);
++      await sync(a);
++      await converged(a, b, id);
++      await save(a, id, minimum: const CambioExplicito.establecer('7'));
++      await save(b, id, secondBarcode: '00123');
++      await save(b, id, minimum: const CambioExplicito.establecer('9'));
++      final losing = await b.tracking.history.pendingEvents();
++      await sync(a);
++      final pre = await b.tracking.preflight(url!).preflightPendingEvents();
++      expect(pre.impactingEvents, greaterThan(0));
++      expect(await b.tracking.history.pendingEvents(), isEmpty);
++      for (final e in losing) {
++        expect(
++          (await b.tracking.history.eventById(e.eventId))!.deliveryStatus,
++          'conflict',
++        );
++      }
++      await converged(a, b, id);
++      final reported = await SyncConflictReportService(
++        syncPersistence: b.tracking.history,
++        endpointConfig: SyncEndpointConfig(initialBaseUrl: url),
++      ).reportLocalConflicts();
++      expect(reported.conflicts, losing.length);
++      // Resolver desde la base oficial actual requiere un nuevo comando.
++      await save(
++        b,
++        id,
++        minimum: const CambioExplicito.establecer('9'),
++        secondBarcode: '00123',
++      );
++      await sync(b);
++      await converged(a, b, id);
++      await close(b);
++      b = terminal('B');
++      for (final e in losing.reversed) {
++        await b.tracking.cleaner.hideConflictProjection(e);
++      }
++      await converged(a, b, id);
++      expect((await state(b, id)).variantes.first.offerPriceMinor, 900);
++      expect((await state(b, id)).variantes.last.codigoBarras, '00123');
++    },
++    skip: skip,
++  );
++
++  test(
++    'S3 HTTP rechazo restaura oferta y cadena tras reapertura; undo tardío conserva sucesor',
++    () async {
++      var a = terminal('A');
++      final b = terminal('B');
++      final id = await create(a);
++      await sync(a);
++      await save(a, id, minimum: const CambioExplicito.establecer('7'));
++      final root = (await a.tracking.history.pendingEvents()).single;
++      final bad = jsonDecode(jsonEncode(root.payload)) as Map<String, dynamic>;
++      (bad['before']['variants'] as List).first['offer_price_minor'] = 600;
++      await save(a, id, minimum: const CambioExplicito.establecer('9'));
++      final child = (await a.tracking.history.pendingEvents()).last;
++      await rewrite(a, root, bad);
++      await close(a);
++      a = terminal('A');
++      final result = await a.tracking.push(url!).pushPendingEvents();
++      expect(result.rejected, 1);
++      expect(result.conflicts, 1);
++      expect(result.pending, 0);
++      expect((await state(a, id)).variantes.first.offerPriceMinor, 500);
++      expect((await state(a, id)).knowsOfferPrice, isTrue);
++      await converged(a, b, id);
++      await save(b, id, minimum: const CambioExplicito.establecer('9.5'));
++      await sync(b);
++      await converged(a, b, id);
++      for (final e in [child, root]) {
++        await a.tracking.cleaner.hideConflictProjection(e);
++      }
++      expect((await state(a, id)).variantes.first.offerPriceMinor, 950);
++      await converged(a, b, id);
++    },
++    skip: skip,
++  );
++
++  test(
++    'S3 HTTP borrado antiguo rechazado restaura oferta y presencia',
++    () async {
++      var a = terminal('A');
++      final b = terminal('B');
++      final id = await create(a);
++      await sync(a);
++      final p = (await a.tracking.products.findProductById(id))!;
++      final before = await state(a, id);
++      await a.commands.eliminarArticulo(
++        productId: id,
++        baseEventId: p.lastEventId!,
++      );
++      final deletion = (await a.tracking.history.pendingEvents()).single;
++      final bad =
++          jsonDecode(jsonEncode(deletion.payload)) as Map<String, dynamic>;
++      for (final v in bad['before']['variants'] as List) {
++        (v as Map).remove('offer_price_minor');
++      }
++      await rewrite(a, deletion, bad);
++      await close(a);
++      a = terminal('A');
++      final result = await a.tracking.push(url!).pushPendingEvents();
++      expect(result.rejected, 1);
++      expect(
++        (await a.tracking.history.eventById(deletion.eventId))!.rejectionReason,
++        contains('Actualiza la app'),
++      );
++      expect((await state(a, id)).toJson(), before.toJson());
++      await converged(a, b, id);
++    },
++    skip: skip,
++  );
++  test(
++    'S3 HTTP receptor sin capacidad no recibe nuevos eventos ni pierde pendientes',
++    () async {
++      final a = terminal('A');
++      final id = await create(a, track: false);
++      final original = await a.tracking.history.pendingEvents();
++      final real = http.Client();
++      addTearDown(real.close);
++      var posts = 0;
++      final proxy = MockClient((request) async {
++        if (request.url.path.endsWith('/sync/health')) {
++          final response = await real.get(request.url);
++          final body = jsonDecode(response.body) as Map<String, dynamic>;
++          body['capabilities'] = (body['capabilities'] as List)
++              .where((c) => c != 'offer_pricing_v2')
++              .toList();
++          return http.Response(jsonEncode(body), response.statusCode);
++        }
++        posts++;
++        return http.Response('Unexpected write', 500);
++      });
++      addTearDown(proxy.close);
++      await expectLater(
++        a.tracking.push(url!, client: proxy).pushPendingEvents(),
++        throwsA(isA<SyncPushException>()),
++      );
++      expect(posts, 0);
++      expect(
++        (await a.tracking.history.pendingEvents()).map((e) => e.eventId),
++        original.map((e) => e.eventId),
++      );
++      expect((await state(a, id)).variantes.first.offerPriceMinor, 500);
++      await sync(a);
++    },
++    skip: skip,
++  );
++  test(
++    'S3 HTTP respuesta perdida, reapertura y reintento duplicado conservan oferta',
++    () async {
++      var a = terminal('A');
++      final b = terminal('B');
++      final id = await create(a);
++      await sync(a);
++      await save(a, id, minimum: const CambioExplicito.establecer('8'));
++      final event = (await a.tracking.history.pendingEvents()).single;
++      final real = http.Client();
++      addTearDown(real.close);
++      var lost = false;
++      final proxy = MockClient((request) async {
++        final response = request.method == 'GET'
++            ? await real.get(request.url, headers: request.headers)
++            : await real.post(
++                request.url,
++                headers: request.headers,
++                body: request.body,
++              );
++        if (request.url.path.endsWith('/sync/push') && !lost) {
++          lost = true;
++          throw const SocketException('respuesta perdida después del commit');
++        }
++        return response;
++      });
++      addTearDown(proxy.close);
++      await expectLater(
++        a.tracking.push(url!, client: proxy).pushPendingEvents(),
++        throwsA(isA<SyncPushException>()),
++      );
++      expect(lost, isTrue);
++      expect(
++        (await a.tracking.history.eventById(event.eventId))!.deliveryStatus,
++        'pending',
++      );
++      await close(a);
++      a = terminal('A');
++      final retry = await a.tracking.push(url).pushPendingEvents();
++      expect(retry.synced, 1);
++      expect(retry.rejected, 0);
++      expect(retry.conflicts, 0);
++      await converged(a, b, id);
++      expect((await state(b, id)).variantes.first.offerPriceMinor, 800);
++      expect((await send(event))['status'], 'duplicate');
++    },
++    skip: skip,
++  );
++}
+--- /dev/null
++++ b/test/presentation/pages/gestion_inventario/articulos/offer_editor_test.dart
+@@ -0,0 +1,177 @@
++import 'package:pos_flutter/domain/articulos/sale_configuration.dart';
++import 'package:pos_flutter/domain/inventario/unidad_inventario.dart';
++import 'package:pos_flutter/domain/inventario/dimension_unidad.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/edicion_masiva/cambio_explicito.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart';
++import 'package:pos_flutter/presentation/pages/gestion_inventario/edicion_masiva/capturar_oferta_masiva.dart';
++
++void main() {
++  for (final action in ['conservar', 'establecer', 'retirar']) {
++    testWidgets(
++      'editor individual $action oferta y conserva costo/comando/copia',
++      (tester) async {
++        tester.view.physicalSize = const Size(900, 1100);
++        tester.view.devicePixelRatio = 1;
++        addTearDown(tester.view.resetPhysicalSize);
++        addTearDown(tester.view.resetDevicePixelRatio);
++        ArticuloFormVarianteResult? result;
++        await tester.pumpWidget(
++          MaterialApp(
++            home: VariantEditorScreen(
++              initialValue: const ArticuloFormVarianteResult(
++                nombre: null,
++                precioVenta: '20',
++                costoEstandar: '3',
++                offerPriceMinor: 1500,
++              ),
++              canDelete: false,
++              existingNameKeys: const {},
++              inventoryUnit: const UnidadInventario(
++                id: 'piece',
++                code: 'piece',
++                nombre: 'Pieza',
++                simbolo: 'pza',
++                dimension: DimensionUnidad.count,
++                factorAtomico: 1,
++                maximosDecimales: 0,
++                activa: true,
++              ),
++              onSave: (v) async {
++                result = v;
++              },
++            ),
++          ),
++        );
++        await tester.pumpAndSettle();
++        final field = find.byKey(const Key('variant_offer_price_field'));
++        expect(tester.widget<TextFormField>(field).controller!.text, '15.00');
++        if (action != 'conservar') {
++          await tester.enterText(field, action == 'retirar' ? '' : '12.34');
++        }
++        await tester.tap(find.byKey(const Key('save_variant_button')));
++        await tester.pumpAndSettle();
++        expect(result, isNotNull);
++        expect(result!.costoEstandar, '3');
++        final copied = result!.copyWith(codigoBarras: '00123');
++        final command = ArticuloFormResult(
++          nombre: 'Oferta',
++          categoriaId: null,
++          saleConfiguration: const UnitSaleConfiguration(),
++          variantes: [copied],
++        ).toCommand().variantes.single;
++        expect(command.offerPrice.establecer, action != 'conservar');
++        if (action != 'conservar') {
++          expect(
++            command.offerPrice.valor,
++            action == 'retirar' ? isNull : '12.34',
++          );
++        }
++      },
++    );
++  }
++  testWidgets('editor rechaza oferta cero/exceso y bajar normal sin retirar', (
++    tester,
++  ) async {
++    await tester.pumpWidget(
++      MaterialApp(
++        home: VariantEditorScreen(
++          initialValue: const ArticuloFormVarianteResult(
++            nombre: null,
++            precioVenta: '20',
++            costoEstandar: null,
++            offerPriceMinor: 1500,
++          ),
++          canDelete: false,
++          existingNameKeys: const {},
++          inventoryUnit: const UnidadInventario(
++            id: 'piece',
++            code: 'piece',
++            nombre: 'Pieza',
++            simbolo: 'pza',
++            dimension: DimensionUnidad.count,
++            factorAtomico: 1,
++            maximosDecimales: 0,
++            activa: true,
++          ),
++        ),
++      ),
++    );
++    final offer = find.byKey(const Key('variant_offer_price_field'));
++    for (final value in ['0', '1.001', '21']) {
++      await tester.ensureVisible(offer);
++      await tester.enterText(offer, value);
++      await tester.tap(find.byKey(const Key('save_variant_button')));
++      await tester.pumpAndSettle();
++      expect(find.byType(VariantEditorScreen), findsOneWidget);
++      expect(tester.widget<TextFormField>(offer).controller!.text, value);
++    }
++    await tester.enterText(offer, '15');
++    await tester.enterText(
++      find.byKey(const Key('variant_sale_price_field')),
++      '14',
++    );
++    await tester.tap(find.byKey(const Key('save_variant_button')));
++    await tester.pumpAndSettle();
++    expect(
++      find.text('La oferta no puede superar el precio normal.'),
++      findsOneWidget,
++    );
++  });
++  testWidgets(
++    'captura masiva cancelar/conservar/establecer/retirar explícitos',
++    (tester) async {
++      CambioExplicito<String?>? result;
++      await tester.pumpWidget(
++        MaterialApp(
++          home: Builder(
++            builder: (context) => Scaffold(
++              body: TextButton(
++                onPressed: () async {
++                  result = await capturarOfertaMasiva(
++                    context,
++                    actual: 1500,
++                    cambio: const CambioExplicito.conservar(),
++                  );
++                },
++                child: const Text('Oferta'),
++              ),
++            ),
++          ),
++        ),
++      );
++      Future<void> open() async {
++        await tester.tap(find.text('Oferta'));
++        await tester.pumpAndSettle();
++      }
++
++      await open();
++      await tester.tap(find.text('Cancelar'));
++      await tester.pumpAndSettle();
++      expect(result, isNull);
++      for (final action in ['Conservar', 'Establecer', 'Retirar']) {
++        await open();
++        await tester.tap(find.byType(DropdownButtonFormField<String>));
++        await tester.pumpAndSettle();
++        await tester.tap(find.text(action).last);
++        await tester.pumpAndSettle();
++        if (action == 'Establecer') {
++          await tester.enterText(
++            find.byKey(const Key('bulk_offer_amount')),
++            '12.34',
++          );
++        }
++        await tester.tap(find.text('Aplicar'));
++        await tester.pumpAndSettle();
++        expect(result!.establecer, action != 'Conservar');
++        if (action != 'Conservar') {
++          expect(result!.valor, action == 'Retirar' ? isNull : '12.34');
++        }
++        expect(tester.takeException(), isNull);
++      }
++    },
++  );
++}
+--- a/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
++++ b/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
+@@ -74,7 +74,10 @@
+         'C29→C05→C37 exportar, editar, revisar, guardar y reimportar sin eventos',
+         (tester) async {
+           final exported = (await tester.runAsync(f.export))!;
+-          expect(exported, startsWith(ArticuloCsvContract.columnas.join(',')));
++          expect(
++            exported,
++            startsWith(ArticuloCsvContract.columnasConIdsAnteriores.join(',')),
++          );
+           final lines = exported.trim().split('\n');
+           final edited = <String>[];
+           for (final line in lines.skip(1)) {
+@@ -601,7 +604,7 @@
+   }
+ 
+   String csv(List<String> rows) =>
+-      '${ArticuloCsvContract.columnas.join(',')}\n${rows.join('\n')}\n';
++      '${ArticuloCsvContract.columnasConIdsAnteriores.join(',')}\n${rows.join('\n')}\n';
+   String row(
+     String p,
+     String v,

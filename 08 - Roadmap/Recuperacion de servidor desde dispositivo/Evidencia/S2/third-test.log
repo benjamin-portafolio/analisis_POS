@@ -1,0 +1,44 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts (7.136 s)
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 4
+
+      145 |   test('R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected',async()=> {
+      146 |     expect((await start()).status).toBe(201);
+    > 147 |     const one=await upload();expect(one.status).toBe(201);expect(one.body.revision).toBe(1);
+          |                                                                                     ^
+      148 |     const two=await upload();expect(two.status).toBe(200);expect(two.body.revision).toBe(1);
+      149 |     expect((await upload(Buffer.from('changed'))).status).toBe(409);
+      150 |     expect((await upload(chunk,'0'.repeat(64))).status).toBe(409);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:147:85)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "aborted"
+    Received: "recovering"
+
+      177 |     expect((await request(first.url,path,'POST',{protocol_version:1,expected_revision:0,reason:'fixture'},{'Content-Type':'application/json'})).status).toBe(409);
+      178 |     const body={protocol_version:1,expected_revision:1,reason:'fixture'};
+    > 179 |     const abort=await request(first.url,path,'POST',body,{'Content-Type':'application/json'});expect(abort.body.state).toBe('aborted');
+          |                                                                                                                        ^
+      180 |     expect((await request(second.url,path,'POST',body,{'Content-Type':'application/json'})).body).toMatchObject({state:'aborted',revision:2});
+      181 |     expect((await db.query('SELECT mode,active_recovery_id FROM server_state'))[0]).toEqual({mode:'empty',active_recovery_id:null});
+      182 |     expect((await db.query('SELECT count(*)::int AS count FROM recovery_chunks'))[0].count).toBe(0);
+
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:179:120)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        7.256 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts.

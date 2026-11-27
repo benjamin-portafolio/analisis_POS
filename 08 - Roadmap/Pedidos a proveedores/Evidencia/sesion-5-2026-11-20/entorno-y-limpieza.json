@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-20",
+  "flutter_head": "4328a5fb19ff29590ed75f96bb1d2e09ed945ded",
+  "nest_head": "a1e05f32fb0d73ab69c7abee387316a1d8b9a6d3",
+  "postgres_directory": "/tmp/pos-s4/pg",
+  "postgres_port": 55494,
+  "database": "pos_nest_test_supplier_s4",
+  "schema": "seg_phase3_http_51383_1795172746458",
+  "http_port": 52349,
+  "http_process_stopped": true,
+  "private_schema_absent_before_stop": true,
+  "postgres_stopped": true,
+  "operational_migrations": false,
+  "development_resets": false,
+  "structural_changes": false,
+  "hardware_tested": false,
+  "new_build": false
+}

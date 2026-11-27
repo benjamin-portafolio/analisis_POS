@@ -1,0 +1,6 @@
+Analyzing pos_flutter...
+
+   info - test\core\di\weighing_dependencies_test.dart:44:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - test\core\di\weighing_dependencies_test.dart:47:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+2 issues found.

@@ -1,0 +1,9 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand sale-adjustments.postgres.spec.ts
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        4.775 s
+Ran all test suites matching sale-adjustments.postgres.spec.ts.

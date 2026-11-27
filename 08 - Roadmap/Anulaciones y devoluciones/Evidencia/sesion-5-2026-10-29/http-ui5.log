@@ -1,0 +1,45 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart
+00:00 +0: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown while running async test code:
+Expected: empty
+  Actual: [
+            SaleReconciliationEffect:SaleReconciliationEffect(effectId:
+cb2c57e3-8068-4870-8b6c-4319384fae0c, eventId: 91f9a8c3-0866-4488-83d9-285c9eda40b6, ledger: stock,
+targetId: c7cf12ab-b657-4591-b757-7d7345b37495, delta: 1, cashSessionId: null, payloadJson:
+{"effect_id":"cb2c57e3-8068-4870-8b6c-4319384fae0c","ledger":"stock","target_id":"c7cf12ab-b657-4591-b757-7d7345b37495","delta":1,"occurred_at_ms":1793276364244,"cash_session_id":null,"opening_event_id":null,"utc_offset_minutes":-360,"business_date":"2026-10-29"},
+isRecovery: false, appliedLocally: true),
+            SaleReconciliationEffect:SaleReconciliationEffect(effectId:
+c5830b02-6a9b-4889-8f45-e5a47c6f7da3, eventId: 91f9a8c3-0866-4488-83d9-285c9eda40b6, ledger: cash,
+targetId: c5830b02-6a9b-4889-8f45-e5a47c6f7da3, delta: -1000, cashSessionId:
+6191dbff-baf0-40f3-a116-9ef7a7d96a51, payloadJson:
+{"effect_id":"c5830b02-6a9b-4889-8f45-e5a47c6f7da3","ledger":"cash","target_id":"c5830b02-6a9b-4889-8f45-e5a47c6f7da3","delta":-1000,"occurred_at_ms":1793276364244,"cash_session_id":"6191dbff-baf0-40f3-a116-9ef7a7d96a51","opening_event_id":"4e8a7f8a-a36f-459e-a284-69a29085115a","utc_offset_minutes":-360,"business_date":"2026-10-29"},
+isRecovery: false, appliedLocally: true)
+          ]
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect (package:matcher/src/expect/expect.dart:182:3)
+#2      expect (package:matcher/src/expect/expect.dart:65:3)
+#3      expect (package:flutter_test/src/widget_tester.dart:473:18)
+#4      verifyPublicHttpUi (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:253:5)
+<asynchronous suspension>
+#5      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:666:9)
+<asynchronous suspension>
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:42:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +0 -1: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio [E]
+  Test failed. See exception logs above.
+  The test description was: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+  
+00:05 +0 -1: Some tests failed.

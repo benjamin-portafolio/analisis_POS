@@ -1,0 +1,210 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "424FE48039ABEB7A6C75D332E4B06A64EC4E1E9B287863B92DFB84CEFDC72F3D"
+  },
+  {
+    "path": "docs/testing/weighing_windows_verification.md",
+    "sha256": "602155F4D98894127EDD34B3AC5580BFEEB9C9429969F2178DBF522B65E7F60B"
+  },
+  {
+    "path": "lib/application/weighing/scale_device.dart",
+    "sha256": "90358A806DE6C158FE5B732B5F4406EEB960A4502BF330D149C33B5B10D60473"
+  },
+  {
+    "path": "lib/application/weighing/scale_exception.dart",
+    "sha256": "7C784BC791222EEC9AB3A0D8E95BDDC4D292B1DCD9647F8D6B282934E526803D"
+  },
+  {
+    "path": "lib/application/weighing/scale_failure.dart",
+    "sha256": "17626BEC5A48460B19F75B1291E0E704BEAFBFC8A436426B7BFEF559EFAC3AD9"
+  },
+  {
+    "path": "lib/application/weighing/scale_gateway.dart",
+    "sha256": "B229E076D3616721DD35D34E6AB3270D94422B208AAE977969C1A56D5FE1428C"
+  },
+  {
+    "path": "lib/application/weighing/scale_measurement.dart",
+    "sha256": "D3FA43082BBF30445EEA5BA9F0CEF1AE5E052C47867B7186F8A279C7C9F21F71"
+  },
+  {
+    "path": "lib/application/weighing/scale_profile.dart",
+    "sha256": "D7ED5911FB766DD73CE05199FD04CE7F0026E5A4D7054732716E7668757284A2"
+  },
+  {
+    "path": "lib/application/weighing/scale_serial_settings.dart",
+    "sha256": "0F78AB913149E2C7B26AD2B64EC570F9EF66BB790C37E6C211DBA834EB06CFD4"
+  },
+  {
+    "path": "lib/application/weighing/scale_session.dart",
+    "sha256": "981DD3BF4881DC2B15345A2CA093C26531ADDA5633EDB7BF0555E2B3C6CEFB19"
+  },
+  {
+    "path": "lib/application/weighing/scale_session_service.dart",
+    "sha256": "E75309CCCC289B4B8E039217705BB02D71E8606A2EBEA8C515F56DDDD0D3BCB8"
+  },
+  {
+    "path": "lib/application/weighing/scale_session_snapshot.dart",
+    "sha256": "7491F051E503FBBD4E2516BA7320F7FD9C16E46BB12CA6E510C5C53914925A83"
+  },
+  {
+    "path": "lib/application/weighing/scale_settings.dart",
+    "sha256": "1A4A251CCB7AD8FC0D83FA14401D718F3D5B65BD06D92E960D862EF503C83EB2"
+  },
+  {
+    "path": "lib/application/weighing/scale_settings_controller.dart",
+    "sha256": "562A8FCE0B0DD9B7959F91DC5809489B16BF1EEA95B3444C9C158D477157EC16"
+  },
+  {
+    "path": "lib/application/weighing/scale_settings_exception.dart",
+    "sha256": "F54F2DD00BE265F3C9B0787301F6551F51554DA5F682EED14C95FD725690E734"
+  },
+  {
+    "path": "lib/application/weighing/scale_settings_store.dart",
+    "sha256": "13048D44890D4A000C93DF4CFA2D0B623B2ED2C3717653B3745EFB2C6C7978D8"
+  },
+  {
+    "path": "lib/application/weighing/scale_weight.dart",
+    "sha256": "999768FFEE65B3B3D1806050A6997FFEECDCA2337A22F2B91E292564D490B63E"
+  },
+  {
+    "path": "lib/core/di/application_dependencies.dart",
+    "sha256": "F25DE3579F8757A5CAC13C7C762D9EBCA288CC405004B2F9589885FEA9110727"
+  },
+  {
+    "path": "lib/core/di/data_dependencies.dart",
+    "sha256": "764DF2816C9AE4F5400C431DC66BD4EBE9587AD78A9CCC8EFB050E1556986B6B"
+  },
+  {
+    "path": "lib/core/di/injection.dart",
+    "sha256": "844BE6B90B36B58A5780D9D4D9CC85C650615D46A842BFF37B87AB1EE5E2EB09"
+  },
+  {
+    "path": "lib/data/local/weighing/scale_settings_file_store.dart",
+    "sha256": "2F96814502C2BDC429977C3F543874BD4394D0E1AA254E115E2413068D7B8F31"
+  },
+  {
+    "path": "lib/data/weighing/rhino_bar8rs_protocol.dart",
+    "sha256": "FA9532E12B8AA815BBE0EFB46FD7EEF8FABD11795DBA5562BE35B1FFCD530ACC"
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_gateway.dart",
+    "sha256": "8D28B911C28FB4EA51008D114B55C999490F42E5035F95578355845618CA503F"
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_native.dart",
+    "sha256": "C202B4301BC08E010E29BE08D9303870B205A5D410353116A2337D3F004A145E"
+  },
+  {
+    "path": "lib/presentation/pages/basculas/scale_failure_message.dart",
+    "sha256": "EFC4417B7D90705A74D3D7F64CB4CDCE9587FBB536B1FE42B2E82F41BCC1F572"
+  },
+  {
+    "path": "lib/presentation/pages/basculas/scale_profile_dialog.dart",
+    "sha256": "CD5D6FFC9DBD3D742F92FAC60C7C3201E7531DE02C42180226C1C798515B48EA"
+  },
+  {
+    "path": "lib/presentation/pages/basculas/scale_settings_screen.dart",
+    "sha256": "17B9A1AF6E9D59582FC24D777640C319726615875D3FB195DB647DFBDA3138D5"
+  },
+  {
+    "path": "lib/presentation/pages/basculas/scale_test_screen.dart",
+    "sha256": "9C5DF06419E759505CB3C56BCFB410AA9110F5D32092751FAD2DDD553C2E06AB"
+  },
+  {
+    "path": "lib/presentation/pages/caja/barcode/physical_barcode_reader.dart",
+    "sha256": "B2D75394EBE5E8FB4166586F41E2C030EF33CAD9E01334433DB7470D192B7085"
+  },
+  {
+    "path": "lib/presentation/pages/caja/sale_barcode_scanner_screen.dart",
+    "sha256": "C557E261DE164003E6DDB5F8D7E872023DC016D913C0866CD1DC70C32FBC7122"
+  },
+  {
+    "path": "lib/presentation/pages/caja/weighing/sale_barcode_quantity_dialog.dart",
+    "sha256": "7DA9506DA7D701F3F96D70C9F2B14F357F17E3A389BE2DC0B9951296DF75EB08"
+  },
+  {
+    "path": "lib/presentation/pages/caja/weighing/sale_weighing_controller.dart",
+    "sha256": "2701BE27EA87026ED16F62F360D8984495A4C62F3D490B66C5EEBA52204358B3"
+  },
+  {
+    "path": "lib/presentation/pages/caja/weighing/sale_weighing_dialog.dart",
+    "sha256": "2FC78D2129204C43DD8E60B1C50B6BE3A8B2F338BE80B10ADD6BFACC3B63EF58"
+  },
+  {
+    "path": "lib/presentation/pages/pantalla_principal/sync_settings_screen.dart",
+    "sha256": "C56F0E924119FAC61650AA519E97C918FCAB6ACD5CC15FBDEB2166E49BA88D3E"
+  },
+  {
+    "path": "test/application/weighing/scale_session_service_test.dart",
+    "sha256": "65559B6B69A119763A7FE9C587D3F8E835892B4488583D7E01312FCA280BDE35"
+  },
+  {
+    "path": "test/application/weighing/scale_settings_controller_test.dart",
+    "sha256": "61D782345558B878919C22E9DCFD00B9FCE2E77B398251357B0622426AE094E8"
+  },
+  {
+    "path": "test/core/di/weighing_dependencies_test.dart",
+    "sha256": "BCAAABD63B1FEF586F01FEDC9F72260575EF5E1DDE7361EB76DDDE62BB14772D"
+  },
+  {
+    "path": "test/data/weighing/rhino_bar8rs_protocol_test.dart",
+    "sha256": "0D216AB18C88E7216EE5D21834EB9C5FC88F3CAAC8440DF9DE6B0232A724C045"
+  },
+  {
+    "path": "test/data/weighing/scale_configuration_hardware_test.dart",
+    "sha256": "DF471D8429C0CB11BCE3D6A489F7CA22B8032AB2B06662171609BAAFA637E91E"
+  },
+  {
+    "path": "test/data/weighing/scale_settings_file_store_test.dart",
+    "sha256": "7B44120246EA6C8CBAA9301348C4EA0B5BC68F2D38A81832385B0EA2A8A7DD46"
+  },
+  {
+    "path": "test/data/weighing/windows_scale_gateway_test.dart",
+    "sha256": "B30779EB6C8BCAABF5A8F4AB74EC2F6DF1F379A1A31220329B2AB7E7643D5BA2"
+  },
+  {
+    "path": "test/fixtures/weighing/rhino_bar8rs_2026_10_20.json",
+    "sha256": "A84D1AF7EDC9C56447D2457F59D046F57BD34FC6D2F2496044E40BE96A1D28D0"
+  },
+  {
+    "path": "test/presentation/pages/basculas/scale_settings_screen_test.dart",
+    "sha256": "1B939E3FFB192550FC37AA4AACADB5F6417DF2500EFA6C423B065E6B2A4F72DD"
+  },
+  {
+    "path": "test/presentation/pages/caja/physical_barcode_assignment_test.dart",
+    "sha256": "74A2DB3CE56E4D02699E872040A5FF1A4925595904946EA459AC40B2FC78328F"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart",
+    "sha256": "9C07EF6E8698134F630CE5841B58446BE034FB1C17AD7CA93DDA259CD495B6AF"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_controller_test.dart",
+    "sha256": "F170F56D8004C8005247B54313B683CEA37616C5589498034DC11658DCEED899"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_dialog_test.dart",
+    "sha256": "4F7F4D5EC5B1343EAF869BBAF01B3C10383D4A345FA05179B9BD6AFA4E6B38BD"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_result_test.dart",
+    "sha256": "043D95559F65050C795584176285F68E3514A5B7D01E03799D587432ACEF4E86"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_ticket_test.dart",
+    "sha256": "FE484844AF2EEA36480BE9BC07395FB897566BB31CF9C4342C5FFE3AF15AA89D"
+  },
+  {
+    "path": "test/presentation/pages/pantalla_principal/menu_lateral_test.dart",
+    "sha256": "A79AC532F5DCB92B10B1B3A4397C3E77570E52C2E66ECA6CF259B6673D08A232"
+  },
+  {
+    "path": "test/support/fake_scale_gateway.dart",
+    "sha256": "1D9BF0046536DFB72258B887E58725445E34386B023E686272D1662904A3846A"
+  },
+  {
+    "path": "test/support/fake_scale_settings_store.dart",
+    "sha256": "6DCC56BC591A13FCE181CB95CA188580D0215424B5285E8C51B62B2E9A4EE548"
+  }
+]

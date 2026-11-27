@@ -1,0 +1,27 @@
+Window: "pos_flutter", App: pos_weighing_s5.exe.
+	0 ventana pos_flutter Secondary Actions: Raise
+		1 panel
+			1916 grupo
+				1917 grupo
+					1918 grupo
+						1919 grupo
+							1920 grupo
+								1921 botón Back
+								1922 grupo Prueba de lectura
+							1923 grupo
+								1924 grupo
+									1925 texto r
+									1926 texto Rhino BAR-8RS · COM3 · 9600 / 8N1
+									1927 texto 0.438 kg
+									1928 texto Lectura recibida. Estabilidad no informada por el protocolo.
+									1929 texto La prueba solo muestra lecturas de la báscula.
+									1930 grupo
+										1931 botón Cerrar prueba
+		19 barra de título (settable, string) Value: pos_flutter
+			20 barra de menús Sistema ID: MenuBar
+				21 elemento de menú Sistema
+			22 botón Minimizar
+			23 botón Maximizar
+			24 botón Cerrar
+
+The focused UI element is 1 panel.

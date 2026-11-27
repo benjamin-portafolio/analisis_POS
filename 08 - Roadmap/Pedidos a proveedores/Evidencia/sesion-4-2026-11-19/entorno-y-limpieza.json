@@ -1,0 +1,23 @@
+{
+  "recepcion": {
+    "directorio": "/tmp/pos-s4/pg",
+    "pg_ctl_status_exit": 3,
+    "estado": "pg_ctl: no server running",
+    "conservado": true
+  },
+  "recuperacion": {
+    "directorio": "/tmp/pos-s4/recovery/pg",
+    "pg_ctl_status_exit": 3,
+    "estado": "pg_ctl: no server running",
+    "conservado": true
+  },
+  "http": {
+    "pid": 37428,
+    "detenido": true,
+    "schema": "seg_phase3_http_37428_1795170763550",
+    "schema_eliminado_administrativamente": true,
+    "nota": "El apagado inicial de PostgreSQL interrumpi\u00f3 el DROP SCHEMA del harness. Se reinici\u00f3 solo el cl\u00faster propio, se elimin\u00f3 el schema conocido con psql y se detuvo de nuevo; ver log."
+  },
+  "fecha_cliente": "2026-11-20",
+  "bases_operativas_modificadas": false
+}

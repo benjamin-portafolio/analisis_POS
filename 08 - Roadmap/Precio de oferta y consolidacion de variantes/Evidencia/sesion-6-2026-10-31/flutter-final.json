@@ -1,0 +1,12 @@
+{
+  "command": [
+    "flutter",
+    "test",
+    "--no-pub",
+    "--reporter",
+    "expanded"
+  ],
+  "cwd": "/Users/benjamin/Projects/POS/pos_flutter",
+  "exit_code": 0,
+  "seconds": 208.59
+}

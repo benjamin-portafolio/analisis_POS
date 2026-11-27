@@ -1,0 +1,35 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+00:00 +0: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.state (package:flutter_test/src/controller.dart:927:42)
+#2      WidgetTester.showKeyboard.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1125:42)
+#5      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#6      WidgetTester.showKeyboard (package:flutter_test/src/widget_tester.dart:1124:27)
+#7      WidgetTester.enterText.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1160:13)
+#10     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#11     WidgetTester.enterText (package:flutter_test/src/widget_tester.dart:1159:27)
+#12     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart:153:20)
+<asynchronous suspension>
+#13     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#14     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+The test description was:
+  revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta [E]
+  Test failed. See exception logs above.
+  The test description was: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+  
+00:00 +0 -1: doble pulsación y salida durante diagnóstico no duplican ni usan widget eliminado
+00:00 +1 -1: acceso real inicial preserva modo/setup/endpoint y pausa hasta volver
+00:00 +2 -1: acceso real configurado preserva modo/setup/endpoint y pausa hasta volver
+00:00 +3 -1: Some tests failed.

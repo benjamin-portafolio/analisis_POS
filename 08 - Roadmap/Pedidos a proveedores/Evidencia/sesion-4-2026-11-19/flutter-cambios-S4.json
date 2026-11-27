@@ -1,0 +1,171 @@
+{
+  "head": "4328a5fb19ff29590ed75f96bb1d2e09ed945ded",
+  "archivos": {
+    "docs/architecture/offline_feature_flow.md": {
+      "sha256_inicial": "83994dd8def40b3f66e7aae29a903a9233c2f0b204fa87b2ff544340108553f5",
+      "sha256_final": "da6c71ab6610295b55bd2019ecccf15d2c99058cd37fbf50e9f1a4b39e1a6f55",
+      "nuevo_en_S4": false
+    },
+    "lib/core/di/application_dependencies.dart": {
+      "sha256_inicial": "137099cc82c24b42dd679349d2cdc138474a114c352a20a15970156fef756e1e",
+      "sha256_final": "8d79ed5368aecdadc2d96b56b71d8b39b217f96b1153d5bfb9255675cefb18e6",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/handlers/supplier_order_event_handler.dart": {
+      "sha256_inicial": "80851eec2929f9b0a5c08771593181aa68c9837cb98343bee96bd86e00bf8f8a",
+      "sha256_final": "57f0899bb5cade6f8e7864af459bac00c72963a8831f526120589ba17c1f64e6",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/sync_push_service.dart": {
+      "sha256_inicial": "93375d4c2acb654cf6e8cc0a02801c9cfb19e05ba2dc1035f78618fb0086f9e6",
+      "sha256_final": "55a5c8f88320564a326c6d1f4ac48f585be2ac0fc18769cffd7f0fa47d31a1c1",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/supplier_order_operation.dart": {
+      "sha256_inicial": "feea791cce614fe3a7f7b4b7d5edcffd1746b2e1cfc0473ca929be0f092cd68f",
+      "sha256_final": "cc434f35d2d07168c4fb86a6a1f2a226696367eb1edeeb60264e6c8f8bd5d52e",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/projections/supplier_order_projection_store.dart": {
+      "sha256_inicial": "57e1ccbeda84e4342d436e2097f923e3df6d2a987ae701ed4fd4bb97c98b446e",
+      "sha256_final": "2d53ec284eb5c3b691208261ade79d00d3c5362369062a25f4d8e90c6601495b",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/supplier_intent.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "63c7ccaa20d4d1511651f19b1f5fde3fdbd529295b3d7a551fcd62c4de186d3b",
+      "nuevo_en_S4": true
+    },
+    "lib/application/sync/payloads/supplier_receipt_confirmed_payload.dart": {
+      "sha256_inicial": "d1cb58e709030a6bb3e21d621c85f338a60249c0857b83548ff8c2cb8d9f15e4",
+      "sha256_final": "40a6b25b4210de365ee793bf7848cf1bcd2e1711a593d79a040801926d942271",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/payloads/supplier_receipt_line.dart": {
+      "sha256_inicial": "05ad304ae9ddea715e2df01ba8e327094550f1eb4569bc55446db488cc0e62f6",
+      "sha256_final": "7ffa84fc9099882c3400ad31b335643554df82611362790b4f3256f1726651d1",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/payloads/supplier_order_closed_payload.dart": {
+      "sha256_inicial": "599972f1807cb15a98c760ef47dd8295f5d931f6aea80eb09093d253b0870461",
+      "sha256_final": "9151663c037b00a693229d157b70569ae6bf83e786bc1d3206ab63eb37dd0bb2",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/payloads/supplier_closed_line.dart": {
+      "sha256_inicial": "d611636204297bdb8b1b591ed119ebd4669220ea0922bbaa902272d31d7fb36f",
+      "sha256_final": "420ad3b34344f15b8b7cf4019934502abac65f6e65934556424eb8d913509d13",
+      "nuevo_en_S4": false
+    },
+    "lib/application/sync/server_echo_acknowledger.dart": {
+      "sha256_inicial": "4c071860b0ca949f218e9a1070944c161cc693ae30436128f62b7095dabe9917",
+      "sha256_final": "f9d9f535565380f3003644c331499787fa014b21eab275051941c96878ea28d9",
+      "nuevo_en_S4": false
+    },
+    "lib/application/commands/proveedores/close_supplier_order_command.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "773b5cc5e059e3c833505b51e6cc394b14f90e25cb182875848e52b83e268043",
+      "nuevo_en_S4": true
+    },
+    "lib/application/commands/proveedores/supplier_receipt_input_line.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "151302632c9b939fe8230b15e8af85a5e9f7a7d71d41be094acaa6ec8c1a4f81",
+      "nuevo_en_S4": true
+    },
+    "lib/application/commands/proveedores/confirm_supplier_receipt_command.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "1a08e8320b04ff59b3c1e8f360960d0265db423eb159d187f88dca9101d929b6",
+      "nuevo_en_S4": true
+    },
+    "lib/application/commands/proveedores/supplier_order_command_service.dart": {
+      "sha256_inicial": "681731d77922668dcb1207c903ca0931151f1933d59198bb08ce4a7cb1749321",
+      "sha256_final": "2d785ac4ab2692cc600a00342a968b8df65fbb9fc2e69a17a55ab846bc5ecaf8",
+      "nuevo_en_S4": false
+    },
+    "lib/application/recovery/recovery_event_contract.dart": {
+      "sha256_inicial": "977e6cd4dadaa0ab816f331666a9293836e8554664d5711a96a1d892598cb458",
+      "sha256_final": "03c7112003e5e378d2025da51c9657e4bcff0eb5c249ed23de74af079604aef0",
+      "nuevo_en_S4": false
+    },
+    "lib/application/recovery/recovery_supplier_order_validator.dart": {
+      "sha256_inicial": "011e596cef9eff289691ee4c728984197dcc16f1cd527f231d55c8d65c7eeea6",
+      "sha256_final": "8210538c60d444e955d462e37f6143e3fbfe6769e6384c7d9b3a267afbbfb06a",
+      "nuevo_en_S4": false
+    },
+    "lib/application/recovery/recovery_logical_schema.dart": {
+      "sha256_inicial": "65c257099591f3f0e2d226e51e8c118eb90e8f72b2f960413b844ff1b8e97328",
+      "sha256_final": "f109e638c74dc6e5f07712c41a9cfd91f28ef3c4b2c05a1631a23ec8b7a3c230",
+      "nuevo_en_S4": false
+    },
+    "lib/application/recovery/recovery_diagnostic.dart": {
+      "sha256_inicial": "acc25cd2c5885975266bc37269f457d8cbba863b21188cd4071a49dcf94e346d",
+      "sha256_final": "fccdf66a7ca84cfb396b1d331bcc284b5d7c27232cab96894207ecd66470d29e",
+      "nuevo_en_S4": false
+    },
+    "lib/data/repositories/drift_supplier_order_repository.dart": {
+      "sha256_inicial": "e95342aed3690bee32e0c97aba55c6e172492a2dbf3f123bf45321b447dd0184",
+      "sha256_final": "eb85fa2ca7cca122f86ca0cfc535257f88595272dbb629d90f33b80217b30cfe",
+      "nuevo_en_S4": false
+    },
+    "test/data/local/drift/supplier_receipt_backup_test.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "c221744be1592445dce8f79f6174c156192e2bdd2cc0b700a137141ea9990d5f",
+      "nuevo_en_S4": true
+    },
+    "test/data/local/drift/supplier_order_restore_test.dart": {
+      "sha256_inicial": "5b57644f99960f7fef6931c55017c692201e750a58d2f2fb8a7ee57e61f83e65",
+      "sha256_final": "e79a607349336c27ed1e9ee025d6bcd40e552e113fa0cef8bf221b472836bc67",
+      "nuevo_en_S4": false
+    },
+    "lib/data/local/drift/drift_supplier_order_store.dart": {
+      "sha256_inicial": "b3af2469e63d9bc2dc13e0e5cbc1c5ad3e2b1d631a7024083d04d42b757ddd4f",
+      "sha256_final": "b3ec9cf11c085283bcd9162ec13ef49c71966fa919c81a07c937de50f460ce85",
+      "nuevo_en_S4": false
+    },
+    "lib/domain/proveedores/supplier_order_failed_attempt.dart": {
+      "sha256_inicial": "d33be151f99af836c8589dd0b86d87a78a05fdf2a2b8f7ec95e4380c8259367d",
+      "sha256_final": "286194f24cd54f3b3b79cbe496c57f350f58660d3b850ae18da1d9b8fe09119c",
+      "nuevo_en_S4": false
+    },
+    "test/support/recovery_commercial_http_worker.dart": {
+      "sha256_inicial": "d91a923cfb8c089095e981390a1ebc638fbe22fb8515d1dceaf0da8eae7b425f",
+      "sha256_final": "f1a1dd6b586efb917f4a0ebff442ce4f8f9a8cb442ae2e3d79cd24c37968aac6",
+      "nuevo_en_S4": false
+    },
+    "test/support/supplier_receipt_crash_worker.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "ca8e4134034379e8de5eeb6eaab12441e6c5a0660dfc2efd9effedfa358e097c",
+      "nuevo_en_S4": true
+    },
+    "test/application/commands/proveedores/supplier_receipt_local_test.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "ca5ae7d4b7f8927cbebf2288fc70735cc7cbbf22159b542043aac6dc48f2e4e0",
+      "nuevo_en_S4": true
+    },
+    "test/application/commands/proveedores/supplier_receipt_crash_test.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "8d6d0da220097574b0d963a272500901d52f12e9efd12884aee136a8a7d4f642",
+      "nuevo_en_S4": true
+    },
+    "lib/data/local/recovery/recovery_columns.dart": {
+      "sha256_inicial": "2015e14632bab8fc089c6427e59a7e92df6bfdaa55dfe998ce4b0d150bbd6f58",
+      "sha256_final": "f333e23f49e20914806369d0c6295d60bc9a5eddb2e40ec6c8273c29ef112854",
+      "nuevo_en_S4": false
+    },
+    "lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart": {
+      "sha256_inicial": "e0e44ba3d0f46dce0451228a114c78437dc929991d3cf4adc4d93c273fded524",
+      "sha256_final": "14d1452ceb90cf1e3e88769cc39898c81457ea180e5860a498b148b1a26d9d2c",
+      "nuevo_en_S4": false
+    },
+    "test/integration/supplier_receipts_server_test.dart": {
+      "sha256_inicial": null,
+      "sha256_final": "9905cef8820b14b383f6269ffb133112e7883e7c867688281605fd3ffe92e242",
+      "nuevo_en_S4": true
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_orders_screen.dart": {
+      "sha256_inicial": "041fcb76999d6386b6f2db404813e1a6c7de51ee239437268daf22169cc66892",
+      "sha256_final": "0186f86b32e51ffa5cddde69070d8a6e0f4b93fb3d147c72bd873e6e777122bb",
+      "nuevo_en_S4": false
+    }
+  },
+  "archivos_iniciales_ausentes": []
+}

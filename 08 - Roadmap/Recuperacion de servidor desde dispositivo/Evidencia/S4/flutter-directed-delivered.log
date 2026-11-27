@@ -1,0 +1,15 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart
+lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:202:52: Error: The method 'isBiggerThanValue' isn't defined for the type 'GeneratedColumn<int>'.
+ - 'GeneratedColumn' is from 'package:drift/src/runtime/query_builder/query_builder.dart' ('../../../.pub-cache/hosted/pub.dev/drift-2.34.0/lib/src/runtime/query_builder/query_builder.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'isBiggerThanValue'.
+                    ..where((t) => t.localSequence.isBiggerThanValue(cursor))
+                                                   ^^^^^^^^^^^^^^^^^
+00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart: lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:202:52: Error: The method 'isBiggerThanValue' isn't defined for the type 'GeneratedColumn<int>'.
+   - 'GeneratedColumn' is from 'package:drift/src/runtime/query_builder/query_builder.dart' ('../../../.pub-cache/hosted/pub.dev/drift-2.34.0/lib/src/runtime/query_builder/query_builder.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'isBiggerThanValue'.
+                      ..where((t) => t.localSequence.isBiggerThanValue(cursor))
+                                                     ^^^^^^^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.

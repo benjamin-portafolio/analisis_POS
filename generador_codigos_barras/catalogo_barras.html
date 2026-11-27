@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de caja</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #203c30; background: #f3f5f1; --green: #236448; --muted: #6a776d; --border: #dce3da; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, input { font: inherit; }
+    button, .file-button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .45; }
+    button:focus-visible, select:focus-visible, input:focus-visible, .file-button:focus-within { outline: 3px solid #85c6a6; outline-offset: 3px; }
+    button { border: 1px solid var(--border); border-radius: 8px; padding: 10px 15px; background: white; color: #284a38; font-weight: 600; }
+    button:hover:enabled { background: #edf3ed; }
+    .primary { background: var(--green); color: white; border-color: var(--green); }
+    .primary:hover:enabled { background: #194f38; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 19px 32px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 43px; height: 43px; display: grid; place-items: center; background: #e8f0e9; border-radius: 10px; }
+    .brand-icon svg { width: 27px; height: 27px; }
+    h1 { font-size: 21px; letter-spacing: -.4px; margin: 0 0 3px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 0; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .file-button { display: inline-flex; align-items: center; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; }
+    .file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .file-button:hover { background: #f3f5f1; }
+    .workspace { max-width: 1510px; margin: auto; padding: 26px 32px 50px; }
+    .notice { padding: 13px 17px; border: 1px solid #d5e3d7; background: #eaf3eb; color: #28573b; border-radius: 9px; margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
+    .notice.error { color: #842c20; background: #fff0ec; border-color: #eebcb0; }
+    [hidden] { display: none !important; }
+    .source { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 1.4px; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    #filename { font-weight: 650; font-size: 15px; overflow-wrap: anywhere; }
+    #reload { padding: 8px 12px; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 23px; }
+    .stat { background: #fff; border: 1px solid var(--border); padding: 16px 19px; border-radius: 10px; }
+    .stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .stat strong { font-size: 27px; letter-spacing: -.7px; font-weight: 650; }
+    .stat small { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 7px; }
+    .stat.ready { border-top: 3px solid #377d53; padding-top: 14px; }
+    .stat.pending { border-top: 3px solid #c49342; padding-top: 14px; }
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 25px; }
+    aside { background: white; border: 1px solid var(--border); border-radius: 11px; padding: 21px; position: sticky; top: 18px; }
+    .section-label { font-size: 13px; font-weight: 700; margin: 0 0 13px; }
+    .field { margin-bottom: 16px; }
+    .field > label { display: block; font-size: 12px; color: #4a6051; margin-bottom: 7px; font-weight: 550; }
+    select { width: 100%; background: #f9faf7; color: #254932; border: 1px solid var(--border); border-radius: 7px; padding: 9px 10px; font-size: 13px; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+    .category-actions { display: flex; gap: 12px; margin: -3px 0 12px; }
+    .text-button { border: 0; background: transparent; padding: 0; font-size: 12px; text-decoration: underline; color: var(--green); font-weight: 500; }
+    #categoryList { max-height: 340px; overflow-y: auto; }
+    .category-option { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.35; padding: 7px 0; cursor: pointer; }
+    .category-option input { width: 15px; height: 15px; flex-shrink: 0; accent-color: var(--green); }
+    .category-option span { flex: 1; overflow-wrap: anywhere; }
+    .category-option small { color: #839084; font-size: 11px; }
+    .tip { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+    .preview-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 1px 0 15px; }
+    .preview-heading h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.3px; }
+    #selectionSummary { font-size: 12px; color: var(--muted); }
+    .paper-label { font-size: 11px; color: #67766b; border: 1px solid #d9e1d8; border-radius: 5px; padding: 6px 9px; white-space: nowrap; }
+    .paper { background: white; border: 1px solid #dce2db; box-shadow: 0 5px 21px #1e35200a; padding: 25px; border-radius: 3px; }
+    .paper-intro { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #ccd5cd; }
+    .paper-intro h3 { margin: 0 0 4px; font-size: 18px; }
+    .paper-intro p { margin: 0; color: var(--muted); font-size: 11px; }
+    .category-group { margin: 0 0 18px; }
+    .category-title { background: #e9eeeb; color: #283f31; padding: 8px 10px; margin: 0 0 9px; font-size: 12px; font-weight: 750; letter-spacing: .6px; text-transform: uppercase; }
+    .product-grid { display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); gap: 8px; }
+    .product { border: 1px solid #e0e5df; border-radius: 5px; padding: 11px 8px 8px; text-align: center; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: #fff; }
+    .product-name { font-size: 12px; line-height: 1.35; font-weight: 650; min-height: 32px; overflow-wrap: anywhere; margin-bottom: 9px; color: #1c2d22; }
+    .barcode-image { display: block; width: 90%; height: 44px; object-fit: contain; background: white; }
+    .barcode-number { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #27392c; margin-top: 5px; overflow-wrap: anywhere; }
+    .preview-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 12px 0 23px; }
+    details { background: #fffaf0; border: 1px solid #e9dec3; border-radius: 9px; margin-top: 18px; }
+    summary { padding: 15px 16px; font-size: 13px; font-weight: 650; color: #76551e; cursor: pointer; }
+    .issue-content { padding: 0 16px 16px; }
+    .issue-content p { margin: 0 0 14px; font-size: 12px; color: #7c6948; line-height: 1.5; }
+    .issue-content select { max-width: 240px; background: white; margin-bottom: 12px; }
+    .table-wrap { max-height: 460px; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: 12px; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: #7c6948; background: #fffaf0; position: sticky; top: 0; }
+    th, td { padding: 9px 10px 9px 0; border-bottom: 1px solid #ece5d6; vertical-align: top; }
+    td { overflow-wrap: anywhere; }
+    #empty { text-align: center; padding: 65px 25px; background: white; border: 2px dashed #ccd9cb; border-radius: 15px; margin: 28px 0; }
+    #empty h2 { margin: 0 0 12px; font-size: 25px; letter-spacing: -.7px; }
+    #empty p { max-width: 480px; margin: 0 auto 23px; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    #empty.dragging { border-color: #377d53; background: #eaf3eb; }
+    .empty-selection { text-align: center; padding: 40px 10px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+    @media (max-width: 950px) { .workspace { padding: 22px 18px; } .topbar { padding: 18px; } .layout { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; } aside { padding: 15px; } .paper { padding: 14px; } .product-name { font-size: 11px; } }
+    @media (max-width: 700px) { .topbar { align-items: flex-start; flex-direction: column; } .top-actions { width: 100%; } .top-actions > * { flex: 1; justify-content: center; } .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; } .stat { padding: 12px; } .layout { grid-template-columns: 1fr; } aside { position: static; } #categoryList { max-height: 180px; } .product-grid { gap: 5px; } .product { padding: 8px 4px; } .product-name { font-size: 10px; } .barcode-image { height: 37px; width: 100%; } .barcode-number { font-size: 8px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor"><path stroke-width="2" d="M3 11V5h6m14 0h6v6M3 21v6h6m14 0h6v-6"/><path stroke-width="2" d="M8 10v12m5-12v12m8-12v12m4-12v12"/><path d="M17 10v12"/></svg></div>
+      <div><h1>Catálogo de caja</h1><p class="subtitle">Del CSV a tus hojas de consulta</p></div>
+    </div>
+    <div class="top-actions">
+      <label class="file-button"><input id="fileInput" type="file" accept=".csv,text/csv,text/plain">Seleccionar CSV</label>
+      <button id="download" class="primary" disabled>Descargar PDF</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="empty">
+      <div class="eyebrow">Listo para imprimir</div>
+      <h2>Tu catálogo, a la mano.</h2>
+      <p>Selecciona o arrastra el CSV de tu catálogo. Organizaremos los productos por categoría, con su nombre y código de barras.</p>
+      <button id="emptyChoose" class="primary">Seleccionar mi catálogo</button>
+    </section>
+    <div id="loaded" hidden>
+      <div class="source"><div><div class="eyebrow">Archivo de origen</div><div id="filename"></div></div><button id="reload" hidden>Recargar archivo</button></div>
+      <div class="stats">
+        <div class="stat"><span>Filas en el CSV</span><strong id="statTotal">0</strong></div>
+        <div class="stat ready"><span>Productos listos</span><strong id="statReady">0</strong></div>
+        <div class="stat pending"><span>Sin código</span><strong id="statMissing">0</strong></div>
+        <div class="stat pending"><span>Códigos repetidos</span><strong id="statDuplicates">0</strong><small id="duplicateRows"></small></div>
+      </div>
+      <div class="layout">
+        <aside aria-label="Opciones del catálogo">
+          <h2 class="section-label">Preparar el PDF</h2>
+          <div class="field"><label for="saleType">Productos a incluir</label><select id="saleType"><option value="todos">Todos los tipos de venta</option><option value="fraccion">Por peso / fracción</option><option value="unidad">Por unidad</option></select></div>
+          <div class="field"><label for="paperSize">Tamaño de hoja</label><select id="paperSize"><option value="carta">Carta</option><option value="a4">A4</option></select></div>
+          <div class="field"><label for="columns">Productos por fila</label><select id="columns"><option value="2">2 columnas</option><option value="3" selected>3 columnas</option><option value="4">4 columnas</option></select></div>
+          <hr>
+          <h2 class="section-label">Categorías</h2>
+          <div class="category-actions"><button id="allCategories" class="text-button">Todas</button><button id="noCategories" class="text-button">Ninguna</button></div>
+          <div id="categoryList"></div>
+          <p class="tip" style="margin-top:10px">Los números indican productos listos en cada categoría.</p>
+          <hr>
+          <p class="tip">El PDF incluye solo productos con código válido y único. Cada código conserva sus ceros iniciales.</p>
+        </aside>
+        <div>
+          <div class="preview-heading"><div><h2>Vista previa</h2><span id="selectionSummary"></span></div><span id="paperLabel" class="paper-label">Carta · 3 columnas</span></div>
+          <div class="paper"><div class="paper-intro"><h3>Catálogo de caja</h3><p>Nombres y códigos organizados por categoría</p></div><div id="preview"></div></div>
+          <p class="preview-note">El PDF ajusta las filas a cada hoja y repite la categoría cuando continúa en otra página. Al imprimir, selecciona tamaño real (100%).</p>
+          <details id="issues" hidden><summary id="issueSummary"></summary><div class="issue-content"><p>Estas filas quedan fuera del PDF. Corrige el CSV en Excel o WPS y vuelve a cargarlo. Para que el POS identifique una sola variante, cada código debe ser único.</p><select id="issueFilter" aria-label="Filtrar pendientes"><option value="todos">Todos los pendientes</option><option value="sin">Sin código</option><option value="repetidos">Códigos repetidos</option><option value="otros">Otros problemas</option></select><div class="table-wrap"><table><thead><tr><th>Fila</th><th>Producto</th><th>Código</th><th>Revisar</th></tr></thead><tbody id="issueRows"></tbody></table></div></div></details>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    let catalog = null, csvBase64 = '', filename = '', busy = false, loadVersion = 0;
+    let selectedCategories = new Set();
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function message(text, error = false) {
+      $('message').textContent = text;
+      $('message').className = error ? 'notice error' : 'notice';
+      $('message').hidden = !text;
+      $('message').setAttribute('role', error ? 'alert' : 'status');
+    }
+    async function checkedResponse(response) {
+      if (!response.ok) {
+        let text = 'No se pudo procesar el archivo.';
+        try { text = (await response.json()).error || text; } catch (_) {}
+        throw new Error(text);
+      }
+      return response;
+    }
+    function toBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      return btoa(binary);
+    }
+    function options() {
+      return { categorias: [...selectedCategories], tipo: $('saleType').value, columnas: Number($('columns').value), papel: $('paperSize').value };
+    }
+    function selectedItems() {
+      if (!catalog) return [];
+      const type = $('saleType').value;
+      return catalog.productos.filter(p => selectedCategories.has(p.categoria) && (type === 'todos' || p.tipo === type));
+    }
+    function setBusy(value) {
+      busy = value;
+      $('fileInput').disabled = value;
+      $('emptyChoose').disabled = value;
+      $('reload').disabled = value;
+      $('download').disabled = value || !selectedItems().length;
+    }
+    function acceptCatalog(data, name, encoded, initial) {
+      catalog = data; filename = name; csvBase64 = encoded;
+      $('empty').hidden = true; $('loaded').hidden = false;
+      $('filename').textContent = name; $('reload').hidden = !initial;
+      const s = data.resumen;
+      $('statTotal').textContent = s.total.toLocaleString('es-MX');
+      $('statReady').textContent = s.listos.toLocaleString('es-MX');
+      $('statMissing').textContent = s.sin_codigo.toLocaleString('es-MX');
+      $('statDuplicates').textContent = s.codigos_repetidos;
+      $('duplicateRows').textContent = s.filas_repetidas ? `en ${s.filas_repetidas} filas` : '';
+      const categories = [...new Set([...data.productos, ...data.pendientes].map(p => p.categoria))].sort((a, b) =>
+        a === b ? 0 : a === 'Sin categoría' ? 1 : b === 'Sin categoría' ? -1 : a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      selectedCategories = new Set(categories);
+      $('categoryList').replaceChildren();
+      for (const category of categories) {
+        const label = element('label', 'category-option');
+        const checkbox = element('input'); checkbox.type = 'checkbox'; checkbox.checked = true; checkbox.value = category;
+        checkbox.addEventListener('change', () => { checkbox.checked ? selectedCategories.add(category) : selectedCategories.delete(category); renderPreview(); });
+        label.append(checkbox, element('span', '', category), element('small', '', String(data.productos.filter(p => p.categoria === category).length)));
+        $('categoryList').append(label);
+      }
+      $('issues').hidden = !data.pendientes.length;
+      $('issueSummary').textContent = `Revisar ${data.pendientes.length} filas pendientes`;
+      renderIssues(); renderPreview();
+      message(s.pendientes ? `${s.listos} productos listos para imprimir. ${s.pendientes} filas requieren revisión y quedan fuera del PDF; puedes consultarlas al final de la página.` : 'Catálogo cargado. Todos los productos tienen un código válido y único.');
+    }
+    async function upload(file) {
+      if (!file || busy) return;
+      if (file.size > 5 * 1024 * 1024) { message('El CSV supera el límite de 5 MB.', true); return; }
+      const version = ++loadVersion;
+      setBusy(true); message('Leyendo el catálogo…');
+      try {
+        const buffer = await file.arrayBuffer();
+        const response = await checkedResponse(await fetch('/api/analizar', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: buffer }));
+        const data = await response.json();
+        if (version === loadVersion) acceptCatalog(data, file.name, toBase64(buffer), false);
+      } catch (error) { message(error.message, true); }
+      finally { setBusy(false); $('fileInput').value = ''; }
+    }
+    async function loadInitial() {
+      setBusy(true); message('Leyendo el catálogo…');
+      try {
+        const response = await checkedResponse(await fetch('/api/inicial'));
+        const data = await response.json();
+        if (data.archivo) acceptCatalog(data, data.archivo, data.csv, true);
+        else message('');
+      } catch (error) { message(error.message, true); }
+      finally { setBusy(false); }
+    }
+    function renderPreview() {
+      const products = selectedItems(), groups = new Map();
+      const type = $('saleType').value;
+      for (const checkbox of $('categoryList').querySelectorAll('input')) {
+        checkbox.parentElement.querySelector('small').textContent = catalog.productos.filter(p => p.categoria === checkbox.value && (type === 'todos' || p.tipo === type)).length;
+      }
+      for (const product of products) {
+        if (!groups.has(product.categoria)) groups.set(product.categoria, []);
+        groups.get(product.categoria).push(product);
+      }
+      $('selectionSummary').textContent = `${products.length} productos en ${groups.size} categorías`;
+      $('paperLabel').textContent = `${$('paperSize').value === 'carta' ? 'Carta' : 'A4'} · ${$('columns').value} columnas`;
+      $('preview').replaceChildren();
+      if (!products.length) $('preview').append(element('p', 'empty-selection', 'No hay productos con código válido en esta selección. Elige otras categorías o revisa los pendientes.'));
+      const fragment = document.createDocumentFragment();
+      for (const [category, items] of groups) {
+        const section = element('section', 'category-group');
+        section.append(element('h4', 'category-title', category));
+        const grid = element('div', 'product-grid'); grid.style.setProperty('--columns', $('columns').value);
+        for (const product of items) {
+          const card = element('div', 'product');
+          const image = element('img', 'barcode-image'); image.src = '/codigo.svg?codigo=' + encodeURIComponent(product.codigo); image.alt = 'Código de barras ' + product.codigo; image.loading = 'lazy'; image.width = 160; image.height = 44;
+          card.append(element('div', 'product-name', product.nombre), image, element('div', 'barcode-number', product.codigo));
+          grid.append(card);
+        }
+        section.append(grid); fragment.append(section);
+      }
+      $('preview').append(fragment);
+      $('download').disabled = busy || !products.length;
+    }
+    function renderIssues() {
+      if (!catalog) return;
+      const filter = $('issueFilter').value;
+      $('issueRows').replaceChildren();
+      const fragment = document.createDocumentFragment();
+      for (const issue of catalog.pendientes) {
+        const isMissing = issue.motivo === 'Sin código', isDuplicate = issue.motivo.includes('repetido');
+        if ((filter === 'sin' && !isMissing) || (filter === 'repetidos' && !isDuplicate) || (filter === 'otros' && (isMissing || isDuplicate))) continue;
+        const row = element('tr');
+        for (const text of [issue.fila, issue.nombre, issue.codigo || 'Sin código', issue.motivo]) row.append(element('td', '', text));
+        fragment.append(row);
+      }
+      $('issueRows').append(fragment);
+    }
+    async function downloadPDF() {
+      if (busy || !selectedItems().length) return;
+      setBusy(true); $('download').textContent = 'Generando PDF…'; message('Preparando las hojas para imprimir…');
+      try {
+        const response = await checkedResponse(await fetch('/api/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ csv: csvBase64, ...options() }) }));
+        const pages = response.headers.get('X-Catalogo-Paginas'), count = response.headers.get('X-Catalogo-Productos');
+        const url = URL.createObjectURL(await response.blob());
+        const link = element('a'); link.href = url; link.download = filename.replace(/\.csv$/i, '') + '_caja.pdf';
+        document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        message(`PDF descargado: ${count} productos en ${pages} ${pages === '1' ? 'hoja' : 'hojas'}. Imprime a tamaño real (100%).`);
+      } catch (error) { message(error.message, true); }
+      finally { $('download').textContent = 'Descargar PDF'; setBusy(false); }
+    }
+    $('fileInput').addEventListener('change', event => upload(event.target.files[0]));
+    $('emptyChoose').addEventListener('click', () => $('fileInput').click());
+    $('reload').addEventListener('click', loadInitial);
+    $('download').addEventListener('click', downloadPDF);
+    $('issueFilter').addEventListener('change', renderIssues);
+    for (const id of ['saleType', 'paperSize', 'columns']) $(id).addEventListener('change', renderPreview);
+    for (const [id, checked] of [['allCategories', true], ['noCategories', false]]) $(id).addEventListener('click', () => {
+      for (const checkbox of $('categoryList').querySelectorAll('input')) { checkbox.checked = checked; checked ? selectedCategories.add(checkbox.value) : selectedCategories.delete(checkbox.value); }
+      renderPreview();
+    });
+    document.addEventListener('dragover', event => { event.preventDefault(); $('empty').classList.add('dragging'); });
+    document.addEventListener('dragleave', event => { if (!event.relatedTarget) $('empty').classList.remove('dragging'); });
+    document.addEventListener('drop', event => { event.preventDefault(); $('empty').classList.remove('dragging'); upload(event.dataTransfer.files[0]); });
+    loadInitial();
+  </script>
+</body>
+</html>

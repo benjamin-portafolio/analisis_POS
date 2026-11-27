@@ -1,0 +1,13 @@
+{
+  "command": [
+    "npx",
+    "tsc",
+    "-p",
+    "tsconfig.build.json",
+    "--outDir",
+    "/tmp/pos-offer-session6/build-review"
+  ],
+  "cwd": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+  "exit_code": 0,
+  "seconds": 5.07
+}

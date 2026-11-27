@@ -1,0 +1,13 @@
+{
+  "command": [
+    "flutter",
+    "test",
+    "--no-pub",
+    "test/integration/offer_catalog_server_test.dart",
+    "--reporter",
+    "expanded"
+  ],
+  "cwd": "/Users/benjamin/Projects/POS/pos_flutter",
+  "exit_code": 0,
+  "seconds": 6.85
+}

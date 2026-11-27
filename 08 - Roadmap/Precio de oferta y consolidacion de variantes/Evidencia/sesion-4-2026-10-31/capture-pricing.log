@@ -1,0 +1,82 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone vacía durable, agregado posterior y refs por modo
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone mezcla, preview sin escribir, activar/desactivar y costo intacto
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone oferta igual conserva origen explícito y revisión
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone catálogo posterior no refresca, nuevas capturas separan condiciones
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone peso e importe conservan cantidad física y redondeo
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone importe nuevo usa oferta: 250 g / desactivar 1250
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio mode antes de escribir
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio revision antes de escribir
+00:00 +8: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio catalog antes de escribir
+00:00 +9: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio tab antes de escribir
+00:00 +10: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:00 +11: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone fallo SQL item rollback completo y reintento una vez
+00:00 +12: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone fallo SQL sale rollback completo y reintento una vez
+00:00 +13: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone fallo SQL event rollback completo y reintento una vez
+00:00 +14: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart: pieza, contrato e idempotencia reales en standalone
+00:00 +15: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart: pieza, contrato e idempotencia reales en standalone
+00:01 +16: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +17: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +18: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +19: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +20: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +21: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +22: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +23: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +24: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +25: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +26: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +27: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +28: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +29: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +30: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +31: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +32: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +33: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +34: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +35: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +36: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +37: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +38: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +39: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +40: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +41: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +42: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +43: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +44: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +45: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +46: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +47: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +48: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +49: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +50: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +51: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +52: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +53: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +54: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +55: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +56: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +57: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +58: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +59: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:01 +60: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +61: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +62: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +63: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +64: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +65: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +66: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +67: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cantidades, conserva el botón al filtrar y lo retira al limpiar
+00:02 +68: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync ajuste histórico anulación usa cobro original
+00:02 +69: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: ir a caja desde la búsqueda de artículos selecciona la pestaña caja
+00:02 +70: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: ir a caja desde la búsqueda de artículos selecciona la pestaña caja
+00:02 +71: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: ir a caja desde la búsqueda de artículos selecciona la pestaña caja
+00:02 +72: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: ir a caja desde la búsqueda de artículos selecciona la pestaña caja
+00:02 +73: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: abre con recientes de todo el catálogo y regresa a categorías
+00:02 +74: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: filtra producto y variante, agrega al tocar el mosaico y limpia
+00:03 +75: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: muestra precio, nombre opcional y círculos con color de categoría
+00:03 +76: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: observa cambios locales sin perder el texto de búsqueda
+00:03 +77: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: admite nombres largos y texto ampliado en teléfono con teclado
+00:03 +78: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: venta medida pide cantidad, valida y permite cancelar sin capturar
+00:03 +79: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/article_search_screen_test.dart: evita dobles envíos mientras guarda y permite reintentar un fallo
+00:03 +80: All tests passed!

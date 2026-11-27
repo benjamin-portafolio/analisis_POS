@@ -1,0 +1,696 @@
+diff --git a/src/app.module.ts b/src/app.module.ts
+index 20a798c..0ab0e5a 100644
+--- a/src/app.module.ts
++++ b/src/app.module.ts
+@@ -1,3 +1,4 @@
++import { AddOfferPricing1793404800000 } from './migrations/1793404800000-AddOfferPricing';
+ import { SaleReconciliationCreditAllocationEntity } from './entities/sale-reconciliation-credit-allocation.entity';
+ import { SaleReconciliationEffectEntity } from './entities/sale-reconciliation-effect.entity';
+ import { CreateSaleReconciliationEffects1793232000000 } from './migrations/1793232000000-CreateSaleReconciliationEffects';
+@@ -78,7 +79,7 @@ import { FinancialReportController } from './reports/financial-report.controller
+         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+         synchronize: false,
+         // Registro para ejecución explícita; nunca ejecutar migraciones al arrancar.
+-        migrations: [AddVariantMinimumStock1792368000000, CreateSaleAdjustments1793145600000, CreateSaleReconciliationEffects1793232000000, AlignSaleAdjustmentProjectionComments1793318400000],
++        migrations: [AddOfferPricing1793404800000, AddVariantMinimumStock1792368000000, CreateSaleAdjustments1793145600000, CreateSaleReconciliationEffects1793232000000, AlignSaleAdjustmentProjectionComments1793318400000],
+         migrationsRun: false,
+         entities: [SaleReconciliationCreditAllocationEntity, SaleReconciliationEffectEntity, SaleAdjustmentEntity, SaleAdjustmentLineEntity, SaleCreditReductionEntity,
+           CreditSaleEntity,
+diff --git a/src/entities/product-variant.entity.ts b/src/entities/product-variant.entity.ts
+index a50090b..a09d9d7 100644
+--- a/src/entities/product-variant.entity.ts
++++ b/src/entities/product-variant.entity.ts
+@@ -47,6 +47,10 @@ import { SyncProjectionEntity } from './sync-projection.entity';
+   'ck_product_variants_minimum_stock_range',
+   '"minimum_stock_atomic" IS NULL OR "minimum_stock_atomic" BETWEEN 0 AND 9007199254740991',
+ )
++@Check(
++  'ck_product_variants_offer_price',
++  '"offer_price_minor" IS NULL OR ("offer_price_minor" BETWEEN 1 AND 9007199254740991 AND "offer_price_minor" <= "sale_price_minor")',
++)
+ export class ProductVariantEntity extends SyncProjectionEntity {
+   @PrimaryColumn('uuid', {
+     name: 'variant_id',
+@@ -99,6 +103,15 @@ export class ProductVariantEntity extends SyncProjectionEntity {
+   })
+   salePriceMinor: string;
+ 
++  @Column({
++    name: 'offer_price_minor',
++    type: 'bigint',
++    nullable: true,
++    comment:
++      'Oferta opcional; no modifica costo ni acredita presencia histórica.',
++  })
++  offerPriceMinor: string | null;
++
+   @Column({
+     name: 'standard_cost_minor',
+     type: 'bigint',
+diff --git a/src/entities/sale-item.entity.ts b/src/entities/sale-item.entity.ts
+index 074482b..33b9b24 100644
+--- a/src/entities/sale-item.entity.ts
++++ b/src/entities/sale-item.entity.ts
+@@ -28,6 +28,6 @@ export class SaleItemEntity extends SyncProjectionEntity {
+   variant: ProductVariantEntity;
+   @Column({ name: 'total_minor', type: 'bigint' }) totalMinor: string;
+   @Column({ name: 'sort_order', type: 'integer' }) sortOrder: number;
+-  // Snapshot tipado completo: precio, medida y configuración histórica de consumo.
++  // Snapshot tipado legado o v2: conserva precio y su evento histórico separado del consumo.
+   @Column({ type: 'jsonb' }) snapshot: ConfirmedSaleLine;
+ }
+diff --git a/src/entities/sale.entity.ts b/src/entities/sale.entity.ts
+index 806b3b3..2a45bae 100644
+--- a/src/entities/sale.entity.ts
++++ b/src/entities/sale.entity.ts
+@@ -10,7 +10,15 @@ import { ClienteEntity } from './cliente.entity';
+ import { SyncProjectionEntity } from './sync-projection.entity';
+ @Entity({ name: 'sales' })
+ @Check('ck_sales_total', '"total_minor" BETWEEN 0 AND 9007199254740991')
++@Check(
++  'ck_sales_pricing',
++  "(pricing_contract_version IS NULL AND pricing_mode IS NULL) OR (pricing_contract_version IS NOT NULL AND pricing_contract_version = 2 AND pricing_mode IS NOT NULL AND pricing_mode IN ('normal','offer'))",
++)
+ export class SaleEntity extends SyncProjectionEntity {
++  @Column({ name: 'pricing_contract_version', type: 'integer', nullable: true })
++  pricingContractVersion: number | null;
++  @Column({ name: 'pricing_mode', type: 'varchar', nullable: true })
++  pricingMode: string | null;
+   @Column('uuid', { name: 'cliente_id', nullable: true }) clienteId:
+     | string
+     | null;
+diff --git a/src/sync/inventory-event.handler.postgres.spec.ts b/src/sync/inventory-event.handler.postgres.spec.ts
+index 4643f15..4ed283e 100644
+--- a/src/sync/inventory-event.handler.postgres.spec.ts
++++ b/src/sync/inventory-event.handler.postgres.spec.ts
+@@ -43,6 +43,7 @@ runPostgresIntegration('InventoryEventHandler con PostgreSQL real', () => {
+       ...connection,
+       schema,
+       entities: [
++        ...[__dirname + '/../entities/*.entity.ts'],
+         ClienteEntity,
+         SaleEntity,
+         SaleItemEntity,
+diff --git a/src/sync/payloads/producto-actualizado.payload.ts b/src/sync/payloads/producto-actualizado.payload.ts
+index 21780b3..974e86e 100644
+--- a/src/sync/payloads/producto-actualizado.payload.ts
++++ b/src/sync/payloads/producto-actualizado.payload.ts
+@@ -14,6 +14,8 @@ export class ProductoActualizadoPayload {
+       throw new Error(
+         'La edición debe conocer suppliers en before y after, o conservar ambos estados legados.',
+       );
++    if (before.knowsOfferPrice !== after.knowsOfferPrice)
++      throw new Error('La edición debe conocer oferta en before y after.');
+     if (before.knowsMinimumStock !== after.knowsMinimumStock)
+       throw new Error(
+         'La edición debe conocer minimum_stock_atomic en before y after, o conservar ambos estados legados.',
+@@ -75,6 +77,7 @@ export class ProductoActualizadoPayload {
+         v.nameKey === other.nameKey &&
+         v.barcode === other.barcode &&
+         v.salePriceMinor === other.salePriceMinor &&
++        (v.offerPriceMinor ?? null) === (other.offerPriceMinor ?? null) &&
+         v.standardCostMinor === other.standardCostMinor &&
+         v.inventoryItemId === other.inventoryItemId &&
+         (v.minimumStockAtomic ?? null) === (other.minimumStockAtomic ?? null) &&
+@@ -99,6 +102,9 @@ export class ProductoActualizadoPayload {
+     // de ausencia a null no produce un cambio de negocio en sameState.
+     // Los consumidores conservan sus checks de evento, versión y secuencia.
+     if (current.knowsMinimumStock && !before.knowsMinimumStock) return false;
++    if (current.knowsOfferPrice && !before.knowsOfferPrice) return false;
++    if (!current.knowsOfferPrice && before.knowsOfferPrice)
++      current = current.withKnownOfferPrice();
+     const normalized =
+       !current.knowsMinimumStock && before.knowsMinimumStock
+         ? current.withKnownMinimumStock()
+diff --git a/src/sync/payloads/producto-creado.payload.ts b/src/sync/payloads/producto-creado.payload.ts
+index 6601414..070a855 100644
+--- a/src/sync/payloads/producto-creado.payload.ts
++++ b/src/sync/payloads/producto-creado.payload.ts
+@@ -20,6 +20,8 @@ export interface ProductoCreadoVariantValue {
+   nameKey: string | null;
+   barcode: string | null;
+   salePriceMinor: number;
++  /** undefined conserva ausencia histórica; null acredita oferta retirada. */
++  offerPriceMinor?: number | null;
+   standardCostMinor: number | null;
+   inventoryItemId: string | null;
+   /** undefined: legado ausente; null: aviso desactivado conocido; número: átomos. */
+@@ -192,6 +194,27 @@ export class ProductoCreadoPayload {
+     );
+   }
+ 
++  get knowsOfferPrice(): boolean {
++    return this.variants[0]?.offerPriceMinor !== undefined;
++  }
++  static knowsOfferPriceJson(json: Record<string, unknown>): boolean {
++    return ProductoCreadoPayload.fromJson(json).knowsOfferPrice;
++  }
++  withKnownOfferPrice(): ProductoCreadoPayload {
++    return new ProductoCreadoPayload(
++      this.name,
++      this.categoryId,
++      this.saleConfiguration,
++      this.variants.map((v) => ({
++        ...v,
++        offerPriceMinor: v.offerPriceMinor ?? null,
++      })),
++      this.categoryDependency,
++      this.inventoryDependencies,
++      this.supplierDependencies,
++    );
++  }
++
+   get knowsMinimumStock(): boolean {
+     return this.variants[0]?.minimumStockAtomic !== undefined;
+   }
+@@ -294,6 +317,9 @@ export class ProductoCreadoPayload {
+         sku: null,
+         barcode: variant.barcode,
+         sale_price_minor: variant.salePriceMinor,
++        ...(variant.offerPriceMinor === undefined
++          ? {}
++          : { offer_price_minor: variant.offerPriceMinor }),
+         standard_cost_minor: variant.standardCostMinor,
+         ...(variant.minimumStockAtomic === undefined
+           ? {}
+@@ -396,6 +422,17 @@ function parseVariant(
+         )
+       : null,
+     inventoryItemId,
++    offerPriceMinor: Object.prototype.hasOwnProperty.call(
++      variant,
++      'offer_price_minor',
++    )
++      ? variant.offer_price_minor === null
++        ? null
++        : positiveSafeInteger(
++            variant.offer_price_minor,
++            `${fieldName}.offer_price_minor`,
++          )
++      : undefined,
+     minimumStockAtomic: Object.prototype.hasOwnProperty.call(
+       variant,
+       'minimum_stock_atomic',
+@@ -442,6 +479,21 @@ function validateVariants(variants: ProductoCreadoVariantValue[]): void {
+         'minimum_stock_atomic',
+       );
+   }
++  if (
++    variants.some(
++      (v) =>
++        (v.offerPriceMinor !== undefined) !==
++        (variants[0].offerPriceMinor !== undefined),
++    )
++  )
++    throw new Error('Snapshot parcial de offer_price_minor.');
++  for (const v of variants) {
++    if (v.offerPriceMinor != null) {
++      positiveSafeInteger(v.offerPriceMinor, 'offer_price_minor');
++      if (v.offerPriceMinor > v.salePriceMinor)
++        throw new Error('La oferta supera el precio normal.');
++    }
++  }
+   const ids = new Set<string>();
+   const nameKeys = new Set<string>();
+   const inventoryItemIds = new Set<string>();
+diff --git a/src/sync/payloads/venta-confirmada.payload.ts b/src/sync/payloads/venta-confirmada.payload.ts
+index c3f9501..7dc053b 100644
+--- a/src/sync/payloads/venta-confirmada.payload.ts
++++ b/src/sync/payloads/venta-confirmada.payload.ts
+@@ -2,6 +2,12 @@ import { CashBindingPayload } from './cash-binding.payload';
+ import { requiredRecord, requiredUuidV4 } from './inventory-movement.payload';
+ 
+ export interface SaleSnapshot {
++  price_snapshot_version?: 2;
++  normal_price_minor_snapshot?: number;
++  offer_price_minor_snapshot?: number | null;
++  effective_price_source?: 'normal' | 'offer';
++  price_selection?: 'inherit';
++  price_configuration_event_id?: string;
+   variant_id: string;
+   product_name_snapshot: string;
+   variant_name_snapshot: string | null;
+@@ -93,6 +99,45 @@ function parseLine(value: unknown): ConfirmedSaleLine {
+       1,
+     ),
+   };
++  const priceKeys = [
++    'price_snapshot_version',
++    'normal_price_minor_snapshot',
++    'offer_price_minor_snapshot',
++    'effective_price_source',
++    'price_selection',
++    'price_configuration_event_id',
++  ];
++  if (priceKeys.some((k) => Object.prototype.hasOwnProperty.call(s, k))) {
++    if (
++      !priceKeys.every((k) => Object.prototype.hasOwnProperty.call(s, k)) ||
++      s.price_snapshot_version !== 2 ||
++      s.price_selection !== 'inherit' ||
++      !['normal', 'offer'].includes(s.effective_price_source as string)
++    )
++      throw new Error('Snapshot de precio v2 incompleto.');
++    snapshot.price_snapshot_version = 2;
++    snapshot.normal_price_minor_snapshot = integer(
++      s.normal_price_minor_snapshot,
++      1,
++    );
++    snapshot.offer_price_minor_snapshot =
++      s.offer_price_minor_snapshot === null
++        ? null
++        : integer(s.offer_price_minor_snapshot, 1);
++    if (
++      snapshot.offer_price_minor_snapshot != null &&
++      snapshot.offer_price_minor_snapshot > snapshot.normal_price_minor_snapshot
++    )
++      throw new Error('Oferta mayor al normal.');
++    snapshot.effective_price_source = s.effective_price_source as
++      | 'normal'
++      | 'offer';
++    snapshot.price_selection = 'inherit';
++    snapshot.price_configuration_event_id = requiredUuidV4(
++      s.price_configuration_event_id,
++      'price_configuration_event_id',
++    );
++  }
+   const measured = snapshot.sale_mode_snapshot === 'measured';
+   if (
+     (!measured && snapshot.sale_mode_snapshot !== 'unit') ||
+@@ -189,6 +234,8 @@ export class VentaConfirmadaPayload {
+     readonly occurredAtMs: number | null,
+     readonly paymentReference: string | null,
+     readonly cash: CashBindingPayload | null,
++    readonly pricingContractVersion: 2 | null,
++    readonly pricingMode: 'normal' | 'offer' | null,
+   ) {}
+   static fromJson(j: Record<string, unknown>): VentaConfirmadaPayload {
+     if (
+@@ -228,12 +275,44 @@ export class VentaConfirmadaPayload {
+     ) {
+       throw new Error('Cliente o crédito inválido.');
+     }
++    const version = Object.prototype.hasOwnProperty.call(
++      j,
++      'pricing_contract_version',
++    );
++    const mode = Object.prototype.hasOwnProperty.call(j, 'pricing_mode');
++    if (
++      version !== mode ||
++      (version &&
++        (j.pricing_contract_version !== 2 ||
++          !['normal', 'offer'].includes(j.pricing_mode as string)))
++    )
++      throw new Error('Contrato de precio inválido.');
+     const lines = j.lines.map(parseLine);
++    for (const { snapshot: s } of lines) {
++      if (s.price_snapshot_version === 2) {
++        if (!version) throw new Error('Línea v2 requiere contrato v2.');
++        const offer =
++          j.pricing_mode === 'offer' && s.offer_price_minor_snapshot != null;
++        if (
++          s.effective_price_source !== (offer ? 'offer' : 'normal') ||
++          s.unit_price_minor !==
++            (offer
++              ? s.offer_price_minor_snapshot
++              : s.normal_price_minor_snapshot)
++        )
++          throw new Error('Precio efectivo inconsistente.');
++      }
++    }
+     const dependencies = j.dependency_event_ids.map((v) =>
+       requiredUuidV4(v, 'dependency'),
+     );
+-    const cash = CashBindingPayload.optional(j.cash, j.payment_method as string, integer(j.total_minor));
+-    if (cash && !dependencies.includes(cash.openingEventId)) dependencies.push(cash.openingEventId);
++    const cash = CashBindingPayload.optional(
++      j.cash,
++      j.payment_method as string,
++      integer(j.total_minor),
++    );
++    if (cash && !dependencies.includes(cash.openingEventId))
++      dependencies.push(cash.openingEventId);
+     const total = integer(j.total_minor),
+       received = integer(j.received_minor),
+       change = integer(j.change_minor);
+@@ -251,7 +330,12 @@ export class VentaConfirmadaPayload {
+       (clienteEventId != null && !dependencies.includes(clienteEventId)) ||
+       new Set(lines.map((l) => l.sale_item_id)).size !== lines.length ||
+       new Set(movements).size !== movements.length ||
+-      !lines.every((l) => dependencies.includes(l.configuration_event_id))
++      !lines.every(
++        (l) =>
++          dependencies.includes(l.configuration_event_id) &&
++          (l.snapshot.price_configuration_event_id == null ||
++            dependencies.includes(l.snapshot.price_configuration_event_id)),
++      )
+     )
+       throw new Error('Total, pago o identidades inconsistentes.');
+     return new VentaConfirmadaPayload(
+@@ -268,11 +352,13 @@ export class VentaConfirmadaPayload {
+       credit ? (j.occurred_at_ms as number) : null,
+       reference,
+       CashBindingPayload.optional(j.cash, j.payment_method as string, total),
++      version ? 2 : null,
++      version ? (j.pricing_mode as 'normal' | 'offer') : null,
+     );
+   }
+   toJson(): Record<string, unknown> {
+     return {
+-      ...(this.cash ? {cash:this.cash.toJson()} : {}),
++      ...(this.cash ? { cash: this.cash.toJson() } : {}),
+       payment_id: this.paymentId,
+       payment_method: this.paymentMethod,
+       ...(this.paymentReference != null
+@@ -288,6 +374,12 @@ export class VentaConfirmadaPayload {
+             cliente_nombre: this.clienteNombre,
+           }
+         : {}),
++      ...(this.pricingContractVersion == null
++        ? {}
++        : {
++            pricing_contract_version: this.pricingContractVersion,
++            pricing_mode: this.pricingMode,
++          }),
+       currency: 'MXN',
+       total_minor: this.totalMinor,
+       received_minor: this.receivedMinor,
+diff --git a/src/sync/product-suppliers.postgres.spec.ts b/src/sync/product-suppliers.postgres.spec.ts
+index 5029a51..5c65676 100644
+--- a/src/sync/product-suppliers.postgres.spec.ts
++++ b/src/sync/product-suppliers.postgres.spec.ts
+@@ -66,6 +66,7 @@ integration(
+         extra: { options: `-c search_path=${schema},public` },
+         synchronize: true,
+         entities: [
++        ...[__dirname + '/../entities/*.entity.ts'],
+           SupplierEntity,
+           VariantSupplierEntity,
+           ProductEntity,
+diff --git a/src/sync/producto-event.handler.postgres.spec.ts b/src/sync/producto-event.handler.postgres.spec.ts
+index c08d7e9..3eb8514 100644
+--- a/src/sync/producto-event.handler.postgres.spec.ts
++++ b/src/sync/producto-event.handler.postgres.spec.ts
+@@ -45,6 +45,7 @@ runPostgresIntegration('ProductoEventHandler con PostgreSQL real', () => {
+       ...connection,
+       schema,
+       entities: [
++        ...[__dirname + '/../entities/*.entity.ts'],
+         SupplierEntity,
+         VariantSupplierEntity,
+         ClienteEntity,
+@@ -93,6 +94,34 @@ runPostgresIntegration('ProductoEventHandler con PostgreSQL real', () => {
+     `);
+   });
+ 
++  it.each([null,2000])('oferta %s: promoción, bloqueo escritor legado, baja y replay conservan conocimiento', async(offerPrice)=>{
++    const productId='00000000-0000-4000-8000-000000000001';
++    const variantId='00000000-0000-4000-8000-000000000002';
++    const baseId='00000000-0000-4000-8000-000000000003';
++    const state={product:{name:'Café',category_id:null},variants:[{variant_id:variantId,name:null,sale_price_minor:2500,standard_cost_minor:0,sort_order:0}],dependencies:[]};
++    const create:PushEventDto={event_id:baseId,aggregate_type:'product',aggregate_id:productId,event_type:'producto_creado',device_id:'tablet',user_id:'user',created_at_local:new Date().toISOString(),base_version:1,payload:state};
++    const apply=(e:PushEventDto)=>database.transaction(m=>handler.apply(m,e));
++    const initial=await apply(create);expect(initial.status).toBe('accepted');
++    const known=structuredClone(state);Object.assign(known.variants[0],{offer_price_minor:null});
++    const after=structuredClone(known);Object.assign(after.variants[0],{offer_price_minor:offerPrice});
++    const update:PushEventDto={...create,event_id:'00000000-0000-4000-8000-000000000004',event_type:'producto_actualizado',base_version:1,base_server_sequence:initial.server_sequence!,payload:{base_event_id:baseId,before:known,after}};
++    const promoted=await apply(update);expect(promoted.status).toBe('accepted');
++    expect((await database.manager.findOneByOrFail(ProductVariantEntity,{id:variantId})).offerPriceMinor).toBe(offerPrice == null ? null : String(offerPrice));
++    const legacy={...update,event_id:'00000000-0000-4000-8000-000000000005',base_version:2,base_server_sequence:promoted.server_sequence!,payload:{base_event_id:update.event_id,before:state,after:state}};
++    expect((await apply(legacy)).status).toBe('rejected');
++    const deletion={...legacy,event_id:'00000000-0000-4000-8000-000000000006',payload:{base_event_id:update.event_id,before:state,after:null,delete_product:true}};
++    expect((await apply(deletion)).status).toBe('rejected');
++    expect((await apply({...deletion,event_id:'00000000-0000-4000-8000-000000000007',payload:{...deletion.payload,before:after}})).status).toBe('accepted');
++    expect((await database.manager.findOneByOrFail(ProductVariantEntity,{id:variantId})).offerPriceMinor).toBe(offerPrice == null ? null : String(offerPrice));
++    await database.query(`TRUNCATE "${schema}".products, "${schema}".events RESTART IDENTITY CASCADE`);
++    const replayCreate=await apply(create);
++    const replayUpdate=await apply({...update,base_server_sequence:replayCreate.server_sequence!});
++    expect(replayUpdate.status).toBe('accepted');
++    const replayDelete=await apply({...deletion,event_id:'00000000-0000-4000-8000-000000000007',base_server_sequence:replayUpdate.server_sequence!,payload:{...deletion.payload,before:after}});
++    expect(replayDelete.status).toBe('accepted');
++    const projected=await database.manager.findOneByOrFail(ProductVariantEntity,{id:variantId});
++    expect(projected.offerPriceMinor).toBe(offerPrice == null ? null : String(offerPrice));expect(projected.active).toBe(false);
++  });
+   for (const dependency of ['none', 'inventory', 'recipe']) {
+     it(`desactiva producto y variantes históricas con ${dependency} conservando inventario`, async () => {
+       const itemId = '00000000-0000-4000-8000-000000000030';
+diff --git a/src/sync/producto-event.handler.ts b/src/sync/producto-event.handler.ts
+index aae5bf0..0fe3acc 100644
+--- a/src/sync/producto-event.handler.ts
++++ b/src/sync/producto-event.handler.ts
+@@ -184,6 +184,16 @@ export class ProductoEventHandler {
+           event,
+           'Actualiza la app para editar o borrar este artículo.',
+         );
++      const knowsOfferPrice =
++        ProductoCreadoPayload.knowsOfferPriceJson(
++          baseState as Record<string, unknown>,
++        ) || storedVariants.some((v) => v.offerPriceMinor != null);
++      if (knowsOfferPrice && !update.before.knowsOfferPrice)
++        return this.saveRejectedEvent(
++          manager,
++          event,
++          'Actualiza la app para editar o borrar este artículo: oferta conocida.',
++        );
+       const oldValues: ProductoCreadoVariantValue[] = [];
+       let hasStoredSuppliers = false;
+       for (const variant of variants.sort(
+@@ -204,6 +214,11 @@ export class ProductoEventHandler {
+           nameKey: variant.nameKey,
+           barcode: variant.barcode,
+           salePriceMinor: Number(variant.salePriceMinor),
++          offerPriceMinor: knowsOfferPrice
++            ? variant.offerPriceMinor == null
++              ? null
++              : Number(variant.offerPriceMinor)
++            : undefined,
+           standardCostMinor:
+             variant.standardCostMinor === null
+               ? null
+@@ -670,6 +685,10 @@ export class ProductoEventHandler {
+             nameKey: variant.nameKey,
+             barcode: variant.barcode,
+             salePriceMinor: String(variant.salePriceMinor),
++            offerPriceMinor:
++              variant.offerPriceMinor == null
++                ? null
++                : String(variant.offerPriceMinor),
+             standardCostMinor:
+               variant.standardCostMinor === null
+                 ? null
+@@ -728,6 +747,10 @@ export class ProductoEventHandler {
+             nameKey: variant.nameKey,
+             barcode: variant.barcode,
+             salePriceMinor: String(variant.salePriceMinor),
++            offerPriceMinor:
++              variant.offerPriceMinor == null
++                ? null
++                : String(variant.offerPriceMinor),
+             standardCostMinor:
+               variant.standardCostMinor === null
+                 ? null
+diff --git a/src/sync/sync.service.spec.ts b/src/sync/sync.service.spec.ts
+index bf4f8f4..d79b463 100644
+--- a/src/sync/sync.service.spec.ts
++++ b/src/sync/sync.service.spec.ts
+@@ -50,7 +50,7 @@ describe('SyncService', () => {
+ 
+       expect(response).toEqual({
+         status: 'ok',
+-        capabilities: ['product_suppliers_v1'],
++        capabilities: ['offer_pricing_v2', 'product_suppliers_v1'],
+         latest_server_sequence: 12,
+         server_time: response.server_time,
+       });
+diff --git a/src/sync/sync.service.ts b/src/sync/sync.service.ts
+index ed079e6..98af4cb 100644
+--- a/src/sync/sync.service.ts
++++ b/src/sync/sync.service.ts
+@@ -143,7 +143,7 @@ export class SyncService {
+ 
+     return {
+       status: 'ok',
+-      capabilities: ['product_suppliers_v1', ...(this.saleAdjustmentEventHandler ? ['sale_adjustments_v1', 'sale_reconciliations_v1'] : [])],
++      capabilities: ['offer_pricing_v2', 'product_suppliers_v1', ...(this.saleAdjustmentEventHandler ? ['sale_adjustments_v1', 'sale_reconciliations_v1'] : [])],
+       latest_server_sequence: latestServerSequence,
+       server_time: new Date().toISOString(),
+     };
+diff --git a/src/sync/venta-event.handler.postgres.spec.ts b/src/sync/venta-event.handler.postgres.spec.ts
+index 133622b..b59591b 100644
+--- a/src/sync/venta-event.handler.postgres.spec.ts
++++ b/src/sync/venta-event.handler.postgres.spec.ts
+@@ -1,3 +1,7 @@
++import { SaleAdjustmentEntity } from '../entities/sale-adjustment.entity';
++import { SaleAdjustmentLineEntity } from '../entities/sale-adjustment-line.entity';
++import { SaleCreditReductionEntity } from '../entities/sale-credit-reduction.entity';
++const adjustmentEntities = [SaleAdjustmentEntity, SaleAdjustmentLineEntity, SaleCreditReductionEntity];
+ import { CashSessionEntity } from '../entities/cash-session.entity';
+ import { CashMovementEntity } from '../entities/cash-movement.entity';
+ import { FinancialCategoryEntity } from '../entities/financial-category.entity';
+@@ -68,6 +72,7 @@ integration('Venta efectivo PostgreSQL aislado', () => {
+       schema,
+       synchronize: true,
+       entities: [
++        ...adjustmentEntities,
+         CashSessionEntity,CashMovementEntity,FinancialCategoryEntity,FinancialEntryEntity,
+         ClienteEntity,
+         CreditSaleEntity,
+@@ -288,6 +293,80 @@ integration('Venta efectivo PostgreSQL aislado', () => {
+     });
+     return e;
+   }
++  function v2Sale(priceEventId = configId, mode = 'offer', consumptionMode: 'none'|'direct'|'recipe' = 'direct', measured = false): PushEventDto {
++    const e = sale(consumptionMode, measured);
++    const line = (e.payload.lines as any[])[0];
++    const total = measured ? (mode === 'offer' ? 4000:5000) : (mode === 'offer' ? 8000:10000);
++    Object.assign(e.payload, {pricing_contract_version:2, pricing_mode:mode, total_minor:total, change_minor:20000-total});
++    Object.assign(line.snapshot, {price_snapshot_version:2, normal_price_minor_snapshot:10000, offer_price_minor_snapshot:8000, effective_price_source:mode, price_selection:'inherit', price_configuration_event_id:priceEventId, unit_price_minor:mode === 'offer' ? 8000:10000});
++    e.payload.dependency_event_ids = [...new Set([configId,priceEventId])];
++    return e;
++  }
++  async function knownPrice(): Promise<void> {
++    const base = await db.manager.findOneByOrFail(EventEntity,{eventId:configId});
++    Object.assign((base.payload.variants as any[])[0],{offer_price_minor:8000,standard_cost_minor:900});
++    await db.manager.save(base);
++  }
++  it('oferta v2: evento, proyección, pull y duplicado conservan snapshot; precio actual distinto',async()=>{
++    await knownPrice();
++    const e=v2Sale();
++    await db.manager.update(ProductVariantEntity,{id:variantId},{salePriceMinor:'15000',offerPriceMinor:null,active:false});
++    expect((await push(e)).status).toBe('accepted');
++    expect((await push(e)).status).toBe('duplicate');
++    const stored=await db.manager.findOneByOrFail(SaleItemEntity,{saleId:e.aggregate_id});
++    expect(stored.snapshot).toEqual((e.payload.lines as any[])[0]);
++    expect((await db.manager.findOneByOrFail(SaleEntity,{id:e.aggregate_id})).pricingMode).toBe('offer');
++    expect(await db.manager.count(SalePaymentEntity)).toBe(1);
++    const pulled=await service.pullEvents({device_id:'other',since:0});
++    expect(pulled.events.find(x=>x.event_id===e.event_id)?.payload).toEqual(expect.objectContaining({pricing_contract_version:2,pricing_mode:'offer',lines:e.payload.lines}));
++  });
++  it('precio y consumo refieren eventos diferentes aceptados; no compara precios entre ellos',async()=>{
++    await knownPrice();
++    const old=configId;
++    const oldRow=await db.manager.findOneByOrFail(EventEntity,{eventId:old});
++    configId=randomUUID();
++    const payload=structuredClone(oldRow.payload);
++    Object.assign((payload.variants as any[])[0],{sale_price_minor:12000,offer_price_minor:null,standard_cost_minor:999});
++    await db.manager.save(EventEntity,{eventId:configId,aggregateType:'product',aggregateId:productId,eventType:'producto_creado',deviceId:'tablet',userId:'user',createdAtLocal:new Date(),syncStatus:EventSyncStatus.SYNCED,payload});
++    const e=v2Sale(old);
++    expect((await push(e)).status).toBe('accepted');
++    expect((await db.manager.findOneByOrFail(InventoryBalanceEntity,{inventoryItemId:itemId})).quantityOnHandAtomic).toBe('-1');
++  });
++  it('oferta medida por receta conserva cantidad y valida consumo histórico con half-up',async()=>{
++    await seedConfiguration('recipe',true);await knownPrice();
++    const e=v2Sale(configId,'offer','recipe',true);
++    expect((await push(e)).status).toBe('accepted');
++    const line=await db.manager.findOneByOrFail(SaleItemEntity,{saleId:e.aggregate_id});
++    expect(line.totalMinor).toBe('4000');expect(line.snapshot.snapshot.measured_quantity_atomic).toBe(1);
++    expect((await db.manager.findOneByOrFail(InventoryBalanceEntity,{inventoryItemId:itemId})).quantityOnHandAtomic).toBe('-2');
++  });
++  it('modo offer con precio capturado de evento legado sin oferta usa normal acreditado',async()=>{
++    const e=v2Sale();const snapshot=(e.payload.lines as any[])[0].snapshot;
++    Object.assign(snapshot,{offer_price_minor_snapshot:null,effective_price_source:'normal',unit_price_minor:10000,standard_cost_minor_snapshot:null});
++    Object.assign(e.payload,{total_minor:10000,change_minor:10000});
++    expect((await push(e)).status).toBe('accepted');
++  });
++  it('venta mixta conserva legado sin etiquetarlo y snapshot v2 sin perderlo',async()=>{
++    await knownPrice();const e=v2Sale();(e.payload.lines as any[]).push((sale().payload.lines as any[])[0]);
++    Object.assign(e.payload,{total_minor:18000,change_minor:2000});
++    expect((await push(e)).status).toBe('accepted');
++    const lines=await db.manager.find(SaleItemEntity,{where:{saleId:e.aggregate_id},order:{sortOrder:'ASC'}});
++    expect(lines[0].snapshot.snapshot.price_snapshot_version).toBe(2);expect(lines[1].snapshot.snapshot.price_snapshot_version).toBeUndefined();
++  });
++  for(const changed of ['price','cost','offer','foreign','missing','source','dependency']) {
++    it(`oferta v2 rechaza manipulación ${changed} sin venta/pago/consumo`,async()=>{
++      await knownPrice();const e=v2Sale();const line=(e.payload.lines as any[])[0];
++      if(changed==='price') line.snapshot.normal_price_minor_snapshot=10001;
++      if(changed==='cost') line.snapshot.standard_cost_minor_snapshot=901;
++      if(changed==='offer') line.snapshot.offer_price_minor_snapshot=7999;
++      if(changed==='foreign') {const base=await db.manager.findOneByOrFail(EventEntity,{eventId:configId});base.aggregateId=randomUUID();await db.manager.save(base);}
++      if(changed==='missing') {line.snapshot.price_configuration_event_id=randomUUID();(e.payload.dependency_event_ids as string[]).push(line.snapshot.price_configuration_event_id);}
++      if(changed==='source') line.snapshot.effective_price_source='normal';
++      if(changed==='dependency') {line.snapshot.price_configuration_event_id=randomUUID();}
++      expect(['rejected','conflict']).toContain((await push(e)).status);
++      expect(await db.manager.count(SaleEntity)).toBe(0);expect(await db.manager.count(SalePaymentEntity)).toBe(0);expect(await db.manager.count(InventoryMovementEntity)).toBe(0);
++    });
++  }
+   it('caja: sale_payment aplicado sin cambio y abono real, corte por movimientos',async()=>{
+     const opening:PushEventDto={event_id:randomUUID(),aggregate_id:randomUUID(),aggregate_type:'cash_session',event_type:'caja_abierta',device_id:'tablet',user_id:'user',created_at_local:new Date().toISOString(),base_version:1,payload:{opening_minor:1000,opened_at_ms:Date.now()}};
+     expect((await push(opening)).status).toBe('accepted');
+diff --git a/src/sync/venta-event.handler.ts b/src/sync/venta-event.handler.ts
+index f6c575c..2206344 100644
+--- a/src/sync/venta-event.handler.ts
++++ b/src/sync/venta-event.handler.ts
+@@ -125,7 +125,9 @@ export class VentaEventHandler {
+     }
+     // La receta actual y el saldo no son bases optimistas de una venta histórica.
+     for (const line of p.lines) {
+-      const error = await this.validateHistory(manager, line);
++      const error =
++        (await this.validateHistory(manager, line)) ??
++        (await this.validatePriceHistory(manager, line));
+       if (error) return this.saveOutcome(manager, event, 'rejected', error);
+       const variant = await manager.findOneBy(ProductVariantEntity, {
+         id: line.snapshot.variant_id,
+@@ -205,6 +207,8 @@ export class VentaEventHandler {
+       userId: event.user_id,
+       deviceId: event.device_id,
+       status: 'confirmada',
++      pricingContractVersion: p.pricingContractVersion,
++      pricingMode: p.pricingMode,
+       clienteId: p.clienteId,
+       totalMinor: String(p.totalMinor),
+       currency: 'MXN',
+@@ -270,6 +274,46 @@ export class VentaEventHandler {
+     await this.saveRefs(manager, saved, p);
+     return this.result(saved, 'accepted');
+   }
++  private async validatePriceHistory(
++    manager: EntityManager,
++    l: ConfirmedSaleLine,
++  ): Promise<string | null> {
++    const s = l.snapshot;
++    if (s.price_snapshot_version !== 2) return null;
++    const base = await manager.findOneBy(EventEntity, {
++      eventId: s.price_configuration_event_id!,
++    });
++    if (
++      !base ||
++      base.aggregateType !== 'product' ||
++      base.aggregateId !== l.product_id ||
++      base.syncStatus !== EventSyncStatus.SYNCED
++    )
++      return 'Precio histórico inexistente.';
++    let state: ProductoCreadoPayload;
++    if (base.eventType === ProductoCreadoPayload.eventType)
++      state = ProductoCreadoPayload.fromJson(base.payload);
++    else if (base.eventType === ProductoActualizadoPayload.eventType) {
++      const update = ProductoActualizadoPayload.fromJson(base.payload);
++      if (update.deleteProduct) return 'Precio de configuración desactivada.';
++      state = update.after;
++    } else return 'Evento de precio inválido.';
++    const v = state.variants.find((v) => v.id === s.variant_id);
++    const config = state.saleConfiguration;
++    if (
++      !v ||
++      v.salePriceMinor !== s.normal_price_minor_snapshot ||
++      (v.offerPriceMinor ?? null) !== s.offer_price_minor_snapshot ||
++      v.standardCostMinor !== s.standard_cost_minor_snapshot ||
++      String(config.mode) !== s.sale_mode_snapshot ||
++      (config.mode === SaleMode.MEASURED &&
++        (config.saleUnitId !== l.sale_unit_id ||
++          config.priceReferenceQuantityAtomic !==
++            s.price_reference_quantity_atomic_snapshot))
++    )
++      return 'Precio o costo no coincide con su configuración histórica.';
++    return null;
++  }
+   private async validateHistory(
+     manager: EntityManager,
+     l: ConfirmedSaleLine,
+@@ -279,6 +323,7 @@ export class VentaEventHandler {
+     });
+     if (
+       !base ||
++      base.aggregateType !== 'product' ||
+       base.aggregateId !== l.product_id ||
+       base.syncStatus !== EventSyncStatus.SYNCED
+     )

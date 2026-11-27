@@ -1,0 +1,34 @@
+[
+  {
+    "http_schema_remaining": "0",
+    "exit": 0
+  },
+  {
+    "directory": "/tmp/pos-s4/pg",
+    "stop_exit": 0,
+    "stop_output": "waiting for server to shut down.... done\nserver stopped\n",
+    "status_exit": 3,
+    "status": "pg_ctl: no server running\n"
+  },
+  {
+    "directory": "/tmp/pos-s4/recovery/pg",
+    "stop_exit": 0,
+    "stop_output": "waiting for server to shut down.... done\nserver stopped\n",
+    "status_exit": 3,
+    "status": "pg_ctl: no server running\n"
+  },
+  {
+    "directory": "/tmp/pos-s6-migration/pg",
+    "stop_exit": 0,
+    "stop_output": "waiting for server to shut down.... done\nserver stopped\n",
+    "status_exit": 3,
+    "status": "pg_ctl: no server running\n"
+  },
+  {
+    "directory": "/tmp/pos-s6-orders/pg",
+    "stop_exit": 0,
+    "stop_output": "waiting for server to shut down.... done\nserver stopped\n",
+    "status_exit": 3,
+    "status": "pg_ctl: no server running\n"
+  }
+]

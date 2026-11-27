@@ -1,0 +1,15 @@
+lib/application/commands/proveedores/confirm_supplier_receipt_command.dart
+lib/application/commands/proveedores/supplier_order_command_service.dart
+lib/application/proveedores/supplier_order_detail.dart
+lib/application/proveedores/supplier_order_reader.dart
+lib/application/tickets/supplier_document_ticket.dart
+lib/data/repositories/drift_supplier_order_repository.dart
+lib/presentation/pages/gestion_inventario/pedidos/supplier_document_screen.dart
+lib/presentation/pages/gestion_inventario/pedidos/supplier_order_detail_screen.dart
+lib/presentation/pages/gestion_inventario/pedidos/supplier_order_editor_screen.dart
+lib/presentation/pages/gestion_inventario/pedidos/supplier_orders_screen.dart
+lib/presentation/pages/gestion_inventario/pedidos/supplier_receipt_screen.dart
+test/application/commands/proveedores/supplier_receipt_review_test.dart
+test/presentation/pages/gestion_inventario/pedidos/supplier_documents_test.dart
+test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart
+lib/core/di/data_dependencies.dart

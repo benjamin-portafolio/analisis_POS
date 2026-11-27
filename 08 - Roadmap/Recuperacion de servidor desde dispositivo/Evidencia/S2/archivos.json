@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-08",
+  "nest_head": "cd94513a144ed8acbbf15196b502bfe097f977f6",
+  "nest_initial_status": "clean",
+  "flutter_head": "d95f0c29119d0f754bc8c0795b70324dc292d42f",
+  "flutter_status": "",
+  "modified_files": [
+    {
+      "path": "src/app.module.ts",
+      "sha256": "dc71d59ba486bda73a3b2465ccc4d0bb42e363f57cd9ac369e55a4d5cc3d7828"
+    },
+    {
+      "path": "src/events/events.gateway.ts",
+      "sha256": "ece113cb896f19100888d91218f67ab1361be13a656186043273b1dd8d48439c"
+    },
+    {
+      "path": "src/inventory/inventory-unit-seed.service.ts",
+      "sha256": "0fbaba937fdb157628fa787a80113b054b3c3e8791228715d8e7009a1816a3b6"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "6ac50f4af212340f1598a01d096ab87735fb32ee15e4725c472d386cddf6cf2d"
+    },
+    {
+      "path": "src/migrations/1794096000000-CreateRecoveryProtocol.ts",
+      "sha256": "2f16aba94a9f25bd4ac0471e22ea9fceff0c464cca75bc82e2384e3c9c4b1ecd"
+    },
+    {
+      "path": "src/recovery/recovery-admin.ts",
+      "sha256": "7d0491c2f60d6fbc62dcf23a467d334d5e84f6010b3e3c0bf533a2085ce3a838"
+    },
+    {
+      "path": "src/recovery/recovery-authorization.service.ts",
+      "sha256": "bee62b1f2d310d1ac4319a8cc3ca786cb3465ab301543e7a71f5593db212f95c"
+    },
+    {
+      "path": "src/recovery/recovery-body-parser.ts",
+      "sha256": "866b5fc601fffc71b71b5002e1f0e44bdc176f277802903d66a6035edd65084c"
+    },
+    {
+      "path": "src/recovery/recovery-contract.spec.ts",
+      "sha256": "11b4f1bba671c195e242c37a3694480bf47c05e314efa0e3586663b8e33d0319"
+    },
+    {
+      "path": "src/recovery/recovery-contract.ts",
+      "sha256": "cd689092a8883bdbafc12c22d869dacbaffe90dda7fc53fe06a987ed6add21fd"
+    },
+    {
+      "path": "src/recovery/recovery-eligibility.service.ts",
+      "sha256": "e149e6884f34f64f26f935ede5ee7c915b4ebab94abbc7bcd5b98e52344229e7"
+    },
+    {
+      "path": "src/recovery/recovery-errors.ts",
+      "sha256": "6bccd370ee7f824323d5052fe8b1f773be1e242b54c3fea144bbb44bccf1e874"
+    },
+    {
+      "path": "src/recovery/recovery-runtime-policy.service.ts",
+      "sha256": "776403ba18c4062f65185d5442d1a5d8aded411924f5b4d15de657281c74c0b4"
+    },
+    {
+      "path": "src/recovery/recovery-schema.ts",
+      "sha256": "6a5f328afa29cf425457157990c53cb0c6b2d5f2e90986afe37b874bf5203585"
+    },
+    {
+      "path": "src/recovery/recovery-session.service.ts",
+      "sha256": "49782635f6d611b240878edded1c5aede64fc05d8362a183f1e2d6d048b91288"
+    },
+    {
+      "path": "src/recovery/recovery.controller.ts",
+      "sha256": "57663beae10b09dc8afb63ae0a9a54a3413b90a32bcf6b4a8a2f7705163d385a"
+    },
+    {
+      "path": "src/recovery/recovery.postgres.spec.ts",
+      "sha256": "da49ddfe9db3ee9401e4bf6243384c1234156f6d233ce708b0a9015760986693"
+    },
+    {
+      "path": "src/recovery/server-state.interceptor.ts",
+      "sha256": "0582afea6f0e72f87bcd1d83696c09787c1f00fb5b4ac227406d73898a919fea"
+    },
+    {
+      "path": "src/recovery/server-state.service.ts",
+      "sha256": "e44408e3399b4e3e119318a71d22b330e9649762c408b1312f120a781a6e038c"
+    },
+    {
+      "path": "src/sync/sync.controller.ts",
+      "sha256": "765b5f10ec1362436e0b77c533b9fda5dd3ff64d0580f7c2508410e8127d939f"
+    },
+    {
+      "path": "src/sync/sync.service.ts",
+      "sha256": "84d1d882cd850122807f9b5f04d458a0b685a658cdc7f2e32ab5c507904ff1a7"
+    },
+    {
+      "path": "test/support/recovery-server.ts",
+      "sha256": "bd459b2551290cc459d7c975d499572887a3dab90529bf77a31be0d9d582e174"
+    }
+  ]
+}

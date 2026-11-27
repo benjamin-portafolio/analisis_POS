@@ -1,0 +1,5411 @@
+--- a/src/events/events.gateway.spec.ts
++++ b/src/events/events.gateway.spec.ts
+@@ -0,0 +1,30 @@
++import { EventsGateway } from './events.gateway';
++describe('binding expiration on WebSocket', () => {
++  afterEach(() => jest.useRealTimers());
++  test('thirty-day binding re-arms timers without overflowing or disconnecting early', async () => {
++    jest.useFakeTimers();
++    const expires = Date.now() + 30 * 24 * 60 * 60 * 1000;
++    const client = {
++      handshake: { auth: { protocol: '2' } },
++      data: {},
++      join: jest.fn(),
++      disconnect: jest.fn(),
++      once: jest.fn(),
++    };
++    const state = {
++      business: async (_: any, fn: any) =>
++        fn(
++          { generation_id: 'generation' },
++          { expires_at: new Date(expires).toISOString() },
++        ),
++    };
++    await new EventsGateway(state as any).handleConnection(client as any);
++    expect(client.disconnect).not.toHaveBeenCalled();
++    jest.advanceTimersByTime(2147483647);
++    expect(client.disconnect).not.toHaveBeenCalled();
++    jest.advanceTimersByTime(expires - Date.now() - 1);
++    expect(client.disconnect).not.toHaveBeenCalled();
++    jest.advanceTimersByTime(1);
++    expect(client.disconnect).toHaveBeenCalledWith(true);
++  });
++});
+--- a/src/events/events.gateway.ts
++++ b/src/events/events.gateway.ts
+@@ -36,12 +36,23 @@
+             device: a.device_id,
+           };
+           await client.join('generation:' + s.generation_id);
+-          const timer = setTimeout(
+-            () => client.disconnect(true),
+-            Math.max(1, new Date(b.expires_at).getTime() - Date.now()),
+-          );
+-          timer.unref();
+-          client.once('disconnect', () => clearTimeout(timer));
++          let timer: ReturnType<typeof setTimeout> | undefined;
++          const expiresAt = new Date(b.expires_at).getTime();
++          const checkExpiry = () => {
++            const remaining = expiresAt - Date.now();
++            if (remaining <= 0) {
++              client.disconnect(true);
++              return;
++            }
++            // Node clamps longer delays to 1ms. Re-arm within its signed
++            // 32-bit bound so a thirty-day binding remains connected.
++            timer = setTimeout(checkExpiry, Math.min(remaining, 2147483647));
++            timer.unref();
++          };
++          client.once('disconnect', () => {
++            if (timer) clearTimeout(timer);
++          });
++          checkExpiry();
+         },
+       );
+     } catch {
+--- a/src/recovery/recovery-business-validation.ts
++++ b/src/recovery/recovery-business-validation.ts
+@@ -0,0 +1,79 @@
++import { EntityManager } from 'typeorm';
++import { canonical } from './recovery-contract';
++import { recoveryError } from './recovery-errors';
++
++export function recoveryAssert(
++  ok: unknown,
++  entity: string,
++  id: string,
++  rule: string,
++): asserts ok {
++  if (!ok) recoveryError(422, 'business_invariant', { entity, id, rule });
++}
++export function recoveryCompare(
++  row: any,
++  expected: Record<string, unknown>,
++  entity: string,
++  id: string,
++) {
++  recoveryAssert(row, entity, id, 'missing_projection');
++  for (const [field, value] of Object.entries(expected))
++    if (canonical(row[field]) !== canonical(value))
++      recoveryError(422, 'business_invariant', {
++        entity,
++        id,
++        field,
++        expected: value,
++        actual: row[field],
++      });
++}
++export async function recoveryEvent(
++  m: EntityManager,
++  id: string,
++  before?: any,
++  status = 'synced',
++) {
++  const [e] = await m.query('SELECT * FROM events WHERE event_id=$1', [id]);
++  recoveryAssert(
++    e &&
++      e.sync_status === status &&
++      (!before || BigInt(e.server_sequence) < BigInt(before.server_sequence)),
++    'events',
++    id,
++    'dependency_missing',
++  );
++  return e;
++}
++export function recoveryMetadata(
++  e: any,
++  version = 1,
++  creator = e.event_id,
++  active = true,
++) {
++  return {
++    active,
++    version,
++    created_event_id: creator,
++    last_event_id: e.event_id,
++    last_server_sequence: String(e.server_sequence),
++  };
++}
++/** Cursor is sequence, not OFFSET; memory bounded even for one busy aggregate. */
++export async function* recoveryHistory(
++  m: EntityManager,
++  predicate: string,
++  values: unknown[],
++): AsyncGenerator<any> {
++  let cursor = '0';
++  for (;;) {
++    const page = await m.query(
++      `SELECT * FROM events WHERE sync_status='synced' AND (${predicate}) AND server_sequence>$${values.length + 1} ORDER BY server_sequence LIMIT 200`,
++      [...values, cursor],
++    );
++    if (!page.length) return;
++    for (const e of page) {
++      cursor = e.server_sequence;
++      yield e;
++    }
++  }
++}
+--- a/src/recovery/recovery-cash-validation.ts
++++ b/src/recovery/recovery-cash-validation.ts
+@@ -0,0 +1,261 @@
++import { EntityManager } from 'typeorm';
++import { CajaAbiertaPayload } from '../sync/payloads/caja-abierta.payload';
++import { CajaCerradaPayload } from '../sync/payloads/caja-cerrada.payload';
++import { CashOperationPayload } from '../sync/payloads/cash-operation.payload';
++import { CashMovementEvidence } from '../sync/payloads/cash-movement-evidence';
++import { OperacionVentaConciliadaPayload } from '../sync/payloads/operacion-venta-conciliada.payload';
++import {
++  recoveryAssert as check,
++  recoveryCompare as compare,
++  recoveryEvent as event,
++  recoveryHistory as history,
++  recoveryMetadata as metadata,
++} from './recovery-business-validation';
++
++export async function validateRecoveryCash(m: EntityManager) {
++  const [missingOpening] = await m.query(
++    "SELECT e.event_id FROM events e LEFT JOIN cash_sessions s ON s.id=e.aggregate_id WHERE e.sync_status='synced' AND e.aggregate_type='cash_session' AND s.id IS NULL LIMIT 1",
++  );
++  check(
++    !missingOpening,
++    'cash_sessions',
++    missingOpening?.event_id,
++    'opening_missing',
++  );
++  for await (const open of history(m, "event_type='caja_abierta'", [])) {
++    const id = open.aggregate_id,
++      p = CajaAbiertaPayload.fromJson(open.payload);
++    check(
++      open.base_version === 1 && open.base_server_sequence === null,
++      'cash_sessions',
++      id,
++      'opening_envelope',
++    );
++    if (p.previousCloseEventId) {
++      const prior = await event(m, p.previousCloseEventId, open);
++      check(
++        prior.event_type === CajaCerradaPayload.eventType &&
++          prior.device_id === open.device_id,
++        'cash_sessions',
++        id,
++        'previous_close',
++      );
++    }
++    const [session] = await m.query('SELECT * FROM cash_sessions WHERE id=$1', [
++      id,
++    ]);
++    check(session, 'cash_sessions', id, 'missing_projection');
++    const closes = await m.query(
++      "SELECT * FROM events WHERE aggregate_id=$1 AND event_type='caja_cerrada' AND sync_status='synced' ORDER BY server_sequence",
++      [id],
++    );
++    check(closes.length <= 1, 'cash_sessions', id, 'duplicate_close');
++    compare(
++      session,
++      {
++        device_id: open.device_id,
++        opened_by_user_id: open.user_id,
++        opened_at_ms: String(p.openedAtMs),
++        opening_minor: String(p.openingMinor),
++        previous_close_event_id: p.previousCloseEventId,
++        active: true,
++        created_event_id: open.event_id,
++      },
++      'cash_sessions',
++      id,
++    );
++    const [overlap] = await m.query(
++      `SELECT id FROM cash_sessions WHERE device_id=$1 AND id<>$2 AND opened_at_ms<$3::bigint AND (closed_at_ms IS NULL OR closed_at_ms>$4::bigint) LIMIT 1`,
++      [
++        session.device_id,
++        id,
++        session.closed_at_ms ?? '9007199254740991',
++        session.opened_at_ms,
++      ],
++    );
++    check(!overlap, 'cash_sessions', id, 'overlapping_sessions');
++    if (!closes.length)
++      compare(
++        session,
++        {
++          ...metadata(open),
++          status: 'open',
++          closed_by_user_id: null,
++          closed_at_ms: null,
++          counted_minor: null,
++          income_minor: null,
++          expense_minor: null,
++          expected_minor: null,
++          difference_minor: null,
++          close_snapshot: null,
++          notes: null,
++        },
++        'cash_sessions',
++        id,
++      );
++    else {
++      const close = closes[0],
++        c = CajaCerradaPayload.fromJson(close.payload);
++      check(
++        c.openingEventId === open.event_id &&
++          close.device_id === open.device_id &&
++          close.base_version === 1 &&
++          close.base_server_sequence === null &&
++          BigInt(close.server_sequence) > BigInt(open.server_sequence) &&
++          c.closedAtMs >= p.openedAtMs,
++        'cash_sessions',
++        id,
++        'close_identity',
++      );
++      const evidence: CashMovementEvidence[] = [];
++      const rows = await m.query(
++        'SELECT * FROM cash_movements WHERE session_id=$1',
++        [id],
++      );
++      for (const r of rows) {
++        const e = await event(m, r.created_event_id, close);
++        evidence.push(
++          CashMovementEvidence.fromJson({
++            movement_id: r.id,
++            event_id: e.event_id,
++            direction: r.direction,
++            amount_minor: Number(r.amount_minor),
++            source_type: r.sale_payment_id
++              ? 'sale_payment'
++              : r.customer_payment_id
++                ? 'customer_payment'
++                : r.sale_adjustment_id
++                  ? 'sale_adjustment'
++                  : 'financial_entry',
++            source_id:
++              r.sale_payment_id ??
++              r.customer_payment_id ??
++              r.sale_adjustment_id ??
++              r.financial_entry_id,
++          }),
++        );
++      }
++      for (const r of await m.query(
++        "SELECT * FROM sale_reconciliation_effects WHERE ledger='cash' AND cash_session_id=$1",
++        [id],
++      )) {
++        const e = await event(m, r.event_id);
++        check(
++          BigInt(e.server_sequence) < BigInt(close.server_sequence),
++          'cash_sessions',
++          id,
++          'effect_after_close',
++        );
++        const reconciliation = OperacionVentaConciliadaPayload.fromJson(
++          e.payload,
++        );
++        evidence.push(
++          CashMovementEvidence.fromJson({
++            movement_id: r.effect_id,
++            event_id: e.event_id,
++            direction: BigInt(r.delta) > 0n ? 'in' : 'out',
++            amount_minor: Number(
++              BigInt(r.delta) > 0n ? BigInt(r.delta) : -BigInt(r.delta),
++            ),
++            source_type: 'sale_reconciliation',
++            source_id: reconciliation.data.operation_id,
++          }),
++        );
++      }
++      try {
++        c.verify(session.opening_minor, evidence);
++      } catch (error) {
++        check(
++          false,
++          'cash_sessions',
++          id,
++          'frozen_close: ' + (error as Error).message,
++        );
++      }
++      compare(
++        session,
++        {
++          ...metadata(close, 2, open.event_id),
++          status: 'closed',
++          closed_by_user_id: close.user_id,
++          closed_at_ms: String(c.closedAtMs),
++          counted_minor: String(c.countedMinor),
++          income_minor: c.incomeMinor,
++          expense_minor: c.expenseMinor,
++          expected_minor: c.expectedMinor,
++          difference_minor: c.differenceMinor,
++          close_snapshot: c.toJson(),
++          notes: c.notes,
++        },
++        'cash_sessions',
++        id,
++      );
++    }
++  }
++  for await (const e of history(
++    m,
++    "event_type IN ('venta_confirmada','abono_cliente_registrado','movimiento_financiero_registrado','venta_anulada','devolucion_venta_registrada')",
++    [],
++  )) {
++    const p = CashOperationPayload.fromEvent(e);
++    if (!p) continue;
++    const [session] = await m.query('SELECT * FROM cash_sessions WHERE id=$1', [
++      p.cash.sessionId,
++    ]);
++    const open = await event(m, p.cash.openingEventId, e);
++    check(
++      session &&
++        session.created_event_id === open.event_id &&
++        session.device_id === e.device_id &&
++        (session.status === 'open' ||
++          BigInt(session.last_server_sequence) > BigInt(e.server_sequence)),
++      'cash_movements',
++      p.cash.movementId,
++      'session_identity',
++    );
++    const [row] = await m.query('SELECT * FROM cash_movements WHERE id=$1', [
++      p.cash.movementId,
++    ]);
++    compare(
++      row,
++      {
++        ...metadata(e),
++        session_id: session.id,
++        direction: p.direction,
++        amount_minor: String(p.amountMinor),
++        sale_payment_id: p.sourceType === 'sale_payment' ? p.sourceId : null,
++        customer_payment_id:
++          p.sourceType === 'customer_payment' ? p.sourceId : null,
++        financial_entry_id:
++          p.sourceType === 'financial_entry' ? p.sourceId : null,
++        sale_adjustment_id:
++          p.sourceType === 'sale_adjustment' ? p.sourceId : null,
++      },
++      'cash_movements',
++      p.cash.movementId,
++    );
++  }
++  const [orphan] = await m.query(
++    "SELECT s.id FROM cash_sessions s LEFT JOIN events e ON e.event_id=s.created_event_id WHERE e.event_type IS DISTINCT FROM 'caja_abierta' OR e.aggregate_id<>s.id OR e.sync_status IS DISTINCT FROM 'synced' LIMIT 1",
++  );
++  check(!orphan, 'cash_sessions', orphan?.id, 'opening_missing');
++  let after = '';
++  for (;;) {
++    const rows = await m.query(
++      'SELECT * FROM cash_movements WHERE id::text>$1 ORDER BY id LIMIT 200',
++      [after],
++    );
++    if (!rows.length) break;
++    for (const row of rows) {
++      after = row.id;
++      const e = await event(m, row.created_event_id),
++        p = CashOperationPayload.fromEvent(e);
++      check(
++        p?.cash.movementId === row.id,
++        'cash_movements',
++        row.id,
++        'unexplained_movement',
++      );
++    }
++  }
++}
+--- a/src/recovery/recovery-catalog-contract.ts
++++ b/src/recovery/recovery-catalog-contract.ts
+@@ -0,0 +1,101 @@
++import {
++  CategoriaEventContract,
++  CATEGORIA_CREADA,
++  CATEGORIA_ACTUALIZADA,
++  CATEGORIA_MOVIDA,
++} from '../sync/payloads/categoria-event-contract';
++import { CategoriaEliminadaPayload } from '../sync/payloads/categoria-eliminada.payload';
++import { recoveryAssert } from './recovery-business-validation';
++
++/** Existing legacy category parsers, presented as the common pure parser port. */
++export function recoveryLegacyCatalogParser(type: string) {
++  const parse =
++    type === CATEGORIA_CREADA
++      ? CategoriaEventContract.parseCategoriaCreadaPayload.bind(
++          CategoriaEventContract,
++        )
++      : type === CATEGORIA_ACTUALIZADA
++        ? CategoriaEventContract.parseCategoriaActualizadaPayload.bind(
++            CategoriaEventContract,
++          )
++        : type === CATEGORIA_MOVIDA
++          ? CategoriaEventContract.parseCategoriaMovidaPayload.bind(
++              CategoriaEventContract,
++            )
++          : null;
++  if (parse)
++    return {
++      eventType: type,
++      aggregateType: 'category',
++      fromJson: (json: any) => {
++        const p: any = parse(json);
++        recoveryAssert(
++          !p.error,
++          'events',
++          'category',
++          p.error ?? 'invalid_payload',
++        );
++        const data =
++          type === CATEGORIA_CREADA
++            ? { name: p.name, color_key: p.colorKey, sort_order: p.sortOrder }
++            : type === CATEGORIA_ACTUALIZADA
++              ? {
++                  base_event_id: p.baseEventId,
++                  changed_fields: p.changedFields,
++                  changes: {
++                    ...(p.name ? { name: p.name } : {}),
++                    ...(p.colorKey ? { color_key: p.colorKey } : {}),
++                  },
++                }
++              : {
++                  base_event_id: p.baseEventId,
++                  changed_fields: ['sort_order'],
++                  changes: { sort_order: { from: p.fromOrder, to: p.toOrder } },
++                  displaced_category: {
++                    category_id: p.displacedCategoryId,
++                    base_event_id: p.displacedBaseEventId,
++                    base_version: p.displacedBaseVersion,
++                    base_server_sequence: p.displacedBaseServerSequence,
++                    sort_order: {
++                      from: p.displacedFromOrder,
++                      to: p.displacedToOrder,
++                    },
++                  },
++                };
++        return { toJson: () => data };
++      },
++    };
++  if (type === 'espacio_creado')
++    return {
++      eventType: type,
++      aggregateType: 'espacio',
++      fromJson: (j: any) => {
++        recoveryAssert(
++          typeof j.nombre === 'string' &&
++            !!j.nombre.trim() &&
++            (j.identificacion === null ||
++              typeof j.identificacion === 'string') &&
++            [0, 1, 'sin_restriccion', 'solo_restringido'].includes(
++              j.visibilidad,
++            ),
++          'events',
++          type,
++          'invalid_payload',
++        );
++        return {
++          toJson: () => ({
++            nombre: j.nombre.trim(),
++            identificacion: j.identificacion,
++            visibilidad:
++              j.visibilidad === 'sin_restriccion'
++                ? 0
++                : j.visibilidad === 'solo_restringido'
++                  ? 1
++                  : j.visibilidad,
++          }),
++        };
++      },
++    };
++  return null;
++}
++export const RECOVERY_CATEGORY_DELETE = CategoriaEliminadaPayload;
+--- a/src/recovery/recovery-catalog-validation.ts
++++ b/src/recovery/recovery-catalog-validation.ts
+@@ -0,0 +1,532 @@
++import { EntityManager } from 'typeorm';
++import {
++  ProductoCreadoPayload,
++  ProductoCreadoVariantValue,
++} from '../sync/payloads/producto-creado.payload';
++import { ProductoActualizadoPayload } from '../sync/payloads/producto-actualizado.payload';
++import {
++  CategoriaEventContract,
++  CATEGORIA_CREADA,
++  CATEGORIA_ACTUALIZADA,
++  CATEGORIA_MOVIDA,
++} from '../sync/payloads/categoria-event-contract';
++import { CategoriaEliminadaPayload } from '../sync/payloads/categoria-eliminada.payload';
++import {
++  recoveryAssert as check,
++  recoveryCompare as compare,
++  recoveryEvent as event,
++  recoveryHistory as history,
++  recoveryMetadata as metadata,
++} from './recovery-business-validation';
++import { canonical } from './recovery-contract';
++
++export async function validateRecoveryCatalog(m: EntityManager) {
++  for (const [aggregate, creation] of [
++    ['category', 'categoria_creada'],
++    ['product', 'producto_creado'],
++  ]) {
++    const [orphan] = await m.query(
++      `SELECT e.event_id FROM events e WHERE e.sync_status='synced' AND e.aggregate_type=$1 AND NOT EXISTS(SELECT 1 FROM events c WHERE c.aggregate_type=$1 AND c.aggregate_id=e.aggregate_id AND c.event_type=$2 AND c.sync_status='synced' AND c.server_sequence<=e.server_sequence) LIMIT 1`,
++      [aggregate, creation],
++    );
++    check(!orphan, aggregate, orphan?.event_id, 'creator_missing');
++  }
++  // Validate read-only semantic states. Materialization remains a direct copy
++  // of the supplied baseline; this never calls handlers or emits business facts.
++  for await (const creator of history(m, "event_type='categoria_creada'", [])) {
++    const id = creator.aggregate_id;
++    let state: any = null,
++      version = 0,
++      last: any;
++    for await (const e of history(
++      m,
++      `aggregate_type='category' AND (aggregate_id=$1 OR payload->'displaced_category'->>'category_id'=$1::text OR EXISTS(SELECT 1 FROM jsonb_array_elements(coalesce(payload->'shifted_categories','[]'::jsonb)) x WHERE x->>'category_id'=$1::text))`,
++      [id],
++    )) {
++      if (e.event_type === CATEGORIA_CREADA) {
++        check(!state && !last, 'categories', id, 'duplicate_creator');
++        const p = CategoriaEventContract.parseCategoriaCreadaPayload(e.payload);
++        check(!('error' in p), 'categories', id, 'invalid_creation');
++        check(
++          e.base_version === 1 && e.base_server_sequence === null,
++          'categories',
++          id,
++          'initial_version',
++        );
++        state = {
++          name: p.name,
++          color_key: p.colorKey,
++          sort_order: p.sortOrder,
++        };
++        version = 1;
++      } else {
++        check(state, 'categories', id, 'missing_or_deleted');
++        if (e.event_type === CATEGORIA_ACTUALIZADA) {
++          const p = CategoriaEventContract.parseCategoriaActualizadaPayload(
++            e.payload,
++          );
++          check(!('error' in p), 'categories', id, 'invalid_update');
++          await categoryDependency(m, p.baseEventId, id, e);
++          check(
++            e.base_version === null ||
++              (e.base_version >= 1 && e.base_version <= version),
++            'categories',
++            id,
++            'base_version',
++          );
++          if (p.name) {
++            check(state.name === p.name.from, 'categories', id, 'name_before');
++            state.name = p.name.to;
++          }
++          if (p.colorKey) {
++            check(
++              state.color_key === p.colorKey.from,
++              'categories',
++              id,
++              'color_before',
++            );
++            state.color_key = p.colorKey.to;
++          }
++        } else if (e.event_type === CATEGORIA_MOVIDA) {
++          const p = CategoriaEventContract.parseCategoriaMovidaPayload(
++            e.payload,
++          );
++          check(!('error' in p), 'categories', id, 'invalid_move');
++          const own = e.aggregate_id === id;
++          await categoryDependency(
++            m,
++            own ? p.baseEventId : p.displacedBaseEventId,
++            id,
++            e,
++          );
++          check(
++            state.sort_order === (own ? p.fromOrder : p.displacedFromOrder),
++            'categories',
++            id,
++            'order_before',
++          );
++          state.sort_order = own ? p.toOrder : p.displacedToOrder;
++        } else if (e.event_type === CategoriaEliminadaPayload.eventType) {
++          const p = CategoriaEliminadaPayload.fromJson(e.payload);
++          p.validateForSourceCategory(e.aggregate_id);
++          if (e.aggregate_id === id) {
++            check(
++              p.baseEventId === last.event_id &&
++                e.base_version === version &&
++                (e.base_server_sequence === null ||
++                  String(e.base_server_sequence) ===
++                    String(last.server_sequence)),
++              'categories',
++              id,
++              'delete_base',
++            );
++            compare(
++              { ...state, active: true, created_event_id: creator.event_id },
++              {
++                name: p.deletedCategory.name,
++                color_key: p.deletedCategory.colorKey,
++                sort_order: p.deletedCategory.sortOrder,
++                active: p.deletedCategory.active,
++                created_event_id: p.deletedCategory.createdEventId,
++              },
++              'categories',
++              id,
++            );
++            state = null;
++          } else {
++            const shifted = p.shiftedCategories.find(
++              (x) => x.categoryId === id,
++            );
++            check(shifted, 'categories', id, 'shift_missing');
++            check(
++              shifted.baseEventId === last.event_id &&
++                shifted.baseVersion === version &&
++                (shifted.baseServerSequence === null ||
++                  String(shifted.baseServerSequence) ===
++                    String(last.server_sequence)) &&
++                state.sort_order === shifted.fromOrder,
++              'categories',
++              id,
++              'shift_base',
++            );
++            state.sort_order = shifted.toOrder;
++          }
++        } else check(false, 'categories', id, 'unknown_transition');
++        version++;
++      }
++      last = e;
++    }
++    const [row] = await m.query(
++      'SELECT * FROM categories WHERE category_id=$1',
++      [id],
++    );
++    if (state)
++      compare(
++        row,
++        { ...metadata(last, version, creator.event_id), ...state },
++        'categories',
++        id,
++      );
++    else check(!row, 'categories', id, 'deleted_category_present');
++  }
++  const [orphanCategory] = await m.query(
++    "SELECT c.category_id FROM categories c LEFT JOIN events e ON e.event_id=c.created_event_id WHERE e.event_type IS DISTINCT FROM 'categoria_creada' OR e.aggregate_id<>c.category_id OR e.sync_status IS DISTINCT FROM 'synced' LIMIT 1",
++  );
++  check(
++    !orphanCategory,
++    'categories',
++    orphanCategory?.category_id,
++    'creator_missing',
++  );
++  for await (const e of history(m, "event_type='espacio_creado'", [])) {
++    const [row] = await m.query('SELECT * FROM espacios WHERE espacio_id=$1', [
++      e.aggregate_id,
++    ]);
++    check(
++      e.base_version === 1 && e.base_server_sequence === null,
++      'espacios',
++      e.aggregate_id,
++      'initial_version',
++    );
++    compare(
++      row,
++      {
++        ...metadata(e),
++        nombre: e.payload.nombre,
++        identificacion: e.payload.identificacion,
++        visibilidad:
++          e.payload.visibilidad === 'sin_restriccion'
++            ? 0
++            : e.payload.visibilidad === 'solo_restringido'
++              ? 1
++              : e.payload.visibilidad,
++      },
++      'espacios',
++      e.aggregate_id,
++    );
++  }
++  const [orphanSpace] = await m.query(
++    "SELECT p.espacio_id FROM espacios p LEFT JOIN events e ON e.event_id=p.created_event_id WHERE e.event_type IS DISTINCT FROM 'espacio_creado' OR e.aggregate_id<>p.espacio_id OR e.sync_status IS DISTINCT FROM 'synced' LIMIT 1",
++  );
++  check(!orphanSpace, 'espacios', orphanSpace?.espacio_id, 'creator_missing');
++  for await (const creator of history(m, "event_type='producto_creado'", [])) {
++    const id = creator.aggregate_id;
++    let current: ProductoCreadoPayload | null = null,
++      active = true,
++      version = 0,
++      last: any;
++    for await (const e of history(
++      m,
++      `(aggregate_type='product' AND aggregate_id=$1) OR (event_type='categoria_eliminada' AND EXISTS(SELECT 1 FROM jsonb_array_elements(payload->'linked_products') x WHERE x->>'product_id'=$1::text))`,
++      [id],
++    )) {
++      if (e.event_type === ProductoCreadoPayload.eventType) {
++        check(!current, 'products', id, 'duplicate_creator');
++        current = ProductoCreadoPayload.fromJson(e.payload);
++        check(
++          e.base_version === 1 && e.base_server_sequence === null,
++          'products',
++          id,
++          'initial_version',
++        );
++        version = 1;
++      } else if (e.event_type === ProductoActualizadoPayload.eventType) {
++        const p = ProductoActualizadoPayload.fromJson(e.payload);
++        check(
++          current &&
++            active &&
++            p.baseEventId === last.event_id &&
++            e.base_version === version &&
++            ProductoActualizadoPayload.sameEditingBase(current, p.before),
++          'products',
++          id,
++          'editing_base',
++        );
++        if (e.base_server_sequence !== null)
++          check(
++            String(e.base_server_sequence) === String(last.server_sequence),
++            'products',
++            id,
++            'base_sequence',
++          );
++        current = p.after;
++        active = !p.deleteProduct;
++        version++;
++      } else if (e.event_type === CategoriaEliminadaPayload.eventType) {
++        const p = CategoriaEliminadaPayload.fromJson(e.payload),
++          linked = p.linkedProducts.find((x) => x.productId === id);
++        check(
++          current &&
++            linked &&
++            linked.baseEventId === last.event_id &&
++            linked.baseVersion === version &&
++            (linked.baseServerSequence === null ||
++              String(linked.baseServerSequence) ===
++                String(last.server_sequence)) &&
++            current.categoryId === linked.fromCategoryId,
++          'products',
++          id,
++          'category_delete_base',
++        );
++        current = new ProductoCreadoPayload(
++          current.name,
++          linked.toCategoryId,
++          current.saleConfiguration,
++          current.variants,
++          null,
++          current.inventoryDependencies,
++          current.supplierDependencies,
++        );
++        version++;
++      }
++      check(current, 'products', id, 'missing_state');
++      if (e.aggregate_type === 'product') {
++        await productDependencies(m, current, e);
++        // A future tombstone may retain each identity, but no declared variant
++        // may disappear from the snapshot because its chunk was omitted.
++        const p =
++          e.event_type === ProductoActualizadoPayload.eventType
++            ? ProductoActualizadoPayload.fromJson(e.payload)
++            : null;
++        for (const v of [...current.variants, ...(p?.removedVariants ?? [])]) {
++          const [row] = await m.query(
++            'SELECT product_id FROM product_variants WHERE variant_id=$1',
++            [v.id],
++          );
++          check(
++            row?.product_id === id,
++            'product_variants',
++            v.id,
++            'missing_projection',
++          );
++        }
++      }
++      last = e;
++    }
++    check(current, 'products', id, 'missing_state');
++    const [row] = await m.query('SELECT * FROM products WHERE product_id=$1', [
++      id,
++    ]);
++    compare(
++      row,
++      {
++        ...metadata(last, version, creator.event_id, active),
++        name: current.name,
++        category_id: current.categoryId,
++        sale_mode: current.saleConfiguration.mode,
++        sale_unit_id:
++          current.saleConfiguration.mode === 'measured'
++            ? current.saleConfiguration.saleUnitId
++            : null,
++        price_reference_quantity_atomic:
++          current.saleConfiguration.mode === 'measured'
++            ? String(current.saleConfiguration.priceReferenceQuantityAtomic)
++            : null,
++      },
++      'products',
++      id,
++    );
++  }
++  const [orphanProduct] = await m.query(
++    "SELECT p.product_id FROM products p LEFT JOIN events e ON e.event_id=p.created_event_id WHERE e.event_type IS DISTINCT FROM 'producto_creado' OR e.aggregate_id<>p.product_id OR e.sync_status IS DISTINCT FROM 'synced' LIMIT 1",
++  );
++  check(
++    !orphanProduct,
++    'products',
++    orphanProduct?.product_id,
++    'creator_missing',
++  );
++  let after = '';
++  for (;;) {
++    const rows = await m.query(
++      'SELECT * FROM product_variants WHERE variant_id::text>$1 ORDER BY variant_id LIMIT 200',
++      [after],
++    );
++    if (!rows.length) break;
++    for (const row of rows) {
++      after = row.variant_id;
++      let value: ProductoCreadoVariantValue | undefined,
++        active = true,
++        last: any,
++        creator: any,
++        version = 1,
++        remembered: string | null = null,
++        memoryEvent: any;
++      for await (const e of history(
++        m,
++        "aggregate_type='product' AND aggregate_id=$1",
++        [row.product_id],
++      )) {
++        const update =
++          e.event_type === ProductoActualizadoPayload.eventType
++            ? ProductoActualizadoPayload.fromJson(e.payload)
++            : null;
++        const state =
++          update?.after ?? ProductoCreadoPayload.fromJson(e.payload);
++        const next = state.variants.find((v) => v.id === row.variant_id);
++        if (update?.deleteProduct) {
++          if (value) {
++            active = false;
++            last = e;
++            version = e.base_version + 1;
++          }
++          continue;
++        }
++        if (next) {
++          check(active, 'product_variants', after, 'reactivated_tombstone');
++          value = next;
++          creator ??= e;
++          last = e;
++          version =
++            e.event_type === ProductoCreadoPayload.eventType
++              ? 1
++              : e.base_version + 1;
++          if (next.inventoryItemId && next.inventoryItemId !== remembered) {
++            remembered = next.inventoryItemId;
++            memoryEvent = e;
++          }
++        } else if (update?.removedVariants.some((v) => v.id === after)) {
++          active = false;
++          last = e;
++          version = e.base_version + 1;
++        }
++      }
++      check(
++        value && last && creator,
++        'product_variants',
++        after,
++        'variant_evidence',
++      );
++      compare(
++        row,
++        {
++          ...metadata(last, version, creator.event_id, active),
++          name: value.name,
++          name_key: value.nameKey,
++          barcode: value.barcode,
++          sale_price_minor: String(value.salePriceMinor),
++          offer_price_minor:
++            value.offerPriceMinor == null
++              ? null
++              : String(value.offerPriceMinor),
++          standard_cost_minor:
++            value.standardCostMinor == null
++              ? null
++              : String(value.standardCostMinor),
++          minimum_stock_atomic:
++            value.minimumStockAtomic == null
++              ? null
++              : String(value.minimumStockAtomic),
++          inventory_item_id: value.inventoryItemId,
++          sort_order: value.sortOrder,
++        },
++        'product_variants',
++        after,
++      );
++      const recipes = await m.query(
++        'SELECT inventory_item_id,quantity_atomic FROM recipe_components WHERE variant_id=$1 ORDER BY inventory_item_id',
++        [after],
++      );
++      check(
++        canonical(recipes) ===
++          canonical(
++            value.recipeComponents
++              .map((c) => ({
++                inventory_item_id: c.inventoryItemId,
++                quantity_atomic: String(c.quantityAtomic),
++              }))
++              .sort((a, b) =>
++                a.inventory_item_id.localeCompare(b.inventory_item_id),
++              ),
++          ),
++        'recipe_components',
++        after,
++        'exact_set',
++      );
++      {
++        const suppliers = await m.query(
++          'SELECT supplier_id,quoted_price_minor,quoted_at_ms FROM variant_suppliers WHERE variant_id=$1 ORDER BY supplier_id',
++          [after],
++        );
++        check(
++          canonical(suppliers) ===
++            canonical(
++              (value.suppliers ?? []).map((s) => ({
++                supplier_id: s.supplierId,
++                quoted_price_minor: String(s.quotedPriceMinor),
++                quoted_at_ms: String(s.quotedAtMs),
++              })),
++            ),
++          'variant_suppliers',
++          after,
++          'exact_set',
++        );
++      }
++      const [memory] = await m.query(
++        'SELECT * FROM variant_inventory_memory WHERE variant_id=$1',
++        [after],
++      );
++      if (remembered)
++        compare(
++          memory,
++          {
++            inventory_item_id: remembered,
++            source_event_id: memoryEvent.event_id,
++            source_server_sequence: String(memoryEvent.server_sequence),
++          },
++          'variant_inventory_memory',
++          after,
++        );
++      else
++        check(!memory, 'variant_inventory_memory', after, 'unexplained_memory');
++    }
++  }
++}
++async function categoryDependency(
++  m: EntityManager,
++  id: string,
++  categoryId: string,
++  e: any,
++) {
++  const d = await event(m, id, e);
++  check(
++    d.aggregate_type === 'category' &&
++      (d.aggregate_id === categoryId ||
++        d.payload.displaced_category?.category_id === categoryId ||
++        d.payload.shifted_categories?.some(
++          (x: any) => x.category_id === categoryId,
++        )),
++    'categories',
++    categoryId,
++    'dependency_identity',
++  );
++}
++async function productDependencies(
++  m: EntityManager,
++  p: ProductoCreadoPayload,
++  e: any,
++) {
++  for (const id of p.dependencyEventIds) await event(m, id, e);
++  if (p.categoryId) {
++    const [creation] = await m.query(
++      "SELECT event_id FROM events WHERE aggregate_type='category' AND aggregate_id=$1 AND event_type='categoria_creada' AND sync_status='synced' AND server_sequence<$2 LIMIT 1",
++      [p.categoryId, e.server_sequence],
++    );
++    check(creation, 'products', e.aggregate_id, 'category_creator_missing');
++  }
++  for (const d of p.inventoryDependencies) {
++    const [item] = await m.query(
++      'SELECT created_event_id FROM inventory_items WHERE inventory_item_id=$1',
++      [d.refId],
++    );
++    check(item, 'products', e.aggregate_id, 'inventory_missing');
++    await event(m, item.created_event_id, e);
++  }
++  for (const d of p.supplierDependencies) {
++    const [supplier] = await m.query(
++      'SELECT supplier_id FROM suppliers WHERE supplier_id=$1',
++      [d.refId],
++    );
++    check(supplier, 'products', e.aggregate_id, 'supplier_missing');
++  }
++}
+--- a/src/recovery/recovery-event-references.ts
++++ b/src/recovery/recovery-event-references.ts
+@@ -1,3 +1,22 @@
++import { VentaConfirmadaPayload } from '../sync/payloads/venta-confirmada.payload';
++import { VentaAnuladaPayload } from '../sync/payloads/venta-anulada.payload';
++import { DevolucionVentaRegistradaPayload } from '../sync/payloads/devolucion-venta-registrada.payload';
++import { SaleAdjustmentRules } from '../sync/payloads/sale-adjustment-rules';
++import { parseSaleAdjustmentPayload } from '../sync/payloads/sale-adjustment-data';
++import { OperacionVentaConciliadaPayload } from '../sync/payloads/operacion-venta-conciliada.payload';
++import { CajaAbiertaPayload } from '../sync/payloads/caja-abierta.payload';
++import { CashOperationPayload } from '../sync/payloads/cash-operation.payload';
++import { EntityManager } from 'typeorm';
++import {
++  ProductoCreadoPayload,
++  productVariantNameRefId,
++} from '../sync/payloads/producto-creado.payload';
++import { ProductoActualizadoPayload } from '../sync/payloads/producto-actualizado.payload';
++import {
++  CategoriaEventContract,
++  CATEGORIA_MOVIDA,
++} from '../sync/payloads/categoria-event-contract';
++import { CategoriaEliminadaPayload } from '../sync/payloads/categoria-eliminada.payload';
+ import { AbonoClienteRegistradoPayload } from '../sync/payloads/abono-cliente-registrado.payload';
+ import { MovimientoFinancieroRegistradoPayload } from '../sync/payloads/movimiento-financiero-registrado.payload';
+ import { SaldoCuentaInicialDeclaradoPayload } from '../sync/payloads/saldo-cuenta-inicial-declarado.payload';
+@@ -7,7 +26,14 @@
+ import { MovimientoInventarioRegistradoPayload } from '../sync/payloads/movimiento-inventario-registrado.payload';
+ 
+ /** Semantic set shared by validation and publication; never executes an event. */
+-export function recoveryEventReferences(e: any) {
++export function recoveryEventReferences(
++  e: any,
++  context: {
++    deletedVariants?: any[];
++    originalSale?: VentaConfirmadaPayload;
++  } = {},
++) {
++  const deletedVariants = context.deletedVariants ?? [];
+   const refs = [
+     {
+       ref_type: e.aggregate_type,
+@@ -62,7 +88,156 @@
+       ref_id: SaldoCuentaInicialDeclaradoPayload.slotRefId,
+       relationship: 'requires_unique',
+     });
+-  return refs.map((r) => ({
++  if (
++    e.event_type === 'espacio_creado' &&
++    typeof e.payload.identificacion === 'string' &&
++    e.payload.identificacion.trim()
++  )
++    refs.push({
++      ref_type: 'espacio_identificacion',
++      ref_id: e.payload.identificacion.trim(),
++      relationship: 'requires_unique',
++    });
++  if (e.event_type === CATEGORIA_MOVIDA) {
++    const p = CategoriaEventContract.parseCategoriaMovidaPayload(e.payload);
++    if (!('error' in p))
++      refs.push({
++        ref_type: 'category',
++        ref_id: p.displacedCategoryId,
++        relationship: 'affects',
++      });
++  }
++  if (e.event_type === CategoriaEliminadaPayload.eventType) {
++    const p = CategoriaEliminadaPayload.fromJson(e.payload);
++    for (const x of p.shiftedCategories)
++      refs.push({
++        ref_type: 'category',
++        ref_id: x.categoryId,
++        relationship: 'affects',
++      });
++    for (const x of p.linkedProducts)
++      refs.push({
++        ref_type: 'product',
++        ref_id: x.productId,
++        relationship: 'affects',
++      });
++    if (p.productResolution.type === 'move')
++      refs.push({
++        ref_type: 'category',
++        ref_id: p.productResolution.destinationCategory.categoryId,
++        relationship: 'uses',
++      });
++  }
++  if (
++    [
++      ProductoCreadoPayload.eventType,
++      ProductoActualizadoPayload.eventType,
++    ].includes(e.event_type)
++  ) {
++    const update =
++      e.event_type === ProductoActualizadoPayload.eventType
++        ? ProductoActualizadoPayload.fromJson(e.payload)
++        : null;
++    const p = update?.after ?? ProductoCreadoPayload.fromJson(e.payload);
++    const add = (ref_type: string, ref_id: string, relationship = 'affects') =>
++      refs.push({ ref_type, ref_id, relationship });
++    for (const state of update
++      ? [update.before, ...(update.deleteProduct ? [] : [update.after])]
++      : [p])
++      for (const v of state.variants) {
++        if (v.suppliers != null) {
++          add('variant_suppliers', v.id);
++          for (const supplier of v.suppliers)
++            add('supplier', supplier.supplierId, 'uses');
++        }
++      }
++    for (const v of [...(update?.removedVariants ?? []), ...deletedVariants]) {
++      add('product_variant', v.id ?? v.variant_id);
++      add('recipe', v.id ?? v.variant_id);
++    }
++    if (update?.deleteProduct && update.before.knowsSuppliers)
++      for (const v of deletedVariants) {
++        add('variant_suppliers', v.variant_id);
++        for (const x of v.suppliers ?? [])
++          add('supplier', x.supplier_id, 'uses');
++      }
++    if (!update?.deleteProduct) {
++      for (const v of p.variants) {
++        add('product_variant', v.id);
++        if (v.nameKey !== null)
++          add(
++            'product_variant_name',
++            productVariantNameRefId(e.aggregate_id, v.nameKey),
++            'requires_unique',
++          );
++        if (v.recipeComponents.length || update) add('recipe', v.id);
++      }
++      for (const d of p.inventoryDependencies)
++        add('inventory_item', d.refId, 'uses');
++      if (p.categoryId) add('category', p.categoryId, 'uses');
++      if (p.saleConfiguration.mode === 'measured')
++        add('unit', p.saleConfiguration.saleUnitId, 'uses');
++    }
++  }
++  const add = (ref_type: string, ref_id: string, relationship = 'affects') =>
++    refs.push({ ref_type, ref_id, relationship });
++  if (e.event_type === VentaConfirmadaPayload.eventType) {
++    const p = VentaConfirmadaPayload.fromJson(e.payload);
++    if (p.paymentId) add('payment', p.paymentId);
++    if (p.clienteId) add('cliente', p.clienteId, 'uses');
++    if (p.paymentMethod === 'credit') {
++      add('credit', e.aggregate_id);
++      add('customer_account', p.clienteId!);
++    }
++    for (const l of p.lines) {
++      add('sale_item', l.sale_item_id);
++      add('product', l.product_id, 'uses');
++      add('product_variant', l.snapshot.variant_id, 'uses');
++      add('recipe', l.snapshot.variant_id, 'uses');
++      if (l.sale_unit_id) add('unit', l.sale_unit_id, 'uses');
++      for (const c of l.consumptions) {
++        add('inventory_item', c.inventory_item_id, 'uses');
++        if (c.movement_id) add('inventory_movement', c.movement_id);
++      }
++    }
++  }
++  if (
++    [
++      VentaAnuladaPayload.eventType,
++      DevolucionVentaRegistradaPayload.eventType,
++    ].includes(e.event_type)
++  ) {
++    if (!context.originalSale)
++      throw new Error(
++        'Historical confirmation is required for adjustment refs',
++      );
++    refs.push(
++      ...SaleAdjustmentRules.refs(
++        parseSaleAdjustmentPayload(e.payload),
++        context.originalSale,
++      ),
++    );
++  }
++  if (e.event_type === OperacionVentaConciliadaPayload.eventType)
++    refs.push(...OperacionVentaConciliadaPayload.fromJson(e.payload).refs());
++  if (e.event_type === CajaAbiertaPayload.eventType)
++    add('cash_device', e.device_id, 'requires_unique');
++  if (
++    [
++      VentaConfirmadaPayload.eventType,
++      AbonoClienteRegistradoPayload.eventType,
++      MovimientoFinancieroRegistradoPayload.eventType,
++      VentaAnuladaPayload.eventType,
++      DevolucionVentaRegistradaPayload.eventType,
++    ].includes(e.event_type)
++  ) {
++    const cash = CashOperationPayload.fromEvent(e);
++    if (cash) {
++      add('cash_session', cash.cash.sessionId, 'uses');
++      add('cash_movement', cash.cash.movementId);
++    }
++  }
++  return [...new Map(refs.map((r) => [canonical(r), r])).values()].map((r) => ({
+     ...r,
+     event_ref_id: recoveryReferenceId([
+       e.event_id,
+@@ -87,3 +262,42 @@
+   const h = bytes.toString('hex');
+   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+ }
++
++export async function recoveryReferenceContext(m: EntityManager, e: any) {
++  const result: {
++    deletedVariants?: any[];
++    originalSale?: VentaConfirmadaPayload;
++  } = {};
++  if (
++    [
++      VentaAnuladaPayload.eventType,
++      DevolucionVentaRegistradaPayload.eventType,
++    ].includes(e.event_type)
++  ) {
++    const a = parseSaleAdjustmentPayload(e.payload),
++      [confirmation] = await m.query(
++        'SELECT payload FROM events WHERE event_id=$1',
++        [a.confirmation_event_id],
++      );
++    if (confirmation)
++      result.originalSale = VentaConfirmadaPayload.fromJson(
++        confirmation.payload,
++      );
++  }
++  if (
++    e.event_type === ProductoActualizadoPayload.eventType &&
++    ProductoActualizadoPayload.fromJson(e.payload).deleteProduct
++  ) {
++    const rows = await m.query(
++      'SELECT variant_id FROM product_variants WHERE product_id=$1',
++      [e.aggregate_id],
++    );
++    for (const row of rows)
++      row.suppliers = await m.query(
++        'SELECT supplier_id FROM variant_suppliers WHERE variant_id=$1',
++        [row.variant_id],
++      );
++    result.deletedVariants = rows;
++  }
++  return result;
++}
+--- a/src/recovery/recovery-financial-validation.ts
++++ b/src/recovery/recovery-financial-validation.ts
+@@ -68,7 +68,6 @@
+             const p = MovimientoFinancieroRegistradoPayload.fromJson(
+               row.payload,
+             );
+-            if (p.cash) recoveryError(412, 'unsupported_cash_validation');
+             const [category] = await m.query(
+               'SELECT * FROM financial_categories WHERE id=$1 AND created_event_id=$2',
+               [p.categoryId, p.categoryEventId],
+@@ -102,7 +101,6 @@
+           }
+           case 'customer_payments': {
+             const p = AbonoClienteRegistradoPayload.fromJson(row.payload);
+-            if (p.cash) recoveryError(412, 'unsupported_cash_validation');
+             const [customer] = await m.query(
+               'SELECT c.cliente_id,e.server_sequence FROM clientes c JOIN events e ON e.event_id=c.created_event_id WHERE c.cliente_id=$1 AND c.created_event_id=$2',
+               [p.clienteId, p.clienteEventId],
+--- a/src/recovery/recovery-import.postgres.spec.ts
++++ b/src/recovery/recovery-import.postgres.spec.ts
+@@ -16,6 +16,7 @@
+ import { canonical, sha256 } from './recovery-contract';
+ import { RECOVERY_KEYS } from './recovery-logical-schema';
+ import { BUSINESS_TABLES } from './recovery-schema';
++import { authorCommercialRecoveryFixture } from '../../test/support/recovery-commercial-fixture';
+ 
+ jest.setTimeout(30000);
+ const integration =
+@@ -69,6 +70,7 @@
+         const t = setTimeout(() => reject(new Error(log)), 25000);
+         child.stdout!.on('data', (d) => {
+           log += d;
++          if (process.env.RECOVERY_DEBUG) process.stderr.write(d);
+           const m = /RECOVERY_READY (http:\/\/[^\s]+)/.exec(log);
+           if (m) {
+             clearTimeout(t);
+@@ -77,6 +79,7 @@
+         });
+         child.stderr!.on('data', (d) => {
+           log += d;
++          if (process.env.RECOVERY_DEBUG) process.stderr.write(d);
+         });
+         child.once('exit', () => {
+           clearTimeout(t);
+@@ -124,7 +127,10 @@
+ 
+       return { status: r.status, body: value, bytes };
+     }
+-    async function prepare(mutate?: (m: any, chunks: Buffer[]) => void) {
++    async function prepare(
++      mutate?: (m: any, chunks: Buffer[]) => void,
++      start = true,
++    ) {
+       manifest = JSON.parse(JSON.stringify(sourceManifest));
+       manifest.package_id = randomUUID();
+       chunks = sourceChunks.map(Buffer.from);
+@@ -146,6 +152,7 @@
+           recipient: 'fixture-operator',
+         }),
+       );
++      if (!start) return;
+       expect(
+         (
+           await request(
+@@ -238,9 +245,9 @@
+       await stop();
+       if (db?.isInitialized) await db.destroy();
+     }, 30000);
+-    beforeEach(async () => {
++    async function resetDestination() {
+       await db.query(
+-        "UPDATE server_state SET mode='empty',active_recovery_id=null,dataset_id=null,baseline_high_watermark=0,recovery_enabled=true",
++        "UPDATE server_state SET mode='empty',generation_id=uuid_generate_v4(),active_recovery_id=null,dataset_id=null,baseline_high_watermark=0,recovery_enabled=true",
+       );
+       await db.query(
+         'TRUNCATE recovery_bootstrap_grants,recovery_dataset_chunks,recovery_datasets,recovery_rows,recovery_chunks,recovery_authorizations,recovery_audit,sync_bindings,recovery_sessions CASCADE',
+@@ -249,7 +256,459 @@
+         await db.query(`TRUNCATE "${table}" CASCADE`);
+       await new InventoryUnitSeedService(db).onApplicationBootstrap();
+       [state] = await db.query('SELECT * FROM server_state');
+-    });
++    }
++    beforeEach(resetDestination);
++    test('complete authored commercial baseline validates and publishes atomically', async () => {
++      const commercial = await authorCommercialRecoveryFixture(
++        db,
++        sourceManifest,
++      );
++      await resetDestination();
++      await prepare((m, cs) => {
++        Object.assign(m, commercial.manifest);
++        cs.splice(0, cs.length, ...commercial.chunks);
++      });
++      await upload();
++      const v = (await validate()).body;
++      expect(v).toMatchObject({
++        state: 'ready_to_commit',
++        diagnostic: { valid: true },
++      });
++      expect((await db.query('SELECT count(*)::int n FROM sales'))[0].n).toBe(
++        0,
++      );
++      const f = await finalize(v);
++      expect(f).toMatchObject({ status: 200, body: { state: 'completed' } });
++      expect((await db.query('SELECT count(*)::int n FROM sales'))[0].n).toBe(
++        5,
++      );
++      expect((await finalize(v)).body.receipt).toEqual(f.body.receipt);
++      const grant = await db.transaction((m) =>
++        BaselineBootstrapService.grant(m, 'fixture-admin', 'Commercial-C'),
++      );
++      const opponent = await db.transaction((m) =>
++        BaselineBootstrapService.grant(
++          m,
++          'fixture-admin',
++          'Competing-fixture-D',
++        ),
++      );
++      const dir = mkdtempSync('/tmp/pos-recovery-s4-commercial-'),
++        input = join(dir, 'private-input.json');
++      writeFileSync(
++        input,
++        JSON.stringify({
++          ...grant,
++          url,
++          digest: f.body.receipt.bootstrap_digest,
++          ids: commercial.ids,
++          counts: commercial.counts,
++          opponent_token: opponent.token,
++          h: manifest.baseline_high_watermark,
++        }),
++        { mode: 0o600 },
++      );
++      try {
++        const worker = await promisify(execFile)(
++          'flutter',
++          [
++            'test',
++            '--no-pub',
++            'test/support/recovery_commercial_http_worker.dart',
++            '--reporter',
++            'expanded',
++          ],
++          {
++            cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++            env: { ...process.env, POS_RECOVERY_S4_BOOTSTRAP: input },
++            timeout: 80000,
++            maxBuffer: 4 * 1024 * 1024,
++          },
++        );
++        writeFileSync(
++          '/tmp/pos-recovery-commercial-flutter.log',
++          worker.stdout + worker.stderr,
++        );
++        expect(worker.stdout).toContain('All tests passed!');
++        expect((await db.query('SELECT count(*)::int n FROM sales'))[0].n).toBe(
++          6,
++        );
++        const roundtrip = readFileSync(join(dir, 'roundtrip-path.txt'), 'utf8');
++        const nextManifest = JSON.parse(
++          readFileSync(join(roundtrip, 'manifest.json'), 'utf8'),
++        );
++        const nextChunks = nextManifest.chunks.map((c: any) =>
++          readFileSync(join(roundtrip, c.file)),
++        );
++        for (const [entity, field] of [
++          ['sale_adjustment_evidence', 'version'],
++          ['sale_adjustment_evidence', 'amount_minor'],
++          ['sale_adjustment_evidence', 'commercial_active'],
++          ['sale_delivery_incidents', 'version'],
++          ['sale_delivery_incidents', 'blocked_by_event_id'],
++        ]) {
++          await resetDestination();
++          await prepare((m, cs) => {
++            Object.assign(m, JSON.parse(JSON.stringify(nextManifest)));
++            cs.splice(0, cs.length, ...nextChunks.map(Buffer.from));
++            const index = m.chunks.findIndex((c: any) => c.entity === entity);
++            const rows = cs[index]
++              .toString()
++              .trimEnd()
++              .split('\n')
++              .map((line) => JSON.parse(line));
++            rows[0].row[field] =
++              field === 'version'
++                ? 2
++                : field === 'commercial_active'
++                  ? true
++                  : field === 'blocked_by_event_id'
++                    ? randomUUID()
++                    : String(BigInt(rows[0].row[field]) + 1n);
++            cs[index] = Buffer.from(
++              rows.map((row) => canonical(row)).join('\n') + '\n',
++            );
++          });
++          await upload();
++          const rejected = (await validate()).body;
++          expect(rejected).toMatchObject({
++            state: 'failed_validation',
++            diagnostic: { valid: false },
++          });
++          expect(
++            (await db.query('SELECT count(*)::int n FROM sales'))[0].n,
++          ).toBe(0);
++          expect((await finalize(rejected)).status).toBe(409);
++        }
++        await resetDestination();
++        await prepare((m, cs) => {
++          Object.assign(m, nextManifest);
++          cs.splice(0, cs.length, ...nextChunks);
++        });
++        await upload();
++        const verified = (await validate()).body;
++        expect(verified).toMatchObject({
++          state: 'ready_to_commit',
++          diagnostic: { valid: true },
++        });
++        const published = (await finalize(verified)).body;
++        expect(published.state).toBe('completed');
++        expect((await db.query('SELECT count(*)::int n FROM sales'))[0].n).toBe(
++          6,
++        );
++        const enrollment = await db.transaction((m) =>
++          BaselineBootstrapService.grant(m, 'fixture-admin', 'Original-source'),
++        );
++        const writerEnrollment = await db.transaction((m) =>
++          BaselineBootstrapService.grant(
++            m,
++            'fixture-admin',
++            'Post-baseline-writer',
++          ),
++        );
++        const writerBinding = (
++          await request(
++            '/sync/bindings',
++            {
++              protocol_version: 1,
++              dataset_id: published.receipt.dataset_id,
++              bootstrap_digest: published.receipt.bootstrap_digest,
++            },
++            {
++              'X-POS-Protocol': '2',
++              Authorization: 'Bearer ' + writerEnrollment.token,
++            },
++          )
++        ).body;
++        writeFileSync(
++          input,
++          JSON.stringify({
++            url,
++            token: enrollment.token,
++            receipt: published.receipt,
++            writer_binding: writerBinding,
++          }),
++          { mode: 0o600 },
++        );
++        try {
++          const bound = await promisify(execFile)(
++            'flutter',
++            [
++              'test',
++              '--no-pub',
++              'test/support/recovery_source_binding_http_worker.dart',
++              '--reporter',
++              'expanded',
++            ],
++            {
++              cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++              env: { ...process.env, POS_RECOVERY_S5_BINDING: input },
++              timeout: 120000,
++              maxBuffer: 4 * 1024 * 1024,
++            },
++          );
++          writeFileSync(
++            '/tmp/pos-recovery-source-binding.log',
++            bound.stdout + bound.stderr,
++          );
++          expect(bound.stdout).toContain('All tests passed!');
++        } catch (error) {
++          writeFileSync(
++            '/tmp/pos-recovery-source-binding.log',
++            String((error as any).stdout) + String((error as any).stderr),
++          );
++          throw error;
++        }
++        for (const phase of ['before', 'after']) {
++          writeFileSync(
++            input,
++            JSON.stringify({
++              url,
++              token: enrollment.token,
++              receipt: published.receipt,
++              crash_phase: phase,
++            }),
++            { mode: 0o600 },
++          );
++          let killed = false;
++          try {
++            await promisify(execFile)(
++              'flutter',
++              [
++                'test',
++                '--no-pub',
++                'test/support/recovery_source_binding_crash_worker.dart',
++                '--reporter',
++                'expanded',
++              ],
++              {
++                cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++                env: {
++                  ...process.env,
++                  POS_RECOVERY_S5_BINDING: input,
++                  POS_RECOVERY_S5_CRASH_MODE: 'crash',
++                },
++                timeout: 60000,
++                maxBuffer: 4 * 1024 * 1024,
++              },
++            );
++          } catch (error) {
++            killed = true;
++            writeFileSync(
++              '/tmp/pos-recovery-source-killed-' + phase + '.log',
++              String((error as any).stdout) + String((error as any).stderr),
++            );
++          }
++          expect(killed).toBe(true);
++          expect(
++            JSON.parse(
++              readFileSync(join(dir, 'killed-' + phase + '.json'), 'utf8'),
++            ).phase,
++          ).toBe(phase);
++          try {
++            const recovered = await promisify(execFile)(
++              'flutter',
++              [
++                'test',
++                '--no-pub',
++                'test/support/recovery_source_binding_crash_worker.dart',
++                '--reporter',
++                'expanded',
++              ],
++              {
++                cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++                env: {
++                  ...process.env,
++                  POS_RECOVERY_S5_BINDING: input,
++                  POS_RECOVERY_S5_CRASH_MODE: 'recover',
++                },
++                timeout: 60000,
++                maxBuffer: 4 * 1024 * 1024,
++              },
++            );
++            writeFileSync(
++              '/tmp/pos-recovery-source-restarted-' + phase + '.log',
++              recovered.stdout + recovered.stderr,
++            );
++            expect(recovered.stdout).toContain('All tests passed!');
++          } catch (error) {
++            writeFileSync(
++              '/tmp/pos-recovery-source-restarted-' + phase + '.log',
++              String((error as any).stdout) + String((error as any).stderr),
++            );
++            throw error;
++          }
++        }
++      } catch (error) {
++        writeFileSync(
++          '/tmp/pos-recovery-commercial-flutter.log',
++          String((error as any).stdout) + String((error as any).stderr),
++        );
++        throw error;
++      } finally {
++        rmSync(dir, { recursive: true, force: true });
++      }
++    }, 240000);
++    test.each(['start', 'chunk', 'validate', 'finalize', 'abort'])(
++      'S5 durable Flutter transfer handles %s and queries the durable result',
++      async (phase) => {
++        const commercial = await authorCommercialRecoveryFixture(
++          db,
++          sourceManifest,
++        );
++        await resetDestination();
++        await prepare((m, cs) => {
++          Object.assign(m, commercial.manifest);
++          cs.splice(0, cs.length, ...commercial.chunks);
++        }, false);
++        const dir = mkdtempSync('/tmp/pos-recovery-s4-transfer-');
++        const packageDirectory = join(dir, 'package');
++        require('node:fs').mkdirSync(packageDirectory);
++        writeFileSync(
++          join(packageDirectory, 'manifest.json'),
++          canonical(manifest),
++        );
++        manifest.chunks.forEach((c: any) =>
++          writeFileSync(join(packageDirectory, c.file), chunks[c.index]),
++        );
++        const input = join(dir, 'private-input.json');
++        writeFileSync(
++          input,
++          JSON.stringify({
++            url,
++            server: state.server_instance_id,
++            generation: state.generation_id,
++            token,
++            package: packageDirectory,
++            phase,
++          }),
++          { mode: 0o600 },
++        );
++        try {
++          const worker = await promisify(execFile)(
++            'flutter',
++            [
++              'test',
++              '--no-pub',
++              'test/support/recovery_transfer_http_worker.dart',
++              '--reporter',
++              'expanded',
++            ],
++            {
++              cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++              env: { ...process.env, POS_RECOVERY_S5_TRANSFER: input },
++              timeout: 80000,
++              maxBuffer: 4 * 1024 * 1024,
++            },
++          );
++          writeFileSync(
++            '/tmp/pos-recovery-transfer-' + phase + '.log',
++            worker.stdout + worker.stderr,
++          );
++          expect(worker.stdout).toContain('All tests passed!');
++          expect(
++            (await db.query('SELECT count(*)::int n FROM sales'))[0].n,
++          ).toBe(phase === 'abort' ? 0 : 5);
++          expect(
++            (
++              await db.query(
++                "SELECT count(*)::int n FROM recovery_audit WHERE action='completed'",
++              )
++            )[0].n,
++          ).toBe(phase === 'abort' ? 0 : 1);
++        } catch (error) {
++          writeFileSync(
++            '/tmp/pos-recovery-transfer-' + phase + '.log',
++            String((error as any).stdout) + String((error as any).stderr),
++          );
++          throw error;
++        } finally {
++          rmSync(dir, { recursive: true, force: true });
++        }
++      },
++      120000,
++    );
++    test.each([
++      ['sales', 'total_minor'],
++      ['sale_items', 'total_minor'],
++      ['sale_payments', 'amount_minor'],
++      ['credit_sales', 'amount_minor'],
++      ['credit_allocations', 'amount_minor'],
++      ['inventory_balances', 'version'],
++      ['sale_adjustment_lines', 'amount_minor'],
++      ['sale_credit_reductions', 'amount_minor'],
++      ['cash_sessions', 'expected_minor'],
++      ['cash_movements', 'amount_minor'],
++      ['sale_reconciliation_effects', 'delta'],
++      ['product_variants', 'sale_price_minor'],
++      ['recipe_components', 'quantity_atomic'],
++      ['variant_suppliers', 'quoted_price_minor'],
++      ['variant_inventory_memory', 'source_server_sequence'],
++      ['events', 'missing_configuration'],
++      ['inventory_movements', 'missing_movement'],
++      ['customer_payments', 'missing_payment'],
++    ])(
++      'commercial corruption %s.%s cannot expose partial business data',
++      async (table, field) => {
++        const commercial = await authorCommercialRecoveryFixture(
++          db,
++          sourceManifest,
++        );
++        await resetDestination();
++        await prepare((m, cs) => {
++          Object.assign(m, commercial.manifest);
++          cs.splice(0, cs.length, ...commercial.chunks);
++          const index = m.chunks.findIndex((c: any) => c.entity === table);
++          const entries = cs[index]
++            .toString()
++            .trimEnd()
++            .split('\n')
++            .map((line) => JSON.parse(line));
++          if (field === 'missing_configuration') {
++            const at = entries.findIndex(
++              (e) => e.row.event_type === 'producto_creado',
++            );
++            entries.splice(at, 1);
++          } else if (field.startsWith('missing_')) entries.splice(0, 1);
++          else
++            entries[0].row[field] =
++              typeof entries[0].row[field] === 'number'
++                ? entries[0].row[field] + 1
++                : String(BigInt(entries[0].row[field]) + 1n);
++          if (entries.length)
++            cs[index] = Buffer.from(
++              entries.map((e) => canonical(e)).join('\n') + '\n',
++            );
++          else {
++            cs.splice(index, 1);
++            m.chunks.splice(index, 1);
++            m.chunks.forEach((c: any, i: number) => {
++              c.index = i;
++              c.file = String(i).padStart(6, '0') + '-' + c.entity + '.ndjson';
++            });
++          }
++        });
++        await upload();
++        const v = (await validate()).body;
++        expect(v).toMatchObject({
++          state: 'failed_validation',
++          diagnostic: { valid: false },
++        });
++        expect((await finalize(v)).status).toBe(409);
++        for (const table of [
++          'sales',
++          'inventory_movements',
++          'sale_adjustments',
++          'sale_reconciliation_effects',
++          'cash_sessions',
++          'customer_payments',
++        ])
++          expect(
++            (await db.query(`SELECT count(*)::int n FROM "${table}"`))[0].n,
++          ).toBe(0);
++      },
++      30000,
++    );
+     test('valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected', async () => {
+       await prepare();
+       await upload();
+@@ -1033,7 +1492,15 @@
+       'SIGKILL during %s keeps maintenance and no partial business; restart resumes',
+       async (table) => {
+         const target = table === 'validation_trial' ? 'recovery_rows' : table;
+-        await prepare();
++        const commercial = await authorCommercialRecoveryFixture(
++          db,
++          sourceManifest,
++        );
++        await resetDestination();
++        await prepare((m, cs) => {
++          Object.assign(m, commercial.manifest);
++          cs.splice(0, cs.length, ...commercial.chunks);
++        });
+         await upload();
+         const v =
+           table === 'recovery_dataset_chunks' ? (await validate()).body : null;
+--- a/src/recovery/recovery-inventory-validation.ts
++++ b/src/recovery/recovery-inventory-validation.ts
+@@ -108,7 +108,7 @@
+       );
+       assert(!!balance, after, 'missing_balance');
+       const [ledger] = await m.query(
+-        'SELECT coalesce(sum(quantity_delta_atomic),0)::text AS quantity FROM inventory_movements WHERE inventory_item_id=$1',
++        "SELECT ((SELECT coalesce(sum(quantity_delta_atomic),0) FROM inventory_movements WHERE inventory_item_id=$1)+(SELECT coalesce(sum(delta),0) FROM sale_reconciliation_effects WHERE ledger='stock' AND target_id=$1))::text AS quantity",
+         [after],
+       );
+       assert(
+@@ -117,7 +117,7 @@
+         after,
+         'ledger_sum',
+       );
+-      assert(active || ledger.quantity === '0', after, 'inactive_stock');
++
+       const [last] = await m.query(
+         "SELECT e.event_id,e.server_sequence FROM events e WHERE e.event_id=$1 AND e.sync_status='synced'",
+         [balance.last_event_id],
+@@ -132,13 +132,35 @@
+         'SELECT count(DISTINCT event_id)::int AS n FROM inventory_movements WHERE inventory_item_id=$1 AND event_id<>$2',
+         [after, creation.event_id],
+       );
+-      assert(balance.version === effects.n + 1, after, 'balance_version');
++      const [lost] = await m.query(
++        `SELECT count(*)::int AS n FROM recovery_rows WHERE recovery_id=(SELECT active_recovery_id FROM server_state WHERE singleton) AND entity='sale_adjustment_evidence' AND EXISTS(SELECT 1 FROM jsonb_array_elements(row_data->'payload_json'->'lines') l CROSS JOIN LATERAL jsonb_array_elements(l->'stock') s WHERE s->>'inventory_item_id'=$1)`,
++        [after],
++      );
++      assert(
++        balance.version === effects.n + lost.n + 1,
++        after,
++        'balance_version',
++      );
++      const [reconciliations] = await m.query(
++        "SELECT count(*)::int AS n FROM sale_reconciliation_effects WHERE ledger='stock' AND target_id=$1",
++        [after],
++      );
+       const [latest] = await m.query(
+         'SELECT event_id FROM inventory_movements WHERE inventory_item_id=$1 ORDER BY server_sequence DESC LIMIT 1',
+         [after],
+       );
+-      assert(
+-        balance.last_event_id === (latest?.event_id ?? creation.event_id),
++      const [touch] = await m.query(
++        "SELECT 1 FROM inventory_movements WHERE inventory_item_id=$1 AND event_id=$2 UNION ALL SELECT 1 FROM sale_reconciliation_effects WHERE ledger='stock' AND target_id=$1 AND event_id=$2 LIMIT 1",
++        [after, balance.last_event_id],
++      );
++      assert(
++        balance.last_event_id === creation.event_id || !!touch,
++        after,
++        'balance_unrelated_event',
++      );
++      assert(
++        reconciliations.n > 0 ||
++          balance.last_event_id === (latest?.event_id ?? creation.event_id),
+         after,
+         'balance_last_event',
+       );
+@@ -201,6 +223,14 @@
+       }
+     }
+   }
++  const [orphanMutation] = await m.query(
++    "SELECT e.event_id FROM events e LEFT JOIN inventory_items i ON i.inventory_item_id=e.aggregate_id WHERE e.sync_status='synced' AND e.aggregate_type='inventory_item' AND i.inventory_item_id IS NULL LIMIT 1",
++  );
++  if (orphanMutation)
++    recoveryError(422, 'missing_projection', {
++      entity: 'inventory_items',
++      ...orphanMutation,
++    });
+   const [orphan] = await m.query(
+     `SELECT e.event_id,e.aggregate_id FROM events e LEFT JOIN inventory_items i ON i.inventory_item_id=e.aggregate_id WHERE e.sync_status='synced' AND e.event_type='recurso_inventario_creado' AND (i.inventory_item_id IS NULL OR i.created_event_id IS DISTINCT FROM e.event_id) LIMIT 1`,
+   );
+@@ -209,9 +239,13 @@
+       entity: 'inventory_items',
+       ...orphan,
+     });
+-  const [unexplained] = await m.query(
+-    `SELECT v.movement_id FROM inventory_movements v LEFT JOIN events e ON e.event_id=v.event_id WHERE e.sync_status IS DISTINCT FROM 'synced' OR e.aggregate_type<>'inventory_item' OR e.aggregate_id<>v.inventory_item_id OR v.movement_id::text IS DISTINCT FROM coalesce(e.payload->'initial_movement'->>'movement_id',e.payload->'movement'->>'movement_id') LIMIT 1`,
+-  );
++  const [unexplained] = await m.query(`
++    SELECT v.movement_id FROM inventory_movements v LEFT JOIN events e ON e.event_id=v.event_id
++    WHERE e.sync_status IS DISTINCT FROM 'synced' OR NOT (
++      (e.aggregate_type='inventory_item' AND e.aggregate_id=v.inventory_item_id AND v.movement_id::text=coalesce(e.payload->'initial_movement'->>'movement_id',e.payload->'movement'->>'movement_id'))
++      OR (e.event_type='venta_confirmada' AND EXISTS(SELECT 1 FROM jsonb_array_elements(e.payload->'lines') l CROSS JOIN LATERAL jsonb_array_elements(l->'consumptions') c WHERE c->>'movement_id'=v.movement_id::text))
++      OR (e.event_type IN ('venta_anulada','devolucion_venta_registrada') AND EXISTS(SELECT 1 FROM jsonb_array_elements(e.payload->'lines') l CROSS JOIN LATERAL jsonb_array_elements(l->'stock') c WHERE c->>'movement_id'=v.movement_id::text))
++    ) LIMIT 1`);
+   if (unexplained)
+     recoveryError(422, 'unexplained_inventory_movement', unexplained);
+ }
+--- a/src/recovery/recovery-logical-schema.ts
++++ b/src/recovery/recovery-logical-schema.ts
+@@ -403,17 +403,4 @@
+ };
+ 
+ /** Families with authoritative validation and inverse Flutter materialization. */
+-export const RECOVERY_VALIDATED_TABLES = [
+-  'units',
+-  'events',
+-  'event_refs',
+-  'suppliers',
+-  'clientes',
+-  'inventory_items',
+-  'inventory_balances',
+-  'inventory_movements',
+-  'financial_categories',
+-  'financial_entries',
+-  'customer_payments',
+-  'account_balance_baselines',
+-] as const;
++export const RECOVERY_VALIDATED_TABLES = Object.keys(RECOVERY_COLUMNS);
+--- a/src/recovery/recovery-product-shape.ts
++++ b/src/recovery/recovery-product-shape.ts
+@@ -0,0 +1,73 @@
++/** Closed keys of the product contract, including documented legacy fields
++ * intentionally omitted by toJson(). Called only AFTER the typed parser. */
++export function assertRecoveryProductShape(
++  payload: any,
++  updated = false,
++): void {
++  const keys = (value: any, allowed: string[]) => {
++    if (
++      !value ||
++      typeof value !== 'object' ||
++      Array.isArray(value) ||
++      Object.keys(value).some((k) => !allowed.includes(k))
++    )
++      throw new Error('Unknown product payload field');
++  };
++  const state = (p: any) => {
++    keys(p, ['product', 'variants', 'dependencies']);
++    keys(p.product, ['name', 'category_id', 'sale_configuration']);
++    keys(p.product.sale_configuration, [
++      'mode',
++      'sale_unit_id',
++      'price_reference_quantity_atomic',
++    ]);
++    for (const v of p.variants) {
++      keys(v, [
++        'variant_id',
++        'name',
++        'sku',
++        'is_default',
++        'barcode',
++        'sale_price_minor',
++        'offer_price_minor',
++        'standard_cost_minor',
++        'minimum_stock_atomic',
++        'inventory_item_id',
++        'inventory_configuration',
++        'suppliers',
++        'sort_order',
++      ]);
++      if ('is_default' in v && typeof v.is_default !== 'boolean')
++        throw new Error('Invalid legacy default');
++      if (v.inventory_configuration != null) {
++        keys(v.inventory_configuration, ['enabled', 'components']);
++        for (const c of v.inventory_configuration.components ?? [])
++          keys(c, ['inventory_item_id', 'quantity_atomic']);
++      }
++      for (const s of v.suppliers ?? [])
++        keys(s, ['supplier_id', 'quoted_price_minor', 'quoted_at_ms']);
++    }
++    for (const d of p.dependencies) {
++      keys(
++        d,
++        d.ref_type === 'category'
++          ? [
++              'ref_type',
++              'ref_id',
++              'depends_on_event_id',
++              'base_event_id',
++              'base_version',
++              'base_server_sequence',
++            ]
++          : d.ref_type === 'unit'
++            ? ['ref_type', 'ref_id']
++            : ['ref_type', 'ref_id', 'depends_on_event_id'],
++      );
++    }
++  };
++  if (updated) {
++    keys(payload, ['base_event_id', 'before', 'after', 'delete_product']);
++    state(payload.before);
++    if (payload.after != null) state(payload.after);
++  } else state(payload);
++}
+--- a/src/recovery/recovery-publication.service.ts
++++ b/src/recovery/recovery-publication.service.ts
+@@ -1,3 +1,4 @@
++import { CustomerCreditProjector } from '../sync/customer-credit.projector';
+ import { Injectable } from '@nestjs/common';
+ import { randomUUID } from 'node:crypto';
+ import { EntityManager } from 'typeorm';
+@@ -7,6 +8,7 @@
+ import {
+   recoveryEventReferences,
+   recoveryReferenceId,
++  recoveryReferenceContext,
+ } from './recovery-event-references';
+ import { RecoveryValidationService } from './recovery-validation.service';
+ 
+@@ -29,13 +31,31 @@
+       'units',
+       'suppliers',
+       'clientes',
++      'categories',
++      'espacios',
+       'inventory_items',
++      'products',
++      'product_variants',
++      'recipe_components',
++      'variant_suppliers',
++      'variant_inventory_memory',
++      'sales',
++      'sale_items',
++      'sale_payments',
++      'credit_sales',
++      'customer_payments',
++      'financial_categories',
++      'financial_entries',
++      'account_balance_baselines',
++      'cash_sessions',
++      'sale_adjustments',
++      'sale_adjustment_lines',
++      'sale_credit_reductions',
+       'inventory_movements',
+       'inventory_balances',
+-      'financial_categories',
+-      'financial_entries',
+-      'customer_payments',
+-      'account_balance_baselines',
++      'sale_reconciliation_effects',
++      'cash_movements',
++      'credit_allocations',
+     ];
+     for (const entity of order) {
+       const columns = Object.keys(RECOVERY_COLUMNS[entity]);
+@@ -61,6 +81,25 @@
+           : [id, entity],
+       );
+     }
++    const [badNet] = await m.query(
++      'SELECT c.id FROM credit_sales c LEFT JOIN sale_credit_reductions r ON r.credit_id=c.id GROUP BY c.id HAVING sum(r.amount_minor)>c.amount_minor LIMIT 1',
++    );
++    if (badNet)
++      recoveryError(422, 'excessive_credit_reduction', {
++        credit_id: badNet.id,
++      });
++    let customerAfter = '';
++    for (;;) {
++      const customers = await m.query(
++        'SELECT cliente_id FROM clientes WHERE cliente_id::text>$1 ORDER BY cliente_id LIMIT 200',
++        [customerAfter],
++      );
++      if (!customers.length) break;
++      for (const customer of customers) {
++        customerAfter = customer.cliente_id;
++        await new CustomerCreditProjector().rebuild(m, customerAfter);
++      }
++    }
+     // References form a deterministic set. Do not accept extra semantic refs.
+     let refAfter = '';
+     for (;;) {
+@@ -96,7 +135,10 @@
+       if (!events.length) break;
+       for (const e of events) {
+         cursor = e.event_id;
+-        for (const ref of recoveryEventReferences(e)) {
++        for (const ref of recoveryEventReferences(
++          e,
++          await recoveryReferenceContext(m, e),
++        )) {
+           await m.query(
+             'INSERT INTO event_refs SELECT r.* FROM jsonb_populate_record(NULL::event_refs,$1) r ON CONFLICT(event_ref_id) DO NOTHING',
+             [ref],
+--- a/src/recovery/recovery-reconciliation-validation.ts
++++ b/src/recovery/recovery-reconciliation-validation.ts
+@@ -0,0 +1,485 @@
++import { EntityManager } from 'typeorm';
++import { OperacionVentaConciliadaPayload } from '../sync/payloads/operacion-venta-conciliada.payload';
++import {
++  parseSaleAdjustmentPayload,
++  SaleAdjustmentPayloadData,
++} from '../sync/payloads/sale-adjustment-data';
++import { SaleAdjustmentRules } from '../sync/payloads/sale-adjustment-rules';
++import { VentaConfirmadaPayload } from '../sync/payloads/venta-confirmada.payload';
++import { saleReconciliationEvidence } from '../sync/payloads/sale-reconciliation-evidence';
++import {
++  recoveryAssert as check,
++  recoveryCompare as compare,
++  recoveryEvent as event,
++  recoveryHistory as history,
++} from './recovery-business-validation';
++import { canonical } from './recovery-contract';
++
++export async function validateRecoveryReconciliations(
++  m: EntityManager,
++  recoveryId: string,
++) {
++  const sidecar = async (entity: string, id: string, key = 'id') =>
++    (
++      await m.query(
++        'SELECT row_data FROM recovery_rows WHERE recovery_id=$1 AND entity=$2 AND row_data->>$3=$4',
++        [recoveryId, entity, key, id],
++      )
++    )[0]?.row_data;
++  for await (const e of history(
++    m,
++    "event_type='operacion_venta_conciliada'",
++    [],
++  )) {
++    const contract = OperacionVentaConciliadaPayload.fromJson(e.payload),
++      p = contract.data;
++    check(
++      e.event_id === p.event_id &&
++        e.aggregate_id === p.sale_id &&
++        e.base_version === p.expected_revision + 1 &&
++        new Date(e.created_at_local).getTime() ===
++          Math.floor(p.occurred_at_ms / 1000) * 1000,
++      'reconciliations',
++      p.operation_id,
++      'envelope',
++    );
++    const loser = await event(
++      m,
++      p.loser_event_id,
++      e,
++      (
++        await m.query('SELECT sync_status FROM events WHERE event_id=$1', [
++          p.loser_event_id,
++        ])
++      )[0]?.sync_status,
++    );
++    check(
++      ['rejected', 'conflict'].includes(loser.sync_status) &&
++        loser.aggregate_id === p.sale_id &&
++        loser.device_id === e.device_id,
++      'reconciliations',
++      p.operation_id,
++      'loser_identity',
++    );
++    for (const id of contract.dependencyEventIds()) await event(m, id, e);
++    const winner = await event(m, p.winner_event_id, e),
++      base = await event(m, p.official_base_event_id, e);
++    check(
++      winner.aggregate_id === p.sale_id &&
++        base.aggregate_id === p.sale_id &&
++        String(e.base_server_sequence) === String(base.server_sequence),
++      'reconciliations',
++      p.operation_id,
++      'official_identity',
++    );
++    const [sale] = await m.query(
++      'SELECT created_event_id FROM sales WHERE sale_id=$1',
++      [p.sale_id],
++    );
++    check(sale, 'reconciliations', p.operation_id, 'sale_missing');
++    const confirmation = await event(m, sale.created_event_id, e),
++      original = VentaConfirmadaPayload.fromJson(confirmation.payload);
++    const docs = await m.query(
++      'SELECT event_id FROM sale_adjustments WHERE sale_id=$1 AND last_server_sequence<$2 ORDER BY revision',
++      [p.sale_id, e.server_sequence],
++    );
++    check(
++      p.expected_revision === docs.length &&
++        p.official_base_event_id ===
++          (docs.at(-1)?.event_id ?? confirmation.event_id) &&
++        (winner.event_id === confirmation.event_id ||
++          docs.some((d) => d.event_id === winner.event_id)),
++      'reconciliations',
++      p.operation_id,
++      'official_revision',
++    );
++    const frozen = parseSaleAdjustmentPayload(loser.payload),
++      ancestors: SaleAdjustmentPayloadData[] = [];
++    let cursor = frozen.previous_adjustment_event_id;
++    const seen = new Set<string>();
++    while (cursor) {
++      check(
++        !seen.has(cursor),
++        'reconciliations',
++        p.operation_id,
++        'history_cycle',
++      );
++      seen.add(cursor);
++      const d = await event(
++        m,
++        cursor,
++        loser,
++        (
++          await m.query('SELECT sync_status FROM events WHERE event_id=$1', [
++            cursor,
++          ])
++        )[0]?.sync_status,
++      );
++      check(
++        d.aggregate_id === p.sale_id,
++        'reconciliations',
++        p.operation_id,
++        'ancestor_identity',
++      );
++      const data = parseSaleAdjustmentPayload(d.payload);
++      ancestors.unshift(data);
++      cursor = data.previous_adjustment_event_id;
++    }
++    try {
++      SaleAdjustmentRules.validate(
++        frozen,
++        original,
++        confirmation.event_id,
++        p.sale_id,
++        ancestors,
++      );
++      contract.validateIncident(
++        p.loser_event_id,
++        p.sale_id,
++        loser.event_id,
++        winner.event_id,
++        base.event_id,
++        docs.length,
++        saleReconciliationEvidence(frozen),
++        false,
++      );
++    } catch (error) {
++      check(
++        false,
++        'reconciliations',
++        p.operation_id,
++        'original_evidence: ' + (error as Error).message,
++      );
++    }
++    const [duplicate] = await m.query(
++      "SELECT event_id FROM events WHERE event_type='operacion_venta_conciliada' AND sync_status='synced' AND event_id<>$1 AND (payload->>'loser_event_id'=$2 OR payload->>'operation_id'=$3) LIMIT 1",
++      [e.event_id, p.loser_event_id, p.operation_id],
++    );
++    check(
++      !duplicate,
++      'reconciliations',
++      p.operation_id,
++      'duplicate_consumption',
++    );
++    const [collision] = await m.query(
++      'SELECT id FROM sale_adjustments WHERE id=$1',
++      [p.operation_id],
++    );
++    check(!collision, 'reconciliations', p.operation_id, 'operation_collision');
++    const totals = new Map<string, bigint>();
++    for (const r of p.recovery_effects) {
++      const key = r.ledger + '/' + r.target_id,
++        value = (totals.get(key) ?? 0n) + BigInt(r.delta);
++      totals.set(key, value);
++      const preserved = p.preserved_effects
++        .filter((x) => x.ledger === r.ledger && x.target_id === r.target_id)
++        .reduce((n, x) => n + BigInt(x.delta), 0n);
++      check(
++        r.occurred_at_ms >= frozen.occurred_at_ms &&
++          preserved !== 0n &&
++          value < 0n !== preserved < 0n &&
++          (value < 0n ? -value : value) <=
++            (preserved < 0n ? -preserved : preserved),
++        'reconciliations',
++        r.effect_id,
++        'unjustified_recovery',
++      );
++    }
++    const effects = [...p.preserved_effects, ...p.recovery_effects];
++    const actual = await m.query(
++      'SELECT * FROM sale_reconciliation_effects WHERE event_id=$1',
++      [e.event_id],
++    );
++    check(
++      actual.length === effects.length,
++      'reconciliations',
++      p.operation_id,
++      'exact_effect_set',
++    );
++    for (const x of effects) {
++      compare(
++        actual.find((r) => r.effect_id === x.effect_id),
++        {
++          event_id: e.event_id,
++          ledger: x.ledger,
++          target_id: x.target_id,
++          delta: String(x.delta),
++          cash_session_id: x.cash_session_id,
++          is_recovery: p.recovery_effects.some(
++            (r) => r.effect_id === x.effect_id,
++          ),
++          payload: x,
++        },
++        'sale_reconciliation_effects',
++        x.effect_id,
++      );
++      const [physical] = await m.query(
++        'SELECT movement_id FROM inventory_movements WHERE movement_id=$1 UNION ALL SELECT id FROM cash_movements WHERE id=$1 UNION ALL SELECT id FROM sale_adjustments WHERE id=$1',
++        [x.effect_id],
++      );
++      check(
++        !physical,
++        'sale_reconciliation_effects',
++        x.effect_id,
++        'double_physical_effect',
++      );
++      if (x.ledger === 'stock') {
++        const [item] = await m.query(
++          'SELECT inventory_item_id FROM inventory_items WHERE inventory_item_id=$1',
++          [x.target_id],
++        );
++        check(
++          item,
++          'sale_reconciliation_effects',
++          x.effect_id,
++          'stock_target_missing',
++        );
++      }
++      if (x.ledger === 'credit') {
++        const [customer] = await m.query(
++          'SELECT cliente_id FROM clientes WHERE cliente_id=$1',
++          [x.target_id],
++        );
++        check(
++          customer,
++          'sale_reconciliation_effects',
++          x.effect_id,
++          'credit_target_missing',
++        );
++      }
++      if (x.cash_session_id) {
++        const [session] = await m.query(
++            'SELECT * FROM cash_sessions WHERE id=$1',
++            [x.cash_session_id],
++          ),
++          opening = await event(m, x.opening_event_id!, e);
++        check(
++          session &&
++            session.created_event_id === opening.event_id &&
++            session.device_id === e.device_id,
++          'sale_reconciliation_effects',
++          x.effect_id,
++          'cash_identity',
++        );
++        if (p.recovery_effects.includes(x))
++          check(
++            BigInt(x.occurred_at_ms) >= BigInt(session.opened_at_ms) &&
++              (session.status === 'open' ||
++                BigInt(session.last_server_sequence) >
++                  BigInt(e.server_sequence)),
++            'sale_reconciliation_effects',
++            x.effect_id,
++            'recovery_cash_closed',
++          );
++      }
++    }
++    const incident = await sidecar('sale_delivery_incidents', p.incident_id);
++    // The remote server does not distribute its administrative incident table.
++    // A local sidecar, when present, must be the resolved original, never invented.
++    if (incident) {
++      if (incident.blocked_by_event_id) {
++        const blocked = (
++          await m.query('SELECT sync_status FROM events WHERE event_id=$1', [
++            incident.blocked_by_event_id,
++          ])
++        )[0];
++        await event(m, incident.blocked_by_event_id, e, blocked?.sync_status);
++      }
++      compare(
++        incident,
++        {
++          active: true,
++          version: 1,
++          sale_id: p.sale_id,
++          loser_event_id: p.loser_event_id,
++          winner_event_id: p.winner_event_id,
++          resolution_event_id: e.event_id,
++          preserved_payload_json: loser.payload,
++          created_event_id: p.loser_event_id,
++          last_event_id: e.event_id,
++          last_server_sequence: String(e.server_sequence),
++        },
++        'sale_delivery_incidents',
++        p.incident_id,
++      );
++    }
++  }
++  let cursor = '';
++  for (;;) {
++    const rows = await m.query(
++      "SELECT row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='sale_delivery_incidents' AND row_key>$2 ORDER BY row_key LIMIT 200",
++      [recoveryId, cursor],
++    );
++    if (!rows.length) break;
++    for (const r of rows) {
++      cursor = r.row_key;
++      const resolution = await event(m, r.row_data.resolution_event_id);
++      check(
++        resolution.event_type === OperacionVentaConciliadaPayload.eventType &&
++          resolution.payload.incident_id === r.row_data.id,
++        'sale_delivery_incidents',
++        r.row_data.id,
++        'resolution_missing',
++      );
++    }
++  }
++  cursor = '';
++  for (;;) {
++    const rows = await m.query(
++      "SELECT row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='sale_adjustment_evidence' AND row_key>$2 ORDER BY row_key LIMIT 200",
++      [recoveryId, cursor],
++    );
++    if (!rows.length) break;
++    for (const r of rows) {
++      cursor = r.row_key;
++      const d = r.row_data,
++        loser = await event(
++          m,
++          d.event_id,
++          undefined,
++          (
++            await m.query('SELECT sync_status FROM events WHERE event_id=$1', [
++              d.event_id,
++            ])
++          )[0]?.sync_status,
++        ),
++        a = parseSaleAdjustmentPayload(loser.payload);
++      check(
++        ['rejected', 'conflict'].includes(loser.sync_status) &&
++          d.commercial_active === false &&
++          canonical(d.payload_json) === canonical(loser.payload),
++        'sale_adjustment_evidence',
++        d.id,
++        'loser_missing',
++      );
++      compare(
++        d,
++        {
++          id: a.operation_id,
++          active: true,
++          version: 1,
++          created_event_id: a.event_id,
++          last_event_id: a.event_id,
++          sale_id: a.sale_id,
++          confirmation_event_id: a.confirmation_event_id,
++          base_event_id:
++            a.previous_adjustment_event_id ?? a.confirmation_event_id,
++          event_id: a.event_id,
++          kind: a.kind,
++          revision: a.expected_revision + 1,
++          business_date: a.business_date,
++          occurred_at_ms: String(a.occurred_at_ms),
++          utc_offset_minutes: a.utc_offset_minutes,
++          reason: a.reason,
++          user_id: loser.user_id,
++          device_id: loser.device_id,
++          amount_minor: String(a.total_minor),
++          method: a.settlement.method,
++          sale_payment_id: a.settlement.payment_id,
++          cliente_id: a.settlement.cliente_id,
++          currency: a.currency,
++          settlement_reference: a.settlement.reference,
++          cash_enabled: a.settlement.cash_enabled,
++          settlement_action: a.settlement.action,
++        },
++        'sale_adjustment_evidence',
++        d.id,
++      );
++      check(
++        d.last_server_sequence === null ||
++          String(d.last_server_sequence) === String(loser.server_sequence),
++        'sale_adjustment_evidence',
++        d.id,
++        'original_sequence',
++      );
++      const [resolution] = await m.query(
++        "SELECT event_id FROM events WHERE event_type='operacion_venta_conciliada' AND sync_status='synced' AND payload->>'loser_event_id'=$1",
++        [d.event_id],
++      );
++      check(
++        resolution,
++        'sale_adjustment_evidence',
++        d.id,
++        'unresolved_physical_branch',
++      );
++    }
++  }
++  const [orphan] = await m.query(
++    "SELECT r.effect_id FROM sale_reconciliation_effects r LEFT JOIN events e ON e.event_id=r.event_id WHERE e.event_type IS DISTINCT FROM 'operacion_venta_conciliada' OR e.sync_status IS DISTINCT FROM 'synced' LIMIT 1",
++  );
++  check(
++    !orphan,
++    'sale_reconciliation_effects',
++    orphan?.effect_id,
++    'resolution_missing',
++  );
++  const projections = await m.query(
++    "SELECT row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='projection_provenance'",
++    [recoveryId],
++  );
++  for (const { row_data: r } of projections) {
++    check(
++      r.source_row &&
++        Object.keys(r.source_row).sort().join(',') ===
++          [
++            'inventory_item_id',
++            'quantity_on_hand_atomic',
++            'quantity_available_atomic',
++            'version',
++            'last_event_id',
++            'last_server_sequence',
++          ]
++            .sort()
++            .join(','),
++      'projection_provenance',
++      r.row_id,
++      'source_columns',
++    );
++    check(
++      r.entity === 'inventory_balances' &&
++        r.rule === 'delivered_reconciliation_once',
++      'projection_provenance',
++      r.row_id,
++      'unknown_rule',
++    );
++    const [balance] = await m.query(
++        'SELECT * FROM inventory_balances WHERE inventory_item_id=$1',
++        [r.row_id],
++      ),
++      resolution = await event(m, r.canonical_event_id),
++      p = OperacionVentaConciliadaPayload.fromJson(resolution.payload);
++    check(
++      balance &&
++        p.data.loser_event_id === r.source_row.last_event_id &&
++        balance.last_event_id === resolution.event_id &&
++        String(balance.last_server_sequence) ===
++          String(resolution.server_sequence),
++      'projection_provenance',
++      r.row_id,
++      'canonical_identity',
++    );
++    compare(
++      balance,
++      {
++        inventory_item_id: r.source_row.inventory_item_id,
++        quantity_on_hand_atomic: r.source_row.quantity_on_hand_atomic,
++        quantity_available_atomic: r.source_row.quantity_available_atomic,
++        version: r.source_row.version,
++      },
++      'projection_provenance',
++      r.row_id,
++    );
++  }
++  const [discard] = await m.query(
++    "SELECT row_key FROM recovery_rows WHERE recovery_id=$1 AND entity='inventory_item_discards' LIMIT 1",
++    [recoveryId],
++  );
++  // Discard is a standalone-only command in the current schema. V1 forbids its
++  // conversion into server_sync evidence; never manufacture an official event.
++  check(
++    !discard,
++    'inventory_item_discards',
++    discard?.row_key,
++    'standalone_history_not_importable',
++  );
++}
+--- a/src/recovery/recovery-sales-validation.ts
++++ b/src/recovery/recovery-sales-validation.ts
+@@ -0,0 +1,387 @@
++import { EntityManager } from 'typeorm';
++import {
++  VentaConfirmadaPayload,
++  lineTotal,
++} from '../sync/payloads/venta-confirmada.payload';
++import { ConfirmedSaleHistory } from '../sync/payloads/confirmed-sale-history';
++import { SaleAdjustmentRules } from '../sync/payloads/sale-adjustment-rules';
++import {
++  SaleAdjustmentPayloadData,
++  parseSaleAdjustmentPayload,
++} from '../sync/payloads/sale-adjustment-data';
++import {
++  recoveryAssert as check,
++  recoveryCompare as compare,
++  recoveryEvent as event,
++  recoveryHistory as history,
++  recoveryMetadata as metadata,
++} from './recovery-business-validation';
++
++export async function validateRecoverySales(m: EntityManager) {
++  for await (const e of history(m, "event_type='venta_confirmada'", [])) {
++    const id = e.aggregate_id,
++      p = VentaConfirmadaPayload.fromJson(e.payload);
++    check(
++      e.base_version === 1 && e.base_server_sequence === null,
++      'sales',
++      id,
++      'initial_version',
++    );
++    for (const dependency of p.dependencyEventIds)
++      await event(m, dependency, e);
++    if (p.clienteId) {
++      const [customer] = await m.query(
++        'SELECT created_event_id FROM clientes WHERE cliente_id=$1',
++        [p.clienteId],
++      );
++      check(
++        customer?.created_event_id === p.clienteEventId,
++        'sales',
++        id,
++        'historical_customer',
++      );
++      await event(m, p.clienteEventId!, e);
++    }
++    const [sale] = await m.query('SELECT * FROM sales WHERE sale_id=$1', [id]);
++    compare(
++      sale,
++      {
++        ...metadata(e),
++        status: 'confirmada',
++        user_id: e.user_id,
++        device_id: e.device_id,
++        cliente_id: p.clienteId,
++        total_minor: String(p.totalMinor),
++        currency: 'MXN',
++        pricing_contract_version: p.pricingContractVersion,
++        pricing_mode: p.pricingMode,
++      },
++      'sales',
++      id,
++    );
++    check(
++      new Date(sale.created_at_local).getTime() <=
++        new Date(e.created_at_local).getTime(),
++      'sales',
++      id,
++      'draft_created_after_confirmation',
++    );
++    const [local] = await m.query(
++      "SELECT row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='sale_presentation_metadata' AND row_data->>'sale_id'=$2",
++      [await recoveryId(m), id],
++    );
++    check(
++      local &&
++        new Date(local.row_data.created_at_local).getTime() ===
++          new Date(sale.created_at_local).getTime() &&
++        new Date(local.row_data.updated_at_local).getTime() >=
++          new Date(sale.created_at_local).getTime(),
++      'sales',
++      id,
++      'presentation_provenance',
++    );
++    for (const [index, line] of p.lines.entries()) {
++      check(
++        !(await ConfirmedSaleHistory.validateHistory(m, line)) &&
++          !(await ConfirmedSaleHistory.validatePriceHistory(m, line)),
++        'sale_items',
++        line.sale_item_id,
++        'historical_configuration',
++      );
++      const [row] = await m.query(
++        'SELECT * FROM sale_items WHERE sale_item_id=$1',
++        [line.sale_item_id],
++      );
++      compare(
++        row,
++        {
++          ...metadata(e),
++          sale_id: id,
++          variant_id: line.snapshot.variant_id,
++          total_minor: String(lineTotal(line.snapshot)),
++          sort_order: index,
++        },
++        'sale_items',
++        line.sale_item_id,
++      );
++      const normalized = (l: any) => ({
++        ...l,
++        snapshot: {
++          ...l.snapshot,
++          consumption_configuration_key:
++            l.snapshot.consumption_configuration_key ?? null,
++        },
++      });
++      compare(
++        { snapshot: normalized(row.snapshot) },
++        { snapshot: normalized(line) },
++        'sale_items',
++        line.sale_item_id,
++      );
++      for (const c of line.consumptions)
++        if (c.movement_id) {
++          const [movement] = await m.query(
++            'SELECT * FROM inventory_movements WHERE movement_id=$1',
++            [c.movement_id],
++          );
++          compare(
++            movement,
++            {
++              movement_id: c.movement_id,
++              inventory_item_id: c.inventory_item_id,
++              sale_item_id: line.sale_item_id,
++              sale_adjustment_id: null,
++              event_id: e.event_id,
++              reversal_of_movement_id: null,
++              movement_type: 'sale_consumption',
++              quantity_delta_atomic: String(c.quantity_delta_atomic),
++              total_cost_minor: null,
++              reason: null,
++              server_sequence: String(e.server_sequence),
++            },
++            'inventory_movements',
++            c.movement_id,
++          );
++          check(
++            new Date(movement.created_at_local).getTime() ===
++              new Date(e.created_at_local).getTime(),
++            'inventory_movements',
++            c.movement_id,
++            'original_date',
++          );
++        }
++    }
++    const [lineCount] = await m.query(
++      'SELECT count(*)::int AS n FROM sale_items WHERE sale_id=$1',
++      [id],
++    );
++    check(lineCount.n === p.lines.length, 'sale_items', id, 'exact_set');
++    const payments = await m.query(
++        'SELECT * FROM sale_payments WHERE sale_id=$1',
++        [id],
++      ),
++      credits = await m.query('SELECT * FROM credit_sales WHERE sale_id=$1', [
++        id,
++      ]);
++    if (p.paymentMethod === 'credit') {
++      check(
++        payments.length === 0 && credits.length === 1,
++        'credit_sales',
++        id,
++        'payment_kind',
++      );
++      compare(
++        credits[0],
++        {
++          ...metadata(e),
++          id,
++          sale_id: id,
++          cliente_id: p.clienteId,
++          amount_minor: String(p.totalMinor),
++          occurred_at_ms: String(p.occurredAtMs),
++        },
++        'credit_sales',
++        id,
++      );
++    } else {
++      check(
++        credits.length === 0 && payments.length === 1,
++        'sale_payments',
++        id,
++        'payment_kind',
++      );
++      compare(
++        payments[0],
++        {
++          ...metadata(e),
++          payment_id: p.paymentId,
++          sale_id: id,
++          method: p.paymentMethod,
++          currency: 'MXN',
++          reference: p.paymentReference,
++          amount_minor: String(p.totalMinor),
++          received_minor: String(p.receivedMinor),
++          change_minor: String(p.changeMinor),
++        },
++        'sale_payments',
++        p.paymentId!,
++      );
++    }
++    const documents = await m.query(
++      'SELECT * FROM sale_adjustments WHERE sale_id=$1 ORDER BY revision',
++      [id],
++    );
++    const prior: SaleAdjustmentPayloadData[] = [];
++    for (const doc of documents) {
++      const original = await event(m, doc.event_id),
++        a = parseSaleAdjustmentPayload(original.payload);
++      check(
++        a.event_id === original.event_id &&
++          original.aggregate_id === id &&
++          original.base_version === a.expected_revision + 1 &&
++          new Date(original.created_at_local).getTime() ===
++            Math.floor(a.occurred_at_ms / 1000) * 1000,
++        'sale_adjustments',
++        doc.id,
++        'envelope',
++      );
++      for (const dependency of a.dependency_event_ids)
++        await event(m, dependency, original);
++      const base = await event(
++        m,
++        prior.at(-1)?.event_id ?? e.event_id,
++        original,
++      );
++      check(
++        String(original.base_server_sequence) === String(base.server_sequence),
++        'sale_adjustments',
++        doc.id,
++        'official_base',
++      );
++      try {
++        SaleAdjustmentRules.validate(a, p, e.event_id, id, prior);
++      } catch (error) {
++        check(
++          false,
++          'sale_adjustments',
++          doc.id,
++          'historical_rules: ' + (error as Error).message,
++        );
++      }
++      compare(
++        doc,
++        {
++          ...metadata(original),
++          id: a.operation_id,
++          event_id: a.event_id,
++          sale_id: id,
++          revision: a.expected_revision + 1,
++          kind: a.kind,
++          reason: a.reason,
++          total_minor: String(a.total_minor),
++          occurred_at_ms: String(a.occurred_at_ms),
++          utc_offset_minutes: a.utc_offset_minutes,
++          business_date: a.business_date,
++          currency: a.currency,
++          method: a.settlement.method,
++          settlement_action: a.settlement.action,
++          reference: a.settlement.reference,
++          payment_id: a.settlement.payment_id,
++          cliente_id: a.settlement.cliente_id,
++        },
++        'sale_adjustments',
++        a.operation_id,
++      );
++      const lines = await m.query(
++        'SELECT * FROM sale_adjustment_lines WHERE operation_id=$1 ORDER BY sale_item_id',
++        [a.operation_id],
++      );
++      check(
++        lines.length === a.lines.length,
++        'sale_adjustment_lines',
++        a.operation_id,
++        'exact_set',
++      );
++      for (const l of a.lines) {
++        compare(
++          lines.find((x) => x.sale_item_id === l.sale_item_id),
++          {
++            quantity_atomic: String(l.quantity_atomic),
++            amount_minor: String(l.amount_minor),
++            recovered_cost_minor:
++              l.recovered_cost_minor === null
++                ? null
++                : String(l.recovered_cost_minor),
++            destination: l.destination,
++            reason: l.reason,
++          },
++          'sale_adjustment_lines',
++          l.sale_item_id,
++        );
++        for (const stock of l.stock) {
++          const [movement] = await m.query(
++            'SELECT * FROM inventory_movements WHERE movement_id=$1',
++            [stock.movement_id],
++          );
++          compare(
++            movement,
++            {
++              inventory_item_id: stock.inventory_item_id,
++              sale_item_id: l.sale_item_id,
++              sale_adjustment_id: a.operation_id,
++              event_id: a.event_id,
++              reversal_of_movement_id: stock.original_movement_id,
++              movement_type:
++                a.kind === 'void' ? 'sale_void_restock' : 'sale_return_restock',
++              quantity_delta_atomic: String(stock.quantity_atomic),
++              total_cost_minor: null,
++              reason: null,
++              server_sequence: String(original.server_sequence),
++            },
++            'inventory_movements',
++            stock.movement_id,
++          );
++          check(
++            new Date(movement.created_at_local).getTime() ===
++              new Date(original.created_at_local).getTime(),
++            'inventory_movements',
++            stock.movement_id,
++            'original_date',
++          );
++        }
++      }
++      const reductions = await m.query(
++        'SELECT * FROM sale_credit_reductions WHERE operation_id=$1',
++        [a.operation_id],
++      );
++      if (a.settlement.method === 'credit' && a.total_minor > 0) {
++        check(
++          reductions.length === 1,
++          'sale_credit_reductions',
++          a.operation_id,
++          'exact_set',
++        );
++        compare(
++          reductions[0],
++          { credit_id: id, amount_minor: String(a.total_minor) },
++          'sale_credit_reductions',
++          a.operation_id,
++        );
++      } else
++        check(
++          !reductions.length,
++          'sale_credit_reductions',
++          a.operation_id,
++          'unexpected_reduction',
++        );
++      prior.push(a);
++    }
++  }
++  for (const [table, id, creation] of [
++    ['sales', 'sale_id', 'venta_confirmada'],
++    ['sale_items', 'sale_item_id', 'venta_confirmada'],
++    ['sale_payments', 'payment_id', 'venta_confirmada'],
++    ['credit_sales', 'id', 'venta_confirmada'],
++    ['sale_adjustments', 'id', null],
++  ] as const) {
++    const [bad] = await m.query(
++      `SELECT p."${id}" AS id FROM "${table}" p LEFT JOIN events e ON e.event_id=p.created_event_id WHERE e.sync_status IS DISTINCT FROM 'synced' OR ($1::text IS NOT NULL AND e.event_type<>$1) OR ($1::text IS NULL AND e.event_type NOT IN ('venta_anulada','devolucion_venta_registrada')) LIMIT 1`,
++      [creation],
++    );
++    check(!bad, table, bad?.id, 'creator_missing');
++  }
++  const [unrepresented] = await m.query(
++    "SELECT e.event_id FROM events e LEFT JOIN sale_adjustments a ON a.event_id=e.event_id WHERE e.sync_status='synced' AND e.event_type IN ('venta_anulada','devolucion_venta_registrada') AND a.id IS NULL LIMIT 1",
++  );
++  check(
++    !unrepresented,
++    'sale_adjustments',
++    unrepresented?.event_id,
++    'missing_projection',
++  );
++}
++async function recoveryId(m: EntityManager) {
++  return (
++    await m.query('SELECT active_recovery_id FROM server_state WHERE singleton')
++  )[0].active_recovery_id;
++}
+--- a/src/recovery/recovery-session.service.ts
++++ b/src/recovery/recovery-session.service.ts
+@@ -73,7 +73,7 @@
+       validation_available: true,
+       publication_available: true,
+       validated_entities: [...RECOVERY_VALIDATED_TABLES, 'event_provenance'],
+-      commercial_recovery_complete: false,
++      commercial_recovery_complete: true,
+     }));
+   }
+   start(a: RecoveryAccess, bytes: Buffer, digest: string, key: string) {
+--- a/src/recovery/recovery-sidecar-schema.ts
++++ b/src/recovery/recovery-sidecar-schema.ts
+@@ -0,0 +1,61 @@
++const common = {
++  id: 'uuid',
++  active: 'boolean',
++  version: 'integer',
++  created_event_id: 'uuid',
++  last_event_id: 'uuid',
++  last_server_sequence: 'bigint',
++};
++/** Closed, versioned wire schemas for evidence which has no PostgreSQL table. */
++export const RECOVERY_SIDECAR_COLUMNS: Record<
++  string,
++  Record<string, string>
++> = {
++  projection_provenance: {
++    entity: 'text',
++    row_id: 'uuid',
++    source_row: 'jsonb',
++    canonical_event_id: 'uuid',
++    rule: 'text',
++  },
++  inventory_item_discards: {
++    inventory_item_id: 'uuid',
++    discard_event_id: 'uuid',
++    trigger_product_event_id: 'uuid',
++  },
++  sale_delivery_incidents: {
++    ...common,
++    sale_id: 'uuid',
++    loser_event_id: 'uuid',
++    winner_event_id: 'uuid',
++    blocked_by_event_id: 'uuid',
++    reason: 'text',
++    preserved_payload_json: 'jsonb',
++    resolution_event_id: 'uuid',
++  },
++  sale_adjustment_evidence: {
++    ...common,
++    commercial_active: 'boolean',
++    sale_id: 'uuid',
++    confirmation_event_id: 'uuid',
++    base_event_id: 'uuid',
++    event_id: 'uuid',
++    kind: 'text',
++    revision: 'integer',
++    business_date: 'text',
++    occurred_at_ms: 'bigint',
++    utc_offset_minutes: 'integer',
++    reason: 'text',
++    user_id: 'text',
++    device_id: 'text',
++    amount_minor: 'bigint',
++    method: 'text',
++    sale_payment_id: 'uuid',
++    cliente_id: 'uuid',
++    currency: 'text',
++    settlement_reference: 'text',
++    cash_enabled: 'boolean',
++    settlement_action: 'text',
++    payload_json: 'jsonb',
++  },
++};
+--- a/src/recovery/recovery-staging.service.ts
++++ b/src/recovery/recovery-staging.service.ts
+@@ -1,3 +1,4 @@
++import { RECOVERY_SIDECAR_COLUMNS } from './recovery-sidecar-schema';
+ import { Injectable } from '@nestjs/common';
+ import { EntityManager } from 'typeorm';
+ import {
+@@ -73,7 +74,8 @@
+         (key !== 'entity' && !isUuid(row[key]))
+       )
+         recoveryError(422, 'invalid_primary_key', { entity, key });
+-    const columns = RECOVERY_COLUMNS[entity];
++    const columns =
++      RECOVERY_COLUMNS[entity] ?? RECOVERY_SIDECAR_COLUMNS[entity];
+     if (!columns) {
+       // Complex physical reconciliation sidecars must have a semantic validator before activation.
+       if (!['event_provenance', 'sale_presentation_metadata'].includes(entity))
+--- a/src/recovery/recovery-validation.service.ts
++++ b/src/recovery/recovery-validation.service.ts
+@@ -1,3 +1,21 @@
++import { assertRecoveryProductShape } from './recovery-product-shape';
++import { validateRecoverySales } from './recovery-sales-validation';
++import { validateRecoveryCash } from './recovery-cash-validation';
++import { validateRecoveryReconciliations } from './recovery-reconciliation-validation';
++import { RECOVERY_SIDECAR_COLUMNS } from './recovery-sidecar-schema';
++import { VentaConfirmadaPayload } from '../sync/payloads/venta-confirmada.payload';
++import { VentaAnuladaPayload } from '../sync/payloads/venta-anulada.payload';
++import { DevolucionVentaRegistradaPayload } from '../sync/payloads/devolucion-venta-registrada.payload';
++import { OperacionVentaConciliadaPayload } from '../sync/payloads/operacion-venta-conciliada.payload';
++import { CajaAbiertaPayload } from '../sync/payloads/caja-abierta.payload';
++import { CajaCerradaPayload } from '../sync/payloads/caja-cerrada.payload';
++import { validateRecoveryCatalog } from './recovery-catalog-validation';
++import {
++  recoveryLegacyCatalogParser,
++  RECOVERY_CATEGORY_DELETE,
++} from './recovery-catalog-contract';
++import { ProductoCreadoPayload } from '../sync/payloads/producto-creado.payload';
++import { ProductoActualizadoPayload } from '../sync/payloads/producto-actualizado.payload';
+ import { AbonoClienteRegistradoPayload } from '../sync/payloads/abono-cliente-registrado.payload';
+ import { MovimientoFinancieroRegistradoPayload } from '../sync/payloads/movimiento-financiero-registrado.payload';
+ import { assertRecoveryPayloadShape } from './recovery-payload-shape';
+@@ -6,7 +24,10 @@
+   RECOVERY_FINANCIAL_PARSERS,
+ } from './recovery-financial-validation';
+ import { createHash } from 'node:crypto';
+-import { recoveryEventReferences } from './recovery-event-references';
++import {
++  recoveryEventReferences,
++  recoveryReferenceContext,
++} from './recovery-event-references';
+ import { validateRecoveryInventory } from './recovery-inventory-validation';
+ import { RecursoInventarioCreadoPayload } from '../sync/payloads/recurso-inventario-creado.payload';
+ import { RecursoInventarioActualizadoPayload } from '../sync/payloads/recurso-inventario-actualizado.payload';
+@@ -34,6 +55,8 @@
+     const allowed: readonly string[] = [
+       ...RECOVERY_VALIDATED_TABLES,
+       'event_provenance',
++      'sale_presentation_metadata',
++      ...Object.keys(RECOVERY_SIDECAR_COLUMNS),
+     ];
+     // Fail closed until commercial validators for the other S1 families are accredited.
+     const unsupported = manifest.chunks
+@@ -83,6 +106,15 @@
+       RecursoInventarioEliminadoPayload,
+       MovimientoInventarioRegistradoPayload,
+       ...RECOVERY_FINANCIAL_PARSERS,
++      ProductoCreadoPayload,
++      ProductoActualizadoPayload,
++      RECOVERY_CATEGORY_DELETE,
++      VentaConfirmadaPayload,
++      VentaAnuladaPayload,
++      DevolucionVentaRegistradaPayload,
++      OperacionVentaConciliadaPayload,
++      CajaAbiertaPayload,
++      CajaCerradaPayload,
+     ];
+     let after = '';
+     for (;;) {
+@@ -93,7 +125,9 @@
+       if (!events.length) break;
+       for (const e of events) {
+         after = e.event_id;
+-        const parser = parsers.find((p) => p.eventType === e.event_type);
++        const parser: any =
++          parsers.find((p) => p.eventType === e.event_type) ??
++          recoveryLegacyCatalogParser(e.event_type);
+         if (!parser || parser.aggregateType !== e.aggregate_type)
+           recoveryError(412, 'unsupported_event_contract', {
+             event_id: e.event_id,
+@@ -112,6 +146,16 @@
+           ) {
+             if (canonical(typed.toJson()) !== canonical(e.payload))
+               throw new Error('Noncanonical identity contract');
++          } else if (
++            [
++              ProductoCreadoPayload.eventType,
++              ProductoActualizadoPayload.eventType,
++            ].includes(e.event_type)
++          ) {
++            assertRecoveryProductShape(
++              e.payload,
++              e.event_type === ProductoActualizadoPayload.eventType,
++            );
+           } else
+             assertRecoveryPayloadShape(
+               e.payload,
+@@ -119,6 +163,7 @@
+               e.event_type === RecursoInventarioCreadoPayload.eventType
+                 ? ['inventory_item.origin_variant_id']
+                 : [
++                      VentaConfirmadaPayload.eventType,
+                       AbonoClienteRegistradoPayload.eventType,
+                       MovimientoFinancieroRegistradoPayload.eventType,
+                     ].includes(e.event_type)
+@@ -144,7 +189,7 @@
+         if (e.event_type.endsWith('_actualizado') && !e.payload.base_event_id)
+           recoveryError(422, 'dependency_missing', { event_id: e.event_id });
+         const dep = e.payload.base_event_id;
+-        if (dep && e.aggregate_type !== 'inventory_item') {
++        if (dep && ['supplier', 'cliente'].includes(e.aggregate_type)) {
+           const [prior] = await m.query(
+             'SELECT * FROM events WHERE event_id=$1',
+             [dep],
+@@ -222,6 +267,10 @@
+     );
+     if (missingProvenance)
+       recoveryError(422, 'missing_event_provenance', missingProvenance);
++    await validateRecoveryCatalog(m);
++    await validateRecoverySales(m);
++    await validateRecoveryReconciliations(m, manifest.recovery_id);
++    await validateRecoveryCash(m);
+     await validateRecoveryInventory(m);
+     await validateRecoveryFinancial(m);
+     let refCursor = '';
+@@ -240,20 +289,98 @@
+         if (
+           !event ||
+           event.sync_status !== 'synced' ||
+-          !recoveryEventReferences(event).some(
+-            (expected) => canonical(expected) === canonical(ref),
+-          )
++          !recoveryEventReferences(
++            event,
++            await recoveryReferenceContext(m, event),
++          ).some((expected) => canonical(expected) === canonical(ref))
+         )
+           recoveryError(422, 'invalid_reference', {
+             event_ref_id: ref.event_ref_id,
++            event_id: ref.event_id,
++            event_type: event?.event_type,
++            ref_type: ref.ref_type,
++            ref_id: ref.ref_id,
++            relationship: ref.relationship,
+           });
+       }
+     }
+-    const [p] = await m.query(
+-      `SELECT p.row_key FROM recovery_rows p LEFT JOIN events e ON e.event_id::text=p.row_data->>'event_id' WHERE p.recovery_id=$1 AND p.entity='event_provenance' AND (e.event_id IS NULL OR p.row_data->>'application_status'<>'applied' OR p.row_data->'non_official_evidence'<>'null'::jsonb OR p.row_data->>'delivery_status'<>CASE WHEN e.sync_status='synced' THEN 'delivered' ELSE e.sync_status::text END) LIMIT 1`,
+-      [manifest.recovery_id],
+-    );
+-    if (p) recoveryError(422, 'invalid_event_provenance');
++    let provenanceAfter = '';
++    for (;;) {
++      const page = await m.query(
++        "SELECT row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='event_provenance' AND row_key>$2 ORDER BY row_key LIMIT 200",
++        [manifest.recovery_id, provenanceAfter],
++      );
++      if (!page.length) break;
++      for (const row of page) {
++        provenanceAfter = row.row_key;
++        const p = row.row_data;
++        const [e] = await m.query('SELECT * FROM events WHERE event_id=$1', [
++          p.event_id,
++        ]);
++        if (p.non_official_evidence === null) {
++          if (
++            !e ||
++            p.application_status !== 'applied' ||
++            p.delivery_status !==
++              (e.sync_status === 'synced' ? 'delivered' : e.sync_status)
++          )
++            recoveryError(422, 'invalid_event_provenance', {
++              event_id: p.event_id,
++            });
++        } else {
++          const raw = p.non_official_evidence;
++          const fields = [
++            'event_id',
++            'aggregate_type',
++            'aggregate_id',
++            'event_type',
++            'device_id',
++            'user_id',
++            'local_sequence',
++            'server_sequence',
++            'base_server_sequence',
++            'base_version',
++            'created_at_local',
++            'created_at_server',
++            'payload',
++            'application_status',
++            'delivery_status',
++            'rejection_reason',
++          ];
++          if (
++            e ||
++            !raw ||
++            Array.isArray(raw) ||
++            Object.keys(raw).length !== fields.length ||
++            fields.some((k) => !Object.hasOwn(raw, k)) ||
++            raw.event_id !== p.event_id ||
++            raw.application_status !== 'applied' ||
++            raw.delivery_status !== p.delivery_status ||
++            !['rejected', 'conflict'].includes(raw.delivery_status) ||
++            (raw.server_sequence !== null && raw.created_at_server !== null) ||
++            String(raw.local_sequence) !== p.observed_local_sequence
++          )
++            recoveryError(422, 'invalid_non_official_evidence', {
++              event_id: p.event_id,
++            });
++          const parser: any =
++            parsers.find((x) => x.eventType === raw.event_type) ??
++            recoveryLegacyCatalogParser(raw.event_type);
++          try {
++            if (!parser || parser.aggregateType !== raw.aggregate_type)
++              throw new Error();
++            assertRecoveryPayloadShape(
++              raw.payload,
++              parser.fromJson(raw.payload).toJson(),
++            );
++          } catch {
++            recoveryError(422, 'incompatible_non_official_evidence', {
++              event_id: p.event_id,
++            });
++          }
++        }
++      }
++    }
+     const duplicateCreators = await m.query(
+       "SELECT aggregate_id FROM events WHERE sync_status='synced' AND event_type IN ('proveedor_creado','cliente_creado') GROUP BY aggregate_type,aggregate_id HAVING count(*)>1 LIMIT 1",
+     );
+@@ -273,7 +400,7 @@
+         fields
+           .flatMap(([name, type]) => [
+             "'" + name + "'",
+-            type === 'bigint'
++            type === 'bigint' || type === 'numeric'
+               ? `r."${name}"::text`
+               : type === 'timestamptz'
+                 ? `to_char(r."${name}" AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
+@@ -316,6 +443,29 @@
+       rowDigests[table] = hash.digest('hex');
+       summary[table] = r.count;
+     }
++    for (const entity of [
++      'event_provenance',
++      'sale_presentation_metadata',
++      ...Object.keys(RECOVERY_SIDECAR_COLUMNS),
++    ]) {
++      const hash = createHash('sha256');
++      let key = '',
++        count = 0;
++      for (;;) {
++        const page = await m.query(
++          'SELECT row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND entity=$2 AND row_key>$3 ORDER BY row_key LIMIT 200',
++          [manifest.recovery_id, entity, key],
++        );
++        if (!page.length) break;
++        for (const r of page) {
++          key = r.row_key;
++          hash.update(canonical(r.row_data) + '\n');
++          count++;
++        }
++      }
++      summary[entity] = String(count);
++      rowDigests[entity] = hash.digest('hex');
++    }
+     summary.row_digests = rowDigests;
+     return summary;
+   }
+--- a/src/recovery/server-state.service.ts
++++ b/src/recovery/server-state.service.ts
+@@ -26,7 +26,7 @@
+       recovery_enabled: s.recovery_enabled,
+       validation_available: true,
+       publication_available: true,
+-      commercial_recovery_complete: false,
++      commercial_recovery_complete: true,
+     };
+   }
+   async business<T>(
+--- a/src/sync/categoria-event.handler.ts
++++ b/src/sync/categoria-event.handler.ts
+@@ -1,3 +1,12 @@
++import {
++  CategoriaEventContract,
++  CategoriaMutableField,
++  CategoriaActualizadaPayload,
++  CategoriaMovidaPayload,
++  CATEGORIA_CREADA,
++  CATEGORIA_ACTUALIZADA,
++  CATEGORIA_MOVIDA,
++} from './payloads/categoria-event-contract';
+ import { randomUUID } from 'crypto';
+ import { Injectable } from '@nestjs/common';
+ import { EntityManager } from 'typeorm';
+@@ -10,70 +19,6 @@
+ import { SyncConflictService } from './sync-conflict.service';
+ import { CategoriaEliminadaPayload } from './payloads/categoria-eliminada.payload';
+ 
+-interface CategoriaCreadaPayload {
+-  name: string;
+-  colorKey: string;
+-  sortOrder: number;
+-}
+-
+-type CategoriaMutableField = 'name' | 'color_key';
+-
+-interface CategoriaFieldChange<T> {
+-  from: T;
+-  to: T;
+-}
+-
+-interface CategoriaActualizadaPayload {
+-  baseEventId: string;
+-  changedFields: CategoriaMutableField[];
+-  name: CategoriaFieldChange<string> | null;
+-  colorKey: CategoriaFieldChange<string> | null;
+-}
+-
+-interface CategoriaMovidaPayload {
+-  baseEventId: string;
+-  fromOrder: number;
+-  toOrder: number;
+-  displacedCategoryId: string;
+-  displacedBaseEventId: string;
+-  displacedBaseVersion: number;
+-  displacedBaseServerSequence: number | null;
+-  displacedFromOrder: number;
+-  displacedToOrder: number;
+-}
+-
+-const CATEGORIA_CREADA = 'categoria_creada';
+-const CATEGORIA_ACTUALIZADA = 'categoria_actualizada';
+-const CATEGORIA_MOVIDA = 'categoria_movida';
+-const CATEGORY_SORT_ORDER_FIELD = 'sort_order';
+-const CATEGORY_MUTABLE_FIELDS = new Set<CategoriaMutableField>([
+-  'name',
+-  'color_key',
+-]);
+-
+-const CATEGORY_COLOR_KEYS = new Set([
+-  'neutral',
+-  'amber',
+-  'blue',
+-  'blue_grey',
+-  'brown',
+-  'cyan',
+-  'deep_orange',
+-  'deep_purple',
+-  'green',
+-  'grey',
+-  'indigo',
+-  'light_blue',
+-  'light_green',
+-  'lime',
+-  'orange',
+-  'pink',
+-  'purple',
+-  'red',
+-  'teal',
+-  'yellow',
+-]);
+-
+ @Injectable()
+ export class CategoriaEventHandler {
+   constructor(private readonly syncConflictService: SyncConflictService) {}
+@@ -115,7 +60,9 @@
+     manager: EntityManager,
+     event: PushEventDto,
+   ): Promise<PushEventResultDto> {
+-    const payload = this.parseCategoriaCreadaPayload(event.payload);
++    const payload = CategoriaEventContract.parseCategoriaCreadaPayload(
++      event.payload,
++    );
+     if ('error' in payload) {
+       return this.saveRejectedEvent(manager, event, payload.error);
+     }
+@@ -168,7 +115,9 @@
+     manager: EntityManager,
+     event: PushEventDto,
+   ): Promise<PushEventResultDto> {
+-    const payload = this.parseCategoriaActualizadaPayload(event.payload);
++    const payload = CategoriaEventContract.parseCategoriaActualizadaPayload(
++      event.payload,
++    );
+     if ('error' in payload) {
+       return this.saveRejectedEvent(manager, event, payload.error);
+     }
+@@ -241,7 +190,9 @@
+     manager: EntityManager,
+     event: PushEventDto,
+   ): Promise<PushEventResultDto> {
+-    const payload = this.parseCategoriaMovidaPayload(event.payload);
++    const payload = CategoriaEventContract.parseCategoriaMovidaPayload(
++      event.payload,
++    );
+     if ('error' in payload) {
+       return this.saveRejectedEvent(manager, event, payload.error);
+     }
+@@ -626,7 +577,9 @@
+     manager: EntityManager,
+     event: PushEventDto,
+   ): Promise<PushEventResultDto> {
+-    const payload = this.parseCategoriaCreadaPayload(event.payload);
++    const payload = CategoriaEventContract.parseCategoriaCreadaPayload(
++      event.payload,
++    );
+     if ('error' in payload) {
+       return this.saveRejectedEvent(manager, event, payload.error);
+     }
+@@ -635,254 +588,6 @@
+       id: event.aggregate_id,
+     });
+     return this.saveAggregateConflict(manager, event, existing);
+-  }
+-
+-  private parseCategoriaCreadaPayload(
+-    payload: Record<string, unknown>,
+-  ): CategoriaCreadaPayload | { error: string } {
+-    if (typeof payload.name !== 'string' || payload.name.trim() === '') {
+-      return { error: 'payload.name es obligatorio.' };
+-    }
+-
+-    if (
+-      typeof payload.color_key !== 'string' ||
+-      !CATEGORY_COLOR_KEYS.has(payload.color_key)
+-    ) {
+-      return { error: 'payload.color_key no pertenece a la paleta permitida.' };
+-    }
+-
+-    const sortOrder = this.readNonNegativeInteger(payload.sort_order);
+-    if (sortOrder === null) {
+-      return { error: 'payload.sort_order debe ser un entero >= 0.' };
+-    }
+-
+-    return {
+-      name: payload.name.trim(),
+-      colorKey: payload.color_key,
+-      sortOrder,
+-    };
+-  }
+-
+-  private parseCategoriaMovidaPayload(
+-    payload: Record<string, unknown>,
+-  ): CategoriaMovidaPayload | { error: string } {
+-    if (
+-      typeof payload.base_event_id !== 'string' ||
+-      payload.base_event_id.trim() === ''
+-    ) {
+-      return { error: 'payload.base_event_id es obligatorio.' };
+-    }
+-    if (
+-      !Array.isArray(payload.changed_fields) ||
+-      payload.changed_fields.length !== 1 ||
+-      payload.changed_fields[0] !== CATEGORY_SORT_ORDER_FIELD
+-    ) {
+-      return {
+-        error: 'categoria_movida requiere changed_fields = [sort_order].',
+-      };
+-    }
+-    if (!this.isRecord(payload.changes)) {
+-      return { error: 'payload.changes es obligatorio.' };
+-    }
+-    const orderChange = this.readIntegerChange(
+-      payload.changes,
+-      CATEGORY_SORT_ORDER_FIELD,
+-    );
+-    if ('error' in orderChange) return orderChange;
+-
+-    if (!this.isRecord(payload.displaced_category)) {
+-      return { error: 'payload.displaced_category es obligatorio.' };
+-    }
+-    const displaced = payload.displaced_category;
+-    if (
+-      typeof displaced.category_id !== 'string' ||
+-      displaced.category_id.trim() === ''
+-    ) {
+-      return {
+-        error: 'displaced_category.category_id es obligatorio.',
+-      };
+-    }
+-    if (
+-      typeof displaced.base_event_id !== 'string' ||
+-      displaced.base_event_id.trim() === ''
+-    ) {
+-      return {
+-        error: 'displaced_category.base_event_id es obligatorio.',
+-      };
+-    }
+-    const displacedBaseVersion = this.readPositiveInteger(
+-      displaced.base_version,
+-    );
+-    if (displacedBaseVersion === null) {
+-      return {
+-        error: 'displaced_category.base_version debe ser un entero >= 1.',
+-      };
+-    }
+-    const displacedBaseServerSequence = this.toNullableNumber(
+-      displaced.base_server_sequence as string | number | null | undefined,
+-    );
+-    if (
+-      displaced.base_server_sequence !== null &&
+-      displaced.base_server_sequence !== undefined &&
+-      (displacedBaseServerSequence === null || displacedBaseServerSequence < 0)
+-    ) {
+-      return {
+-        error:
+-          'displaced_category.base_server_sequence debe ser un entero >= 0 o null.',
+-      };
+-    }
+-    const displacedOrderChange = this.readIntegerChange(
+-      displaced,
+-      CATEGORY_SORT_ORDER_FIELD,
+-    );
+-    if ('error' in displacedOrderChange) return displacedOrderChange;
+-
+-    if (
+-      Math.abs(orderChange.from - displacedOrderChange.from) !== 1 ||
+-      orderChange.to !== displacedOrderChange.from ||
+-      displacedOrderChange.to !== orderChange.from
+-    ) {
+-      return {
+-        error: 'categoria_movida debe intercambiar posiciones consecutivas.',
+-      };
+-    }
+-
+-    return {
+-      baseEventId: payload.base_event_id.trim(),
+-      fromOrder: orderChange.from,
+-      toOrder: orderChange.to,
+-      displacedCategoryId: displaced.category_id.trim(),
+-      displacedBaseEventId: displaced.base_event_id.trim(),
+-      displacedBaseVersion,
+-      displacedBaseServerSequence,
+-      displacedFromOrder: displacedOrderChange.from,
+-      displacedToOrder: displacedOrderChange.to,
+-    };
+-  }
+-
+-  private parseCategoriaActualizadaPayload(
+-    payload: Record<string, unknown>,
+-  ): CategoriaActualizadaPayload | { error: string } {
+-    if (
+-      typeof payload.base_event_id !== 'string' ||
+-      payload.base_event_id.trim() === ''
+-    ) {
+-      return { error: 'payload.base_event_id es obligatorio.' };
+-    }
+-    if (
+-      !Array.isArray(payload.changed_fields) ||
+-      payload.changed_fields.length === 0
+-    ) {
+-      return { error: 'payload.changed_fields es obligatorio.' };
+-    }
+-
+-    const changedFields: CategoriaMutableField[] = [];
+-    for (const field of payload.changed_fields) {
+-      if (
+-        typeof field !== 'string' ||
+-        !CATEGORY_MUTABLE_FIELDS.has(field as CategoriaMutableField) ||
+-        changedFields.includes(field as CategoriaMutableField)
+-      ) {
+-        return { error: 'payload.changed_fields contiene campos inválidos.' };
+-      }
+-      changedFields.push(field as CategoriaMutableField);
+-    }
+-
+-    if (!this.isRecord(payload.changes)) {
+-      return { error: 'payload.changes es obligatorio.' };
+-    }
+-
+-    let name: CategoriaFieldChange<string> | null = null;
+-    let colorKey: CategoriaFieldChange<string> | null = null;
+-
+-    if (changedFields.includes('name')) {
+-      const change = this.readStringChange(payload.changes, 'name');
+-      if ('error' in change) return change;
+-      const from = change.from.trim();
+-      const to = change.to.trim();
+-      if (!from || !to) {
+-        return { error: 'changes.name.from y to son obligatorios.' };
+-      }
+-      if (from === to) {
+-        return { error: 'changes.name debe modificar el valor.' };
+-      }
+-      name = { from, to };
+-    }
+-
+-    if (changedFields.includes('color_key')) {
+-      const change = this.readStringChange(payload.changes, 'color_key');
+-      if ('error' in change) return change;
+-      if (
+-        !CATEGORY_COLOR_KEYS.has(change.from) ||
+-        !CATEGORY_COLOR_KEYS.has(change.to)
+-      ) {
+-        return {
+-          error:
+-            'changes.color_key.from y to deben pertenecer a la paleta permitida.',
+-        };
+-      }
+-      if (change.from === change.to) {
+-        return { error: 'changes.color_key debe modificar el valor.' };
+-      }
+-      colorKey = change;
+-    }
+-
+-    return {
+-      baseEventId: payload.base_event_id.trim(),
+-      changedFields,
+-      name,
+-      colorKey,
+-    };
+-  }
+-
+-  private readStringChange(
+-    changes: Record<string, unknown>,
+-    field: CategoriaMutableField,
+-  ): CategoriaFieldChange<string> | { error: string } {
+-    const change = changes[field];
+-    if (
+-      !this.isRecord(change) ||
+-      typeof change.from !== 'string' ||
+-      typeof change.to !== 'string'
+-    ) {
+-      return { error: `changes.${field}.from y to son obligatorios.` };
+-    }
+-    return { from: change.from, to: change.to };
+-  }
+-
+-  private readIntegerChange(
+-    source: Record<string, unknown>,
+-    field: string,
+-  ): CategoriaFieldChange<number> | { error: string } {
+-    const change = source[field];
+-    if (!this.isRecord(change)) {
+-      return { error: `${field}.from y to son obligatorios.` };
+-    }
+-    const from = this.readNonNegativeInteger(change.from);
+-    const to = this.readNonNegativeInteger(change.to);
+-    if (from === null || to === null || from === to) {
+-      return {
+-        error: `${field}.from y to deben ser enteros >= 0 diferentes.`,
+-      };
+-    }
+-    return { from, to };
+-  }
+-
+-  private readNonNegativeInteger(value: unknown): number | null {
+-    return typeof value === 'number' &&
+-      Number.isSafeInteger(value) &&
+-      value >= 0
+-      ? value
+-      : null;
+-  }
+-
+-  private readPositiveInteger(value: unknown): number | null {
+-    const parsed = this.readNonNegativeInteger(value);
+-    return parsed !== null && parsed >= 1 ? parsed : null;
+-  }
+-
+-  private isRecord(value: unknown): value is Record<string, unknown> {
+-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+   }
+ 
+   private validateUpdateBase(
+--- a/src/sync/payloads/categoria-event-contract.ts
++++ b/src/sync/payloads/categoria-event-contract.ts
+@@ -0,0 +1,322 @@
++export interface CategoriaCreadaPayload {
++  name: string;
++  colorKey: string;
++  sortOrder: number;
++}
++
++export type CategoriaMutableField = 'name' | 'color_key';
++
++export interface CategoriaFieldChange<T> {
++  from: T;
++  to: T;
++}
++
++export interface CategoriaActualizadaPayload {
++  baseEventId: string;
++  changedFields: CategoriaMutableField[];
++  name: CategoriaFieldChange<string> | null;
++  colorKey: CategoriaFieldChange<string> | null;
++}
++
++export interface CategoriaMovidaPayload {
++  baseEventId: string;
++  fromOrder: number;
++  toOrder: number;
++  displacedCategoryId: string;
++  displacedBaseEventId: string;
++  displacedBaseVersion: number;
++  displacedBaseServerSequence: number | null;
++  displacedFromOrder: number;
++  displacedToOrder: number;
++}
++
++export const CATEGORIA_CREADA = 'categoria_creada';
++export const CATEGORIA_ACTUALIZADA = 'categoria_actualizada';
++export const CATEGORIA_MOVIDA = 'categoria_movida';
++export const CATEGORY_SORT_ORDER_FIELD = 'sort_order';
++export const CATEGORY_MUTABLE_FIELDS = new Set<CategoriaMutableField>([
++  'name',
++  'color_key',
++]);
++
++export const CATEGORY_COLOR_KEYS = new Set([
++  'neutral',
++  'amber',
++  'blue',
++  'blue_grey',
++  'brown',
++  'cyan',
++  'deep_orange',
++  'deep_purple',
++  'green',
++  'grey',
++  'indigo',
++  'light_blue',
++  'light_green',
++  'lime',
++  'orange',
++  'pink',
++  'purple',
++  'red',
++  'teal',
++  'yellow',
++]);
++
++/** Pure parsers shared by the normal receiver and recovery validation. */
++export class CategoriaEventContract {
++  static parseCategoriaCreadaPayload(
++    payload: Record<string, unknown>,
++  ): CategoriaCreadaPayload | { error: string } {
++    if (typeof payload.name !== 'string' || payload.name.trim() === '') {
++      return { error: 'payload.name es obligatorio.' };
++    }
++
++    if (
++      typeof payload.color_key !== 'string' ||
++      !CATEGORY_COLOR_KEYS.has(payload.color_key)
++    ) {
++      return { error: 'payload.color_key no pertenece a la paleta permitida.' };
++    }
++
++    const sortOrder = this.readNonNegativeInteger(payload.sort_order);
++    if (sortOrder === null) {
++      return { error: 'payload.sort_order debe ser un entero >= 0.' };
++    }
++
++    return {
++      name: payload.name.trim(),
++      colorKey: payload.color_key,
++      sortOrder,
++    };
++  }
++
++  static parseCategoriaMovidaPayload(
++    payload: Record<string, unknown>,
++  ): CategoriaMovidaPayload | { error: string } {
++    if (
++      typeof payload.base_event_id !== 'string' ||
++      payload.base_event_id.trim() === ''
++    ) {
++      return { error: 'payload.base_event_id es obligatorio.' };
++    }
++    if (
++      !Array.isArray(payload.changed_fields) ||
++      payload.changed_fields.length !== 1 ||
++      payload.changed_fields[0] !== CATEGORY_SORT_ORDER_FIELD
++    ) {
++      return {
++        error: 'categoria_movida requiere changed_fields = [sort_order].',
++      };
++    }
++    if (!this.isRecord(payload.changes)) {
++      return { error: 'payload.changes es obligatorio.' };
++    }
++    const orderChange = this.readIntegerChange(
++      payload.changes,
++      CATEGORY_SORT_ORDER_FIELD,
++    );
++    if ('error' in orderChange) return orderChange;
++
++    if (!this.isRecord(payload.displaced_category)) {
++      return { error: 'payload.displaced_category es obligatorio.' };
++    }
++    const displaced = payload.displaced_category;
++    if (
++      typeof displaced.category_id !== 'string' ||
++      displaced.category_id.trim() === ''
++    ) {
++      return {
++        error: 'displaced_category.category_id es obligatorio.',
++      };
++    }
++    if (
++      typeof displaced.base_event_id !== 'string' ||
++      displaced.base_event_id.trim() === ''
++    ) {
++      return {
++        error: 'displaced_category.base_event_id es obligatorio.',
++      };
++    }
++    const displacedBaseVersion = this.readPositiveInteger(
++      displaced.base_version,
++    );
++    if (displacedBaseVersion === null) {
++      return {
++        error: 'displaced_category.base_version debe ser un entero >= 1.',
++      };
++    }
++    const displacedBaseServerSequence = this.toNullableNumber(
++      displaced.base_server_sequence as string | number | null | undefined,
++    );
++    if (
++      displaced.base_server_sequence !== null &&
++      displaced.base_server_sequence !== undefined &&
++      (displacedBaseServerSequence === null || displacedBaseServerSequence < 0)
++    ) {
++      return {
++        error:
++          'displaced_category.base_server_sequence debe ser un entero >= 0 o null.',
++      };
++    }
++    const displacedOrderChange = this.readIntegerChange(
++      displaced,
++      CATEGORY_SORT_ORDER_FIELD,
++    );
++    if ('error' in displacedOrderChange) return displacedOrderChange;
++
++    if (
++      Math.abs(orderChange.from - displacedOrderChange.from) !== 1 ||
++      orderChange.to !== displacedOrderChange.from ||
++      displacedOrderChange.to !== orderChange.from
++    ) {
++      return {
++        error: 'categoria_movida debe intercambiar posiciones consecutivas.',
++      };
++    }
++
++    return {
++      baseEventId: payload.base_event_id.trim(),
++      fromOrder: orderChange.from,
++      toOrder: orderChange.to,
++      displacedCategoryId: displaced.category_id.trim(),
++      displacedBaseEventId: displaced.base_event_id.trim(),
++      displacedBaseVersion,
++      displacedBaseServerSequence,
++      displacedFromOrder: displacedOrderChange.from,
++      displacedToOrder: displacedOrderChange.to,
++    };
++  }
++
++  static parseCategoriaActualizadaPayload(
++    payload: Record<string, unknown>,
++  ): CategoriaActualizadaPayload | { error: string } {
++    if (
++      typeof payload.base_event_id !== 'string' ||
++      payload.base_event_id.trim() === ''
++    ) {
++      return { error: 'payload.base_event_id es obligatorio.' };
++    }
++    if (
++      !Array.isArray(payload.changed_fields) ||
++      payload.changed_fields.length === 0
++    ) {
++      return { error: 'payload.changed_fields es obligatorio.' };
++    }
++
++    const changedFields: CategoriaMutableField[] = [];
++    for (const field of payload.changed_fields) {
++      if (
++        typeof field !== 'string' ||
++        !CATEGORY_MUTABLE_FIELDS.has(field as CategoriaMutableField) ||
++        changedFields.includes(field as CategoriaMutableField)
++      ) {
++        return { error: 'payload.changed_fields contiene campos inválidos.' };
++      }
++      changedFields.push(field as CategoriaMutableField);
++    }
++
++    if (!this.isRecord(payload.changes)) {
++      return { error: 'payload.changes es obligatorio.' };
++    }
++
++    let name: CategoriaFieldChange<string> | null = null;
++    let colorKey: CategoriaFieldChange<string> | null = null;
++
++    if (changedFields.includes('name')) {
++      const change = this.readStringChange(payload.changes, 'name');
++      if ('error' in change) return change;
++      const from = change.from.trim();
++      const to = change.to.trim();
++      if (!from || !to) {
++        return { error: 'changes.name.from y to son obligatorios.' };
++      }
++      if (from === to) {
++        return { error: 'changes.name debe modificar el valor.' };
++      }
++      name = { from, to };
++    }
++
++    if (changedFields.includes('color_key')) {
++      const change = this.readStringChange(payload.changes, 'color_key');
++      if ('error' in change) return change;
++      if (
++        !CATEGORY_COLOR_KEYS.has(change.from) ||
++        !CATEGORY_COLOR_KEYS.has(change.to)
++      ) {
++        return {
++          error:
++            'changes.color_key.from y to deben pertenecer a la paleta permitida.',
++        };
++      }
++      if (change.from === change.to) {
++        return { error: 'changes.color_key debe modificar el valor.' };
++      }
++      colorKey = change;
++    }
++
++    return {
++      baseEventId: payload.base_event_id.trim(),
++      changedFields,
++      name,
++      colorKey,
++    };
++  }
++
++  private static readStringChange(
++    changes: Record<string, unknown>,
++    field: CategoriaMutableField,
++  ): CategoriaFieldChange<string> | { error: string } {
++    const change = changes[field];
++    if (
++      !this.isRecord(change) ||
++      typeof change.from !== 'string' ||
++      typeof change.to !== 'string'
++    ) {
++      return { error: `changes.${field}.from y to son obligatorios.` };
++    }
++    return { from: change.from, to: change.to };
++  }
++
++  private static readIntegerChange(
++    source: Record<string, unknown>,
++    field: string,
++  ): CategoriaFieldChange<number> | { error: string } {
++    const change = source[field];
++    if (!this.isRecord(change)) {
++      return { error: `${field}.from y to son obligatorios.` };
++    }
++    const from = this.readNonNegativeInteger(change.from);
++    const to = this.readNonNegativeInteger(change.to);
++    if (from === null || to === null || from === to) {
++      return {
++        error: `${field}.from y to deben ser enteros >= 0 diferentes.`,
++      };
++    }
++    return { from, to };
++  }
++
++  private static readNonNegativeInteger(value: unknown): number | null {
++    return typeof value === 'number' &&
++      Number.isSafeInteger(value) &&
++      value >= 0
++      ? value
++      : null;
++  }
++
++  private static readPositiveInteger(value: unknown): number | null {
++    const parsed = this.readNonNegativeInteger(value);
++    return parsed !== null && parsed >= 1 ? parsed : null;
++  }
++
++  private static isRecord(value: unknown): value is Record<string, unknown> {
++    return typeof value === 'object' && value !== null && !Array.isArray(value);
++  }
++
++  static toNullableNumber(
++    value: string | number | null | undefined,
++  ): number | null {
++    if (value === null || value === undefined) return null;
++    const parsed = Number(value);
++    return Number.isSafeInteger(parsed) ? parsed : null;
++  }
++}
+--- a/src/sync/payloads/confirmed-sale-history.ts
++++ b/src/sync/payloads/confirmed-sale-history.ts
+@@ -0,0 +1,120 @@
++import { EntityManager } from 'typeorm';
++import { isDeepStrictEqual } from 'util';
++import { EventEntity } from '../../entities/event.entity';
++import { UnitEntity } from '../../entities/unit.entity';
++import { EventSyncStatus } from '../../enums/event-sync-status.enum';
++import { SaleMode } from '../../enums/sale-mode.enum';
++import { ProductoCreadoPayload } from './producto-creado.payload';
++import { ProductoActualizadoPayload } from './producto-actualizado.payload';
++import { ConfirmedSaleLine } from './venta-confirmada.payload';
++/** Read-only historical contracts shared by push and baseline validation. */
++export class ConfirmedSaleHistory {
++  static async validatePriceHistory(
++    manager: EntityManager,
++    l: ConfirmedSaleLine,
++  ): Promise<string | null> {
++    const s = l.snapshot;
++    if (s.price_snapshot_version !== 2) return null;
++    const base = await manager.findOneBy(EventEntity, {
++      eventId: s.price_configuration_event_id!,
++    });
++    if (
++      !base ||
++      base.aggregateType !== 'product' ||
++      base.aggregateId !== l.product_id ||
++      base.syncStatus !== EventSyncStatus.SYNCED
++    )
++      return 'Precio histórico inexistente.';
++    let state: ProductoCreadoPayload;
++    if (base.eventType === ProductoCreadoPayload.eventType)
++      state = ProductoCreadoPayload.fromJson(base.payload);
++    else if (base.eventType === ProductoActualizadoPayload.eventType) {
++      const update = ProductoActualizadoPayload.fromJson(base.payload);
++      if (update.deleteProduct) return 'Precio de configuración desactivada.';
++      state = update.after;
++    } else return 'Evento de precio inválido.';
++    const v = state.variants.find((v) => v.id === s.variant_id);
++    const config = state.saleConfiguration;
++    if (
++      !v ||
++      v.salePriceMinor !== s.normal_price_minor_snapshot ||
++      (v.offerPriceMinor ?? null) !== s.offer_price_minor_snapshot ||
++      v.standardCostMinor !== s.standard_cost_minor_snapshot ||
++      String(config.mode) !== s.sale_mode_snapshot ||
++      (config.mode === SaleMode.MEASURED &&
++        (config.saleUnitId !== l.sale_unit_id ||
++          config.priceReferenceQuantityAtomic !==
++            s.price_reference_quantity_atomic_snapshot))
++    )
++      return 'Precio o costo no coincide con su configuración histórica.';
++    return null;
++  }
++  static async validateHistory(
++    manager: EntityManager,
++    l: ConfirmedSaleLine,
++  ): Promise<string | null> {
++    const base = await manager.findOneBy(EventEntity, {
++      eventId: l.configuration_event_id,
++    });
++    if (
++      !base ||
++      base.aggregateType !== 'product' ||
++      base.aggregateId !== l.product_id ||
++      base.syncStatus !== EventSyncStatus.SYNCED
++    )
++      return 'Configuración histórica inexistente.';
++    let state: ProductoCreadoPayload;
++    if (base.eventType === ProductoCreadoPayload.eventType)
++      state = ProductoCreadoPayload.fromJson(base.payload);
++    else if (base.eventType === ProductoActualizadoPayload.eventType) {
++      const update = ProductoActualizadoPayload.fromJson(base.payload);
++      if (update.deleteProduct)
++        return 'No se puede vender desde una configuración desactivada.';
++      state = update.after;
++    } else return 'Evento de configuración inválido.';
++    const v = state.variants.find((v) => v.id === l.snapshot.variant_id);
++    if (!v) return 'La configuración no contiene la variante.';
++    const mode = v.inventoryItemId
++      ? 'direct'
++      : v.recipeComponents.length
++        ? 'recipe'
++        : 'none';
++    const expected = v.inventoryItemId
++      ? [{ id: v.inventoryItemId, quantity: 1 }]
++      : v.recipeComponents.map((c) => ({
++          id: c.inventoryItemId,
++          quantity: c.quantityAtomic,
++        }));
++    const actual = l.consumptions.map((c) => ({
++      id: c.inventory_item_id,
++      quantity: c.component_atomic,
++    }));
++    const order = (a: { id: string }, b: { id: string }) =>
++      a.id.localeCompare(b.id);
++    const config = state.saleConfiguration;
++    if (
++      mode !== l.consumption_mode ||
++      !isDeepStrictEqual(expected.sort(order), actual.sort(order)) ||
++      String(config.mode) !== l.snapshot.sale_mode_snapshot ||
++      (config.mode === SaleMode.MEASURED &&
++        (config.saleUnitId !== l.sale_unit_id ||
++          config.priceReferenceQuantityAtomic !==
++            l.snapshot.price_reference_quantity_atomic_snapshot))
++    )
++      return 'El consumo no coincide con la configuración histórica.';
++    if (l.sale_unit_id) {
++      const unit = await manager.findOneBy(UnitEntity, {
++        unitId: l.sale_unit_id,
++      });
++      if (
++        !unit ||
++        Number(unit.atomicFactor) !==
++          l.snapshot.sale_unit_atomic_factor_snapshot ||
++        unit.code !== l.snapshot.sale_unit_code_snapshot ||
++        unit.symbol !== l.snapshot.sale_unit_symbol_snapshot
++      )
++        return 'Unidad histórica inconsistente.';
++    }
++    return null;
++  }
++}
+--- a/src/sync/payloads/venta-confirmada.payload.ts
++++ b/src/sync/payloads/venta-confirmada.payload.ts
+@@ -2,6 +2,8 @@
+ import { requiredRecord, requiredUuidV4 } from './inventory-movement.payload';
+ 
+ export interface SaleSnapshot {
++  /** Local presentation helper; never determines money or physical consumption. */
++  consumption_configuration_key?: string | null;
+   price_snapshot_version?: 2;
+   normal_price_minor_snapshot?: number;
+   offer_price_minor_snapshot?: number | null;
+@@ -99,6 +101,16 @@
+       1,
+     ),
+   };
++  if (Object.hasOwn(s, 'consumption_configuration_key')) {
++    if (
++      s.consumption_configuration_key !== null &&
++      typeof s.consumption_configuration_key !== 'string'
++    )
++      throw new Error('Invalid consumption configuration helper.');
++    snapshot.consumption_configuration_key = s.consumption_configuration_key as
++      | string
++      | null;
++  }
+   const priceKeys = [
+     'price_snapshot_version',
+     'normal_price_minor_snapshot',
+--- a/src/sync/venta-event.handler.ts
++++ b/src/sync/venta-event.handler.ts
+@@ -1,13 +1,11 @@
++import { ConfirmedSaleHistory } from './payloads/confirmed-sale-history';
+ import { ClienteEntity } from '../entities/cliente.entity';
+ import { CreditSaleEntity } from '../entities/credit-sale.entity';
+ import { CustomerCreditProjector } from './customer-credit.projector';
+-import { SaleMode } from '../enums/sale-mode.enum';
+ import { ProductEntity } from '../entities/product.entity';
+-import { UnitEntity } from '../entities/unit.entity';
+ import { Injectable } from '@nestjs/common';
+ import { randomUUID } from 'crypto';
+ import { EntityManager } from 'typeorm';
+-import { isDeepStrictEqual } from 'util';
+ import { EventEntity } from '../entities/event.entity';
+ import { EventRefEntity } from '../entities/event-ref.entity';
+ import { SaleEntity } from '../entities/sale.entity';
+@@ -18,11 +16,8 @@
+ import { InventoryBalanceEntity } from '../entities/inventory-balance.entity';
+ import { InventoryMovementEntity } from '../entities/inventory-movement.entity';
+ import { EventSyncStatus } from '../enums/event-sync-status.enum';
+-import { ProductoCreadoPayload } from './payloads/producto-creado.payload';
+-import { ProductoActualizadoPayload } from './payloads/producto-actualizado.payload';
+ import {
+   VentaConfirmadaPayload,
+-  ConfirmedSaleLine,
+   lineTotal,
+ } from './payloads/venta-confirmada.payload';
+ import { requiredUuidV4 } from './payloads/inventory-movement.payload';
+@@ -126,8 +121,8 @@
+     // La receta actual y el saldo no son bases optimistas de una venta histórica.
+     for (const line of p.lines) {
+       const error =
+-        (await this.validateHistory(manager, line)) ??
+-        (await this.validatePriceHistory(manager, line));
++        (await ConfirmedSaleHistory.validateHistory(manager, line)) ??
++        (await ConfirmedSaleHistory.validatePriceHistory(manager, line));
+       if (error) return this.saveOutcome(manager, event, 'rejected', error);
+       const variant = await manager.findOneBy(ProductVariantEntity, {
+         id: line.snapshot.variant_id,
+@@ -273,114 +268,6 @@
+     }
+     await this.saveRefs(manager, saved, p);
+     return this.result(saved, 'accepted');
+-  }
+-  private async validatePriceHistory(
+-    manager: EntityManager,
+-    l: ConfirmedSaleLine,
+-  ): Promise<string | null> {
+-    const s = l.snapshot;
+-    if (s.price_snapshot_version !== 2) return null;
+-    const base = await manager.findOneBy(EventEntity, {
+-      eventId: s.price_configuration_event_id!,
+-    });
+-    if (
+-      !base ||
+-      base.aggregateType !== 'product' ||
+-      base.aggregateId !== l.product_id ||
+-      base.syncStatus !== EventSyncStatus.SYNCED
+-    )
+-      return 'Precio histórico inexistente.';
+-    let state: ProductoCreadoPayload;
+-    if (base.eventType === ProductoCreadoPayload.eventType)
+-      state = ProductoCreadoPayload.fromJson(base.payload);
+-    else if (base.eventType === ProductoActualizadoPayload.eventType) {
+-      const update = ProductoActualizadoPayload.fromJson(base.payload);
+-      if (update.deleteProduct) return 'Precio de configuración desactivada.';
+-      state = update.after;
+-    } else return 'Evento de precio inválido.';
+-    const v = state.variants.find((v) => v.id === s.variant_id);
+-    const config = state.saleConfiguration;
+-    if (
+-      !v ||
+-      v.salePriceMinor !== s.normal_price_minor_snapshot ||
+-      (v.offerPriceMinor ?? null) !== s.offer_price_minor_snapshot ||
+-      v.standardCostMinor !== s.standard_cost_minor_snapshot ||
+-      String(config.mode) !== s.sale_mode_snapshot ||
+-      (config.mode === SaleMode.MEASURED &&
+-        (config.saleUnitId !== l.sale_unit_id ||
+-          config.priceReferenceQuantityAtomic !==
+-            s.price_reference_quantity_atomic_snapshot))
+-    )
+-      return 'Precio o costo no coincide con su configuración histórica.';
+-    return null;
+-  }
+-  private async validateHistory(
+-    manager: EntityManager,
+-    l: ConfirmedSaleLine,
+-  ): Promise<string | null> {
+-    const base = await manager.findOneBy(EventEntity, {
+-      eventId: l.configuration_event_id,
+-    });
+-    if (
+-      !base ||
+-      base.aggregateType !== 'product' ||
+-      base.aggregateId !== l.product_id ||
+-      base.syncStatus !== EventSyncStatus.SYNCED
+-    )
+-      return 'Configuración histórica inexistente.';
+-    let state: ProductoCreadoPayload;
+-    if (base.eventType === ProductoCreadoPayload.eventType)
+-      state = ProductoCreadoPayload.fromJson(base.payload);
+-    else if (base.eventType === ProductoActualizadoPayload.eventType) {
+-      const update = ProductoActualizadoPayload.fromJson(base.payload);
+-      if (update.deleteProduct)
+-        return 'No se puede vender desde una configuración desactivada.';
+-      state = update.after;
+-    } else return 'Evento de configuración inválido.';
+-    const v = state.variants.find((v) => v.id === l.snapshot.variant_id);
+-    if (!v) return 'La configuración no contiene la variante.';
+-    const mode = v.inventoryItemId
+-      ? 'direct'
+-      : v.recipeComponents.length
+-        ? 'recipe'
+-        : 'none';
+-    const expected = v.inventoryItemId
+-      ? [{ id: v.inventoryItemId, quantity: 1 }]
+-      : v.recipeComponents.map((c) => ({
+-          id: c.inventoryItemId,
+-          quantity: c.quantityAtomic,
+-        }));
+-    const actual = l.consumptions.map((c) => ({
+-      id: c.inventory_item_id,
+-      quantity: c.component_atomic,
+-    }));
+-    const order = (a: { id: string }, b: { id: string }) =>
+-      a.id.localeCompare(b.id);
+-    const config = state.saleConfiguration;
+-    if (
+-      mode !== l.consumption_mode ||
+-      !isDeepStrictEqual(expected.sort(order), actual.sort(order)) ||
+-      String(config.mode) !== l.snapshot.sale_mode_snapshot ||
+-      (config.mode === SaleMode.MEASURED &&
+-        (config.saleUnitId !== l.sale_unit_id ||
+-          config.priceReferenceQuantityAtomic !==
+-            l.snapshot.price_reference_quantity_atomic_snapshot))
+-    )
+-      return 'El consumo no coincide con la configuración histórica.';
+-    if (l.sale_unit_id) {
+-      const unit = await manager.findOneBy(UnitEntity, {
+-        unitId: l.sale_unit_id,
+-      });
+-      if (
+-        !unit ||
+-        Number(unit.atomicFactor) !==
+-          l.snapshot.sale_unit_atomic_factor_snapshot ||
+-        unit.code !== l.snapshot.sale_unit_code_snapshot ||
+-        unit.symbol !== l.snapshot.sale_unit_symbol_snapshot
+-      )
+-        return 'Unidad histórica inconsistente.';
+-    }
+-    return null;
+   }
+   async saveUniqueViolationConflict(
+     manager: EntityManager,
+--- a/test/support/recovery-commercial-fixture.ts
++++ b/test/support/recovery-commercial-fixture.ts
+@@ -0,0 +1,1025 @@
++/** A newly authored synthetic commercial history. Every business fact is applied
++ * by the normal receiver before any package is built. Never repairs a rescue. */
++import { randomUUID } from 'node:crypto';
++import { DataSource } from 'typeorm';
++import { ProductoCreadoPayload } from '../../src/sync/payloads/producto-creado.payload';
++import { SyncService } from '../../src/sync/sync.service';
++import { SyncConflictService } from '../../src/sync/sync-conflict.service';
++import { CategoriaEventHandler } from '../../src/sync/categoria-event.handler';
++import { ProductoEventHandler } from '../../src/sync/producto-event.handler';
++import { InventoryEventHandler } from '../../src/sync/inventory-event.handler';
++import { VentaEventHandler } from '../../src/sync/venta-event.handler';
++import { ClienteEventHandler } from '../../src/sync/cliente-event.handler';
++import { ProveedorEventHandler } from '../../src/sync/proveedor-event.handler';
++import { AbonoClienteEventHandler } from '../../src/sync/abono-cliente-event.handler';
++import { FinancialCategoryEventHandler } from '../../src/sync/financial-category-event.handler';
++import { FinancialEntryEventHandler } from '../../src/sync/financial-entry-event.handler';
++import { CashEventHandler } from '../../src/sync/cash-event.handler';
++import { AccountBalanceBaselineEventHandler } from '../../src/sync/account-balance-baseline-event.handler';
++import { SaleAdjustmentEventHandler } from '../../src/sync/sale-adjustment-event.handler';
++import { CustomerCreditProjector } from '../../src/sync/customer-credit.projector';
++import { SaleAdjustmentRules } from '../../src/sync/payloads/sale-adjustment-rules';
++import { saleReconciliationEvidence } from '../../src/sync/payloads/sale-reconciliation-evidence';
++import { parseSaleAdjustmentPayload } from '../../src/sync/payloads/sale-adjustment-data';
++import { CajaCerradaPayload } from '../../src/sync/payloads/caja-cerrada.payload';
++import { CashMovementEvidence } from '../../src/sync/payloads/cash-movement-evidence';
++import {
++  RECOVERY_COLUMNS,
++  RECOVERY_KEYS,
++} from '../../src/recovery/recovery-logical-schema';
++import { canonical, sha256 } from '../../src/recovery/recovery-contract';
++import { recoveryReferenceId } from '../../src/recovery/recovery-event-references';
++
++export async function authorCommercialRecoveryFixture(
++  db: DataSource,
++  sourceManifest: any,
++) {
++  const conflicts = new SyncConflictService(),
++    credit = new CustomerCreditProjector();
++  const service = new SyncService(
++    db,
++    { notifyEventsAvailable: async () => {} } as any,
++    conflicts,
++    new CategoriaEventHandler(conflicts),
++    new ProductoEventHandler(conflicts),
++    new InventoryEventHandler(conflicts),
++    new VentaEventHandler(conflicts, credit),
++    new ClienteEventHandler(conflicts),
++    new AbonoClienteEventHandler(credit, conflicts),
++    new FinancialCategoryEventHandler(conflicts),
++    new FinancialEntryEventHandler(conflicts),
++    new CashEventHandler(conflicts),
++    new AccountBalanceBaselineEventHandler(conflicts),
++    new ProveedorEventHandler(conflicts),
++    new SaleAdjustmentEventHandler(credit, conflicts),
++  );
++  const device = 'recovery-fixture-source-A',
++    user = 'fixture-operator';
++  let local = 0,
++    clock = 1794182400000;
++  const events = new Map<string, any>();
++  async function push(
++    type: string,
++    aggregate: string,
++    id: string,
++    payload: any,
++    baseVersion = 1,
++    baseSequence: number | null = null,
++    status = 'accepted',
++  ) {
++    if (type === 'producto_creado') {
++      payload = ProductoCreadoPayload.fromJson(payload).toJson();
++      for (const v of payload.variants) {
++        v.sku = null;
++        v.is_default = false;
++        if (!v.inventory_configuration)
++          v.inventory_configuration = { enabled: false, components: null };
++      }
++    }
++    const eventId = payload.event_id ?? randomUUID();
++    clock += 1000;
++    const e = {
++      event_id: eventId,
++      aggregate_type: aggregate,
++      aggregate_id: id,
++      event_type: type,
++      device_id: device,
++      user_id: user,
++      local_sequence: ++local,
++      created_at_local: new Date(clock).toISOString(),
++      base_version: baseVersion,
++      base_server_sequence: baseSequence,
++      payload,
++    };
++    if (payload.occurred_at_ms !== undefined) {
++      e.created_at_local = new Date(payload.occurred_at_ms).toISOString();
++      clock = Math.max(clock, payload.occurred_at_ms);
++    }
++    const r = (await service.pushEvents({ device_id: device, events: [e] }))
++      .results[0];
++    if (r.status !== status) throw new Error(type + ': ' + JSON.stringify(r));
++    events.set(eventId, { ...e, sequence: r.server_sequence });
++    return { ...e, sequence: r.server_sequence! };
++  }
++  const category = randomUUID(),
++    supplier = randomUUID(),
++    customer = randomUUID();
++  const cat = await push('categoria_creada', 'category', category, {
++    name: 'Categoría original',
++    color_key: 'blue',
++    sort_order: 0,
++  });
++  const supplied = await push('proveedor_creado', 'supplier', supplier, {
++    name: 'Proveedor acreditado',
++    phone: null,
++    notes: null,
++  });
++  const client = await push('cliente_creado', 'cliente', customer, {
++    nombre: 'Cliente completo',
++    telefono: null,
++  });
++  const units = await db.query('SELECT * FROM units'),
++    piece = units.find((u) => u.code === 'piece'),
++    gram = units.find((u) => u.code === 'kg');
++  const resource = randomUUID(),
++    measuredResource = randomUUID();
++  const resourceEvent = await push(
++    'recurso_inventario_creado',
++    'inventory_item',
++    resource,
++    {
++      inventory_item: {
++        inventory_item_id: resource,
++        name: 'Recurso original',
++        default_unit_id: piece.unit_id,
++      },
++      initial_movement: {
++        movement_id: randomUUID(),
++        movement_type: 'initial_balance',
++        quantity_delta_atomic: 100,
++        reason: null,
++        reversal_of_movement_id: null,
++        total_cost_minor: null,
++      },
++    },
++  );
++  await push('recurso_inventario_creado', 'inventory_item', measuredResource, {
++    inventory_item: {
++      inventory_item_id: measuredResource,
++      name: 'Recurso medido',
++      default_unit_id: gram.unit_id,
++    },
++    initial_movement: {
++      movement_id: randomUUID(),
++      movement_type: 'initial_balance',
++      quantity_delta_atomic: 100,
++      reason: null,
++      reversal_of_movement_id: null,
++      total_cost_minor: null,
++    },
++  });
++  const product = randomUUID(),
++    variant = randomUUID(),
++    measuredProduct = randomUUID(),
++    measuredVariant = randomUUID(),
++    recipeProduct = randomUUID(),
++    recipeVariant = randomUUID();
++  const productPayload = {
++    product: {
++      name: 'Histórico',
++      category_id: category,
++      sale_configuration: { mode: 'unit' },
++    },
++    variants: [
++      {
++        variant_id: variant,
++        name: null,
++        sku: null,
++        barcode: null,
++        sale_price_minor: 500,
++        offer_price_minor: 450,
++        standard_cost_minor: 300,
++        minimum_stock_atomic: 2,
++        inventory_item_id: resource,
++        recipe_components: [],
++        sort_order: 0,
++        suppliers: [
++          {
++            supplier_id: supplier,
++            quoted_price_minor: 200,
++            quoted_at_ms: clock,
++          },
++        ],
++      },
++    ],
++    dependencies: [
++      {
++        ref_type: 'category',
++        ref_id: category,
++        depends_on_event_id: cat.event_id,
++      },
++      { ref_type: 'inventory_item', ref_id: resource },
++      { ref_type: 'supplier', ref_id: supplier },
++    ],
++  };
++  const configuration = await push(
++    'producto_creado',
++    'product',
++    product,
++    productPayload,
++  );
++  const measuredConfig = await push(
++    'producto_creado',
++    'product',
++    measuredProduct,
++    {
++      product: {
++        name: 'Medido',
++        category_id: null,
++        sale_configuration: {
++          mode: 'measured',
++          sale_unit_id: gram.unit_id,
++          price_reference_quantity_atomic: 1000,
++        },
++      },
++      variants: [
++        {
++          variant_id: measuredVariant,
++          name: null,
++          sku: null,
++          barcode: null,
++          sale_price_minor: 33333,
++          offer_price_minor: null,
++          standard_cost_minor: 16667,
++          minimum_stock_atomic: null,
++          inventory_item_id: measuredResource,
++          recipe_components: [],
++          sort_order: 0,
++          suppliers: [],
++        },
++      ],
++      dependencies: [
++        { ref_type: 'unit', ref_id: gram.unit_id },
++        { ref_type: 'inventory_item', ref_id: measuredResource },
++      ],
++    },
++  );
++  const recipeConfig = await push('producto_creado', 'product', recipeProduct, {
++    product: {
++      name: 'Receta',
++      category_id: null,
++      sale_configuration: { mode: 'unit' },
++    },
++    variants: [
++      {
++        variant_id: recipeVariant,
++        name: null,
++        sku: null,
++        barcode: null,
++        sale_price_minor: 300,
++        offer_price_minor: null,
++        standard_cost_minor: null,
++        minimum_stock_atomic: null,
++        inventory_item_id: null,
++        inventory_configuration: {
++          enabled: true,
++          components: [{ inventory_item_id: resource, quantity_atomic: 2 }],
++        },
++        sort_order: 0,
++        suppliers: [],
++      },
++    ],
++    dependencies: [{ ref_type: 'inventory_item', ref_id: resource }],
++  });
++  const session = randomUUID(),
++    opening = await push('caja_abierta', 'cash_session', session, {
++      opening_minor: 100,
++      opened_at_ms: clock + 1000,
++      previous_close_event_id: null,
++    });
++  async function sale(
++    method: string,
++    measured = false,
++    recipe = false,
++    cash = false,
++  ) {
++    const saleId = randomUUID(),
++      itemId = randomUUID(),
++      movement = randomUUID(),
++      paymentId = method === 'credit' ? null : randomUUID();
++    const config = measured
++      ? measuredConfig
++      : recipe
++        ? recipeConfig
++        : configuration;
++    const count = measured ? 3 : 2,
++      total = measured ? 100 : recipe ? 600 : 1000;
++    const payload: any = {
++      payment_id: paymentId,
++      payment_method: method,
++      total_minor: total,
++      received_minor:
++        method === 'cash' ? total + 1000 : method === 'transfer' ? total : 0,
++      change_minor: method === 'cash' ? 1000 : 0,
++      currency: 'MXN',
++      cliente_id: method === 'credit' ? customer : null,
++      cliente_event_id: method === 'credit' ? client.event_id : null,
++      cliente_nombre: method === 'credit' ? 'Cliente completo' : null,
++      occurred_at_ms: clock + 1000,
++      payment_reference: null,
++      lines: [
++        {
++          sale_item_id: itemId,
++          product_id: config.aggregate_id,
++          configuration_event_id: config.event_id,
++          snapshot: {
++            variant_id: measured
++              ? measuredVariant
++              : recipe
++                ? recipeVariant
++                : variant,
++            product_name_snapshot: measured
++              ? 'Medido'
++              : recipe
++                ? 'Receta'
++                : 'Histórico',
++            variant_name_snapshot: null,
++            sale_mode_snapshot: measured ? 'measured' : 'unit',
++            quantity: measured ? null : count,
++            measured_quantity_atomic: measured ? count : null,
++            unit_price_minor: measured ? 33333 : recipe ? 300 : 500,
++            standard_cost_minor_snapshot: measured
++              ? 16667
++              : recipe
++                ? null
++                : 300,
++            price_reference_quantity_atomic_snapshot: measured ? 1000 : null,
++            sale_unit_code_snapshot: measured ? gram.code : null,
++            sale_unit_symbol_snapshot: measured ? gram.symbol : null,
++            sale_unit_atomic_factor_snapshot: measured
++              ? Number(gram.atomic_factor)
++              : null,
++          },
++          consumption_mode: recipe ? 'recipe' : 'direct',
++          sale_unit_id: measured ? gram.unit_id : null,
++          consumptions: [
++            {
++              inventory_item_id: measured ? measuredResource : resource,
++              component_atomic: recipe ? 2 : 1,
++              quantity_delta_atomic: recipe ? -4 : -count,
++              movement_id: movement,
++              movement_type: 'sale_consumption',
++              total_cost_minor: null,
++            },
++          ],
++        },
++      ],
++      dependency_event_ids: [
++        config.event_id,
++        ...(method === 'credit' ? [client.event_id] : []),
++        ...(cash ? [opening.event_id] : []),
++      ],
++    };
++    if (cash)
++      payload.cash = {
++        session_id: session,
++        opening_event_id: opening.event_id,
++        movement_id: randomUUID(),
++      };
++    return push('venta_confirmada', 'sale', saleId, payload);
++  }
++  const cashSale = await sale('cash', false, false, true),
++    creditSale = await sale('credit'),
++    secondCredit = await sale('credit'),
++    measuredSale = await sale('cash', true),
++    recipeSale = await sale('transfer', false, true);
++  function adjustment(
++    s: any,
++    quantity: number,
++    revision = 0,
++    previous: any = null,
++    amount?: number,
++    restore = true,
++  ) {
++    const line = s.payload.lines[0],
++      originalQ =
++        line.snapshot.quantity ?? line.snapshot.measured_quantity_atomic;
++    const amountMinor =
++      amount ??
++      SaleAdjustmentRules.cumulative(
++        s.payload.total_minor,
++        quantity,
++        originalQ,
++      );
++    const cost =
++      line.snapshot.standard_cost_minor_snapshot === null
++        ? null
++        : SaleAdjustmentRules.cumulative(
++            line.snapshot.standard_cost_minor_snapshot *
++              (line.snapshot.quantity ?? 1),
++            quantity,
++            originalQ,
++          );
++    const p: any = {
++      schema_version: 1,
++      kind: 'return',
++      operation_id: randomUUID(),
++      event_id: randomUUID(),
++      sale_id: s.aggregate_id,
++      confirmation_event_id: s.event_id,
++      expected_revision: revision,
++      previous_adjustment_event_id: previous?.event_id ?? null,
++      occurred_at_ms: clock + 1000,
++      utc_offset_minutes: 0,
++      business_date: new Date(clock + 1000).toISOString().slice(0, 10),
++      reason: 'Devolución original',
++      currency: 'MXN',
++      total_minor: amountMinor,
++      settlement: {
++        method: s.payload.payment_method,
++        payment_id: s.payload.payment_id,
++        cliente_id: s.payload.cliente_id,
++        action:
++          s.payload.payment_method === 'credit'
++            ? 'credit_reduction'
++            : 'refund_completed',
++        reference:
++          s.payload.payment_method === 'transfer' ? 'fixture-refund' : null,
++        cash_enabled: false,
++        cash: null,
++      },
++      lines: [
++        {
++          sale_item_id: line.sale_item_id,
++          quantity_atomic: quantity,
++          destination: restore ? 'restock' : 'not_restockable',
++          reason: restore ? null : 'No recuperable',
++          amount_minor: amountMinor,
++          recovered_cost_minor: restore ? cost : 0,
++          stock: restore
++            ? [
++                {
++                  movement_id: randomUUID(),
++                  original_movement_id: line.consumptions[0].movement_id,
++                  inventory_item_id: line.consumptions[0].inventory_item_id,
++                  quantity_atomic: quantity,
++                },
++              ]
++            : [],
++        },
++      ],
++      dependency_event_ids: [
++        s.event_id,
++        ...(previous ? [previous.event_id] : []),
++      ],
++    };
++    return p;
++  }
++  const returned = adjustment(creditSale, 1),
++    firstReturn = await push(
++      'devolucion_venta_registrada',
++      'sale',
++      creditSale.aggregate_id,
++      returned,
++      1,
++      creditSale.sequence,
++    );
++  await push('abono_cliente_registrado', 'customer_payment', randomUUID(), {
++    cliente_id: customer,
++    cliente_event_id: client.event_id,
++    amount_minor: 1500,
++    method: 'transfer',
++    reference: null,
++    currency: 'MXN',
++    occurred_at_ms: clock + 1000,
++  });
++  const measuredReturn = adjustment(measuredSale, 1, 0, null, 33);
++  measuredReturn.lines[0].recovered_cost_minor = 17;
++  await push(
++    'devolucion_venta_registrada',
++    'sale',
++    measuredSale.aggregate_id,
++    measuredReturn,
++    1,
++    measuredSale.sequence,
++  );
++  // New conflicting intention, fully typed and original. Its physical evidence
++  // is explicitly recognized, not inserted as a second official return.
++  const losing = adjustment(creditSale, 1),
++    loser = await push(
++      'devolucion_venta_registrada',
++      'sale',
++      creditSale.aggregate_id,
++      losing,
++      1,
++      creditSale.sequence,
++      'conflict',
++    );
++  const preserved = saleReconciliationEvidence(
++    parseSaleAdjustmentPayload(losing),
++  );
++  const recovery = preserved.map((x) => ({
++    ...x,
++    effect_id: randomUUID(),
++    delta: x.ledger === 'credit' ? -200 : -x.delta,
++    occurred_at_ms: clock + 1000,
++    business_date: new Date(clock + 1000).toISOString().slice(0, 10),
++  }));
++  const reconciliationId = randomUUID(),
++    reconciliationEvent = randomUUID();
++  await push(
++    'operacion_venta_conciliada',
++    'sale',
++    creditSale.aggregate_id,
++    {
++      schema_version: 1,
++      operation_id: reconciliationId,
++      event_id: reconciliationEvent,
++      incident_id: loser.event_id,
++      sale_id: creditSale.aggregate_id,
++      loser_event_id: loser.event_id,
++      winner_event_id: firstReturn.event_id,
++      official_base_event_id: firstReturn.event_id,
++      expected_revision: 1,
++      occurred_at_ms: clock + 1000,
++      reason: 'Reconocimiento original sintético',
++      preserved_effects: preserved,
++      recovery_effects: recovery,
++      utc_offset_minutes: 0,
++      business_date: new Date(clock + 1000).toISOString().slice(0, 10),
++    },
++    2,
++    firstReturn.sequence,
++  );
++  const cashReturnPayload = adjustment(cashSale, 1);
++  cashReturnPayload.settlement.cash_enabled = true;
++  cashReturnPayload.settlement.cash = {
++    session_id: session,
++    opening_event_id: opening.event_id,
++    movement_id: randomUUID(),
++  };
++  cashReturnPayload.dependency_event_ids.push(opening.event_id);
++  const cashReturn = await push(
++    'devolucion_venta_registrada',
++    'sale',
++    cashSale.aggregate_id,
++    cashReturnPayload,
++    1,
++    cashSale.sequence,
++  );
++  const cashLosing = adjustment(cashSale, 1);
++  cashLosing.settlement.cash_enabled = true;
++  cashLosing.settlement.cash = {
++    session_id: session,
++    opening_event_id: opening.event_id,
++    movement_id: randomUUID(),
++  };
++  cashLosing.dependency_event_ids.push(opening.event_id);
++  const cashLoser = await push(
++    'devolucion_venta_registrada',
++    'sale',
++    cashSale.aggregate_id,
++    cashLosing,
++    1,
++    cashSale.sequence,
++    'conflict',
++  );
++  const cashPreserved = saleReconciliationEvidence(
++    parseSaleAdjustmentPayload(cashLosing),
++  );
++  const cashRecovery = cashPreserved.map((x) => ({
++    ...x,
++    effect_id: randomUUID(),
++    delta: x.ledger === 'cash' ? 200 : -x.delta,
++    occurred_at_ms: clock + 1000,
++    business_date: new Date(clock + 1000).toISOString().slice(0, 10),
++  }));
++  await push(
++    'operacion_venta_conciliada',
++    'sale',
++    cashSale.aggregate_id,
++    {
++      schema_version: 1,
++      operation_id: randomUUID(),
++      event_id: randomUUID(),
++      incident_id: cashLoser.event_id,
++      sale_id: cashSale.aggregate_id,
++      loser_event_id: cashLoser.event_id,
++      winner_event_id: cashReturn.event_id,
++      official_base_event_id: cashReturn.event_id,
++      expected_revision: 1,
++      occurred_at_ms: clock + 1000,
++      reason: 'Efectivo original preservado y recuperación documentada',
++      preserved_effects: cashPreserved,
++      recovery_effects: cashRecovery,
++      utc_offset_minutes: 0,
++      business_date: new Date(clock + 1000).toISOString().slice(0, 10),
++    },
++    2,
++    cashReturn.sequence,
++  );
++  const financialCategory = randomUUID(),
++    financial = await push(
++      'categoria_financiera_creada',
++      'financial_category',
++      financialCategory,
++      { name: 'Gasto documentado', direction: 'out', nature: 'operating' },
++    );
++  await push(
++    'movimiento_financiero_registrado',
++    'financial_entry',
++    randomUUID(),
++    {
++      category_id: financialCategory,
++      category_event_id: financial.event_id,
++      category_name_snapshot: 'Gasto documentado',
++      direction: 'out',
++      nature: 'operating',
++      amount_minor: 50,
++      currency: 'MXN',
++      method: 'cash',
++      occurred_at_ms: clock + 1000,
++      notes: null,
++      reference: null,
++      cash: {
++        session_id: session,
++        opening_event_id: opening.event_id,
++        movement_id: randomUUID(),
++      },
++    },
++  );
++  const baselineAt = clock;
++  await push(
++    'saldo_cuenta_inicial_declarado',
++    'account_balance_baseline',
++    randomUUID(),
++    { amount_minor: -1000, as_of_ms: baselineAt },
++  );
++  await push(
++    'movimiento_financiero_registrado',
++    'financial_entry',
++    randomUUID(),
++    {
++      category_id: financialCategory,
++      category_event_id: financial.event_id,
++      category_name_snapshot: 'Gasto documentado',
++      direction: 'out',
++      nature: 'operating',
++      amount_minor: 200,
++      currency: 'MXN',
++      method: 'transfer',
++      occurred_at_ms: clock + 1000,
++      notes: null,
++      reference: 'after-baseline',
++    },
++  );
++  const cashRows = await db.query(
++    'SELECT * FROM cash_movements WHERE session_id=$1',
++    [session],
++  );
++  const evidence = cashRows.map((v) =>
++    CashMovementEvidence.fromJson({
++      movement_id: v.id,
++      event_id: v.created_event_id,
++      direction: v.direction,
++      amount_minor: Number(v.amount_minor),
++      source_type: v.sale_payment_id
++        ? 'sale_payment'
++        : v.sale_adjustment_id
++          ? 'sale_adjustment'
++          : v.customer_payment_id
++            ? 'customer_payment'
++            : 'financial_entry',
++      source_id:
++        v.sale_payment_id ??
++        v.sale_adjustment_id ??
++        v.customer_payment_id ??
++        v.financial_entry_id,
++    }),
++  );
++  for (const row of await db.query(
++    "SELECT r.*,e.payload->>'operation_id' operation_id FROM sale_reconciliation_effects r JOIN events e ON e.event_id=r.event_id WHERE r.ledger='cash' AND r.cash_session_id=$1",
++    [session],
++  )) {
++    evidence.push(
++      CashMovementEvidence.fromJson({
++        movement_id: row.effect_id,
++        event_id: row.event_id,
++        direction: BigInt(row.delta) > 0n ? 'in' : 'out',
++        amount_minor: Number(
++          BigInt(row.delta) > 0n ? BigInt(row.delta) : -BigInt(row.delta),
++        ),
++        source_type: 'sale_reconciliation',
++        source_id: row.operation_id,
++      }),
++    );
++  }
++  const income = evidence
++      .filter((x) => x.direction === 'in')
++      .reduce((n, x) => n + BigInt(x.amountMinor), 0n),
++    expense = evidence
++      .filter((x) => x.direction === 'out')
++      .reduce((n, x) => n + BigInt(x.amountMinor), 0n),
++    expected = 100n + income - expense;
++  await push('caja_cerrada', 'cash_session', session, {
++    opening_event_id: opening.event_id,
++    closed_at_ms: clock + 1000,
++    counted_minor: Number(expected),
++    income_minor: String(income),
++    expense_minor: String(expense),
++    expected_minor: String(expected),
++    difference_minor: '0',
++    notes: null,
++    movements: evidence.map((x) => x.toJson()),
++  });
++  // Catalogue mutations are authored after the commercial facts: old price,
++  // category and resource identities must remain usable as historical evidence.
++  await push('espacio_creado', 'espacio', randomUUID(), {
++    nombre: 'Mesa recuperada',
++    identificacion: 'M1',
++    visibilidad: 'sin_restriccion',
++  });
++  await push(
++    'proveedor_actualizado',
++    'supplier',
++    supplier,
++    {
++      base_event_id: supplied.event_id,
++      before: supplied.payload,
++      after: { name: 'Proveedor actual', phone: '123', notes: null },
++    },
++    1,
++    supplied.sequence,
++  );
++  await push(
++    'cliente_actualizado',
++    'cliente',
++    customer,
++    {
++      base_event_id: client.event_id,
++      before: client.payload,
++      after: { nombre: 'Cliente actual', telefono: '456' },
++    },
++    1,
++    client.sequence,
++  );
++  const measuredAfter = JSON.parse(JSON.stringify(measuredConfig.payload));
++  measuredAfter.product.name = 'Medido actual';
++  await push(
++    'producto_actualizado',
++    'product',
++    measuredProduct,
++    {
++      base_event_id: measuredConfig.event_id,
++      before: measuredConfig.payload,
++      after: measuredAfter,
++    },
++    1,
++    measuredConfig.sequence,
++  );
++  const retiredResource = randomUUID(),
++    retiredProduct = randomUUID(),
++    retiredA = randomUUID(),
++    retiredB = randomUUID();
++  const retiredCreator = await push(
++    'recurso_inventario_creado',
++    'inventory_item',
++    retiredResource,
++    {
++      inventory_item: {
++        inventory_item_id: retiredResource,
++        name: 'Recurso retirado',
++        default_unit_id: piece.unit_id,
++      },
++      initial_movement: null,
++    },
++  );
++  const retiredPayload = {
++    product: {
++      name: 'Producto retirado',
++      category_id: null,
++      sale_configuration: { mode: 'unit' },
++    },
++    variants: [
++      {
++        variant_id: retiredA,
++        name: 'A',
++        barcode: null,
++        sale_price_minor: 100,
++        standard_cost_minor: 50,
++        minimum_stock_atomic: null,
++        offer_price_minor: null,
++        inventory_item_id: retiredResource,
++        suppliers: [
++          {
++            supplier_id: supplier,
++            quoted_price_minor: 20,
++            quoted_at_ms: clock,
++          },
++        ],
++        sort_order: 0,
++      },
++    ],
++    dependencies: [
++      { ref_type: 'inventory_item', ref_id: retiredResource },
++      { ref_type: 'supplier', ref_id: supplier },
++    ],
++  };
++  const retired = await push(
++    'producto_creado',
++    'product',
++    retiredProduct,
++    retiredPayload,
++  );
++  const removedAfter = JSON.parse(JSON.stringify(retired.payload));
++  removedAfter.variants[0].variant_id = retiredB;
++  removedAfter.variants[0].name = 'B';
++  removedAfter.variants[0].inventory_item_id = null;
++  removedAfter.dependencies = removedAfter.dependencies.filter(
++    (d) => d.ref_type !== 'inventory_item',
++  );
++  const removed = await push(
++    'producto_actualizado',
++    'product',
++    retiredProduct,
++    {
++      base_event_id: retired.event_id,
++      before: retired.payload,
++      after: removedAfter,
++    },
++    1,
++    retired.sequence,
++  );
++  await push(
++    'producto_actualizado',
++    'product',
++    retiredProduct,
++    {
++      base_event_id: removed.event_id,
++      before: removedAfter,
++      after: null,
++      delete_product: true,
++    },
++    2,
++    removed.sequence,
++  );
++  const independentRetired = randomUUID(),
++    independentCreator = await push(
++      'recurso_inventario_creado',
++      'inventory_item',
++      independentRetired,
++      {
++        inventory_item: {
++          inventory_item_id: independentRetired,
++          name: 'Independiente retirado',
++          default_unit_id: piece.unit_id,
++        },
++        initial_movement: null,
++      },
++    );
++  await push(
++    'recurso_inventario_eliminado',
++    'inventory_item',
++    independentRetired,
++    { base_event_id: independentCreator.event_id },
++    1,
++    independentCreator.sequence,
++  );
++  const nextCategory = randomUUID(),
++    next = await push('categoria_creada', 'category', nextCategory, {
++      name: 'Categoría conservada',
++      color_key: 'green',
++      sort_order: 1,
++    });
++  await push(
++    'categoria_eliminada',
++    'category',
++    category,
++    {
++      base_event_id: cat.event_id,
++      deleted_category: {
++        name: 'Categoría original',
++        color_key: 'blue',
++        sort_order: 0,
++        active: true,
++        created_event_id: cat.event_id,
++      },
++      product_resolution: { type: 'uncategorize' },
++      linked_products: [
++        {
++          product_id: product,
++          base_event_id: configuration.event_id,
++          base_version: 1,
++          base_server_sequence: configuration.sequence,
++          category_id: { from: category, to: null },
++        },
++      ],
++      shifted_categories: [
++        {
++          category_id: nextCategory,
++          base_event_id: next.event_id,
++          base_version: 1,
++          base_server_sequence: next.sequence,
++          sort_order: { from: 1, to: 0 },
++        },
++      ],
++    },
++    1,
++    cat.sequence,
++  );
++  const manifest = JSON.parse(JSON.stringify(sourceManifest));
++  manifest.package_id = randomUUID();
++  manifest.cut_at = new Date(clock + 1000).toISOString();
++  manifest.source.device_id = device;
++  manifest.checkpoint = {
++    last_full_pull_sequence: null,
++    last_full_pull_at: null,
++  };
++  manifest.chunks = [];
++  const entities: Record<string, any[]> = {};
++  for (const [table, columns] of Object.entries(RECOVERY_COLUMNS)) {
++    const sql = Object.entries(columns)
++      .map(([name, type]) =>
++        type === 'bigint' || type === 'numeric'
++          ? `"${name}"::text AS "${name}"`
++          : type === 'timestamptz'
++            ? `to_char("${name}" AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "${name}"`
++            : `"${name}"`,
++      )
++      .join(',');
++    const rows = await db.query(
++      `SELECT ${sql} FROM "${table}"${table === 'event_refs' ? " WHERE event_id IN (SELECT event_id FROM events WHERE sync_status='synced')" : ''}`,
++    );
++    if (table === 'events')
++      for (const r of rows) {
++        r.local_sequence = null;
++        r.updated_at_server = null;
++      }
++    if (table === 'event_refs') {
++      for (const r of rows)
++        r.event_ref_id = recoveryReferenceId([
++          r.event_id,
++          r.ref_type,
++          r.ref_id,
++          r.relationship,
++        ]);
++    }
++    if (rows.length) entities[table] = rows;
++  }
++  const official = await db.query(
++    'SELECT * FROM events ORDER BY server_sequence',
++  );
++  entities.event_provenance = official.map((e, i) => ({
++    event_id: e.event_id,
++    observed_local_sequence: String(i + 1),
++    sequence_origin: 'sqlite_insertion_order',
++    application_status: 'applied',
++    delivery_status: e.sync_status === 'synced' ? 'delivered' : e.sync_status,
++    non_official_evidence: null,
++  }));
++  entities.sale_presentation_metadata = (entities.sales ?? []).map((s) => ({
++    sale_id: s.sale_id,
++    created_at_local: s.created_at_local,
++    updated_at_local: s.created_at_local,
++    timestamp_origin: 'source_sqlite',
++  }));
++  manifest.baseline_high_watermark = String(
++    Math.max(...official.map((e) => Number(e.server_sequence))),
++  );
++  const chunks: Buffer[] = [];
++  for (const entity of Object.keys(entities).sort()) {
++    const rows = [
++      ...new Map(
++        entities[entity].map((row) => [
++          canonical(RECOVERY_KEYS[entity].map((k) => row[k])),
++          row,
++        ]),
++      ).values(),
++    ].sort((a, b) =>
++      canonical(RECOVERY_KEYS[entity].map((k) => a[k])).localeCompare(
++        canonical(RECOVERY_KEYS[entity].map((k) => b[k])),
++      ),
++    );
++    for (let start = 0; start < rows.length; start += 1000) {
++      const batch = rows.slice(start, start + 1000),
++        index = chunks.length,
++        bytes = Buffer.from(
++          batch.map((row) => canonical({ entity, row })).join('\n') + '\n',
++        );
++      chunks.push(bytes);
++      manifest.chunks.push({
++        index,
++        entity,
++        file: String(index).padStart(6, '0') + '-' + entity + '.ndjson',
++        rows: batch.length,
++        bytes: bytes.length,
++        sha256: sha256(bytes),
++      });
++    }
++  }
++  return {
++    manifest,
++    chunks,
++    ids: {
++      customer,
++      product,
++      variant,
++      resource,
++      measuredResource,
++      measuredProduct,
++      measuredVariant,
++      recipeProduct,
++      recipeVariant,
++      cashSale: cashSale.aggregate_id,
++      creditSale: creditSale.aggregate_id,
++      secondCredit: secondCredit.aggregate_id,
++      measuredSale: measuredSale.aggregate_id,
++      recipeSale: recipeSale.aggregate_id,
++      session,
++      baselineAt,
++    },
++    counts: Object.fromEntries(
++      Object.entries(entities).map(([k, v]) => [k, v.length]),
++    ),
++  };
++}

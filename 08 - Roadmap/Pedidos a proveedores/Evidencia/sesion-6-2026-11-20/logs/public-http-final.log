@@ -1,0 +1,12 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/integration/supplier_orders_public_server_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart
+00:00 +0: S6 UI + HTTP/PG: preparar/reabrir/confirmar, recepción concurrente, conflicto visible y nueva intención
+00:31 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 766:43  FlutterPlatform._startTest
+  
+One or more uncaught errors occurred shutting down:
+  Bad state: Cannot add event while adding stream.
+00:31 +0 -1: S6 UI + HTTP/PG: preparar/reabrir/confirmar, recepción concurrente, conflicto visible y nueva intención - did not complete [E]
+00:31 +0 -1: Some tests failed.

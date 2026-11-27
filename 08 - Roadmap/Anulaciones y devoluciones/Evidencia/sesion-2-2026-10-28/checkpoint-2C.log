@@ -1,0 +1,26 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart
+00:00 +0: 2C SQLite measured_first_33
+00:00 +1: 2C SQLite measured_second_34_not_33
+00:00 +2: 2C SQLite measured_final_exact_100
+00:00 +3: 2C SQLite reject_per_capture_rounding
+00:00 +4: 2C SQLite stale_base_even_if_quantity_fits
+00:00 +5: 2C SQLite mixed_destinations_recover_cost_only_restock
+00:00 +6: 2C SQLite zero_money_valid_stock_no_zero_cash
+00:00 +7: 2C SQLite recipe_return_no_component_recovery
+00:00 +8: 2C SQLite recipe_restock_forbidden
+00:00 +9: 2C SQLite credit_return_reduce_charge_no_refund
+00:00 +10: 2C SQLite untracked_partial_unknown_cost
+00:00 +11: 2C SQLite return_after_void
+00:00 +12: 2C SQLite zero_money_must_not_create_drawer_movement
+00:00 +13: 2C SQLite previous_adjustment_dependency_missing
+00:00 +14: 2C SQLite fully_returned_cannot_return_again
+00:00 +15: A09/A10 sucesivas 33/34/33: remanente cero, importe 100 y stock histórico exacto
+00:00 +16: A17 parcial crédito con abonos: FIFO sobre netos, sin alterar documentos
+00:00 +17: A25/A27 doble ejecución simultánea y dos formularios sobre misma revisión
+00:00 +18: A25 reinicio antes del retry y después del commit conserva IDs e intención
+00:00 +19: A28 devolución rollback tras sale_adjustment_lines
+00:00 +20: A28 devolución rollback tras inventory_movements
+00:00 +21: A28 devolución rollback tras inventory_balances
+00:00 +22: A28 devolución rollback tras sale_credit_reductions
+00:00 +23: A28 devolución rollback tras credit_allocations
+00:00 +24: All tests passed!

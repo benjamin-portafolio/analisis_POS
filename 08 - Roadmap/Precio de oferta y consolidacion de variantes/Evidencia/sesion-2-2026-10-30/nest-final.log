@@ -1,0 +1,273 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand
+
+[Nest] 31372  - 10/30/2026, 2:25:54 PM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+    at SubjectExecutor.executeInsertOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:322:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'INSERT INTO "adjustments_31372_1793391952891"."sale_reconciliation_effects"("effect_id", "event_id", "ledger", "target_id", "delta", "cash_session_id", "is_recovery", "payload") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+  parameters: [
+    '00000000-0000-4000-8000-000000000022',
+    '74cb8912-b83a-44dd-965d-21e9258d41e6',
+    'stock',
+    '00000000-0000-4000-8000-000000000005',
+    '2',
+    null,
+    false,
+    '{"utc_offset_minutes":-360,"business_date":"2026-10-28","effect_id":"00000000-0000-4000-8000-000000000022","ledger":"stock","target_id":"00000000-0000-4000-8000-000000000005","delta":2,"occurred_at_ms":1793203200000,"cash_session_id":null,"opening_event_id":null}'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+      at SubjectExecutor.executeInsertOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:435:42)
+      at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:137:9)
+      at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:322:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+[Nest] 31372  - 10/30/2026, 2:25:54 PM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at UpdateQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/UpdateQueryBuilder.ts:148:33)
+    at updateSubject (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:597:38)
+    at SubjectExecutor.executeUpdateOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:645:17)
+    at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:148:9)
+    at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:339:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'UPDATE "adjustments_31372_1793391952891"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "last_event_id" = $3, "last_server_sequence" = $4 WHERE (("inventory_item_id" = $5))',
+  parameters: [
+    '1',
+    '1',
+    'd0b48724-23fd-4b90-9f0f-06de71bee0f7',
+    '95',
+    '00000000-0000-4000-8000-000000000005'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at UpdateQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/UpdateQueryBuilder.ts:148:33)
+      at updateSubject (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:597:38)
+      at SubjectExecutor.executeUpdateOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:645:17)
+      at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:148:9)
+      at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:339:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+[Nest] 31372  - 10/30/2026, 2:25:54 PM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:342:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'INSERT INTO "adjustments_31372_1793391952891"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)',
+  parameters: [
+    'b42d9677-b6a9-4a5e-9c0d-1ccaceee1af9',
+    '46290fbd-d74e-48ec-9ad4-539a78218efe',
+    'event',
+    '8e785a03-7871-4593-b5e5-6ca0dadffe20',
+    'uses',
+    '101',
+    'server'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:342:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+(node:31372) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+FAIL src/sync/financial-events.postgres.spec.ts
+  ● Ingresos y gastos PostgreSQL aislado › push concurrente del mismo event_id produce accepted + duplicate
+
+    TypeError: Cannot read properties of undefined (reading 'toISOString')
+
+      238 |       status,
+      239 |       server_sequence: Number(e.serverSequence),
+    > 240 |       created_at_server: e.createdAtServer.toISOString(),
+          |                                            ^
+      241 |       ...(e.rejectionReason ? { reason: e.rejectionReason } : {}),
+      242 |       ...(status === 'duplicate' ? { original_sync_status: e.syncStatus } : {}),
+      243 |     };
+
+      at FinancialEntryEventHandler.result (sync/financial-entry-event.handler.ts:240:44)
+      at FinancialEntryEventHandler.saveConflict (sync/financial-entry-event.handler.ts:174:15)
+      at EntityManager.transaction (entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (sync/sync.service.ts:163:22)
+      at push (sync/financial-events.postgres.spec.ts:103:6)
+          at async Promise.all (index 1)
+      at Object.<anonymous> (sync/financial-events.postgres.spec.ts:385:21)
+
+(node:31372) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+
+Summary of all failing tests
+FAIL sync/financial-events.postgres.spec.ts
+  ● Ingresos y gastos PostgreSQL aislado › push concurrente del mismo event_id produce accepted + duplicate
+
+    TypeError: Cannot read properties of undefined (reading 'toISOString')
+
+      238 |       status,
+      239 |       server_sequence: Number(e.serverSequence),
+    > 240 |       created_at_server: e.createdAtServer.toISOString(),
+          |                                            ^
+      241 |       ...(e.rejectionReason ? { reason: e.rejectionReason } : {}),
+      242 |       ...(status === 'duplicate' ? { original_sync_status: e.syncStatus } : {}),
+      243 |     };
+
+      at FinancialEntryEventHandler.result (sync/financial-entry-event.handler.ts:240:44)
+      at FinancialEntryEventHandler.saveConflict (sync/financial-entry-event.handler.ts:174:15)
+      at EntityManager.transaction (entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (sync/sync.service.ts:163:22)
+      at push (sync/financial-events.postgres.spec.ts:103:6)
+          at async Promise.all (index 1)
+      at Object.<anonymous> (sync/financial-events.postgres.spec.ts:385:21)
+
+
+Test Suites: 1 failed, 53 passed, 54 total
+Tests:       1 failed, 806 passed, 807 total
+Snapshots:   0 total
+Time:        18.765 s
+Ran all test suites.

@@ -1,0 +1,24 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart
+00:00 +0: S4 lector comparte precio efectivo de piezas e importe medido
+00:00 +1: S4 cambio durante diálogo rechaza antes de guardar en la venta
+00:00 +2: pieza, contrato e idempotencia reales en standalone
+00:00 +3: pieza, contrato e idempotencia reales en serverSync
+00:00 +4: desconocido informa sin selección ni escritura
+00:00 +5: cancelar asignación no agrega ni escribe
+00:00 +6: respuesta tardía de asignación no agrega en otra sesión
+00:00 +7: fallo de venta tras asignar informa guardado, commit=false
+00:00 +8: fallo de venta tras asignar informa guardado, commit=true
+00:00 +9: cantidad cancelada tras asignar conserva aviso de código guardado
+00:00 +10: consulta omite producto o variante inactivos
+00:00 +11: varias coincidencias agregan exclusivamente la seleccionada
+00:00 +12: cancelar selector no genera comando ni evento
+00:00 +13: cantidad medida conserva texto y expectedUnitId
+00:00 +14: cancelar cantidad no genera comando ni evento
+00:00 +15: unidad inactiva impide solicitar cantidad
+00:00 +16: cambio de unidad en diálogo lo rechaza el comando real
+00:00 +17: consulta obsoleta de 001 no abre diálogos ni guarda
+00:00 +18: consulta obsoleta de 003 no abre diálogos ni guarda
+00:00 +19: consulta obsoleta de 004 no abre diálogos ni guarda
+00:00 +20: finalizar desde el aviso de guardado impide iniciar comando
+00:00 +21: solo confirma agregado después de finalizar el comando
+00:00 +22: All tests passed!

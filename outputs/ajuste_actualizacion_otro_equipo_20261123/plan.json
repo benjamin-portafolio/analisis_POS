@@ -1,0 +1,16 @@
+{
+  "fromRelease": "pos-0fefe801d024bdcd",
+  "fromMetadata": "f3067696b192cfd0be4ecd47e581c49ebe608b932d6dd5052552667336ee7c21",
+  "toRelease": "pos-2c62293c7d165fb7",
+  "file": "1795046400000-CreateSupplierOrders.js",
+  "migrationHash": "24e866eba891bc672c6aacb410c5ff34eedfc7f84f3714e2e103058437284c25",
+  "runtimeRole": "pos_runtime",
+  "fromSchema": "ea6c3e73004f8294158433d12e7df2a266a7687db54c0274f37c9559e2b87fd7",
+  "paths": [
+    {
+      "fromSchema": "ea6c3e73004f8294158433d12e7df2a266a7687db54c0274f37c9559e2b87fd7",
+      "toSchema": "5d1f298ea6da985d7f33bab84081d9cee4f4a38f4447a04499bdcb6d8f964659"
+    }
+  ],
+  "toSchema": "5d1f298ea6da985d7f33bab84081d9cee4f4a38f4447a04499bdcb6d8f964659"
+}

@@ -1,0 +1,4280 @@
+{
+  "source": "PostgreSQL S6 AISLADO seg_phase3_http_59706_1795173691071; catalogo conectado, solo metadatos; 2026-11-20",
+  "tables": [
+    {
+      "name": "account_balance_baselines",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "device_id",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "declared_by_user_id",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "as_of_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_a8d6f8d4bdce892b0c9993ddd07\" ON seg_phase3_http_59706_1795173691071.account_balance_baselines USING btree (id)",
+        "CREATE UNIQUE INDEX uq_account_balance_slot ON seg_phase3_http_59706_1795173691071.account_balance_baselines USING btree (active) WHERE active"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_a8d6f8d4bdce892b0c9993ddd07",
+          "type": "p",
+          "table": "account_balance_baselines",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ck_account_balance_amount",
+          "type": "c",
+          "table": "account_balance_baselines",
+          "definition": "CHECK (((amount_minor >= '-9007199254740991'::bigint) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_account_balance_as_of",
+          "type": "c",
+          "table": "account_balance_baselines",
+          "definition": "CHECK (((as_of_ms >= 1) AND (as_of_ms <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "cash_movements",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "sale_adjustment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_payment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "customer_payment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "financial_entry_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_25faead19e1ff74153a01604d37\" ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (id)",
+        "CREATE UNIQUE INDEX \"UQ_34dbdd2127c4f0924a96182cbda\" ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (financial_entry_id)",
+        "CREATE UNIQUE INDEX \"UQ_5bd77c7ba1df0931b5d21183174\" ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (customer_payment_id)",
+        "CREATE UNIQUE INDEX \"UQ_5d41e4e2550145eafd97fd8b423\" ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (sale_payment_id)",
+        "CREATE UNIQUE INDEX \"UQ_def6d336789957e7a152b54f9ed\" ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (sale_adjustment_id)",
+        "CREATE INDEX ix_cash_movements_session ON seg_phase3_http_59706_1795173691071.cash_movements USING btree (session_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_34dbdd2127c4f0924a96182cbda",
+          "type": "f",
+          "table": "cash_movements",
+          "definition": "FOREIGN KEY (financial_entry_id) REFERENCES seg_phase3_http_59706_1795173691071.financial_entries(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_5bd77c7ba1df0931b5d21183174",
+          "type": "f",
+          "table": "cash_movements",
+          "definition": "FOREIGN KEY (customer_payment_id) REFERENCES seg_phase3_http_59706_1795173691071.customer_payments(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_5d41e4e2550145eafd97fd8b423",
+          "type": "f",
+          "table": "cash_movements",
+          "definition": "FOREIGN KEY (sale_payment_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_payments(payment_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_98dcd5dbcd88233a0e8dbf7a49a",
+          "type": "f",
+          "table": "cash_movements",
+          "definition": "FOREIGN KEY (session_id) REFERENCES seg_phase3_http_59706_1795173691071.cash_sessions(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_25faead19e1ff74153a01604d37",
+          "type": "p",
+          "table": "cash_movements",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "UQ_34dbdd2127c4f0924a96182cbda",
+          "type": "u",
+          "table": "cash_movements",
+          "definition": "UNIQUE (financial_entry_id)"
+        },
+        {
+          "name": "UQ_5bd77c7ba1df0931b5d21183174",
+          "type": "u",
+          "table": "cash_movements",
+          "definition": "UNIQUE (customer_payment_id)"
+        },
+        {
+          "name": "UQ_5d41e4e2550145eafd97fd8b423",
+          "type": "u",
+          "table": "cash_movements",
+          "definition": "UNIQUE (sale_payment_id)"
+        },
+        {
+          "name": "UQ_def6d336789957e7a152b54f9ed",
+          "type": "u",
+          "table": "cash_movements",
+          "definition": "UNIQUE (sale_adjustment_id)"
+        },
+        {
+          "name": "cash_movements_sale_adjustment_id_fkey",
+          "type": "f",
+          "table": "cash_movements",
+          "definition": "FOREIGN KEY (sale_adjustment_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_adjustments(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "ck_cash_adjustment_direction",
+          "type": "c",
+          "table": "cash_movements",
+          "definition": "CHECK (((sale_adjustment_id IS NULL) OR (direction = 'out'::text)))"
+        },
+        {
+          "name": "ck_cash_movement_amount",
+          "type": "c",
+          "table": "cash_movements",
+          "definition": "CHECK (((amount_minor > 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_cash_movement_direction",
+          "type": "c",
+          "table": "cash_movements",
+          "definition": "CHECK ((direction = ANY (ARRAY['in'::text, 'out'::text])))"
+        },
+        {
+          "name": "ck_cash_movement_source",
+          "type": "c",
+          "table": "cash_movements",
+          "definition": "CHECK ((num_nonnulls(sale_payment_id, customer_payment_id, financial_entry_id, sale_adjustment_id) = 1))"
+        }
+      ]
+    },
+    {
+      "name": "cash_sessions",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "device_id",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "opened_by_user_id",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "closed_by_user_id",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "opened_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "closed_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "opening_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "counted_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "income_minor",
+          "type": "numeric",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "expense_minor",
+          "type": "numeric",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "expected_minor",
+          "type": "numeric",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "difference_minor",
+          "type": "numeric",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "close_snapshot",
+          "type": "jsonb",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "previous_close_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_946ea5ce864b10fb70162708448\" ON seg_phase3_http_59706_1795173691071.cash_sessions USING btree (id)",
+        "CREATE UNIQUE INDEX uq_cash_session_open_device ON seg_phase3_http_59706_1795173691071.cash_sessions USING btree (device_id) WHERE (status = 'open'::text)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_946ea5ce864b10fb70162708448",
+          "type": "p",
+          "table": "cash_sessions",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ck_cash_session_amount",
+          "type": "c",
+          "table": "cash_sessions",
+          "definition": "CHECK (((opening_minor >= 0) AND (opening_minor <= '9007199254740991'::bigint) AND ((counted_minor IS NULL) OR ((counted_minor >= 0) AND (counted_minor <= '9007199254740991'::bigint)))))"
+        },
+        {
+          "name": "ck_cash_session_close",
+          "type": "c",
+          "table": "cash_sessions",
+          "definition": "CHECK ((((status = 'open'::text) AND (closed_at_ms IS NULL) AND (closed_by_user_id IS NULL) AND (counted_minor IS NULL) AND (close_snapshot IS NULL) AND (income_minor IS NULL) AND (expense_minor IS NULL) AND (expected_minor IS NULL) AND (difference_minor IS NULL)) OR ((status = 'closed'::text) AND (closed_at_ms IS NOT NULL) AND (closed_by_user_id IS NOT NULL) AND (counted_minor IS NOT NULL) AND (close_snapshot IS NOT NULL) AND (income_minor IS NOT NULL) AND (expense_minor IS NOT NULL) AND (expected_minor IS NOT NULL) AND (difference_minor IS NOT NULL))))"
+        },
+        {
+          "name": "ck_cash_session_state",
+          "type": "c",
+          "table": "cash_sessions",
+          "definition": "CHECK ((status = ANY (ARRAY['open'::text, 'closed'::text])))"
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "category_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "color_key",
+          "type": "varchar",
+          "default": "'neutral'::character varying",
+          "nullable": false
+        },
+        {
+          "name": "sort_order",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_51615bef2cea22812d0dcab6e18\" ON seg_phase3_http_59706_1795173691071.categories USING btree (category_id)",
+        "CREATE INDEX idx_categories_sort_order ON seg_phase3_http_59706_1795173691071.categories USING btree (sort_order)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_51615bef2cea22812d0dcab6e18",
+          "type": "p",
+          "table": "categories",
+          "definition": "PRIMARY KEY (category_id)"
+        }
+      ]
+    },
+    {
+      "name": "clientes",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "nombre",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "telefono",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_817183e739daf8a367dbf5d618a\" ON seg_phase3_http_59706_1795173691071.clientes USING btree (cliente_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_817183e739daf8a367dbf5d618a",
+          "type": "p",
+          "table": "clientes",
+          "definition": "PRIMARY KEY (cliente_id)"
+        },
+        {
+          "name": "ck_clientes_nombre",
+          "type": "c",
+          "table": "clientes",
+          "definition": "CHECK ((length(TRIM(BOTH FROM nombre)) > 0))"
+        }
+      ]
+    },
+    {
+      "name": "credit_allocations",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "credit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_ca237dd79adb0204fabe5990803\" ON seg_phase3_http_59706_1795173691071.credit_allocations USING btree (payment_id, credit_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_1ea2a2d2b05682d776307ef7a6b",
+          "type": "f",
+          "table": "credit_allocations",
+          "definition": "FOREIGN KEY (credit_id) REFERENCES seg_phase3_http_59706_1795173691071.credit_sales(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_4ebd3cb42a4d8cd011dbc2429e1",
+          "type": "f",
+          "table": "credit_allocations",
+          "definition": "FOREIGN KEY (payment_id) REFERENCES seg_phase3_http_59706_1795173691071.customer_payments(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_ca237dd79adb0204fabe5990803",
+          "type": "p",
+          "table": "credit_allocations",
+          "definition": "PRIMARY KEY (payment_id, credit_id)"
+        },
+        {
+          "name": "ck_credit_allocation_amount",
+          "type": "c",
+          "table": "credit_allocations",
+          "definition": "CHECK (((amount_minor > 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "credit_sales",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_a920c89e4d1c1782275ba568592\" ON seg_phase3_http_59706_1795173691071.credit_sales USING btree (id)",
+        "CREATE UNIQUE INDEX \"UQ_95fed71552240ecf40c7336fd49\" ON seg_phase3_http_59706_1795173691071.credit_sales USING btree (sale_id)",
+        "CREATE INDEX ix_credit_sales_customer ON seg_phase3_http_59706_1795173691071.credit_sales USING btree (cliente_id, occurred_at_ms, id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_95fed71552240ecf40c7336fd49",
+          "type": "f",
+          "table": "credit_sales",
+          "definition": "FOREIGN KEY (sale_id) REFERENCES seg_phase3_http_59706_1795173691071.sales(sale_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_a57d8bbf010a944455c3a77f322",
+          "type": "f",
+          "table": "credit_sales",
+          "definition": "FOREIGN KEY (cliente_id) REFERENCES seg_phase3_http_59706_1795173691071.clientes(cliente_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_a920c89e4d1c1782275ba568592",
+          "type": "p",
+          "table": "credit_sales",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "UQ_95fed71552240ecf40c7336fd49",
+          "type": "u",
+          "table": "credit_sales",
+          "definition": "UNIQUE (sale_id)"
+        },
+        {
+          "name": "ck_credit_amount",
+          "type": "c",
+          "table": "credit_sales",
+          "definition": "CHECK (((amount_minor > 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "customer_payments",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_49f9fc4bd44d957db20148928d1\" ON seg_phase3_http_59706_1795173691071.customer_payments USING btree (id)",
+        "CREATE INDEX ix_customer_payments_customer ON seg_phase3_http_59706_1795173691071.customer_payments USING btree (cliente_id, occurred_at_ms, id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_332d1ee4fcd3e3a9ed0d7c75208",
+          "type": "f",
+          "table": "customer_payments",
+          "definition": "FOREIGN KEY (cliente_id) REFERENCES seg_phase3_http_59706_1795173691071.clientes(cliente_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_49f9fc4bd44d957db20148928d1",
+          "type": "p",
+          "table": "customer_payments",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ck_customer_payment_amount",
+          "type": "c",
+          "table": "customer_payments",
+          "definition": "CHECK (((amount_minor > 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_customer_payment_method",
+          "type": "c",
+          "table": "customer_payments",
+          "definition": "CHECK ((method = ANY (ARRAY['cash'::text, 'transfer'::text])))"
+        }
+      ]
+    },
+    {
+      "name": "espacios",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "espacio_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "nombre",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "identificacion",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "visibilidad",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_eacd53f6ad63072265d490ec17b\" ON seg_phase3_http_59706_1795173691071.espacios USING btree (espacio_id)",
+        "CREATE UNIQUE INDEX idx_espacios_identificacion_unique ON seg_phase3_http_59706_1795173691071.espacios USING btree (identificacion) WHERE (identificacion IS NOT NULL)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_eacd53f6ad63072265d490ec17b",
+          "type": "p",
+          "table": "espacios",
+          "definition": "PRIMARY KEY (espacio_id)"
+        }
+      ]
+    },
+    {
+      "name": "event_refs",
+      "columns": [
+        {
+          "name": "event_ref_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "ref_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "ref_id",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "relationship",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "source",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_77ed47c4812e757f06148798b56\" ON seg_phase3_http_59706_1795173691071.event_refs USING btree (event_ref_id)",
+        "CREATE INDEX idx_event_refs_event_id ON seg_phase3_http_59706_1795173691071.event_refs USING btree (event_id)",
+        "CREATE INDEX idx_event_refs_ref_lookup ON seg_phase3_http_59706_1795173691071.event_refs USING btree (ref_type, ref_id)",
+        "CREATE INDEX idx_event_refs_server_sequence ON seg_phase3_http_59706_1795173691071.event_refs USING btree (server_sequence)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_77ed47c4812e757f06148798b56",
+          "type": "p",
+          "table": "event_refs",
+          "definition": "PRIMARY KEY (event_ref_id)"
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "aggregate_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "device_id",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "local_sequence",
+          "type": "int4",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "server_sequence",
+          "type": "int8",
+          "default": "nextval('seg_phase3_http_59706_1795173691071.events_server_sequence_seq'::regclass)",
+          "nullable": false
+        },
+        {
+          "name": "base_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "base_version",
+          "type": "int4",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_local",
+          "type": "timestamptz",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sync_status",
+          "type": "event_sync_status",
+          "default": "'pending'::seg_phase3_http_59706_1795173691071.event_sync_status",
+          "nullable": false
+        },
+        {
+          "name": "rejection_reason",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_1b77463a4487f09e798dffcb43a\" ON seg_phase3_http_59706_1795173691071.events USING btree (event_id)",
+        "CREATE UNIQUE INDEX \"UQ_6477e1781ba54765d2ac8cac6ed\" ON seg_phase3_http_59706_1795173691071.events USING btree (server_sequence)",
+        "CREATE INDEX idx_events_aggregate ON seg_phase3_http_59706_1795173691071.events USING btree (aggregate_type, aggregate_id)",
+        "CREATE UNIQUE INDEX idx_events_device_local_sequence_unique ON seg_phase3_http_59706_1795173691071.events USING btree (device_id, local_sequence)",
+        "CREATE INDEX idx_events_event_type ON seg_phase3_http_59706_1795173691071.events USING btree (event_type)",
+        "CREATE INDEX idx_events_sync_status_sequence ON seg_phase3_http_59706_1795173691071.events USING btree (sync_status, server_sequence)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_1b77463a4487f09e798dffcb43a",
+          "type": "p",
+          "table": "events",
+          "definition": "PRIMARY KEY (event_id)"
+        },
+        {
+          "name": "UQ_6477e1781ba54765d2ac8cac6ed",
+          "type": "u",
+          "table": "events",
+          "definition": "UNIQUE (server_sequence)"
+        }
+      ]
+    },
+    {
+      "name": "financial_categories",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "nature",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_cd806eb06bb34758203c506ff15\" ON seg_phase3_http_59706_1795173691071.financial_categories USING btree (id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_cd806eb06bb34758203c506ff15",
+          "type": "p",
+          "table": "financial_categories",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ck_financial_categories_direction",
+          "type": "c",
+          "table": "financial_categories",
+          "definition": "CHECK ((direction = ANY (ARRAY['in'::text, 'out'::text])))"
+        },
+        {
+          "name": "ck_financial_categories_name",
+          "type": "c",
+          "table": "financial_categories",
+          "definition": "CHECK (((char_length((name)::text) >= 1) AND (char_length((name)::text) <= 100)))"
+        },
+        {
+          "name": "ck_financial_categories_nature",
+          "type": "c",
+          "table": "financial_categories",
+          "definition": "CHECK ((nature = ANY (ARRAY['operating'::text, 'capital'::text, 'asset_purchase'::text, 'inventory_purchase'::text, 'financing'::text])))"
+        },
+        {
+          "name": "ck_financial_categories_nature_direction",
+          "type": "c",
+          "table": "financial_categories",
+          "definition": "CHECK ((NOT ((direction = 'in'::text) AND (nature = ANY (ARRAY['asset_purchase'::text, 'inventory_purchase'::text])))))"
+        }
+      ]
+    },
+    {
+      "name": "financial_entries",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "category_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "category_name_snapshot",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "nature",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_61883ae069a9a2c228e3ecb0b6d\" ON seg_phase3_http_59706_1795173691071.financial_entries USING btree (id)",
+        "CREATE INDEX ix_financial_entries_category ON seg_phase3_http_59706_1795173691071.financial_entries USING btree (category_id, occurred_at_ms, id)",
+        "CREATE INDEX ix_financial_entries_period ON seg_phase3_http_59706_1795173691071.financial_entries USING btree (occurred_at_ms, id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_7b51e12217e6164e6481f247464",
+          "type": "f",
+          "table": "financial_entries",
+          "definition": "FOREIGN KEY (category_id) REFERENCES seg_phase3_http_59706_1795173691071.financial_categories(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_61883ae069a9a2c228e3ecb0b6d",
+          "type": "p",
+          "table": "financial_entries",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ck_financial_entries_amount",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((amount_minor > 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_financial_entries_category_name",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((char_length((category_name_snapshot)::text) >= 1) AND (char_length((category_name_snapshot)::text) <= 100)))"
+        },
+        {
+          "name": "ck_financial_entries_currency",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((currency)::text = 'MXN'::text))"
+        },
+        {
+          "name": "ck_financial_entries_direction",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK ((direction = ANY (ARRAY['in'::text, 'out'::text])))"
+        },
+        {
+          "name": "ck_financial_entries_method",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK ((method = ANY (ARRAY['cash'::text, 'transfer'::text])))"
+        },
+        {
+          "name": "ck_financial_entries_nature",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK ((nature = ANY (ARRAY['operating'::text, 'capital'::text, 'asset_purchase'::text, 'inventory_purchase'::text, 'financing'::text])))"
+        },
+        {
+          "name": "ck_financial_entries_nature_direction",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK ((NOT ((direction = 'in'::text) AND (nature = ANY (ARRAY['asset_purchase'::text, 'inventory_purchase'::text])))))"
+        },
+        {
+          "name": "ck_financial_entries_notes",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((notes IS NULL) OR (char_length(notes) <= 500)))"
+        },
+        {
+          "name": "ck_financial_entries_occurred",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((occurred_at_ms > 0) AND (occurred_at_ms <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_financial_entries_reference",
+          "type": "c",
+          "table": "financial_entries",
+          "definition": "CHECK (((reference IS NULL) OR (char_length(reference) <= 500)))"
+        }
+      ]
+    },
+    {
+      "name": "inventory_balances",
+      "columns": [
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_on_hand_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_available_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_6e28d21e8554fb97dc27818bafb\" ON seg_phase3_http_59706_1795173691071.inventory_balances USING btree (inventory_item_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_6e28d21e8554fb97dc27818bafb",
+          "type": "f",
+          "table": "inventory_balances",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "PK_6e28d21e8554fb97dc27818bafb",
+          "type": "p",
+          "table": "inventory_balances",
+          "definition": "PRIMARY KEY (inventory_item_id)"
+        }
+      ]
+    },
+    {
+      "name": "inventory_items",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "default_unit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "origin_variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_e9406ba3b477ec22a2a18ba3cf3\" ON seg_phase3_http_59706_1795173691071.inventory_items USING btree (inventory_item_id)",
+        "CREATE INDEX ix_inventory_items_active_name ON seg_phase3_http_59706_1795173691071.inventory_items USING btree (active, name, inventory_item_id)",
+        "CREATE INDEX ix_inventory_items_default_unit ON seg_phase3_http_59706_1795173691071.inventory_items USING btree (default_unit_id)",
+        "CREATE INDEX ix_inventory_items_origin_variant ON seg_phase3_http_59706_1795173691071.inventory_items USING btree (origin_variant_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_f5d879a298fff1e834c6f42160a",
+          "type": "f",
+          "table": "inventory_items",
+          "definition": "FOREIGN KEY (default_unit_id) REFERENCES seg_phase3_http_59706_1795173691071.units(unit_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_e9406ba3b477ec22a2a18ba3cf3",
+          "type": "p",
+          "table": "inventory_items",
+          "definition": "PRIMARY KEY (inventory_item_id)"
+        }
+      ]
+    },
+    {
+      "name": "inventory_movements",
+      "columns": [
+        {
+          "name": "sale_adjustment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "movement_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reversal_of_movement_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "movement_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_delta_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "total_cost_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_local",
+          "type": "timestamptz",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_482f4429b8439dc6eb31cec28dd\" ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (movement_id)",
+        "CREATE INDEX ix_inventory_adjustment ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (sale_adjustment_id)",
+        "CREATE INDEX ix_inventory_movements_item_created ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (inventory_item_id, created_at_local)",
+        "CREATE INDEX ix_movements_event ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (event_id)",
+        "CREATE UNIQUE INDEX ux_adjustment_consumption ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (sale_adjustment_id, reversal_of_movement_id) WHERE (sale_adjustment_id IS NOT NULL)",
+        "CREATE UNIQUE INDEX ux_sale_consumption ON seg_phase3_http_59706_1795173691071.inventory_movements USING btree (sale_item_id, inventory_item_id) WHERE ((movement_type)::text = 'sale_consumption'::text)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_2439efb320e970c7b8605a8ba98",
+          "type": "f",
+          "table": "inventory_movements",
+          "definition": "FOREIGN KEY (reversal_of_movement_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_movements(movement_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_4c6f0c8474b074ce408c8bbe7d7",
+          "type": "f",
+          "table": "inventory_movements",
+          "definition": "FOREIGN KEY (sale_item_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_items(sale_item_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_f655aa34f1c51a6fee53478f51c",
+          "type": "f",
+          "table": "inventory_movements",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_482f4429b8439dc6eb31cec28dd",
+          "type": "p",
+          "table": "inventory_movements",
+          "definition": "PRIMARY KEY (movement_id)"
+        },
+        {
+          "name": "ck_inventory_adjustment_origin",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK (((((movement_type)::text = ANY ((ARRAY['sale_void_restock'::character varying, 'sale_return_restock'::character varying])::text[])) = (sale_adjustment_id IS NOT NULL)) AND ((sale_adjustment_id IS NULL) OR ((sale_item_id IS NOT NULL) AND (quantity_delta_atomic > 0) AND (total_cost_minor IS NULL)))))"
+        },
+        {
+          "name": "ck_inventory_movements_manual_reason",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK ((((movement_type)::text <> 'manual_adjustment'::text) OR (reason IS NOT NULL)))"
+        },
+        {
+          "name": "ck_inventory_movements_no_self_reversal",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK (((reversal_of_movement_id IS NULL) OR (reversal_of_movement_id <> movement_id)))"
+        },
+        {
+          "name": "ck_inventory_movements_non_zero",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK ((quantity_delta_atomic <> 0))"
+        },
+        {
+          "name": "ck_inventory_movements_positive_entries",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK ((((movement_type)::text <> ALL ((ARRAY['initial_balance'::character varying, 'stock_receipt'::character varying])::text[])) OR (quantity_delta_atomic > 0)))"
+        },
+        {
+          "name": "ck_inventory_movements_reason_shape",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((char_length((reason)::text) >= 1) AND (char_length((reason)::text) <= 500)))))"
+        },
+        {
+          "name": "ck_inventory_movements_reversal_reference",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK ((((movement_type)::text = ANY ((ARRAY['reversal'::character varying, 'sale_void_restock'::character varying, 'sale_return_restock'::character varying])::text[])) = (reversal_of_movement_id IS NOT NULL)))"
+        },
+        {
+          "name": "ck_sale_consumption",
+          "type": "c",
+          "table": "inventory_movements",
+          "definition": "CHECK ((((movement_type)::text <> 'sale_consumption'::text) OR ((sale_item_id IS NOT NULL) AND (quantity_delta_atomic < 0) AND (total_cost_minor IS NULL))))"
+        },
+        {
+          "name": "inventory_movements_sale_adjustment_id_fkey",
+          "type": "f",
+          "table": "inventory_movements",
+          "definition": "FOREIGN KEY (sale_adjustment_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_adjustments(id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "product_variants",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "name_key",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "barcode",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "sale_price_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "offer_price_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "standard_cost_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "minimum_stock_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "sort_order",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "current_supplier_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "target_stock_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_4c6116b1b96c664f518916e92a2\" ON seg_phase3_http_59706_1795173691071.product_variants USING btree (variant_id)",
+        "CREATE INDEX ix_product_variants_product_active_sort ON seg_phase3_http_59706_1795173691071.product_variants USING btree (product_id, active, sort_order)",
+        "CREATE UNIQUE INDEX ux_product_variants_inventory_item ON seg_phase3_http_59706_1795173691071.product_variants USING btree (inventory_item_id) WHERE (inventory_item_id IS NOT NULL)",
+        "CREATE UNIQUE INDEX ux_product_variants_product_name_key ON seg_phase3_http_59706_1795173691071.product_variants USING btree (product_id, name_key) WHERE ((active = true) AND (name_key IS NOT NULL))",
+        "CREATE UNIQUE INDEX ux_product_variants_product_sort ON seg_phase3_http_59706_1795173691071.product_variants USING btree (product_id, sort_order) WHERE (active = true)"
+      ],
+      "triggers": [
+        {
+          "name": "supplier_current_write",
+          "function": "CREATE OR REPLACE FUNCTION seg_phase3_http_59706_1795173691071.check_supplier_current()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF TG_TABLE_NAME = 'product_variants' THEN\n IF NEW.current_supplier_id IS NOT NULL THEN\n  PERFORM 1 FROM variant_suppliers WHERE variant_id=NEW.variant_id AND supplier_id=NEW.current_supplier_id FOR KEY SHARE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'El proveedor actual debe estar asociado' USING ERRCODE='23503'; END IF;\n END IF;\n RETURN NEW;\nELSE\n IF TG_OP='UPDATE' AND NEW.variant_id=OLD.variant_id AND NEW.supplier_id=OLD.supplier_id THEN RETURN NEW; END IF;\n IF EXISTS (SELECT 1 FROM product_variants WHERE variant_id=OLD.variant_id AND current_supplier_id=OLD.supplier_id) THEN\n  RAISE EXCEPTION 'Retire o sustituya primero el proveedor actual' USING ERRCODE='23503';\n END IF;\n IF TG_OP='DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;\nEND IF; END $function$\n",
+          "definition": "CREATE TRIGGER supplier_current_write BEFORE INSERT OR UPDATE ON seg_phase3_http_59706_1795173691071.product_variants FOR EACH ROW EXECUTE FUNCTION seg_phase3_http_59706_1795173691071.check_supplier_current()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "FK_4f122c748b4e6460590f03b29ee",
+          "type": "f",
+          "table": "product_variants",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_6343513e20e2deab45edfce1316",
+          "type": "f",
+          "table": "product_variants",
+          "definition": "FOREIGN KEY (product_id) REFERENCES seg_phase3_http_59706_1795173691071.products(product_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "PK_4c6116b1b96c664f518916e92a2",
+          "type": "p",
+          "table": "product_variants",
+          "definition": "PRIMARY KEY (variant_id)"
+        },
+        {
+          "name": "ck_product_variants_barcode_digits",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((barcode IS NULL) OR ((barcode)::text ~ '^[0-9]{1,32}$'::text)))"
+        },
+        {
+          "name": "ck_product_variants_minimum_stock_range",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((minimum_stock_atomic IS NULL) OR ((minimum_stock_atomic >= 0) AND (minimum_stock_atomic <= '9007199254740991'::bigint))))"
+        },
+        {
+          "name": "ck_product_variants_name_key_coherence",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((name IS NULL) = (name_key IS NULL)))"
+        },
+        {
+          "name": "ck_product_variants_offer_price",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((offer_price_minor IS NULL) OR (((offer_price_minor >= 1) AND (offer_price_minor <= '9007199254740991'::bigint)) AND (offer_price_minor <= sale_price_minor))))"
+        },
+        {
+          "name": "ck_product_variants_sale_price_positive",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK ((sale_price_minor > 0))"
+        },
+        {
+          "name": "ck_product_variants_sort_order",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK ((sort_order >= 0))"
+        },
+        {
+          "name": "ck_product_variants_standard_cost_non_negative",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((standard_cost_minor IS NULL) OR (standard_cost_minor >= 0)))"
+        },
+        {
+          "name": "fk_current_supplier_pair",
+          "type": "f",
+          "table": "product_variants",
+          "definition": "FOREIGN KEY (variant_id, current_supplier_id) REFERENCES seg_phase3_http_59706_1795173691071.variant_suppliers(variant_id, supplier_id) DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "name": "product_variants_target_stock_atomic_check",
+          "type": "c",
+          "table": "product_variants",
+          "definition": "CHECK (((target_stock_atomic >= 0) AND (target_stock_atomic <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "category_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "sale_mode",
+          "type": "varchar",
+          "default": "'unit'::character varying",
+          "nullable": false
+        },
+        {
+          "name": "sale_unit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "price_reference_quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_a8940a4bf3b90bd7ac15c8f4dd9\" ON seg_phase3_http_59706_1795173691071.products USING btree (product_id)",
+        "CREATE INDEX ix_products_active_name ON seg_phase3_http_59706_1795173691071.products USING btree (active, name, product_id)",
+        "CREATE INDEX ix_products_category ON seg_phase3_http_59706_1795173691071.products USING btree (category_id)",
+        "CREATE INDEX ix_products_sale_unit ON seg_phase3_http_59706_1795173691071.products USING btree (sale_unit_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_0ea8e23207f42911bb85ef0a584",
+          "type": "f",
+          "table": "products",
+          "definition": "FOREIGN KEY (sale_unit_id) REFERENCES seg_phase3_http_59706_1795173691071.units(unit_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_9a5f6868c96e0069e699f33e124",
+          "type": "f",
+          "table": "products",
+          "definition": "FOREIGN KEY (category_id) REFERENCES seg_phase3_http_59706_1795173691071.categories(category_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_a8940a4bf3b90bd7ac15c8f4dd9",
+          "type": "p",
+          "table": "products",
+          "definition": "PRIMARY KEY (product_id)"
+        },
+        {
+          "name": "ck_products_sale_configuration",
+          "type": "c",
+          "table": "products",
+          "definition": "CHECK (((((sale_mode)::text = 'unit'::text) AND (sale_unit_id IS NULL) AND (price_reference_quantity_atomic IS NULL)) OR (((sale_mode)::text = 'measured'::text) AND (sale_unit_id IS NOT NULL) AND (price_reference_quantity_atomic > 0))))"
+        },
+        {
+          "name": "ck_products_sale_mode",
+          "type": "c",
+          "table": "products",
+          "definition": "CHECK (((sale_mode)::text = ANY ((ARRAY['unit'::character varying, 'measured'::character varying])::text[])))"
+        }
+      ]
+    },
+    {
+      "name": "recipe_components",
+      "columns": [
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_recipe_components_inventory_item ON seg_phase3_http_59706_1795173691071.recipe_components USING btree (inventory_item_id)",
+        "CREATE UNIQUE INDEX pk_recipe_components ON seg_phase3_http_59706_1795173691071.recipe_components USING btree (variant_id, inventory_item_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "ck_recipe_components_quantity_atomic",
+          "type": "c",
+          "table": "recipe_components",
+          "definition": "CHECK (((quantity_atomic > 0) AND (quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "fk_recipe_components_inventory_item",
+          "type": "f",
+          "table": "recipe_components",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "fk_recipe_components_variant",
+          "type": "f",
+          "table": "recipe_components",
+          "definition": "FOREIGN KEY (variant_id) REFERENCES seg_phase3_http_59706_1795173691071.product_variants(variant_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pk_recipe_components",
+          "type": "p",
+          "table": "recipe_components",
+          "definition": "PRIMARY KEY (variant_id, inventory_item_id)"
+        }
+      ]
+    },
+    {
+      "name": "sale_adjustment_lines",
+      "columns": [
+        {
+          "name": "operation_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "recovered_cost_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "destination",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_451390e7f8a956725095870023e\" ON seg_phase3_http_59706_1795173691071.sale_adjustment_lines USING btree (operation_id, sale_item_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_451390e7f8a956725095870023e",
+          "type": "p",
+          "table": "sale_adjustment_lines",
+          "definition": "PRIMARY KEY (operation_id, sale_item_id)"
+        },
+        {
+          "name": "sale_adjustment_lines_amount_minor_check",
+          "type": "c",
+          "table": "sale_adjustment_lines",
+          "definition": "CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_adjustment_lines_destination_check",
+          "type": "c",
+          "table": "sale_adjustment_lines",
+          "definition": "CHECK ((destination = ANY (ARRAY['void'::text, 'restock'::text, 'not_restockable'::text, 'untracked'::text])))"
+        },
+        {
+          "name": "sale_adjustment_lines_operation_id_fkey",
+          "type": "f",
+          "table": "sale_adjustment_lines",
+          "definition": "FOREIGN KEY (operation_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_adjustments(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_adjustment_lines_quantity_atomic_check",
+          "type": "c",
+          "table": "sale_adjustment_lines",
+          "definition": "CHECK (((quantity_atomic >= 1) AND (quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_adjustment_lines_recovered_cost_minor_check",
+          "type": "c",
+          "table": "sale_adjustment_lines",
+          "definition": "CHECK (((recovered_cost_minor >= 0) AND (recovered_cost_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_adjustment_lines_sale_item_id_fkey",
+          "type": "f",
+          "table": "sale_adjustment_lines",
+          "definition": "FOREIGN KEY (sale_item_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_items(sale_item_id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "sale_adjustments",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "utc_offset_minutes",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "business_date",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "settlement_action",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_f002b37f91603a6ae8ac9e2010f\" ON seg_phase3_http_59706_1795173691071.sale_adjustments USING btree (id)",
+        "CREATE UNIQUE INDEX \"UQ_20bc87a22f8fd9fc1ed9fb57075\" ON seg_phase3_http_59706_1795173691071.sale_adjustments USING btree (event_id)",
+        "CREATE INDEX ix_sale_adjustment_date ON seg_phase3_http_59706_1795173691071.sale_adjustments USING btree (business_date)",
+        "CREATE UNIQUE INDEX ux_sale_adjustment_revision ON seg_phase3_http_59706_1795173691071.sale_adjustments USING btree (sale_id, revision)",
+        "CREATE UNIQUE INDEX ux_sale_adjustment_void ON seg_phase3_http_59706_1795173691071.sale_adjustments USING btree (sale_id) WHERE (kind = 'void'::text)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_f002b37f91603a6ae8ac9e2010f",
+          "type": "p",
+          "table": "sale_adjustments",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "UQ_20bc87a22f8fd9fc1ed9fb57075",
+          "type": "u",
+          "table": "sale_adjustments",
+          "definition": "UNIQUE (event_id)"
+        },
+        {
+          "name": "ck_sale_adjustment_settlement",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((((method = 'credit'::text) AND (payment_id IS NULL) AND (cliente_id IS NOT NULL)) OR ((method = ANY (ARRAY['cash'::text, 'transfer'::text])) AND (payment_id IS NOT NULL))))"
+        },
+        {
+          "name": "sale_adjustments_cliente_id_fkey",
+          "type": "f",
+          "table": "sale_adjustments",
+          "definition": "FOREIGN KEY (cliente_id) REFERENCES seg_phase3_http_59706_1795173691071.clientes(cliente_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_adjustments_currency_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((currency = 'MXN'::text))"
+        },
+        {
+          "name": "sale_adjustments_event_id_fkey",
+          "type": "f",
+          "table": "sale_adjustments",
+          "definition": "FOREIGN KEY (event_id) REFERENCES seg_phase3_http_59706_1795173691071.events(event_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_adjustments_kind_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((kind = ANY (ARRAY['void'::text, 'return'::text])))"
+        },
+        {
+          "name": "sale_adjustments_method_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((method = ANY (ARRAY['cash'::text, 'transfer'::text, 'credit'::text])))"
+        },
+        {
+          "name": "sale_adjustments_occurred_at_ms_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((occurred_at_ms > 0))"
+        },
+        {
+          "name": "sale_adjustments_payment_id_fkey",
+          "type": "f",
+          "table": "sale_adjustments",
+          "definition": "FOREIGN KEY (payment_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_payments(payment_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_adjustments_reason_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK (((reason = btrim(reason)) AND ((length(reason) >= 1) AND (length(reason) <= 500))))"
+        },
+        {
+          "name": "sale_adjustments_revision_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "name": "sale_adjustments_sale_id_fkey",
+          "type": "f",
+          "table": "sale_adjustments",
+          "definition": "FOREIGN KEY (sale_id) REFERENCES seg_phase3_http_59706_1795173691071.sales(sale_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_adjustments_settlement_action_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((settlement_action = ANY (ARRAY['refund_completed'::text, 'unreceived_correction'::text, 'credit_reduction'::text, 'no_money'::text])))"
+        },
+        {
+          "name": "sale_adjustments_total_minor_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_adjustments_utc_offset_minutes_check",
+          "type": "c",
+          "table": "sale_adjustments",
+          "definition": "CHECK ((abs(utc_offset_minutes) <= 840))"
+        },
+        {
+          "name": "ux_sale_adjustment_revision",
+          "type": "u",
+          "table": "sale_adjustments",
+          "definition": "UNIQUE (sale_id, revision)"
+        }
+      ]
+    },
+    {
+      "name": "sale_credit_reductions",
+      "columns": [
+        {
+          "name": "operation_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "credit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_9549aaa663b5813ff7ce91d820e\" ON seg_phase3_http_59706_1795173691071.sale_credit_reductions USING btree (operation_id)",
+        "CREATE INDEX ix_sale_reductions_credit ON seg_phase3_http_59706_1795173691071.sale_credit_reductions USING btree (credit_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_9549aaa663b5813ff7ce91d820e",
+          "type": "p",
+          "table": "sale_credit_reductions",
+          "definition": "PRIMARY KEY (operation_id)"
+        },
+        {
+          "name": "sale_credit_reductions_amount_minor_check",
+          "type": "c",
+          "table": "sale_credit_reductions",
+          "definition": "CHECK (((amount_minor >= 1) AND (amount_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_credit_reductions_credit_id_fkey",
+          "type": "f",
+          "table": "sale_credit_reductions",
+          "definition": "FOREIGN KEY (credit_id) REFERENCES seg_phase3_http_59706_1795173691071.credit_sales(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_credit_reductions_operation_id_fkey",
+          "type": "f",
+          "table": "sale_credit_reductions",
+          "definition": "FOREIGN KEY (operation_id) REFERENCES seg_phase3_http_59706_1795173691071.sale_adjustments(id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "sale_items",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "sale_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sort_order",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_d6a99300007b119b2e82c7eb0df\" ON seg_phase3_http_59706_1795173691071.sale_items USING btree (sale_item_id)",
+        "CREATE INDEX ix_sale_items_sale ON seg_phase3_http_59706_1795173691071.sale_items USING btree (sale_id)",
+        "CREATE INDEX ix_sale_items_variant ON seg_phase3_http_59706_1795173691071.sale_items USING btree (variant_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_8a27886f7a349f48572087f91da",
+          "type": "f",
+          "table": "sale_items",
+          "definition": "FOREIGN KEY (variant_id) REFERENCES seg_phase3_http_59706_1795173691071.product_variants(variant_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "FK_c210a330b80232c29c2ad68462a",
+          "type": "f",
+          "table": "sale_items",
+          "definition": "FOREIGN KEY (sale_id) REFERENCES seg_phase3_http_59706_1795173691071.sales(sale_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_d6a99300007b119b2e82c7eb0df",
+          "type": "p",
+          "table": "sale_items",
+          "definition": "PRIMARY KEY (sale_item_id)"
+        }
+      ]
+    },
+    {
+      "name": "sale_payments",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "varchar",
+          "default": "'cash'::character varying",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reference",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "received_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "change_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_77715616fea2205acad98cca425\" ON seg_phase3_http_59706_1795173691071.sale_payments USING btree (payment_id)",
+        "CREATE UNIQUE INDEX \"UQ_0e4445597642c2456ebdd7e23b1\" ON seg_phase3_http_59706_1795173691071.sale_payments USING btree (sale_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_0e4445597642c2456ebdd7e23b1",
+          "type": "f",
+          "table": "sale_payments",
+          "definition": "FOREIGN KEY (sale_id) REFERENCES seg_phase3_http_59706_1795173691071.sales(sale_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_77715616fea2205acad98cca425",
+          "type": "p",
+          "table": "sale_payments",
+          "definition": "PRIMARY KEY (payment_id)"
+        },
+        {
+          "name": "UQ_0e4445597642c2456ebdd7e23b1",
+          "type": "u",
+          "table": "sale_payments",
+          "definition": "UNIQUE (sale_id)"
+        },
+        {
+          "name": "ck_cash_payment",
+          "type": "c",
+          "table": "sale_payments",
+          "definition": "CHECK (((amount_minor >= 0) AND (received_minor >= amount_minor) AND (received_minor <= '9007199254740991'::bigint) AND (change_minor = (received_minor - amount_minor))))"
+        },
+        {
+          "name": "ck_direct_payment_method",
+          "type": "c",
+          "table": "sale_payments",
+          "definition": "CHECK ((((method)::text = ANY ((ARRAY['cash'::character varying, 'transfer'::character varying])::text[])) AND ((currency)::text = 'MXN'::text) AND (((method)::text <> 'transfer'::text) OR ((received_minor = amount_minor) AND (change_minor = 0)))))"
+        }
+      ]
+    },
+    {
+      "name": "sale_reconciliation_credit_allocations",
+      "columns": [
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "target_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_fc64c51ca154c2791607171583b\" ON seg_phase3_http_59706_1795173691071.sale_reconciliation_credit_allocations USING btree (source_id, target_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_fc64c51ca154c2791607171583b",
+          "type": "p",
+          "table": "sale_reconciliation_credit_allocations",
+          "definition": "PRIMARY KEY (source_id, target_id)"
+        },
+        {
+          "name": "sale_reconciliation_credit_allocations_amount_minor_check",
+          "type": "c",
+          "table": "sale_reconciliation_credit_allocations",
+          "definition": "CHECK ((amount_minor > 0))"
+        },
+        {
+          "name": "sale_reconciliation_credit_allocations_cliente_id_fkey",
+          "type": "f",
+          "table": "sale_reconciliation_credit_allocations",
+          "definition": "FOREIGN KEY (cliente_id) REFERENCES seg_phase3_http_59706_1795173691071.clientes(cliente_id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "sale_reconciliation_effects",
+      "columns": [
+        {
+          "name": "effect_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "ledger",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "target_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "delta",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "cash_session_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "is_recovery",
+          "type": "bool",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_1ed0fbad2661787a0e0725737e9\" ON seg_phase3_http_59706_1795173691071.sale_reconciliation_effects USING btree (effect_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_1ed0fbad2661787a0e0725737e9",
+          "type": "p",
+          "table": "sale_reconciliation_effects",
+          "definition": "PRIMARY KEY (effect_id)"
+        },
+        {
+          "name": "sale_reconciliation_effects_cash_session_id_fkey",
+          "type": "f",
+          "table": "sale_reconciliation_effects",
+          "definition": "FOREIGN KEY (cash_session_id) REFERENCES seg_phase3_http_59706_1795173691071.cash_sessions(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_reconciliation_effects_delta_check",
+          "type": "c",
+          "table": "sale_reconciliation_effects",
+          "definition": "CHECK (((delta <> 0) AND (abs(delta) <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "sale_reconciliation_effects_event_id_fkey",
+          "type": "f",
+          "table": "sale_reconciliation_effects",
+          "definition": "FOREIGN KEY (event_id) REFERENCES seg_phase3_http_59706_1795173691071.events(event_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "sale_reconciliation_effects_ledger_check",
+          "type": "c",
+          "table": "sale_reconciliation_effects",
+          "definition": "CHECK ((ledger = ANY (ARRAY['stock'::text, 'cash'::text, 'credit'::text, 'transfer'::text])))"
+        }
+      ]
+    },
+    {
+      "name": "sales",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "pricing_contract_version",
+          "type": "int4",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "pricing_mode",
+          "type": "varchar",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "cliente_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "device_id",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "default": "'confirmada'::character varying",
+          "nullable": false
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at_local",
+          "type": "timestamptz",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_7e3ae967699d6493819bf01d822\" ON seg_phase3_http_59706_1795173691071.sales USING btree (sale_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "FK_dfe57c565a9fa23906a085cde2b",
+          "type": "f",
+          "table": "sales",
+          "definition": "FOREIGN KEY (cliente_id) REFERENCES seg_phase3_http_59706_1795173691071.clientes(cliente_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "PK_7e3ae967699d6493819bf01d822",
+          "type": "p",
+          "table": "sales",
+          "definition": "PRIMARY KEY (sale_id)"
+        },
+        {
+          "name": "ck_sales_pricing",
+          "type": "c",
+          "table": "sales",
+          "definition": "CHECK ((((pricing_contract_version IS NULL) AND (pricing_mode IS NULL)) OR ((pricing_contract_version IS NOT NULL) AND (pricing_contract_version = 2) AND (pricing_mode IS NOT NULL) AND ((pricing_mode)::text = ANY ((ARRAY['normal'::character varying, 'offer'::character varying])::text[])))))"
+        },
+        {
+          "name": "ck_sales_total",
+          "type": "c",
+          "table": "sales",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "supplier_order_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "unit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "product_name_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "variant_name_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "dimension",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "unit_code_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "unit_symbol_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "unit_atomic_factor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "reference_quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quoted_price_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "closed_quantity_atomic",
+          "type": "int8",
+          "default": "0",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_supplier_order_items_lookup ON seg_phase3_http_59706_1795173691071.supplier_order_items USING btree (variant_id, order_id)",
+        "CREATE UNIQUE INDEX supplier_order_items_order_id_id_key ON seg_phase3_http_59706_1795173691071.supplier_order_items USING btree (order_id, id)",
+        "CREATE UNIQUE INDEX supplier_order_items_order_id_position_key ON seg_phase3_http_59706_1795173691071.supplier_order_items USING btree (order_id, \"position\")",
+        "CREATE UNIQUE INDEX supplier_order_items_order_id_variant_id_key ON seg_phase3_http_59706_1795173691071.supplier_order_items USING btree (order_id, variant_id)",
+        "CREATE UNIQUE INDEX supplier_order_items_pkey ON seg_phase3_http_59706_1795173691071.supplier_order_items USING btree (id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "supplier_order_items_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((dimension <> 'count'::text) OR ((unit_atomic_factor = 1) AND (reference_quantity_atomic = 1))))"
+        },
+        {
+          "name": "supplier_order_items_check1",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK ((closed_quantity_atomic <= quantity_atomic))"
+        },
+        {
+          "name": "supplier_order_items_check2",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((quoted_price_minor IS NULL) = (total_minor IS NULL)))"
+        },
+        {
+          "name": "supplier_order_items_closed_quantity_atomic_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((closed_quantity_atomic >= 0) AND (closed_quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_dimension_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK ((dimension = ANY (ARRAY['count'::text, 'mass'::text, 'volume'::text])))"
+        },
+        {
+          "name": "supplier_order_items_inventory_item_id_fkey",
+          "type": "f",
+          "table": "supplier_order_items",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_order_items_order_id_fkey",
+          "type": "f",
+          "table": "supplier_order_items",
+          "definition": "FOREIGN KEY (order_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_orders(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_order_items_order_id_id_key",
+          "type": "u",
+          "table": "supplier_order_items",
+          "definition": "UNIQUE (order_id, id)"
+        },
+        {
+          "name": "supplier_order_items_order_id_position_key",
+          "type": "u",
+          "table": "supplier_order_items",
+          "definition": "UNIQUE (order_id, \"position\")"
+        },
+        {
+          "name": "supplier_order_items_order_id_variant_id_key",
+          "type": "u",
+          "table": "supplier_order_items",
+          "definition": "UNIQUE (order_id, variant_id)"
+        },
+        {
+          "name": "supplier_order_items_pkey",
+          "type": "p",
+          "table": "supplier_order_items",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "supplier_order_items_position_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((\"position\" >= 0) AND (\"position\" <= 49)))"
+        },
+        {
+          "name": "supplier_order_items_product_name_snapshot_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((length(product_name_snapshot) >= 1) AND (length(product_name_snapshot) <= 160)))"
+        },
+        {
+          "name": "supplier_order_items_quantity_atomic_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((quantity_atomic >= 1) AND (quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_quoted_price_minor_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((quoted_price_minor >= 0) AND (quoted_price_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_reference_quantity_atomic_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((reference_quantity_atomic >= 1) AND (reference_quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_total_minor_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_unit_atomic_factor_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((unit_atomic_factor >= 1) AND (unit_atomic_factor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_order_items_unit_code_snapshot_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((length(unit_code_snapshot) >= 1) AND (length(unit_code_snapshot) <= 16)))"
+        },
+        {
+          "name": "supplier_order_items_unit_id_fkey",
+          "type": "f",
+          "table": "supplier_order_items",
+          "definition": "FOREIGN KEY (unit_id) REFERENCES seg_phase3_http_59706_1795173691071.units(unit_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_order_items_unit_symbol_snapshot_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((length(unit_symbol_snapshot) >= 1) AND (length(unit_symbol_snapshot) <= 16)))"
+        },
+        {
+          "name": "supplier_order_items_variant_id_fkey",
+          "type": "f",
+          "table": "supplier_order_items",
+          "definition": "FOREIGN KEY (variant_id) REFERENCES seg_phase3_http_59706_1795173691071.product_variants(variant_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_order_items_variant_name_snapshot_check",
+          "type": "c",
+          "table": "supplier_order_items",
+          "definition": "CHECK (((variant_name_snapshot IS NULL) OR (length(variant_name_snapshot) <= 160)))"
+        }
+      ]
+    },
+    {
+      "name": "supplier_orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "supplier_name_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "supplier_phone_snapshot",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_supplier_orders_lookup ON seg_phase3_http_59706_1795173691071.supplier_orders USING btree (supplier_id, status, occurred_at_ms)",
+        "CREATE UNIQUE INDEX supplier_orders_pkey ON seg_phase3_http_59706_1795173691071.supplier_orders USING btree (id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "supplier_orders_currency_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK ((length(currency) = 3))"
+        },
+        {
+          "name": "supplier_orders_notes_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK (((notes IS NULL) OR (length(notes) <= 1000)))"
+        },
+        {
+          "name": "supplier_orders_occurred_at_ms_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK (((occurred_at_ms >= 1) AND (occurred_at_ms <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_orders_pkey",
+          "type": "p",
+          "table": "supplier_orders",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "supplier_orders_status_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK ((status = ANY (ARRAY['draft'::text, 'confirmed'::text, 'partial'::text, 'received'::text, 'closed'::text, 'cancelled'::text])))"
+        },
+        {
+          "name": "supplier_orders_supplier_id_fkey",
+          "type": "f",
+          "table": "supplier_orders",
+          "definition": "FOREIGN KEY (supplier_id) REFERENCES seg_phase3_http_59706_1795173691071.suppliers(supplier_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_orders_supplier_name_snapshot_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK (((length(supplier_name_snapshot) >= 1) AND (length(supplier_name_snapshot) <= 160)))"
+        },
+        {
+          "name": "supplier_orders_supplier_phone_snapshot_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK (((supplier_phone_snapshot IS NULL) OR (length(supplier_phone_snapshot) <= 80)))"
+        },
+        {
+          "name": "supplier_orders_total_minor_check",
+          "type": "c",
+          "table": "supplier_orders",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "supplier_receipt_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "receipt_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity_atomic",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "actual_price_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "movement_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_supplier_receipt_items_lookup ON seg_phase3_http_59706_1795173691071.supplier_receipt_items USING btree (order_item_id, receipt_id)",
+        "CREATE UNIQUE INDEX supplier_receipt_items_movement_id_key ON seg_phase3_http_59706_1795173691071.supplier_receipt_items USING btree (movement_id)",
+        "CREATE UNIQUE INDEX supplier_receipt_items_pkey ON seg_phase3_http_59706_1795173691071.supplier_receipt_items USING btree (id)",
+        "CREATE UNIQUE INDEX supplier_receipt_items_receipt_id_order_item_id_key ON seg_phase3_http_59706_1795173691071.supplier_receipt_items USING btree (receipt_id, order_item_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "supplier_receipt_items_actual_price_minor_check",
+          "type": "c",
+          "table": "supplier_receipt_items",
+          "definition": "CHECK (((actual_price_minor >= 0) AND (actual_price_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_receipt_items_movement_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (movement_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_movements(movement_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_movement_id_key",
+          "type": "u",
+          "table": "supplier_receipt_items",
+          "definition": "UNIQUE (movement_id)"
+        },
+        {
+          "name": "supplier_receipt_items_order_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (order_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_orders(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_order_id_order_item_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (order_id, order_item_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_order_items(order_id, id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_order_id_receipt_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (order_id, receipt_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_receipts(order_id, id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_order_item_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (order_item_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_order_items(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_pkey",
+          "type": "p",
+          "table": "supplier_receipt_items",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "supplier_receipt_items_quantity_atomic_check",
+          "type": "c",
+          "table": "supplier_receipt_items",
+          "definition": "CHECK (((quantity_atomic >= 1) AND (quantity_atomic <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_receipt_items_receipt_id_fkey",
+          "type": "f",
+          "table": "supplier_receipt_items",
+          "definition": "FOREIGN KEY (receipt_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_receipts(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipt_items_receipt_id_order_item_id_key",
+          "type": "u",
+          "table": "supplier_receipt_items",
+          "definition": "UNIQUE (receipt_id, order_item_id)"
+        },
+        {
+          "name": "supplier_receipt_items_total_minor_check",
+          "type": "c",
+          "table": "supplier_receipt_items",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "supplier_receipts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "intent_hash",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "base_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "occurred_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "total_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_supplier_receipts_lookup ON seg_phase3_http_59706_1795173691071.supplier_receipts USING btree (order_id, occurred_at_ms)",
+        "CREATE UNIQUE INDEX supplier_receipts_event_id_key ON seg_phase3_http_59706_1795173691071.supplier_receipts USING btree (event_id)",
+        "CREATE UNIQUE INDEX supplier_receipts_order_id_id_key ON seg_phase3_http_59706_1795173691071.supplier_receipts USING btree (order_id, id)",
+        "CREATE UNIQUE INDEX supplier_receipts_pkey ON seg_phase3_http_59706_1795173691071.supplier_receipts USING btree (id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "supplier_receipts_event_id_key",
+          "type": "u",
+          "table": "supplier_receipts",
+          "definition": "UNIQUE (event_id)"
+        },
+        {
+          "name": "supplier_receipts_intent_hash_check",
+          "type": "c",
+          "table": "supplier_receipts",
+          "definition": "CHECK ((length(intent_hash) = 64))"
+        },
+        {
+          "name": "supplier_receipts_occurred_at_ms_check",
+          "type": "c",
+          "table": "supplier_receipts",
+          "definition": "CHECK (((occurred_at_ms >= 1) AND (occurred_at_ms <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "supplier_receipts_order_id_fkey",
+          "type": "f",
+          "table": "supplier_receipts",
+          "definition": "FOREIGN KEY (order_id) REFERENCES seg_phase3_http_59706_1795173691071.supplier_orders(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "supplier_receipts_order_id_id_key",
+          "type": "u",
+          "table": "supplier_receipts",
+          "definition": "UNIQUE (order_id, id)"
+        },
+        {
+          "name": "supplier_receipts_pkey",
+          "type": "p",
+          "table": "supplier_receipts",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "supplier_receipts_total_minor_check",
+          "type": "c",
+          "table": "supplier_receipts",
+          "definition": "CHECK (((total_minor >= 0) AND (total_minor <= '9007199254740991'::bigint)))"
+        }
+      ]
+    },
+    {
+      "name": "suppliers",
+      "columns": [
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "int4",
+          "default": "1",
+          "nullable": false
+        },
+        {
+          "name": "created_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "last_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_a2692f796d16e0a30040860112a\" ON seg_phase3_http_59706_1795173691071.suppliers USING btree (supplier_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_a2692f796d16e0a30040860112a",
+          "type": "p",
+          "table": "suppliers",
+          "definition": "PRIMARY KEY (supplier_id)"
+        },
+        {
+          "name": "ck_suppliers_name",
+          "type": "c",
+          "table": "suppliers",
+          "definition": "CHECK ((length(btrim(name, ' \t\n\r'::text)) > 0))"
+        }
+      ]
+    },
+    {
+      "name": "sync_conflict_participants",
+      "columns": [
+        {
+          "name": "participant_id",
+          "type": "uuid",
+          "default": "seg_phase3_http_59706_1795173691071.uuid_generate_v4()",
+          "nullable": false
+        },
+        {
+          "name": "conflict_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "participant_role",
+          "type": "sync_conflict_participant_role",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "aggregate_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "event_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "sync_status",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_d605e8a04b961d0c916634fbb11\" ON seg_phase3_http_59706_1795173691071.sync_conflict_participants USING btree (participant_id)",
+        "CREATE INDEX ix_sync_conflict_participants_aggregate ON seg_phase3_http_59706_1795173691071.sync_conflict_participants USING btree (aggregate_type, aggregate_id)",
+        "CREATE INDEX ix_sync_conflict_participants_event ON seg_phase3_http_59706_1795173691071.sync_conflict_participants USING btree (event_id)",
+        "CREATE UNIQUE INDEX ux_sync_conflict_participants_conflict_event ON seg_phase3_http_59706_1795173691071.sync_conflict_participants USING btree (conflict_id, event_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_d605e8a04b961d0c916634fbb11",
+          "type": "p",
+          "table": "sync_conflict_participants",
+          "definition": "PRIMARY KEY (participant_id)"
+        }
+      ]
+    },
+    {
+      "name": "sync_conflicts",
+      "columns": [
+        {
+          "name": "conflict_id",
+          "type": "uuid",
+          "default": "seg_phase3_http_59706_1795173691071.uuid_generate_v4()",
+          "nullable": false
+        },
+        {
+          "name": "conflict_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "ref_type",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "ref_id",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "sync_conflict_status",
+          "default": "'open'::seg_phase3_http_59706_1795173691071.sync_conflict_status",
+          "nullable": false
+        },
+        {
+          "name": "default_winner_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "resolution_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "nullable": true
+        },
+        {
+          "name": "created_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at_server",
+          "type": "timestamptz",
+          "default": "now()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_1be8b81e3043e42ed5ca1b7d559\" ON seg_phase3_http_59706_1795173691071.sync_conflicts USING btree (conflict_id)",
+        "CREATE INDEX ix_sync_conflicts_ref ON seg_phase3_http_59706_1795173691071.sync_conflicts USING btree (conflict_type, ref_type, ref_id)",
+        "CREATE INDEX ix_sync_conflicts_status ON seg_phase3_http_59706_1795173691071.sync_conflicts USING btree (status)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_1be8b81e3043e42ed5ca1b7d559",
+          "type": "p",
+          "table": "sync_conflicts",
+          "definition": "PRIMARY KEY (conflict_id)"
+        }
+      ]
+    },
+    {
+      "name": "units",
+      "columns": [
+        {
+          "name": "unit_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "symbol",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "dimension",
+          "type": "varchar",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "atomic_factor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "max_fraction_digits",
+          "type": "int4",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default": "true",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"PK_5cef2f225de998fb92c007f0cae\" ON seg_phase3_http_59706_1795173691071.units USING btree (unit_id)",
+        "CREATE UNIQUE INDEX ux_units_code ON seg_phase3_http_59706_1795173691071.units USING btree (code)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "PK_5cef2f225de998fb92c007f0cae",
+          "type": "p",
+          "table": "units",
+          "definition": "PRIMARY KEY (unit_id)"
+        },
+        {
+          "name": "ck_units_atomic_factor",
+          "type": "c",
+          "table": "units",
+          "definition": "CHECK ((atomic_factor > 0))"
+        },
+        {
+          "name": "ck_units_dimension",
+          "type": "c",
+          "table": "units",
+          "definition": "CHECK (((dimension)::text = ANY ((ARRAY['count'::character varying, 'mass'::character varying, 'volume'::character varying])::text[])))"
+        },
+        {
+          "name": "ck_units_fraction_digits",
+          "type": "c",
+          "table": "units",
+          "definition": "CHECK (((max_fraction_digits >= 0) AND (max_fraction_digits <= 9)))"
+        },
+        {
+          "name": "ux_units_code",
+          "type": "u",
+          "table": "units",
+          "definition": "UNIQUE (code)"
+        }
+      ]
+    },
+    {
+      "name": "variant_inventory_memory",
+      "columns": [
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "inventory_item_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "source_event_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "source_server_sequence",
+          "type": "int8",
+          "default": null,
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX ix_variant_inventory_memory_item ON seg_phase3_http_59706_1795173691071.variant_inventory_memory USING btree (inventory_item_id)",
+        "CREATE UNIQUE INDEX pk_variant_inventory_memory ON seg_phase3_http_59706_1795173691071.variant_inventory_memory USING btree (variant_id)"
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "fk_variant_inventory_memory_inventory_item",
+          "type": "f",
+          "table": "variant_inventory_memory",
+          "definition": "FOREIGN KEY (inventory_item_id) REFERENCES seg_phase3_http_59706_1795173691071.inventory_items(inventory_item_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "fk_variant_inventory_memory_variant",
+          "type": "f",
+          "table": "variant_inventory_memory",
+          "definition": "FOREIGN KEY (variant_id) REFERENCES seg_phase3_http_59706_1795173691071.product_variants(variant_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pk_variant_inventory_memory",
+          "type": "p",
+          "table": "variant_inventory_memory",
+          "definition": "PRIMARY KEY (variant_id)"
+        }
+      ]
+    },
+    {
+      "name": "variant_suppliers",
+      "columns": [
+        {
+          "name": "variant_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quoted_price_minor",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        },
+        {
+          "name": "quoted_at_ms",
+          "type": "int8",
+          "default": null,
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX pk_variant_suppliers ON seg_phase3_http_59706_1795173691071.variant_suppliers USING btree (variant_id, supplier_id)"
+      ],
+      "triggers": [
+        {
+          "name": "supplier_current_pair",
+          "function": "CREATE OR REPLACE FUNCTION seg_phase3_http_59706_1795173691071.check_supplier_current()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF TG_TABLE_NAME = 'product_variants' THEN\n IF NEW.current_supplier_id IS NOT NULL THEN\n  PERFORM 1 FROM variant_suppliers WHERE variant_id=NEW.variant_id AND supplier_id=NEW.current_supplier_id FOR KEY SHARE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'El proveedor actual debe estar asociado' USING ERRCODE='23503'; END IF;\n END IF;\n RETURN NEW;\nELSE\n IF TG_OP='UPDATE' AND NEW.variant_id=OLD.variant_id AND NEW.supplier_id=OLD.supplier_id THEN RETURN NEW; END IF;\n IF EXISTS (SELECT 1 FROM product_variants WHERE variant_id=OLD.variant_id AND current_supplier_id=OLD.supplier_id) THEN\n  RAISE EXCEPTION 'Retire o sustituya primero el proveedor actual' USING ERRCODE='23503';\n END IF;\n IF TG_OP='DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;\nEND IF; END $function$\n",
+          "definition": "CREATE TRIGGER supplier_current_pair BEFORE DELETE OR UPDATE ON seg_phase3_http_59706_1795173691071.variant_suppliers FOR EACH ROW EXECUTE FUNCTION seg_phase3_http_59706_1795173691071.check_supplier_current()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "ck_variant_suppliers_date",
+          "type": "c",
+          "table": "variant_suppliers",
+          "definition": "CHECK (((quoted_at_ms >= 1) AND (quoted_at_ms <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "ck_variant_suppliers_price",
+          "type": "c",
+          "table": "variant_suppliers",
+          "definition": "CHECK (((quoted_price_minor >= 0) AND (quoted_price_minor <= '9007199254740991'::bigint)))"
+        },
+        {
+          "name": "fk_variant_suppliers_supplier",
+          "type": "f",
+          "table": "variant_suppliers",
+          "definition": "FOREIGN KEY (supplier_id) REFERENCES seg_phase3_http_59706_1795173691071.suppliers(supplier_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "fk_variant_suppliers_variant",
+          "type": "f",
+          "table": "variant_suppliers",
+          "definition": "FOREIGN KEY (variant_id) REFERENCES seg_phase3_http_59706_1795173691071.product_variants(variant_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pk_variant_suppliers",
+          "type": "p",
+          "table": "variant_suppliers",
+          "definition": "PRIMARY KEY (variant_id, supplier_id)"
+        }
+      ]
+    }
+  ]
+}

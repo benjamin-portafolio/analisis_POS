@@ -1,0 +1,74 @@
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes ecos no duplican ni cambian versión/importe
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes colisión de identidad no sobrescribe
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes desajuste de clasificación y dependencia inexistente
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes sobres inválidos rechazados (pares del contrato §6.1)
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: push: dependencia causal y dos registros sin conflicto de versión categoría → cash → transfer en orden y sin reenviar pendientes
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: propaga conflicto de categoría al registro sin borrar el dinero
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: revalidación conserva registros referenciados por categoría en colisión
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: eco vía pull solo avanza last_server_sequence
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico base vacía recibe categoría + cash + transfer desde since=0
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico fallo a mitad de página revierte página y checkpoint; retry aplica
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-renta-valid.json se parsea y serializa canónicamente
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-aportacion-valid.json se parsea y serializa canónicamente
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-100-valid.json se parsea y serializa canónicamente
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: normaliza NFKC+trim antes de validar longitud
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-101-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-vacio-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-no-string-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-direction-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-direction-ausente-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nature-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nature-incompatible-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: sobre con aggregate_type ajeno no engaña al payload (contrato §6.1)
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: parsea un registro cash canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: parsea transfer con referencia y registro de ingreso
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: normaliza notas/referencia vacías o de solo espacios a null
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: acepta 500 code points en notas y el mayor importe seguro
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-notas-501-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-cero-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-negativo-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-fraccionario-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-superior-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-moneda-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-metodo-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-occurred-cero-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-category-id-invalid.json se rechaza con error canónico
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: acepta dirección/naturaleza que solo difieren de la categoría (decisiones del handler)
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload lee y reemite el descarte válido
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload acepta el sobre completo con el agregado siendo el recurso
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload no incluye inventory_item_id en el payload
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza campos desconocidos
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id lee y reemite la procedencia del recurso autogenerado
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id omite la clave en recursos independientes
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza policy_version distinta de 1 en descarte/descarte-policy-version-cero.json
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id lee como desconocido el alta legada sin procedencia
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza policy_version distinta de 1 en descarte/descarte-policy-version-invalida.json
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id acepta el sobre del alta autogenerada con la misma procedencia
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige policy_version
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige base_event_id
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige trigger_product_id
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id rechaza procedencia que no es texto ni UUID v4
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige trigger_product_event_id
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id no degrada a desconocido el alta legada con UUID no v4
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige origin_variant_id
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id solo el alta establece procedencia
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza que el disparador sea el alta del recurso
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza procedencia no v4
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload declara referencias de entrega por variante y producto
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza un recurso no identificable al declarar referencias
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload el origen del descarte usa la clave compartida con el alta
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/printing/esc_pos_ticket_encoder_test.dart: 100 rows mm58: identical raster at different band boundaries; all methods retain order
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/caja_tabs_test.dart: reinicio recupera todas las compras pendientes sin mezclarlas
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: fallo atómico al guardar conserva borrador y reintento persiste una vez
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/informes/minimum_stock_restore_test.dart: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone)
+C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: edición medida muestra y conserva referencia original al guardar precios

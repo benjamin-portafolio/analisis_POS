@@ -1,0 +1,702 @@
+{
+  "nota": "Fixtures existentes de contratos; no constituyen un paquete de recuperación admisible. El harness incluye semillas sintéticas sin clausura histórica.",
+  "source": "/Users/benjamin/Projects/POS/pos_flutter/contracts/sale_adjustments/v1.json",
+  "sha256_source": "494a26a085fa980dfeeb4e6279c4cb9b1a5007f99f65a0c4170f164ec77252e2",
+  "cases": [
+    {
+      "name": "cash_disabled_no_drawer",
+      "valid": true,
+      "original": {
+        "payment_id": "00000000-0000-4000-8000-000000000009",
+        "payment_method": "cash",
+        "total_minor": 1000,
+        "received_minor": 2000,
+        "change_minor": 1000,
+        "currency": "MXN",
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "product_id": "00000000-0000-4000-8000-000000000004",
+            "configuration_event_id": "00000000-0000-4000-8000-000000000010",
+            "snapshot": {
+              "variant_id": "00000000-0000-4000-8000-000000000003",
+              "product_name_snapshot": "Histórico",
+              "variant_name_snapshot": null,
+              "sale_mode_snapshot": "unit",
+              "quantity": 2,
+              "measured_quantity_atomic": null,
+              "unit_price_minor": 500,
+              "standard_cost_minor_snapshot": 300,
+              "price_reference_quantity_atomic_snapshot": null,
+              "sale_unit_code_snapshot": null,
+              "sale_unit_symbol_snapshot": null,
+              "sale_unit_atomic_factor_snapshot": null
+            },
+            "consumption_mode": "direct",
+            "sale_unit_id": null,
+            "consumptions": [
+              {
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "component_atomic": 1,
+                "quantity_delta_atomic": -2,
+                "movement_id": "00000000-0000-4000-8000-000000000006",
+                "movement_type": "sale_consumption",
+                "total_cost_minor": null
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000010"
+        ]
+      },
+      "payload": {
+        "schema_version": 1,
+        "kind": "void",
+        "operation_id": "00000000-0000-4000-8000-000000000040",
+        "event_id": "00000000-0000-4000-8000-000000000041",
+        "sale_id": "00000000-0000-4000-8000-000000000001",
+        "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+        "expected_revision": 0,
+        "previous_adjustment_event_id": null,
+        "occurred_at_ms": 1793203200000,
+        "utc_offset_minutes": -360,
+        "business_date": "2026-10-28",
+        "reason": "Corrección documentada",
+        "currency": "MXN",
+        "total_minor": 1000,
+        "settlement": {
+          "method": "cash",
+          "payment_id": "00000000-0000-4000-8000-000000000009",
+          "cliente_id": null,
+          "action": "refund_completed",
+          "reference": null,
+          "cash_enabled": false,
+          "cash": null
+        },
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "quantity_atomic": 2,
+            "destination": "void",
+            "reason": null,
+            "amount_minor": 1000,
+            "recovered_cost_minor": 600,
+            "stock": [
+              {
+                "movement_id": "00000000-0000-4000-8000-000000000042",
+                "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "quantity_atomic": 2
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000014"
+        ]
+      },
+      "history": [],
+      "expected_refs": [
+        "event/00000000-0000-4000-8000-000000000014/uses",
+        "inventory_item/00000000-0000-4000-8000-000000000005/affects",
+        "inventory_item/00000000-0000-4000-8000-000000000005/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000006/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000042/affects",
+        "payment/00000000-0000-4000-8000-000000000009/uses",
+        "product/00000000-0000-4000-8000-000000000004/uses",
+        "product_variant/00000000-0000-4000-8000-000000000003/uses",
+        "sale/00000000-0000-4000-8000-000000000001/affects",
+        "sale_adjustment/00000000-0000-4000-8000-000000000040/affects",
+        "sale_item/00000000-0000-4000-8000-000000000002/affects"
+      ]
+    },
+    {
+      "name": "measured_first_33",
+      "valid": true,
+      "original": {
+        "payment_id": "00000000-0000-4000-8000-000000000009",
+        "payment_method": "cash",
+        "total_minor": 100,
+        "received_minor": 1100,
+        "change_minor": 1000,
+        "currency": "MXN",
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "product_id": "00000000-0000-4000-8000-000000000004",
+            "configuration_event_id": "00000000-0000-4000-8000-000000000010",
+            "snapshot": {
+              "variant_id": "00000000-0000-4000-8000-000000000003",
+              "product_name_snapshot": "Histórico",
+              "variant_name_snapshot": null,
+              "sale_mode_snapshot": "measured",
+              "quantity": null,
+              "measured_quantity_atomic": 3,
+              "unit_price_minor": 100,
+              "standard_cost_minor_snapshot": 50,
+              "price_reference_quantity_atomic_snapshot": 3,
+              "sale_unit_code_snapshot": "kg",
+              "sale_unit_symbol_snapshot": "kg",
+              "sale_unit_atomic_factor_snapshot": 1000
+            },
+            "consumption_mode": "direct",
+            "sale_unit_id": "00000000-0000-4000-8000-000000000011",
+            "consumptions": [
+              {
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "component_atomic": 1,
+                "quantity_delta_atomic": -3,
+                "movement_id": "00000000-0000-4000-8000-000000000006",
+                "movement_type": "sale_consumption",
+                "total_cost_minor": null
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000010"
+        ]
+      },
+      "payload": {
+        "schema_version": 1,
+        "kind": "return",
+        "operation_id": "00000000-0000-4000-8000-000000000050",
+        "event_id": "00000000-0000-4000-8000-000000000051",
+        "sale_id": "00000000-0000-4000-8000-000000000001",
+        "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+        "expected_revision": 0,
+        "previous_adjustment_event_id": null,
+        "occurred_at_ms": 1793203200000,
+        "utc_offset_minutes": -360,
+        "business_date": "2026-10-28",
+        "reason": "Corrección documentada",
+        "currency": "MXN",
+        "total_minor": 33,
+        "settlement": {
+          "method": "cash",
+          "payment_id": "00000000-0000-4000-8000-000000000009",
+          "cliente_id": null,
+          "action": "refund_completed",
+          "reference": null,
+          "cash_enabled": false,
+          "cash": null
+        },
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "quantity_atomic": 1,
+            "destination": "restock",
+            "reason": null,
+            "amount_minor": 33,
+            "recovered_cost_minor": 17,
+            "stock": [
+              {
+                "movement_id": "00000000-0000-4000-8000-000000000052",
+                "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "quantity_atomic": 1
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000014"
+        ]
+      },
+      "history": [],
+      "expected_refs": [
+        "event/00000000-0000-4000-8000-000000000014/uses",
+        "inventory_item/00000000-0000-4000-8000-000000000005/affects",
+        "inventory_item/00000000-0000-4000-8000-000000000005/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000006/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000052/affects",
+        "payment/00000000-0000-4000-8000-000000000009/uses",
+        "product/00000000-0000-4000-8000-000000000004/uses",
+        "product_variant/00000000-0000-4000-8000-000000000003/uses",
+        "sale/00000000-0000-4000-8000-000000000001/affects",
+        "sale_adjustment/00000000-0000-4000-8000-000000000050/affects",
+        "sale_item/00000000-0000-4000-8000-000000000002/affects",
+        "unit/00000000-0000-4000-8000-000000000011/uses"
+      ]
+    },
+    {
+      "name": "measured_second_34_not_33",
+      "valid": true,
+      "original": {
+        "payment_id": "00000000-0000-4000-8000-000000000009",
+        "payment_method": "cash",
+        "total_minor": 100,
+        "received_minor": 1100,
+        "change_minor": 1000,
+        "currency": "MXN",
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "product_id": "00000000-0000-4000-8000-000000000004",
+            "configuration_event_id": "00000000-0000-4000-8000-000000000010",
+            "snapshot": {
+              "variant_id": "00000000-0000-4000-8000-000000000003",
+              "product_name_snapshot": "Histórico",
+              "variant_name_snapshot": null,
+              "sale_mode_snapshot": "measured",
+              "quantity": null,
+              "measured_quantity_atomic": 3,
+              "unit_price_minor": 100,
+              "standard_cost_minor_snapshot": 50,
+              "price_reference_quantity_atomic_snapshot": 3,
+              "sale_unit_code_snapshot": "kg",
+              "sale_unit_symbol_snapshot": "kg",
+              "sale_unit_atomic_factor_snapshot": 1000
+            },
+            "consumption_mode": "direct",
+            "sale_unit_id": "00000000-0000-4000-8000-000000000011",
+            "consumptions": [
+              {
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "component_atomic": 1,
+                "quantity_delta_atomic": -3,
+                "movement_id": "00000000-0000-4000-8000-000000000006",
+                "movement_type": "sale_consumption",
+                "total_cost_minor": null
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000010"
+        ]
+      },
+      "payload": {
+        "schema_version": 1,
+        "kind": "return",
+        "operation_id": "00000000-0000-4000-8000-000000000060",
+        "event_id": "00000000-0000-4000-8000-000000000061",
+        "sale_id": "00000000-0000-4000-8000-000000000001",
+        "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+        "expected_revision": 1,
+        "previous_adjustment_event_id": "00000000-0000-4000-8000-000000000051",
+        "occurred_at_ms": 1793203200000,
+        "utc_offset_minutes": -360,
+        "business_date": "2026-10-28",
+        "reason": "Corrección documentada",
+        "currency": "MXN",
+        "total_minor": 34,
+        "settlement": {
+          "method": "cash",
+          "payment_id": "00000000-0000-4000-8000-000000000009",
+          "cliente_id": null,
+          "action": "refund_completed",
+          "reference": null,
+          "cash_enabled": false,
+          "cash": null
+        },
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "quantity_atomic": 1,
+            "destination": "restock",
+            "reason": null,
+            "amount_minor": 34,
+            "recovered_cost_minor": 16,
+            "stock": [
+              {
+                "movement_id": "00000000-0000-4000-8000-000000000062",
+                "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "quantity_atomic": 1
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000014",
+          "00000000-0000-4000-8000-000000000051"
+        ]
+      },
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "return",
+          "operation_id": "00000000-0000-4000-8000-000000000050",
+          "event_id": "00000000-0000-4000-8000-000000000051",
+          "sale_id": "00000000-0000-4000-8000-000000000001",
+          "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+          "expected_revision": 0,
+          "previous_adjustment_event_id": null,
+          "occurred_at_ms": 1793203200000,
+          "utc_offset_minutes": -360,
+          "business_date": "2026-10-28",
+          "reason": "Corrección documentada",
+          "currency": "MXN",
+          "total_minor": 33,
+          "settlement": {
+            "method": "cash",
+            "payment_id": "00000000-0000-4000-8000-000000000009",
+            "cliente_id": null,
+            "action": "refund_completed",
+            "reference": null,
+            "cash_enabled": false,
+            "cash": null
+          },
+          "lines": [
+            {
+              "sale_item_id": "00000000-0000-4000-8000-000000000002",
+              "quantity_atomic": 1,
+              "destination": "restock",
+              "reason": null,
+              "amount_minor": 33,
+              "recovered_cost_minor": 17,
+              "stock": [
+                {
+                  "movement_id": "00000000-0000-4000-8000-000000000052",
+                  "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                  "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                  "quantity_atomic": 1
+                }
+              ]
+            }
+          ],
+          "dependency_event_ids": [
+            "00000000-0000-4000-8000-000000000014"
+          ]
+        }
+      ],
+      "expected_refs": [
+        "event/00000000-0000-4000-8000-000000000014/uses",
+        "event/00000000-0000-4000-8000-000000000051/uses",
+        "inventory_item/00000000-0000-4000-8000-000000000005/affects",
+        "inventory_item/00000000-0000-4000-8000-000000000005/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000006/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000062/affects",
+        "payment/00000000-0000-4000-8000-000000000009/uses",
+        "product/00000000-0000-4000-8000-000000000004/uses",
+        "product_variant/00000000-0000-4000-8000-000000000003/uses",
+        "sale/00000000-0000-4000-8000-000000000001/affects",
+        "sale_adjustment/00000000-0000-4000-8000-000000000060/affects",
+        "sale_item/00000000-0000-4000-8000-000000000002/affects",
+        "unit/00000000-0000-4000-8000-000000000011/uses"
+      ]
+    },
+    {
+      "name": "measured_final_exact_100",
+      "valid": true,
+      "original": {
+        "payment_id": "00000000-0000-4000-8000-000000000009",
+        "payment_method": "cash",
+        "total_minor": 100,
+        "received_minor": 1100,
+        "change_minor": 1000,
+        "currency": "MXN",
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "product_id": "00000000-0000-4000-8000-000000000004",
+            "configuration_event_id": "00000000-0000-4000-8000-000000000010",
+            "snapshot": {
+              "variant_id": "00000000-0000-4000-8000-000000000003",
+              "product_name_snapshot": "Histórico",
+              "variant_name_snapshot": null,
+              "sale_mode_snapshot": "measured",
+              "quantity": null,
+              "measured_quantity_atomic": 3,
+              "unit_price_minor": 100,
+              "standard_cost_minor_snapshot": 50,
+              "price_reference_quantity_atomic_snapshot": 3,
+              "sale_unit_code_snapshot": "kg",
+              "sale_unit_symbol_snapshot": "kg",
+              "sale_unit_atomic_factor_snapshot": 1000
+            },
+            "consumption_mode": "direct",
+            "sale_unit_id": "00000000-0000-4000-8000-000000000011",
+            "consumptions": [
+              {
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "component_atomic": 1,
+                "quantity_delta_atomic": -3,
+                "movement_id": "00000000-0000-4000-8000-000000000006",
+                "movement_type": "sale_consumption",
+                "total_cost_minor": null
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000010"
+        ]
+      },
+      "payload": {
+        "schema_version": 1,
+        "kind": "return",
+        "operation_id": "00000000-0000-4000-8000-000000000070",
+        "event_id": "00000000-0000-4000-8000-000000000071",
+        "sale_id": "00000000-0000-4000-8000-000000000001",
+        "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+        "expected_revision": 2,
+        "previous_adjustment_event_id": "00000000-0000-4000-8000-000000000061",
+        "occurred_at_ms": 1793203200000,
+        "utc_offset_minutes": -360,
+        "business_date": "2026-10-28",
+        "reason": "Corrección documentada",
+        "currency": "MXN",
+        "total_minor": 33,
+        "settlement": {
+          "method": "cash",
+          "payment_id": "00000000-0000-4000-8000-000000000009",
+          "cliente_id": null,
+          "action": "refund_completed",
+          "reference": null,
+          "cash_enabled": false,
+          "cash": null
+        },
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "quantity_atomic": 1,
+            "destination": "restock",
+            "reason": null,
+            "amount_minor": 33,
+            "recovered_cost_minor": 17,
+            "stock": [
+              {
+                "movement_id": "00000000-0000-4000-8000-000000000072",
+                "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "quantity_atomic": 1
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000014",
+          "00000000-0000-4000-8000-000000000061"
+        ]
+      },
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "return",
+          "operation_id": "00000000-0000-4000-8000-000000000050",
+          "event_id": "00000000-0000-4000-8000-000000000051",
+          "sale_id": "00000000-0000-4000-8000-000000000001",
+          "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+          "expected_revision": 0,
+          "previous_adjustment_event_id": null,
+          "occurred_at_ms": 1793203200000,
+          "utc_offset_minutes": -360,
+          "business_date": "2026-10-28",
+          "reason": "Corrección documentada",
+          "currency": "MXN",
+          "total_minor": 33,
+          "settlement": {
+            "method": "cash",
+            "payment_id": "00000000-0000-4000-8000-000000000009",
+            "cliente_id": null,
+            "action": "refund_completed",
+            "reference": null,
+            "cash_enabled": false,
+            "cash": null
+          },
+          "lines": [
+            {
+              "sale_item_id": "00000000-0000-4000-8000-000000000002",
+              "quantity_atomic": 1,
+              "destination": "restock",
+              "reason": null,
+              "amount_minor": 33,
+              "recovered_cost_minor": 17,
+              "stock": [
+                {
+                  "movement_id": "00000000-0000-4000-8000-000000000052",
+                  "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                  "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                  "quantity_atomic": 1
+                }
+              ]
+            }
+          ],
+          "dependency_event_ids": [
+            "00000000-0000-4000-8000-000000000014"
+          ]
+        },
+        {
+          "schema_version": 1,
+          "kind": "return",
+          "operation_id": "00000000-0000-4000-8000-000000000060",
+          "event_id": "00000000-0000-4000-8000-000000000061",
+          "sale_id": "00000000-0000-4000-8000-000000000001",
+          "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+          "expected_revision": 1,
+          "previous_adjustment_event_id": "00000000-0000-4000-8000-000000000051",
+          "occurred_at_ms": 1793203200000,
+          "utc_offset_minutes": -360,
+          "business_date": "2026-10-28",
+          "reason": "Corrección documentada",
+          "currency": "MXN",
+          "total_minor": 34,
+          "settlement": {
+            "method": "cash",
+            "payment_id": "00000000-0000-4000-8000-000000000009",
+            "cliente_id": null,
+            "action": "refund_completed",
+            "reference": null,
+            "cash_enabled": false,
+            "cash": null
+          },
+          "lines": [
+            {
+              "sale_item_id": "00000000-0000-4000-8000-000000000002",
+              "quantity_atomic": 1,
+              "destination": "restock",
+              "reason": null,
+              "amount_minor": 34,
+              "recovered_cost_minor": 16,
+              "stock": [
+                {
+                  "movement_id": "00000000-0000-4000-8000-000000000062",
+                  "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                  "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                  "quantity_atomic": 1
+                }
+              ]
+            }
+          ],
+          "dependency_event_ids": [
+            "00000000-0000-4000-8000-000000000014",
+            "00000000-0000-4000-8000-000000000051"
+          ]
+        }
+      ],
+      "expected_refs": [
+        "event/00000000-0000-4000-8000-000000000014/uses",
+        "event/00000000-0000-4000-8000-000000000061/uses",
+        "inventory_item/00000000-0000-4000-8000-000000000005/affects",
+        "inventory_item/00000000-0000-4000-8000-000000000005/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000006/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000072/affects",
+        "payment/00000000-0000-4000-8000-000000000009/uses",
+        "product/00000000-0000-4000-8000-000000000004/uses",
+        "product_variant/00000000-0000-4000-8000-000000000003/uses",
+        "sale/00000000-0000-4000-8000-000000000001/affects",
+        "sale_adjustment/00000000-0000-4000-8000-000000000070/affects",
+        "sale_item/00000000-0000-4000-8000-000000000002/affects",
+        "unit/00000000-0000-4000-8000-000000000011/uses"
+      ]
+    },
+    {
+      "name": "credit_return_reduce_charge_no_refund",
+      "valid": true,
+      "original": {
+        "payment_id": null,
+        "payment_method": "credit",
+        "total_minor": 1000,
+        "received_minor": 0,
+        "change_minor": 0,
+        "currency": "MXN",
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "product_id": "00000000-0000-4000-8000-000000000004",
+            "configuration_event_id": "00000000-0000-4000-8000-000000000010",
+            "snapshot": {
+              "variant_id": "00000000-0000-4000-8000-000000000003",
+              "product_name_snapshot": "Histórico",
+              "variant_name_snapshot": null,
+              "sale_mode_snapshot": "unit",
+              "quantity": 2,
+              "measured_quantity_atomic": null,
+              "unit_price_minor": 500,
+              "standard_cost_minor_snapshot": 300,
+              "price_reference_quantity_atomic_snapshot": null,
+              "sale_unit_code_snapshot": null,
+              "sale_unit_symbol_snapshot": null,
+              "sale_unit_atomic_factor_snapshot": null
+            },
+            "consumption_mode": "direct",
+            "sale_unit_id": null,
+            "consumptions": [
+              {
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "component_atomic": 1,
+                "quantity_delta_atomic": -2,
+                "movement_id": "00000000-0000-4000-8000-000000000006",
+                "movement_type": "sale_consumption",
+                "total_cost_minor": null
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000010",
+          "00000000-0000-4000-8000-000000000013"
+        ],
+        "cliente_id": "00000000-0000-4000-8000-000000000012",
+        "cliente_event_id": "00000000-0000-4000-8000-000000000013",
+        "cliente_nombre": "Cliente",
+        "occurred_at_ms": 1793200000000
+      },
+      "payload": {
+        "schema_version": 1,
+        "kind": "return",
+        "operation_id": "00000000-0000-4000-8000-000000000140",
+        "event_id": "00000000-0000-4000-8000-000000000141",
+        "sale_id": "00000000-0000-4000-8000-000000000001",
+        "confirmation_event_id": "00000000-0000-4000-8000-000000000014",
+        "expected_revision": 0,
+        "previous_adjustment_event_id": null,
+        "occurred_at_ms": 1793203200000,
+        "utc_offset_minutes": -360,
+        "business_date": "2026-10-28",
+        "reason": "Corrección documentada",
+        "currency": "MXN",
+        "total_minor": 500,
+        "settlement": {
+          "method": "credit",
+          "payment_id": null,
+          "cliente_id": "00000000-0000-4000-8000-000000000012",
+          "action": "credit_reduction",
+          "reference": null,
+          "cash_enabled": false,
+          "cash": null
+        },
+        "lines": [
+          {
+            "sale_item_id": "00000000-0000-4000-8000-000000000002",
+            "quantity_atomic": 1,
+            "destination": "restock",
+            "reason": null,
+            "amount_minor": 500,
+            "recovered_cost_minor": 300,
+            "stock": [
+              {
+                "movement_id": "00000000-0000-4000-8000-000000000142",
+                "original_movement_id": "00000000-0000-4000-8000-000000000006",
+                "inventory_item_id": "00000000-0000-4000-8000-000000000005",
+                "quantity_atomic": 1
+              }
+            ]
+          }
+        ],
+        "dependency_event_ids": [
+          "00000000-0000-4000-8000-000000000014"
+        ]
+      },
+      "history": [],
+      "expected_refs": [
+        "cliente/00000000-0000-4000-8000-000000000012/uses",
+        "credit/00000000-0000-4000-8000-000000000001/affects",
+        "customer_account/00000000-0000-4000-8000-000000000012/affects",
+        "event/00000000-0000-4000-8000-000000000014/uses",
+        "inventory_item/00000000-0000-4000-8000-000000000005/affects",
+        "inventory_item/00000000-0000-4000-8000-000000000005/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000006/uses",
+        "inventory_movement/00000000-0000-4000-8000-000000000142/affects",
+        "product/00000000-0000-4000-8000-000000000004/uses",
+        "product_variant/00000000-0000-4000-8000-000000000003/uses",
+        "sale/00000000-0000-4000-8000-000000000001/affects",
+        "sale_adjustment/00000000-0000-4000-8000-000000000140/affects",
+        "sale_item/00000000-0000-4000-8000-000000000002/affects"
+      ]
+    }
+  ]
+}

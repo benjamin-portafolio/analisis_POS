@@ -1,0 +1,4270 @@
+--- a/lib/application/commands/ventas/sale_adjustment_command_service.dart
++++ b/lib/application/commands/ventas/sale_adjustment_command_service.dart
+@@ -108,14 +108,18 @@
+         if (original == null) {
+           throw StateError('Se requiere una venta confirmada.');
+         }
++        final history = await store.history(p.saleId);
+         final entry = SaleAdjustmentCommandContract.prepare(
+           payload: p,
+           original: VentaConfirmadaPayload.fromJson(original.payload),
+           saleId: original.aggregateId,
+           confirmationEventId: original.eventId,
+-          history: (await store.history(
+-            p.saleId,
+-          )).map((e) => SaleAdjustmentPayload.fromJson(e.payload)).toList(),
++          history: history
++              .map((e) => SaleAdjustmentPayload.fromJson(e.payload))
++              .toList(),
++          effectiveBaseServerSequence: history.isEmpty
++              ? original.serverSequence
++              : history.last.serverSequence,
+           mode: mode,
+           userId: userId,
+           deviceId: deviceId,
+--- a/lib/application/recovery/recovery_attempt_store.dart
++++ b/lib/application/recovery/recovery_attempt_store.dart
+@@ -0,0 +1,38 @@
++import 'dart:convert';
++import 'dart:io';
++import 'recovery_json.dart';
++
++/// One private journal per package. Tokens are scoped recovery credentials.
++class RecoveryAttemptStore {
++  RecoveryAttemptStore(this.directory);
++  final Directory directory;
++  File get file => File('${directory.path}/attempt.json');
++  Future<Map<String, Object?>?> read() async {
++    if (!await file.exists()) return null;
++    final text = await file.readAsString();
++    final decoded = jsonDecode(text);
++    if (decoded is! Map<String, dynamic>) {
++      throw const FormatException('Diario de recuperación incompatible.');
++    }
++    final value = Map<String, Object?>.from(decoded);
++    if (recoveryCanonical(value) != text || value['journal_version'] != 1) {
++      throw const FormatException('Diario de recuperación incompatible.');
++    }
++    return value;
++  }
++
++  Future<void> write(Map<String, Object?> value) async {
++    await directory.create(recursive: true);
++    final temporary = await directory.createTemp('.journal-');
++    try {
++      final staged = File('${temporary.path}/attempt.json');
++      await staged.writeAsString(
++        recoveryCanonical({...value, 'journal_version': 1}),
++        flush: true,
++      );
++      await staged.rename(file.path);
++    } finally {
++      await temporary.delete(recursive: true);
++    }
++  }
++}
+--- a/lib/application/recovery/recovery_diagnostic.dart
++++ b/lib/application/recovery/recovery_diagnostic.dart
+@@ -231,10 +231,66 @@
+           continue;
+         }
+         if (table == 'sale_adjustment_intents') {
+-          dependency(
+-            row['event_id'],
+-            'sale_adjustment_intents.${row['operation_id']}',
+-          );
++          final saved = snapshot.event(row['event_id'] as String);
++          if (saved == null) {
++            dependency(
++              row['event_id'],
++              'sale_adjustment_intents.${row['operation_id']}',
++            );
++            continue;
++          }
++          try {
++            final intention = Map<String, Object?>.from(
++              jsonDecode(row['event_json'] as String) as Map,
++            );
++            final payload = Map<String, Object?>.from(
++              intention['payload'] as Map,
++            );
++            if (payload['operation_id'] != row['operation_id'] ||
++                intention['event_id'] != row['event_id'] ||
++                recoveryCanonical(payload) !=
++                    recoveryCanonical(jsonDecode(saved['payload'] as String)) ||
++                [
++                  'aggregate_type',
++                  'aggregate_id',
++                  'event_type',
++                  'device_id',
++                  'user_id',
++                  'base_version',
++                ].any((k) => intention[k] != saved[k]) ||
++                DateTime.parse(
++                          intention['created_at_local'] as String,
++                        ).millisecondsSinceEpoch ~/
++                        1000 !=
++                    saved['created_at_local']) {
++              throw StateError('Intención distinta del hecho original.');
++            }
++            if (['rejected', 'conflict'].contains(saved['delivery_status'])) {
++              final incidents = snapshot.relatedRows(
++                'sale_delivery_incidents',
++                'loser_event_id',
++                row['event_id'] as String,
++              );
++              if (incidents.length != 1 ||
++                  incidents.single['resolution_event_id'] == null) {
++                throw StateError('Intención física sin resolución.');
++              }
++              RecoveryReconciliationValidator.validateIncident(
++                snapshot,
++                incidents.single,
++              );
++            } else {
++              dependency(
++                row['event_id'],
++                'sale_adjustment_intents.${row['operation_id']}',
++              );
++            }
++          } catch (_) {
++            d.block(
++              'unresolved_or_incompatible_intention',
++              row['operation_id'],
++            );
++          }
+           continue;
+         }
+         if (table == 'product_update_undo') {
+--- a/lib/application/recovery/recovery_event_contract.dart
++++ b/lib/application/recovery/recovery_event_contract.dart
+@@ -1,3 +1,4 @@
++import 'recovery_product_shape.dart';
+ import '../sync/payloads/abono_cliente_registrado_payload.dart';
+ import '../sync/payloads/caja_abierta_payload.dart';
+ import '../sync/payloads/caja_cerrada_payload.dart';
+@@ -176,7 +177,7 @@
+         return p.dependencyEventIds;
+       case ProductoCreadoPayload.eventType:
+         final p = ProductoCreadoPayload.fromJson(json);
+-        _shape(json, p.toJson(), '', type);
++        RecoveryProductShape.validate(json, updated: false);
+         return [
+           ?p.dependenciaCategoria?.dependsOnEventId,
+           ...p.dependenciasInventario
+@@ -188,7 +189,7 @@
+         ];
+       case ProductoActualizadoPayload.eventType:
+         final p = ProductoActualizadoPayload.fromJson(json);
+-        _shape(json, p.toJson(), '', type);
++        RecoveryProductShape.validate(json, updated: true);
+         return p.dependencyEventIds;
+       case ProveedorCreadoPayload.eventType:
+         final p = ProveedorCreadoPayload.fromJson(json);
+--- a/lib/application/recovery/recovery_product_shape.dart
++++ b/lib/application/recovery/recovery_product_shape.dart
+@@ -0,0 +1,79 @@
++/// Closed keys, including legacy fields discarded by toJson(). Value validation
++/// belongs to the typed contract, which must run before this check.
++class RecoveryProductShape {
++  static void validate(Map<String, Object?> payload, {required bool updated}) {
++    void keys(Object? value, Set<String> allowed) {
++      if (value is! Map || value.keys.any((k) => !allowed.contains(k))) {
++        throw const FormatException('Campo de producto no admitido.');
++      }
++    }
++
++    void state(Map p) {
++      keys(p, {'product', 'variants', 'dependencies'});
++      final product = p['product'] as Map;
++      keys(product, {'name', 'category_id', 'sale_configuration'});
++      keys(product['sale_configuration'], {
++        'mode',
++        'sale_unit_id',
++        'price_reference_quantity_atomic',
++      });
++      for (final raw in p['variants'] as List) {
++        final v = raw as Map;
++        keys(v, {
++          'variant_id',
++          'name',
++          'sku',
++          'is_default',
++          'barcode',
++          'sale_price_minor',
++          'offer_price_minor',
++          'standard_cost_minor',
++          'minimum_stock_atomic',
++          'inventory_item_id',
++          'inventory_configuration',
++          'suppliers',
++          'sort_order',
++        });
++        if (v.containsKey('is_default') && v['is_default'] is! bool) {
++          throw const FormatException('Default legado inválido.');
++        }
++        if (v['inventory_configuration'] != null) {
++          final configuration = v['inventory_configuration'] as Map;
++          keys(configuration, {'enabled', 'components'});
++          for (final c in configuration['components'] as List? ?? const []) {
++            keys(c, {'inventory_item_id', 'quantity_atomic'});
++          }
++        }
++        for (final s in v['suppliers'] as List? ?? const []) {
++          keys(s, {'supplier_id', 'quoted_price_minor', 'quoted_at_ms'});
++        }
++      }
++      for (final raw in p['dependencies'] as List) {
++        final d = raw as Map;
++        keys(
++          d,
++          d['ref_type'] == 'category'
++              ? {
++                  'ref_type',
++                  'ref_id',
++                  'depends_on_event_id',
++                  'base_event_id',
++                  'base_version',
++                  'base_server_sequence',
++                }
++              : d['ref_type'] == 'unit'
++              ? {'ref_type', 'ref_id'}
++              : {'ref_type', 'ref_id', 'depends_on_event_id'},
++        );
++      }
++    }
++
++    if (updated) {
++      keys(payload, {'base_event_id', 'before', 'after', 'delete_product'});
++      state(payload['before'] as Map);
++      if (payload['after'] != null) state(payload['after'] as Map);
++    } else {
++      state(payload);
++    }
++  }
++}
+--- a/lib/application/recovery/recovery_readiness_service.dart
++++ b/lib/application/recovery/recovery_readiness_service.dart
+@@ -1,23 +1,205 @@
++import 'dart:convert';
+ import 'dart:io';
+ import '../config/app_config.dart';
+ import 'recovery_cancellation.dart';
+ import 'recovery_diagnostic.dart';
+ import 'recovery_json.dart';
+ import 'recovery_snapshot_source.dart';
+-
+-/// Preparación local disponible aunque el motor comercial remoto esté incompleto.
+-/// No exporta ni publica; cada resultado acredita solo el corte indicado.
++import 'recovery_snapshot.dart';
++import 'recovery_source_binder.dart';
++import 'recovery_package_service.dart';
++import 'recovery_package_reader.dart';
++import 'recovery_attempt_store.dart';
++import 'recovery_transfer_service.dart';
++import 'recovery_transport.dart';
++
++/// Diagnóstico, preparación y transferencia explícita del corte conservado.
+ class RecoveryReadinessService {
+   RecoveryReadinessService({
+     required this.source,
+     required this.privateDirectory,
+     required this.deviceId,
+     required this.appRevision,
++    this.openSnapshot,
++    this.transportFactory,
++    this.sourceBinder,
+   });
+   final RecoverySnapshotSource source;
+   final Future<Directory> Function() privateDirectory;
+   final String deviceId;
+   final String appRevision;
++  final Future<RecoverySnapshot> Function(File)? openSnapshot;
++  final RecoveryTransport Function(Map<String, Object?>)? transportFactory;
++  final RecoverySourceBinder? sourceBinder;
++  Future<void> bindSource(String token) async {
++    final binder = sourceBinder,
++        package = await prepared(),
++        current = await attempt();
++    if (binder == null || package == null || current == null) {
++      throw StateError('No hay publicación y corte conservados para vincular.');
++    }
++    await binder.bind(
++      prepared: package,
++      attempt: current,
++      enrollmentToken: token,
++    );
++  }
++
++  RecoveryTransferService? _transfer;
++  Future<RecoveryTransferService> _service() async =>
++      _transfer ??= RecoveryTransferService(
++        RecoveryAttemptStore(
++          Directory('${(await privateDirectory()).path}/attempt'),
++        ),
++      );
++
++  Future<List<Map<String, Object?>>> history() async {
++    final directory = Directory('${(await privateDirectory()).path}/history');
++    if (!await directory.exists()) return [];
++    final entries = <Map<String, Object?>>[];
++    await for (final entry in directory.list(followLinks: false)) {
++      final key = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
++      if (entry is! Directory ||
++          !RegExp(r'^[0-9a-f-]{36}-[0-9]{13,}$').hasMatch(key)) {
++        continue;
++      }
++      try {
++        final record = await RecoveryAttemptStore(entry).read();
++        if (record != null) {
++          entries.add({
++            'key': key,
++            'package_id': record['package_id'],
++            'state': record['state'],
++            'destination': record['destination'],
++          });
++        }
++      } on FormatException {
++        entries.add({'key': key, 'state': 'invalid_journal'});
++      } on FileSystemException {
++        entries.add({'key': key, 'state': 'unreadable_journal'});
++      }
++    }
++    entries.sort((a, b) => (b['key'] as String).compareTo(a['key'] as String));
++    return entries;
++  }
++
++  Future<void> archiveAttempt() async {
++    await (await _service()).archive(
++      Directory('${(await privateDirectory()).path}/history'),
++    );
++    final selected = File('${(await privateDirectory()).path}/prepared.json');
++    if (await selected.exists()) await selected.delete();
++  }
++
++  Future<void> reopenAttempt(String key) async => (await _service()).reopen(
++    Directory('${(await privateDirectory()).path}/history'),
++    key,
++  );
++  Future<void> renewCredential(String token) async =>
++      (await _service()).renewCredential(token);
++
++  Future<Map<String, Object?>?> attempt() async =>
++      (await _service()).store.read();
++  Future<Map<String, Object?>> preparePackage(
++    Map<String, Object?> report,
++    AppMode mode,
++    RecoveryCancellation cancellation,
++  ) async {
++    if (mode != AppMode.serverSync) {
++      throw StateError('Standalone solo admite diagnóstico.');
++    }
++    final opener = openSnapshot;
++    if (opener == null) throw StateError('Capturas no configuradas.');
++    final snapshot = await opener(File(report['snapshot_path'] as String));
++    try {
++      final directory = await RecoveryPackageService().generate(
++        snapshot,
++        privateDirectory: Directory(
++          '${(await privateDirectory()).path}/packages',
++        ),
++        cancellation: cancellation,
++      );
++      final digest = await RecoveryPackageReader().verify(
++        directory,
++        cancellation,
++      );
++      final prepared = <String, Object?>{
++        ...report,
++        'package_path': directory.path,
++        'manifest_digest': digest,
++        'package_id': snapshot.cut['package_id'],
++      };
++      await File(
++        '${(await privateDirectory()).path}/prepared.json',
++      ).writeAsString(recoveryCanonical(prepared), flush: true);
++      return prepared;
++    } finally {
++      snapshot.close();
++    }
++  }
++
++  Future<Map<String, Object?>?> prepared() async {
++    final current = await attempt();
++    if (current?['prepared_source'] is Map) {
++      return Map<String, Object?>.from(current!['prepared_source'] as Map);
++    }
++    final file = File('${(await privateDirectory()).path}/prepared.json');
++    if (!await file.exists()) return null;
++    return Map<String, Object?>.from(
++      jsonDecode(await file.readAsString()) as Map,
++    );
++  }
++
++  Future<Map<String, Object?>> beginTransfer(
++    Map<String, Object?> package,
++    Map<String, Object?> target,
++    String destination,
++    String token,
++    AppMode mode,
++  ) async {
++    if (target['eligible'] != true ||
++        target['commercial_recovery_complete'] != true) {
++      throw StateError(
++        'Destino no habilitado para recuperación comercial completa.',
++      );
++    }
++    final service = await _service();
++    final current = await service.begin(
++      mode: mode,
++      package: Directory(package['package_path'] as String),
++      destination: Uri.parse(destination),
++      server: target['server_instance_id'] as String,
++      generation: target['generation_id'] as String,
++      token: token,
++    );
++    final journal = <String, Object?>{...current, 'prepared_source': package};
++    await service.store.write(journal);
++    return journal;
++  }
++
++  Future<Map<String, Object?>> transfer(
++    RecoveryCancellation cancellation, {
++    bool publish = false,
++    bool abort = false,
++    void Function(Map<String, Object?>)? onProgress,
++  }) async {
++    final factory = transportFactory;
++    if (factory == null) throw StateError('Transferencia no configurada.');
++    final service = await _service(), journal = await service.store.read();
++    if (journal == null) throw StateError('No hay intento guardado.');
++    final transport = factory(journal);
++    try {
++      return await service.run(
++        transport,
++        cancellation: cancellation,
++        publish: publish,
++        abort: abort,
++        onProgress: onProgress,
++      );
++    } finally {
++      transport.close();
++    }
++  }
+ 
+   Future<Map<String, Object?>> diagnose(
+     AppMode mode,
+--- a/lib/application/recovery/recovery_source_binder.dart
++++ b/lib/application/recovery/recovery_source_binder.dart
+@@ -0,0 +1,7 @@
++abstract interface class RecoverySourceBinder {
++  Future<void> bind({
++    required Map<String, Object?> prepared,
++    required Map<String, Object?> attempt,
++    required String enrollmentToken,
++  });
++}
+--- a/lib/application/recovery/recovery_transfer_service.dart
++++ b/lib/application/recovery/recovery_transfer_service.dart
+@@ -0,0 +1,280 @@
++import 'dart:convert';
++import 'dart:io';
++import '../config/app_config.dart';
++import 'recovery_attempt_store.dart';
++import 'recovery_cancellation.dart';
++import 'recovery_json.dart';
++import 'recovery_package_reader.dart';
++import 'recovery_transport.dart';
++
++/// Durable S2/S4 orchestration. Resumes by asking the server, never by guessing
++/// whether a request that lost its response committed.
++class RecoveryTransferService {
++  RecoveryTransferService(this.store);
++  final RecoveryAttemptStore store;
++  bool _busy = false;
++  Future<void> archive(Directory history) async {
++    if (_busy) throw StateError('Ya existe una operación en curso.');
++    _busy = true;
++    try {
++      final current = await store.read();
++      if (current == null ||
++          !['completed', 'aborted'].contains(current['state'])) {
++        throw StateError('Solo se archivan intentos terminados.');
++      }
++      await history.create(recursive: true);
++      await store.directory.rename(
++        '${history.path}/${current['package_id']}-${DateTime.now().millisecondsSinceEpoch}',
++      );
++    } finally {
++      _busy = false;
++    }
++  }
++
++  Future<void> reopen(Directory history, String key) async {
++    if (_busy) throw StateError('Ya existe una operación en curso.');
++    _busy = true;
++    try {
++      if (!RegExp(r'^[0-9a-f-]{36}-[0-9]{13,}$').hasMatch(key)) {
++        throw const FormatException('Historial incompatible.');
++      }
++      final archived = RecoveryAttemptStore(Directory('${history.path}/$key'));
++      final record = await archived.read();
++      if (record == null ||
++          !['completed', 'aborted'].contains(record['state'])) {
++        throw const FormatException('Historial no terminado o incompatible.');
++      }
++      if (await store.read() != null) {
++        throw StateError(
++          'Conserva o termina el intento actual antes de abrir otro.',
++        );
++      }
++      if (await store.directory.exists()) {
++        await store.directory.rename(
++          '${history.path}/orphan-${DateTime.now().millisecondsSinceEpoch}',
++        );
++      }
++      await Directory('${history.path}/$key').rename(store.directory.path);
++    } finally {
++      _busy = false;
++    }
++  }
++
++  Future<void> renewCredential(String token) async {
++    if (_busy) throw StateError('Ya existe una operación en curso.');
++    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(token)) {
++      throw const FormatException('Credencial temporal inválida.');
++    }
++    final journal = await store.read();
++    if (journal == null) throw StateError('No hay intento guardado.');
++    await store.write({...journal, 'recovery_token': token});
++  }
++
++  Future<Map<String, Object?>> begin({
++    required AppMode mode,
++    required Directory package,
++    required Uri destination,
++    required String server,
++    required String generation,
++    required String token,
++  }) async {
++    if (mode != AppMode.serverSync) {
++      throw StateError('Standalone solo admite diagnóstico.');
++    }
++    if (_busy) throw StateError('Ya existe una operación en curso.');
++    _busy = true;
++    try {
++      if (await store.read() != null) {
++        throw StateError('Reanuda el intento conservado.');
++      }
++      final reader = RecoveryPackageReader();
++      final manifest = await reader.manifest(package);
++      final digest = await reader.verify(package, RecoveryCancellation());
++      final journal = <String, Object?>{
++        'journal_version': 1,
++        'package_path': package.path,
++        'package_id': manifest['package_id'],
++        'manifest_digest': digest,
++        'destination': destination.toString(),
++        'server_instance_id': server,
++        'generation_id': generation,
++        'recovery_token': token,
++        'state': 'prepared',
++        'recovery_id': null,
++        'progress': null,
++        'total_chunks': (manifest['chunks'] as List).length,
++        'received_chunks': 0,
++      };
++      await store.write(journal);
++      return journal;
++    } finally {
++      _busy = false;
++    }
++  }
++
++  Future<Map<String, Object?>> run(
++    RecoveryTransport transport, {
++    required RecoveryCancellation cancellation,
++    void Function(Map<String, Object?>)? onProgress,
++    bool publish = false,
++    bool abort = false,
++  }) async {
++    if (_busy) throw StateError('Ya existe una operación en curso.');
++    _busy = true;
++    try {
++      final journal = await store.read();
++      if (journal == null) throw StateError('No hay intento guardado.');
++      final package = Directory(journal['package_path'] as String),
++          reader = RecoveryPackageReader();
++      final manifest = await reader.manifest(package);
++      await reader.verify(
++        package,
++        cancellation,
++        expectedDigest: journal['manifest_digest'] as String,
++      );
++      Future<void> save(Map<String, Object?> result) async {
++        if (result['recovery_id'] != journal['recovery_id'] &&
++            journal['recovery_id'] != null) {
++          throw const FormatException('Resultado de otro intento.');
++        }
++        journal['recovery_id'] = result['recovery_id'];
++        journal['state'] = result['state'];
++        journal['progress'] = result;
++        if (result['state'] == 'completed') {
++          journal['received_chunks'] = journal['total_chunks'];
++        }
++        await store.write(journal);
++        onProgress?.call(Map.unmodifiable(journal));
++      }
++
++      if (journal['recovery_id'] == null) {
++        cancellation.check();
++        await save(
++          await transport.request(
++            'POST',
++            '/recovery/sessions',
++            bytes: utf8.encode(recoveryCanonical(manifest)),
++            headers: {
++              'Idempotency-Key': manifest['package_id'] as String,
++              'X-Manifest-Sha256': journal['manifest_digest'] as String,
++            },
++          ),
++        );
++      }
++      final id = journal['recovery_id'] as String;
++      Future<Map<String, Object?>> progress([int offset = 0]) async {
++        final response = await transport.request(
++          'GET',
++          '/recovery/sessions/$id?offset=$offset',
++        );
++        if (response['manifest_digest'] != journal['manifest_digest']) {
++          throw const FormatException('Consulta de otro paquete.');
++        }
++        await save(response);
++        return response;
++      }
++
++      var current = await progress();
++      if (current['state'] == 'completed' || current['state'] == 'aborted') {
++        return journal;
++      }
++      if (abort) {
++        cancellation.check();
++        await save(
++          await transport.request(
++            'POST',
++            '/recovery/sessions/$id/abort',
++            bytes: utf8.encode(
++              recoveryCanonical({
++                'protocol_version': 1,
++                'expected_revision': current['revision'],
++                'reason': 'Aborto explícito del operador antes de publicar',
++              }),
++            ),
++          ),
++        );
++        return journal;
++      }
++      if (current['state'] == 'receiving') {
++        final received = <int>{};
++        int? offset = 0;
++        while (offset != null) {
++          final page = offset == 0 ? current : await progress(offset);
++          for (final r in page['received'] as List) {
++            final row = r as Map;
++            final index = row['chunk_index'] as int;
++            final expected = (manifest['chunks'] as List)[index] as Map;
++            if (row['digest'] != expected['sha256'] ||
++                row['bytes'] != expected['bytes']) {
++              throw const FormatException('Lote remoto distinto.');
++            }
++            received.add(index);
++          }
++          offset = page['next_offset'] as int?;
++        }
++        journal['received_chunks'] = received.length;
++        await store.write(journal);
++        onProgress?.call(Map.unmodifiable(journal));
++        var index = 0;
++        await for (final bytes in reader.chunks(package, cancellation)) {
++          if (!received.contains(index)) {
++            cancellation.check();
++            final c = (manifest['chunks'] as List)[index] as Map;
++            final transferred = await transport.request(
++              'PUT',
++              '/recovery/sessions/$id/chunks/$index',
++              bytes: bytes,
++              headers: {
++                'Content-Type': 'application/x-ndjson',
++                'X-Chunk-Sha256': c['sha256'] as String,
++              },
++            );
++            received.add(index);
++            journal['received_chunks'] = received.length;
++            await save(transferred);
++          }
++          index++;
++        }
++        current = await progress();
++      }
++      if ([
++        'receiving',
++        'validating',
++        'ready_to_commit',
++      ].contains(current['state'])) {
++        cancellation.check();
++        current = await transport.request(
++          'POST',
++          '/recovery/sessions/$id/validate',
++          bytes: utf8.encode(
++            recoveryCanonical({
++              'protocol_version': 1,
++              'manifest_digest': journal['manifest_digest'],
++              'expected_revision': current['revision'],
++            }),
++          ),
++        );
++        await save(current);
++      }
++      if (publish && current['state'] == 'ready_to_commit') {
++        cancellation.check();
++        await save(
++          await transport.request(
++            'POST',
++            '/recovery/sessions/$id/finalize',
++            bytes: utf8.encode(
++              recoveryCanonical({
++                'protocol_version': 1,
++                'validation_digest': current['validation_digest'],
++                'expected_revision': current['revision'],
++              }),
++            ),
++          ),
++        );
++      }
++      return journal;
++    } finally {
++      _busy = false;
++    }
++  }
++}
+--- a/lib/application/recovery/recovery_transport.dart
++++ b/lib/application/recovery/recovery_transport.dart
+@@ -0,0 +1,9 @@
++abstract interface class RecoveryTransport {
++  Future<Map<String, Object?>> request(
++    String method,
++    String path, {
++    List<int>? bytes,
++    Map<String, String> headers = const {},
++  });
++  void close();
++}
+--- a/lib/application/sync/sync_installation.dart
++++ b/lib/application/sync/sync_installation.dart
+@@ -0,0 +1,40 @@
++/// Persisted operational identity. It contains only enrollment-issued sync
++/// credentials, never the authorization used to publish a recovery package.
++class SyncInstallation {
++  SyncInstallation(this.value, {required this.persist});
++  Map<String, Object?>? value;
++  final Future<void> Function(Map<String, Object?>) persist;
++  bool get needsPull => value?['phase'] == 'needs_pull';
++  Map<String, String> get headers {
++    final binding = value?['binding'] as Map?;
++    return binding == null
++        ? const {}
++        : {
++            'X-POS-Protocol': '2',
++            'X-POS-Server': binding['server_instance_id'] as String,
++            'X-POS-Generation': binding['generation_id'] as String,
++            'X-POS-Device': binding['device_id'] as String,
++            'Authorization': 'Bearer ${binding['token']}',
++          };
++  }
++
++  bool allows(Uri uri) {
++    final current = value;
++    if (current == null) return true;
++    final endpoint = Uri.parse(current['endpoint'] as String);
++    if (uri.scheme != endpoint.scheme ||
++        uri.host != endpoint.host ||
++        uri.port != endpoint.port) {
++      return false;
++    }
++    return !needsPull || ['/sync/health', '/sync/pull'].contains(uri.path);
++  }
++
++  Future<void> activate() async {
++    final current = value;
++    if (current == null || !needsPull) return;
++    final active = <String, Object?>{...current, 'phase': 'active'};
++    await persist(active);
++    value = active;
++  }
++}
+--- a/lib/application/sync/sync_socket_listener.dart
++++ b/lib/application/sync/sync_socket_listener.dart
+@@ -10,10 +10,12 @@
+ class SyncSocketListener {
+   SyncSocketListener({
+     bool Function()? allowsNetwork,
++    Map<String, dynamic> Function()? authentication,
+     required SyncEndpointConfig endpointConfig,
+     required LocalCommandContext commandContext,
+     required SyncPersistence syncPersistence,
+-  }) : _allowsNetwork = allowsNetwork ?? (() => true),
++  }) : _authentication = authentication ?? (() => const {}),
++       _allowsNetwork = allowsNetwork ?? (() => true),
+        _endpointConfig = endpointConfig,
+        _commandContext = commandContext,
+        _syncPersistence = syncPersistence;
+@@ -21,6 +23,7 @@
+   static const eventsAvailableMessage = 'sync:events_available';
+ 
+   final bool Function() _allowsNetwork;
++  final Map<String, dynamic> Function() _authentication;
+   final SyncEndpointConfig _endpointConfig;
+   final LocalCommandContext _commandContext;
+   final SyncPersistence _syncPersistence;
+@@ -51,6 +54,7 @@
+       io.OptionBuilder()
+           .setTransports(['websocket'])
+           .disableAutoConnect()
++          .setAuth(_authentication())
+           .setQuery({'device_id': _commandContext.deviceId})
+           .build(),
+     );
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,4 @@
++import '../../application/sync/sync_installation.dart';
+ import 'package:http/http.dart' as http;
+ import '../../application/sync/sync_network_gate.dart';
+ import '../../data/local/sync/guarded_sync_client.dart';
+@@ -169,6 +170,11 @@
+       isServerSync: () => getIt<AppConfigController>().config.isServerSync,
+     ),
+   );
++  if (!getIt.isRegistered<SyncInstallation>()) {
++    getIt.registerSingleton<SyncInstallation>(
++      SyncInstallation(null, persist: (_) async {}),
++    );
++  }
+   getIt.registerLazySingleton<RecoveryPackageService>(
+     () => RecoveryPackageService(),
+   );
+@@ -220,7 +226,11 @@
+   );
+   getIt.registerLazySingleton<SyncHealthService>(
+     () => SyncHealthService(
+-      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
++      client: GuardedSyncClient(
++        getIt<SyncNetworkGate>(),
++        http.Client(),
++        installation: getIt<SyncInstallation>(),
++      ),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       capabilityStore: getIt<SyncCapabilityStore>(),
+     ),
+@@ -655,7 +665,11 @@
+   );
+   getIt.registerLazySingleton<SyncPushService>(
+     () => SyncPushService(
+-      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
++      client: GuardedSyncClient(
++        getIt<SyncNetworkGate>(),
++        http.Client(),
++        installation: getIt<SyncInstallation>(),
++      ),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       conflictProjectionCleaner: getIt<SyncConflictProjectionCleaner>(),
+@@ -664,14 +678,22 @@
+   );
+   getIt.registerLazySingleton<SyncConflictReportService>(
+     () => SyncConflictReportService(
+-      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
++      client: GuardedSyncClient(
++        getIt<SyncNetworkGate>(),
++        http.Client(),
++        installation: getIt<SyncInstallation>(),
++      ),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+     ),
+   );
+   getIt.registerLazySingleton<SyncPullService>(
+     () => SyncPullService(
+-      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
++      client: GuardedSyncClient(
++        getIt<SyncNetworkGate>(),
++        http.Client(),
++        installation: getIt<SyncInstallation>(),
++      ),
+       syncPersistence: getIt<SyncPersistence>(),
+       remoteEventApplier: getIt<RemoteEventApplier>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+@@ -680,7 +702,11 @@
+   );
+   getIt.registerLazySingleton<SyncPreflightService>(
+     () => SyncPreflightService(
+-      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
++      client: GuardedSyncClient(
++        getIt<SyncNetworkGate>(),
++        http.Client(),
++        installation: getIt<SyncInstallation>(),
++      ),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       commandContext: getIt<LocalCommandContext>(),
+@@ -690,7 +716,23 @@
+   );
+   getIt.registerLazySingleton<SyncSocketListener>(
+     () => SyncSocketListener(
+-      allowsNetwork: () => getIt<SyncNetworkGate>().allowsNetwork,
++      authentication: () {
++        final headers = getIt<SyncInstallation>().headers;
++        return headers.isEmpty
++            ? const {}
++            : {
++                'protocol': '2',
++                'server_instance_id': headers['X-POS-Server'],
++                'generation_id': headers['X-POS-Generation'],
++                'device_id': headers['X-POS-Device'],
++                'token':
++                    (getIt<SyncInstallation>().value!['binding']
++                        as Map)['token'],
++              };
++      },
++      allowsNetwork: () =>
++          getIt<SyncNetworkGate>().allowsNetwork &&
++          !getIt<SyncInstallation>().needsPull,
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       commandContext: getIt<LocalCommandContext>(),
+       syncPersistence: getIt<SyncPersistence>(),
+--- a/lib/core/di/data_dependencies.dart
++++ b/lib/core/di/data_dependencies.dart
+@@ -1,4 +1,11 @@
++import '../../application/sync/sync_installation.dart';
++import '../../application/recovery/recovery_source_binder.dart';
++import '../../data/local/recovery/drift_recovery_source_binder.dart';
++import '../../data/local/recovery/sync_installation_file_store.dart';
++import '../../application/config/app_config_controller.dart';
+ import 'dart:io';
++import '../../data/local/recovery/sqlite_recovery_snapshot.dart';
++import '../../data/local/recovery/http_recovery_transport.dart';
+ import 'package:path_provider/path_provider.dart';
+ import '../../application/recovery/recovery_readiness_service.dart';
+ import '../../application/recovery/recovery_destination_inspector.dart';
+@@ -137,12 +144,43 @@
+   final syncEndpointStore = SyncEndpointFileStore();
+   final syncDetectionSettingsStore = SyncDetectionSettingsFileStore();
+   final appConfig = await appConfigStore.readConfig();
+-  final deviceId = await deviceIdentityProvider.getDeviceId();
+-  final storedSyncBaseUrl = await syncEndpointStore.readBaseUrl();
++  final recoveryDirectory = Directory(
++    '${(await getApplicationSupportDirectory()).path}/server-recovery',
++  );
++  final database = AppDatabase();
++  await DriftRecoverySourceBinder.recover(database, recoveryDirectory);
++  final installationStore = SyncInstallationFileStore(recoveryDirectory);
++  final installation = await installationStore.read();
++  if (installation != null) {
++    final state =
++        (await database
++                .customSelect(
++                  'SELECT * FROM recovery_local_state WHERE singleton=1',
++                )
++                .getSingle())
++            .data;
++    final binding = installation['binding'] as Map;
++    if (state['dataset_id'] != binding['dataset_id'] ||
++        state['generation_id'] != binding['generation_id'] ||
++        state['server_instance_id'] != binding['server_instance_id']) {
++      throw StateError(
++        'La identidad instalada no corresponde a esta base. Se conserva para revisión.',
++      );
++    }
++  }
++  final deviceId =
++      (installation?['binding'] as Map?)?['device_id'] as String? ??
++      await deviceIdentityProvider.getDeviceId();
++  final storedSyncBaseUrl =
++      installation?['endpoint'] as String? ??
++      await syncEndpointStore.readBaseUrl();
++  getIt.registerSingleton<SyncInstallation>(
++    SyncInstallation(installation, persist: installationStore.write),
++  );
+   final requireWifiForServerDetection = await syncDetectionSettingsStore
+       .readRequireWifiForServerDetection();
+ 
+-  getIt.registerLazySingleton<AppDatabase>(() => AppDatabase());
++  getIt.registerSingleton<AppDatabase>(database);
+   getIt.registerSingleton<AppConfigStore>(appConfigStore);
+   getIt.registerSingleton<DeviceIdentityProvider>(deviceIdentityProvider);
+   getIt.registerSingleton<SyncEndpointStore>(syncEndpointStore);
+@@ -215,12 +253,28 @@
+   getIt.registerLazySingleton<DatabaseStateReader>(
+     () => DriftDatabaseStateReader(db: getIt<AppDatabase>()),
+   );
++  getIt.registerLazySingleton<RecoverySourceBinder>(
++    () => DriftRecoverySourceBinder(
++      db: getIt<AppDatabase>(),
++      directory: recoveryDirectory,
++      mode: () => getIt<AppConfigController>().mode,
++    ),
++  );
+   getIt.registerLazySingleton<RecoveryDestinationInspector>(
+     () => HttpRecoveryDestinationInspector(),
+   );
+   getIt.registerLazySingleton<RecoveryReadinessService>(
+     () => RecoveryReadinessService(
+       source: getIt<RecoverySnapshotSource>(),
++      openSnapshot: SqliteRecoverySnapshot.open,
++      sourceBinder: getIt<RecoverySourceBinder>(),
++      transportFactory: (journal) => HttpRecoveryTransport(
++        mode: getIt<AppConfigController>().mode,
++        destination: Uri.parse(journal['destination'] as String),
++        server: journal['server_instance_id'] as String,
++        generation: journal['generation_id'] as String,
++        token: journal['recovery_token'] as String,
++      ),
+       privateDirectory: () async => Directory(
+         '${(await getApplicationSupportDirectory()).path}/server-recovery',
+       ),
+--- a/lib/core/di/injection.dart
++++ b/lib/core/di/injection.dart
+@@ -1,3 +1,5 @@
++import '../../data/local/drift/app_database.dart';
++import '../../application/sync/sync_installation.dart';
+ import '../../application/weighing/scale_session_service.dart';
+ import '../../application/weighing/scale_settings_controller.dart';
+ import '../../application/printing/ticket_print_service.dart';
+@@ -35,6 +37,10 @@
+ 
+ Future<void> startConfiguredRuntimeServices(AppConfig config) async {
+   if (!config.setupCompleted) return;
++  if (getIt.isRegistered<SyncInstallation>() &&
++      getIt<SyncInstallation>().needsPull) {
++    return;
++  }
+ 
+   if (config.isServerSync) {
+     getIt<SyncAvailabilityMonitor>().start();
+@@ -75,6 +81,7 @@
+   if (getIt.isRegistered<PrinterSettingsController>()) {
+     await getIt<PrinterSettingsController>().dispose();
+   }
++  if (getIt.isRegistered<AppDatabase>()) await getIt<AppDatabase>().close();
+   await getIt.reset(dispose: false);
+ 
+   final bootstrap = await setupDependencyInjection();
+--- a/lib/data/local/recovery/bootstrap_download_cache.dart
++++ b/lib/data/local/recovery/bootstrap_download_cache.dart
+@@ -0,0 +1,46 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import '../../../application/recovery/recovery_json.dart';
++
++/// Private immutable chunks, addressed by the full verified descriptor digest.
++/// Failed transfers keep only checksum-verified bytes for the next attempt.
++class BootstrapDownloadCache {
++  BootstrapDownloadCache(Directory root, Map<String, Object?> descriptor)
++    : directory = Directory(
++        '${root.path}/download-${sha256.convert(utf8.encode(recoveryCanonical(descriptor)))}',
++      );
++  final Directory directory;
++
++  Future<List<int>> chunk(
++    Map<String, Object?> descriptor,
++    Future<List<int>> Function(int) download,
++  ) async {
++    await directory.create(recursive: true);
++    final index = descriptor['index'] as int;
++    final file = File('${directory.path}/$index.ndjson');
++    bool valid(List<int> bytes) =>
++        bytes.length == descriptor['bytes'] &&
++        sha256.convert(bytes).toString() == descriptor['sha256'];
++    if (await file.exists()) {
++      if (await file.length() == descriptor['bytes']) {
++        final bytes = await file.readAsBytes();
++        if (valid(bytes)) return bytes;
++      }
++      await file.delete();
++    }
++    final bytes = await download(index);
++    if (!valid(bytes)) {
++      throw const FormatException('Integridad bootstrap inválida.');
++    }
++    // A crash during the temporary write cannot expose an incomplete chunk.
++    final temporary = await directory.createTemp('chunk-');
++    try {
++      await File('${temporary.path}/bytes').writeAsBytes(bytes, flush: true);
++      await File('${temporary.path}/bytes').rename(file.path);
++    } finally {
++      await temporary.delete(recursive: true);
++    }
++    return bytes;
++  }
++}
+--- a/lib/data/local/recovery/drift_recovery_snapshot_source.dart
++++ b/lib/data/local/recovery/drift_recovery_snapshot_source.dart
+@@ -1,3 +1,4 @@
++import 'recovery_content_comparer.dart';
+ import 'sqlite_recovery_snapshot.dart';
+ import 'dart:convert';
+ import 'dart:io';
+@@ -126,8 +127,7 @@
+     try {
+       final file = File('${compare.path}/current.sqlite');
+       await db.customStatement('VACUUM INTO ?', [file.path]);
+-      final digest = (await sha256.bind(file.openRead()).first).toString();
+-      return digest != snapshot.cut['snapshot_sha256'];
++      return !RecoveryContentComparer.matches(snapshot.file, file);
+     } finally {
+       await compare.delete(recursive: true);
+     }
+--- a/lib/data/local/recovery/drift_recovery_source_binder.dart
++++ b/lib/data/local/recovery/drift_recovery_source_binder.dart
+@@ -0,0 +1,253 @@
++import 'recovery_content_comparer.dart';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import '../../../application/config/app_config.dart';
++import '../../../application/recovery/baseline_bootstrap_service.dart';
++import '../../../application/recovery/recovery_attempt_store.dart';
++import '../../../application/recovery/recovery_source_binder.dart';
++import '../drift/app_database.dart';
++import '../drift/recovery_revision_schema.dart';
++import 'http_baseline_bootstrap_transport.dart';
++import 'sqlite_baseline_bootstrap_installer.dart';
++import 'sync_installation_file_store.dart';
++
++/// The final comparison and replacement share Drift's exclusive executor.
++/// Every local table has a revision trigger, including excluded drafts/journals.
++/// No historical handler runs. The preserved capture is never overwritten.
++class DriftRecoverySourceBinder implements RecoverySourceBinder {
++  DriftRecoverySourceBinder({
++    required this.db,
++    required this.directory,
++    required this.mode,
++    this.beforeCopyForTesting,
++    this.afterCopyForTesting,
++    this.afterCommitForTesting,
++  });
++  final AppDatabase db;
++  final Directory directory;
++  final AppMode Function() mode;
++  final Future<void> Function()? beforeCopyForTesting,
++      afterCopyForTesting,
++      afterCommitForTesting;
++  RecoveryAttemptStore get journal =>
++      RecoveryAttemptStore(Directory('${directory.path}/source-binding'));
++  @override
++  Future<void> bind({
++    required Map<String, Object?> prepared,
++    required Map<String, Object?> attempt,
++    required String enrollmentToken,
++  }) async {
++    if (mode() != AppMode.serverSync || attempt['state'] != 'completed') {
++      throw StateError('Se requiere publicación confirmada en server_sync.');
++    }
++    final progress = attempt['progress'] as Map,
++        receipt = progress['receipt'] as Map;
++    if (prepared['manifest_digest'] != receipt['manifest_digest'] ||
++        prepared['package_id'] != receipt['package_id']) {
++      throw const FormatException('Corte de otro paquete.');
++    }
++    await directory.create(recursive: true);
++    final previous = await journal.read();
++    if (previous != null &&
++        (previous['installation'] as Map?)?['binding'] is Map) {
++      final oldBinding = (previous['installation'] as Map)['binding'] as Map;
++      final state =
++          (await db
++                  .customSelect(
++                    'SELECT * FROM recovery_local_state WHERE singleton=1',
++                  )
++                  .getSingle())
++              .data;
++      if (oldBinding['dataset_id'] == receipt['dataset_id'] &&
++          state['dataset_id'] == receipt['dataset_id'] &&
++          state['generation_id'] == receipt['generation_id'] &&
++          state['server_instance_id'] == receipt['server_instance_id']) {
++        await recover(db, directory);
++        await db.customStatement('PRAGMA query_only=ON');
++        return;
++      }
++    }
++    final cut = Map<String, Object?>.from(prepared['cut'] as Map);
++    final snapshot = File(prepared['snapshot_path'] as String);
++    if ((await sha256.bind(snapshot.openRead()).first).toString() !=
++        cut['snapshot_sha256']) {
++      throw const FormatException('Respaldo del origen alterado.');
++    }
++    final preliminary =
++        (await db
++                .customSelect(
++                  'SELECT * FROM recovery_local_state WHERE singleton=1',
++                )
++                .getSingle())
++            .data;
++    if ('${preliminary['data_revision']}' != '${cut['data_revision']}' ||
++        preliminary['server_instance_id'] !=
++            (cut['source'] as Map)['server_instance_id'] ||
++        preliminary['generation_id'] !=
++            (cut['source'] as Map)['generation_id'] ||
++        preliminary['dataset_id'] != cut['source_dataset_id']) {
++      throw StateError(
++        'El origen cambió después del corte; se conserva completo.',
++      );
++    }
++    final transport = HttpBaselineBootstrapTransport(
++      baseUri: Uri.parse(attempt['destination'] as String),
++      serverInstanceId: receipt['server_instance_id'] as String,
++      generationId: receipt['generation_id'] as String,
++      enrollmentToken: enrollmentToken,
++    );
++    Map<String, Object?> result;
++    try {
++      result = await BaselineBootstrapService().installEmpty(
++        mode: mode(),
++        expectedServer: receipt['server_instance_id'] as String,
++        expectedGeneration: receipt['generation_id'] as String,
++        expectedDigest: receipt['bootstrap_digest'] as String,
++        transport: transport,
++        installer: SqliteBaselineBootstrapInstaller(
++          Directory('${directory.path}/source-bootstrap'),
++        ),
++      );
++    } finally {
++      transport.close();
++    }
++    final binding = Map<String, Object?>.from(result['binding'] as Map);
++    if (binding['device_id'] == (cut['source'] as Map)['device_id']) {
++      throw const FormatException('El origen requiere identidad nueva.');
++    }
++    final installation = <String, Object?>{
++      'installation_version': 1,
++      'endpoint': attempt['destination'],
++      'binding': binding,
++      'phase': 'needs_pull',
++    };
++    SyncInstallationFileStore.validate(installation);
++    final staged = result['database_path'] as String;
++    await db.exclusively(() async {
++      if(mode()!=AppMode.serverSync)throw StateError('El modo cambió; se conserva el origen sin sustituir.');
++      final current =
++          (await db
++                  .customSelect(
++                    'SELECT * FROM recovery_local_state WHERE singleton=1',
++                  )
++                  .getSingle())
++              .data;
++      if ('${current['data_revision']}' != '${cut['data_revision']}' ||
++          current['server_instance_id'] !=
++              (cut['source'] as Map)['server_instance_id'] ||
++          current['generation_id'] != (cut['source'] as Map)['generation_id'] ||
++          current['dataset_id'] != cut['source_dataset_id']) {
++        throw StateError(
++          'El origen cambió después del corte. Se conservan todos sus datos; no se sustituye esta base.',
++        );
++      }
++      final comparison = await directory.createTemp('.final-comparison-');
++      try {
++        final copy = File('${comparison.path}/source.sqlite');
++        await db.customStatement('VACUUM INTO ?', [copy.path]);
++        if (!RecoveryContentComparer.matches(snapshot, copy)) {
++          throw StateError(
++            'El contenido del origen cambió después del corte, incluso si su contador coincide.',
++          );
++        }
++      } finally {
++        await comparison.delete(recursive: true);
++      }
++      await journal.write({
++        'journal_version': 1,
++        'state': 'prepared',
++        'installation': installation,
++        'snapshot_path': snapshot.path,
++        'snapshot_sha256': cut['snapshot_sha256'],
++        'staged_path': staged,
++        'source_revision': cut['data_revision'],
++      });
++      await db.customStatement('ATTACH DATABASE ? AS recovery_baseline', [
++        staged,
++      ]);
++      try {
++        await db.transaction(() async {
++          await db.customStatement(
++            'UPDATE recovery_local_state SET data_revision=data_revision WHERE singleton=1',
++          );
++          final locked =
++              (await db
++                      .customSelect(
++                        'SELECT data_revision FROM recovery_local_state WHERE singleton=1',
++                      )
++                      .getSingle())
++                  .data;
++          if ('${locked['data_revision']}' != '${cut['data_revision']}') {
++            throw StateError(
++              'El origen cambió antes de obtener exclusión SQLite.',
++            );
++          }
++          await beforeCopyForTesting?.call();
++          await db.customStatement('PRAGMA defer_foreign_keys=ON');
++          for (final table in recoveryRevisionTables) {
++            await db.customStatement('DELETE FROM main."$table"');
++          }
++          for (final table in recoveryRevisionTables) {
++            await db.customStatement(
++              'INSERT INTO main."$table" SELECT * FROM recovery_baseline."$table"',
++            );
++          }
++          await db.customStatement(
++            'UPDATE recovery_local_state SET server_instance_id=?,generation_id=?,dataset_id=? WHERE singleton=1',
++            [
++              binding['server_instance_id'],
++              binding['generation_id'],
++              binding['dataset_id'],
++            ],
++          );
++          await afterCopyForTesting?.call();
++          if ((await db.customSelect('PRAGMA main.foreign_key_check').get())
++              .isNotEmpty) {
++            throw StateError('Dependencias de la sustitución inválidas.');
++          }
++        });
++        // Queued writers from the old runtime must fail after replacement,
++        // before AppRestartScope can create services with the new identity.
++        await db.customStatement('PRAGMA query_only=ON');
++        await afterCommitForTesting?.call();
++        await SyncInstallationFileStore(directory).write(installation);
++        await journal.write({
++          'journal_version': 1,
++          'state': 'installed',
++          'installation': installation,
++          'snapshot_path': snapshot.path,
++          'snapshot_sha256': cut['snapshot_sha256'],
++        });
++      } finally {
++        await db.customStatement('DETACH DATABASE recovery_baseline');
++      }
++    });
++  }
++
++  /// Called before resolving device ID/endpoint or starting any runtime service.
++  static Future<void> recover(AppDatabase db, Directory directory) async {
++    final journal = RecoveryAttemptStore(
++      Directory('${directory.path}/source-binding'),
++    );
++    final pending = await journal.read();
++    if (pending == null || pending['state'] != 'prepared') return;
++    final installation = Map<String, Object?>.from(
++          pending['installation'] as Map,
++        ),
++        binding = installation['binding'] as Map;
++    final state =
++        (await db
++                .customSelect(
++                  'SELECT * FROM recovery_local_state WHERE singleton=1',
++                )
++                .getSingle())
++            .data;
++    if (state['dataset_id'] == binding['dataset_id'] &&
++        state['generation_id'] == binding['generation_id'] &&
++        state['server_instance_id'] == binding['server_instance_id']) {
++      await SyncInstallationFileStore(directory).write(installation);
++      await journal.write({...pending, 'state': 'installed'});
++    }
++    // A pre-commit interruption leaves the original intact and resumable.
++  }
++}
+--- a/lib/data/local/recovery/http_baseline_bootstrap_transport.dart
++++ b/lib/data/local/recovery/http_baseline_bootstrap_transport.dart
+@@ -25,7 +25,7 @@
+   final String serverInstanceId;
+   final String generationId;
+   final String _token;
+-  final _client = HttpClient();
++  final _client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+   void close() => _client.close(force: true);
+   Future<List<int>> _request(String path, int limit, [Object? body]) async {
+     final request = await _client.openUrl(
+@@ -41,13 +41,13 @@
+       request.headers.contentType = ContentType.json;
+       request.write(jsonEncode(body));
+     }
+-    final response = await request.close();
++    final response = await request.close().timeout(const Duration(seconds: 30));
+     if (response.statusCode < 200 || response.statusCode >= 300) {
+       await response.drain<void>();
+       throw HttpException('Bootstrap HTTP ${response.statusCode}');
+     }
+     final bytes = <int>[];
+-    await for (final part in response) {
++    await for (final part in response.timeout(const Duration(seconds: 30))) {
+       if (bytes.length + part.length > limit) {
+         throw const FormatException('Respuesta bootstrap demasiado grande.');
+       }
+--- a/lib/data/local/recovery/http_recovery_transport.dart
++++ b/lib/data/local/recovery/http_recovery_transport.dart
+@@ -0,0 +1,96 @@
++import 'dart:convert';
++import 'package:http/http.dart' as http;
++import '../../../application/config/app_config.dart';
++import '../../../application/recovery/recovery_transport.dart';
++import 'http_recovery_destination_inspector.dart';
++
++/// Recovery credentials never enter the operational sync client or endpoint.
++class HttpRecoveryTransport implements RecoveryTransport {
++  HttpRecoveryTransport({
++    required AppMode mode,
++    required Uri destination,
++    required this.server,
++    required this.generation,
++    required this.token,
++    http.Client? client,
++  }) : destination = HttpRecoveryDestinationInspector.parseDestination(
++         destination.toString(),
++       ),
++       _client = client ?? http.Client() {
++    if (mode != AppMode.serverSync) {
++      throw StateError('Standalone no admite red.');
++    }
++    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(token)) {
++      throw const FormatException('Credencial de recuperación inválida.');
++    }
++  }
++  final Uri destination;
++  final String server, generation, token;
++  final http.Client _client;
++  @override
++  Future<Map<String, Object?>> request(
++    String method,
++    String path, {
++    List<int>? bytes,
++    Map<String, String> headers = const {},
++  }) async {
++    if (!RegExp(
++      r'^/recovery/(sessions(?:/[0-9a-f-]{36}(?:/(?:chunks/[0-9]+|validate|finalize|abort))?)?(?:\?offset=[0-9]+)?|eligibility)$',
++    ).hasMatch(path)) {
++      throw ArgumentError('Ruta de recuperación inválida.');
++    }
++    final request = http.Request(method, destination.resolve(path))
++      ..followRedirects = false;
++    request.headers.addAll({
++      'X-POS-Protocol': '1',
++      'X-POS-Server': server,
++      'X-POS-Generation': generation,
++      'Authorization': 'Bearer $token',
++      'Content-Type': 'application/json',
++      ...headers,
++    });
++    if (bytes != null) request.bodyBytes = bytes;
++    final response = await _client
++        .send(request)
++        .timeout(const Duration(seconds: 30));
++    final result = <int>[];
++    await for (final part in response.stream.timeout(
++      const Duration(seconds: 30),
++    )) {
++      if (result.length + part.length > 16777216) {
++        throw const FormatException(
++          'Respuesta de recuperación demasiado grande.',
++        );
++      }
++      result.addAll(part);
++    }
++    final decoded = jsonDecode(utf8.decode(result));
++    if (decoded is! Map<String, Object?>) {
++      throw const FormatException('Respuesta de recuperación incompatible.');
++    }
++    if (response.statusCode < 200 || response.statusCode >= 300) {
++      throw RecoveryTransportFailure(
++        response.statusCode,
++        decoded['code']?.toString() ?? 'destination_rejected',
++      );
++    }
++    if (decoded['protocol_version'] != 1 ||
++        decoded['server_instance_id'] != server ||
++        decoded['generation_id'] != generation) {
++      throw const FormatException('Respuesta de otra identidad o generación.');
++    }
++    return decoded;
++  }
++
++  @override
++  void close() => _client.close();
++}
++
++class RecoveryTransportFailure extends FormatException {
++  RecoveryTransportFailure(this.status, this.code)
++    : super('Recuperación rechazada (HTTP $status, $code).');
++  final int status;
++  final String code;
++  @override
++  String toString() => 'Recuperación rechazada (HTTP $status, $code).';
++}
+--- a/lib/data/local/recovery/recovery_bootstrap_row_mapper.dart
++++ b/lib/data/local/recovery/recovery_bootstrap_row_mapper.dart
+@@ -0,0 +1,147 @@
++import 'dart:convert';
++import '../../../application/sync/payloads/confirmed_sale_line.dart';
++import '../../../application/sync/payloads/sale_adjustment_payload.dart';
++import 'recovery_columns.dart';
++
++typedef BootstrapLocalRow = ({String table, Map<String, Object?> values});
++
++/// Inversa cerrada del paquete v1. Nunca ejecuta comandos ni handlers históricos.
++class RecoveryBootstrapRowMapper {
++  RecoveryBootstrapRowMapper({required this.convert, required this.lookup});
++  final Object? Function(String field, String type, Object? value) convert;
++  final Future<Map<String, Object?>?> Function(String entity, List<String> key)
++  lookup;
++
++  Future<List<BootstrapLocalRow>> map(
++    String entity,
++    Map<String, Object?> row,
++  ) async {
++    if (entity == 'event_provenance' || entity == 'projection_provenance') {
++      return [];
++    }
++    if (entity == 'inventory_item_discards') {
++      throw const FormatException(
++        'El descarte standalone no es importable en server_sync.',
++      );
++    }
++    if (entity == 'sale_presentation_metadata') return [];
++    if (entity == 'sale_adjustment_evidence' ||
++        entity == 'sale_delivery_incidents') {
++      final values = <String, Object?>{};
++      for (final field in row.entries) {
++        final value = field.value;
++        values[field.key] = field.key.endsWith('_json')
++            ? jsonEncode(value)
++            : value is bool
++            ? (value ? 1 : 0)
++            : value is String && _integerFields.contains(field.key)
++            ? convert(field.key, 'bigint', value)
++            : value;
++      }
++      if (entity == 'sale_delivery_incidents') {
++        return [(table: entity, values: values)];
++      }
++      final p = SaleAdjustmentPayload.fromJson(row['payload_json']);
++      return [
++        (table: 'sale_adjustments', values: values),
++        ..._evidenceLines(p),
++      ];
++    }
++    final columns = recoveryColumns[entity];
++    if (columns == null ||
++        columns.length != row.length ||
++        columns.keys.any((key) => !row.containsKey(key))) {
++      throw FormatException('Columnas bootstrap incompatibles: $entity');
++    }
++    final local = <String, Object?>{};
++    for (final field in columns.entries) {
++      if (entity == 'events' &&
++          {
++            'local_sequence',
++            'sync_status',
++            'updated_at_server',
++          }.contains(field.key)) {
++        continue;
++      }
++      local[recoveryIdentityColumns[entity] == field.key ? 'id' : field.key] =
++          convert(field.key, field.value, row[field.key]);
++    }
++    if (entity == 'events') {
++      local['application_status'] = 'applied';
++      local['delivery_status'] = row['sync_status'] == 'synced'
++          ? 'delivered'
++          : row['sync_status'];
++    } else if (entity == 'sales') {
++      local.remove('currency');
++      final provenance = await lookup('sale_presentation_metadata', [
++        row['sale_id'] as String,
++      ]);
++      if (provenance == null) {
++        throw const FormatException('Falta procedencia temporal de venta.');
++      }
++      local['updated_at_local'] = convert(
++        'updated_at_local',
++        'timestamptz',
++        provenance['updated_at_local'],
++      );
++    } else if (entity == 'sale_items') {
++      local.remove('snapshot');
++      final line = ConfirmedSaleLine.fromJson(
++        Map<String, Object?>.from(row['snapshot'] as Map),
++      );
++      local.addAll(line.snapshot.toJson());
++    } else if (entity == 'sale_adjustments') {
++      local['amount_minor'] = local.remove('total_minor');
++      local['sale_payment_id'] = local.remove('payment_id');
++      local['settlement_reference'] = local.remove('reference');
++      final evidence = await lookup('events', [row['event_id'] as String]);
++      if (evidence == null) {
++        throw const FormatException('Falta evento del ajuste.');
++      }
++      final p = SaleAdjustmentPayload.fromJson(evidence['payload']);
++      local.addAll({
++        'commercial_active': 1,
++        'confirmation_event_id': p.confirmationEventId,
++        'base_event_id': p.previousAdjustmentEventId ?? p.confirmationEventId,
++        'user_id': evidence['user_id'],
++        'device_id': evidence['device_id'],
++        'cash_enabled': p.settlement.cashEnabled ? 1 : 0,
++        'payload_json': jsonEncode(p.toJson()),
++      });
++    } else if (entity == 'sale_reconciliation_effects') {
++      local['payload_json'] = local.remove('payload');
++      local['applied_locally'] = 1;
++    }
++    return [(table: entity, values: local)];
++  }
++
++  List<BootstrapLocalRow> _evidenceLines(SaleAdjustmentPayload p) => [
++    for (final l in p.lines)
++      (
++        table: 'sale_adjustment_lines',
++        values: {
++          'operation_id': p.operationId,
++          'sale_item_id': l.saleItemId,
++          'quantity_atomic': l.quantityAtomic,
++          'amount_minor': l.amountMinor,
++          'recovered_cost_minor': l.recoveredCostMinor,
++          'destination': l.destination,
++          'reason': l.reason,
++        },
++      ),
++    if (p.settlement.method == 'credit' && p.totalMinor > 0)
++      (
++        table: 'sale_credit_reductions',
++        values: {
++          'operation_id': p.operationId,
++          'credit_id': p.saleId,
++          'amount_minor': p.totalMinor,
++        },
++      ),
++  ];
++  static const _integerFields = {
++    'last_server_sequence',
++    'amount_minor',
++    'occurred_at_ms',
++  };
++}
+--- a/lib/data/local/recovery/recovery_content_comparer.dart
++++ b/lib/data/local/recovery/recovery_content_comparer.dart
+@@ -0,0 +1,53 @@
++import 'dart:io';
++import 'package:sqlite3/sqlite3.dart';
++import '../../../application/recovery/recovery_json.dart';
++import '../drift/recovery_revision_schema.dart';
++import '../drift/current_database_schema.dart';
++
++/// Compare every persisted value and sequence, not SQLite page headers changed
++/// by reopening/VACUUM. Cursors retain one row per side, including excluded data.
++class RecoveryContentComparer {
++  static bool matches(File original, File current) {
++    final left = sqlite3.open(original.path, mode: OpenMode.readOnly),
++        right = sqlite3.open(current.path, mode: OpenMode.readOnly);
++    try {
++      if (!hasCurrentAppDatabaseSchema(left) ||
++          !hasCurrentAppDatabaseSchema(right)) {
++        return false;
++      }
++      for (final table in [
++        ...recoveryRevisionTables,
++        'recovery_local_state',
++        'sqlite_sequence',
++      ]) {
++        final columns = left.select('PRAGMA table_info("$table")');
++        final primary = columns.where((c) => (c['pk'] as int) > 0).toList()
++          ..sort((a, b) => (a['pk'] as int).compareTo(b['pk'] as int));
++        final order = primary.isEmpty
++            ? columns.map((c) => '"${c['name']}"').join(',')
++            : primary.map((c) => '"${c['name']}"').join(',');
++        final a = left.prepare('SELECT * FROM "$table" ORDER BY $order'),
++            b = right.prepare('SELECT * FROM "$table" ORDER BY $order');
++        try {
++          final ac = a.selectCursor(), bc = b.selectCursor();
++          while (true) {
++            final moreA = ac.moveNext(), moreB = bc.moveNext();
++            if (moreA != moreB) return false;
++            if (!moreA) break;
++            if (recoveryCanonical(Map<String, Object?>.from(ac.current)) !=
++                recoveryCanonical(Map<String, Object?>.from(bc.current))) {
++              return false;
++            }
++          }
++        } finally {
++          a.close();
++          b.close();
++        }
++      }
++      return true;
++    } finally {
++      left.close();
++      right.close();
++    }
++  }
++}
+--- a/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
++++ b/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
+@@ -10,7 +10,9 @@
+ import '../drift/app_database.dart';
+ import '../drift/current_database_schema.dart';
+ import 'package:sqlite3/sqlite3.dart' as sqlite;
+-import 'recovery_columns.dart';
++import 'recovery_bootstrap_row_mapper.dart';
++import 'bootstrap_download_cache.dart';
++import '../drift/drift_customer_credit_store.dart';
+ 
+ /// Materializa únicamente las familias acreditadas por el validador remoto S4.
+ /// Base nueva v10 y privada; un fallo nunca reemplaza una base ya instalada.
+@@ -32,6 +34,22 @@
+       throw const FormatException('Descriptor bootstrap inválido.');
+     }
+     await privateDirectory.create(recursive: true);
++    final cache = BootstrapDownloadCache(privateDirectory, descriptor);
++    final installed = File('${cache.directory.path}/installed.json');
++    if (await installed.exists()) {
++      final record = Map<String, Object?>.from(
++        jsonDecode(await installed.readAsString()) as Map,
++      );
++      final previous = File(record['database_path'] as String);
++      if (await previous.exists() &&
++          (await sha256.bind(previous.openRead()).first).toString() ==
++              record['sha256']) {
++        return previous.path;
++      }
++      throw StateError(
++        'La base bootstrap conservada cambió. No se sustituye ni se reutiliza como vacía.',
++      );
++    }
+     final staging = await privateDirectory.createTemp('bootstrap-');
+     final file = File('${staging.path}/database.sqlite');
+     final db = AppDatabase.forTesting(NativeDatabase(file));
+@@ -39,20 +57,7 @@
+     var closed = false;
+     try {
+       final counts = <String, int>{};
+-      const supported = {
+-        'units',
+-        'events',
+-        'event_refs',
+-        'suppliers',
+-        'clientes',
+-        'inventory_items',
+-        'inventory_balances',
+-        'inventory_movements',
+-        'financial_categories',
+-        'financial_entries',
+-        'customer_payments',
+-        'account_balance_baselines',
+-      };
++      final supported = RecoveryLogicalSchema.keys.keys.toSet();
+       final expected = Map<String, Object?>.from(descriptor['summary'] as Map);
+       final expectedHashes = Map<String, Object?>.from(
+         expected['row_digests'] as Map,
+@@ -66,6 +71,31 @@
+           e.key: sha256.startChunkedConversion(e.value),
+       };
+       final lastKeys = <String, List<String>>{};
++      await db.customStatement('PRAGMA temp_store=FILE');
++      await db.customStatement(
++        'CREATE TEMP TABLE bootstrap_rows(entity TEXT NOT NULL,row_key TEXT NOT NULL,row_data TEXT NOT NULL,PRIMARY KEY(entity,row_key)) WITHOUT ROWID',
++      );
++      Future<Map<String, Object?>?> lookup(
++        String entity,
++        List<String> key,
++      ) async {
++        final rows = await db
++            .customSelect(
++              'SELECT row_data FROM bootstrap_rows WHERE entity=? AND row_key=?',
++              variables: [Variable(entity), Variable(recoveryCanonical(key))],
++            )
++            .get();
++        return rows.isEmpty
++            ? null
++            : Map<String, Object?>.from(
++                jsonDecode(rows.single.read<String>('row_data')) as Map,
++              );
++      }
++
++      final mapper = RecoveryBootstrapRowMapper(
++        convert: _convert,
++        lookup: lookup,
++      );
+       await db.transaction(() async {
+         await db.customStatement('PRAGMA defer_foreign_keys=ON');
+         // Es una base nueva, sembrada por AppDatabase. Las unidades se contrastan.
+@@ -79,7 +109,7 @@
+               (c['rows'] as int) > 1000) {
+             throw const FormatException('Lote bootstrap inválido.');
+           }
+-          final bytes = await download(i);
++          final bytes = await cache.chunk(c, download);
+           if (bytes.length != c['bytes'] ||
+               sha256.convert(bytes).toString() != c['sha256']) {
+             throw const FormatException('Integridad bootstrap inválida.');
+@@ -110,74 +140,17 @@
+               throw const FormatException('Identidad duplicada/desordenada.');
+             }
+             lastKeys[entity] = key;
+-            if (entity == 'event_provenance') {
+-              if (row['non_official_evidence'] != null) {
+-                throw UnsupportedError('Evidencia no oficial no acreditada.');
+-              }
+-              continue; // Su procedencia queda en el descriptor/artefacto durable.
+-            }
+-            final columns = recoveryColumns[entity]!;
+-            if (row.length != columns.length ||
+-                columns.keys.any((k) => !row.containsKey(k))) {
+-              throw const FormatException('Columnas bootstrap incompatibles.');
+-            }
+             counts[entity] = (counts[entity] ?? 0) + 1;
+             final hash = hashes[entity];
+-            if (hash == null) {
++            // Descriptors anteriores a la ampliación S4 no resumían sidecars.
++            // Sus bytes todavía están ligados al digest de cada chunk.
++            if (hash == null && entity != 'event_provenance') {
+               throw const FormatException('Entidad sin resumen.');
+             }
+-            hash.add(utf8.encode('${recoveryCanonical(row)}\n'));
+-            final local = <String, Object?>{};
+-            for (final field in columns.entries) {
+-              if (entity == 'events' &&
+-                  {
+-                    'local_sequence',
+-                    'updated_at_server',
+-                    'sync_status',
+-                  }.contains(field.key)) {
+-                continue;
+-              }
+-              var name = field.key;
+-              if (recoveryIdentityColumns[entity] == name) {
+-                name = 'id';
+-              }
+-              final value = row[field.key];
+-              local[name] = _convert(field.key, field.value, value);
+-            }
+-            if (entity == 'events') {
+-              final payload = Map<String, Object?>.from(row['payload'] as Map);
+-              RecoveryEventContract.assertAggregate(
+-                row['event_type'] as String,
+-                row['aggregate_type'] as String,
+-              );
+-              RecoveryEventContract.dependencies(
+-                row['event_type'] as String,
+-                payload,
+-              ).toList();
+-              local['application_status'] = 'applied';
+-              local['delivery_status'] = row['sync_status'] == 'synced'
+-                  ? 'delivered'
+-                  : row['sync_status'];
+-            }
+-            if (entity == 'units') {
+-              final actual = await db.customSelect('SELECT * FROM units').get();
+-              final matching = actual
+-                  .where((r) => r.data['unit_id'] == local['unit_id'])
+-                  .toList();
+-              if (matching.length != 1 ||
+-                  recoveryCanonical(matching.single.data) !=
+-                      recoveryCanonical(local)) {
+-                throw const FormatException(
+-                  'Unidad distinta del seed acreditado.',
+-                );
+-              }
+-              continue;
+-            }
+-            final names = local.keys.map((k) => '"$k"').join(',');
+-            final placeholders = local.keys.map((_) => '?').join(',');
++            hash?.add(utf8.encode('${recoveryCanonical(row)}\n'));
+             await db.customStatement(
+-              'INSERT INTO "$entity" ($names) VALUES ($placeholders)',
+-              local.values.toList(),
++              'INSERT INTO bootstrap_rows VALUES(?,?,?)',
++              [entity, recoveryCanonical(key), recoveryCanonical(row)],
+             );
+           }
+         }
+@@ -191,6 +164,109 @@
+           if ('${counts[entity] ?? 0}' != expected[entity]) {
+             throw FormatException('Conteo distinto: $entity');
+           }
++        }
++        for (final entity in [
++          'events',
++          'event_refs',
++          'units',
++          'categories',
++          'espacios',
++          'suppliers',
++          'clientes',
++          'inventory_items',
++          'products',
++          'product_variants',
++          'recipe_components',
++          'variant_suppliers',
++          'variant_inventory_memory',
++          'sales',
++          'sale_items',
++          'sale_payments',
++          'credit_sales',
++          'customer_payments',
++          'financial_categories',
++          'financial_entries',
++          'account_balance_baselines',
++          'cash_sessions',
++          'sale_adjustments',
++          'sale_adjustment_lines',
++          'sale_credit_reductions',
++          'inventory_movements',
++          'inventory_balances',
++          'sale_reconciliation_effects',
++          'cash_movements',
++          'credit_allocations',
++          'sale_adjustment_evidence',
++          'sale_delivery_incidents',
++          'inventory_item_discards',
++        ]) {
++          var after = '';
++          while (true) {
++            final page = await db
++                .customSelect(
++                  'SELECT row_key,row_data FROM bootstrap_rows WHERE entity=? AND row_key>? ORDER BY row_key LIMIT 200',
++                  variables: [Variable(entity), Variable(after)],
++                )
++                .get();
++            if (page.isEmpty) break;
++            for (final entry in page) {
++              after = entry.read<String>('row_key');
++              final row = Map<String, Object?>.from(
++                jsonDecode(entry.read<String>('row_data')) as Map,
++              );
++              for (final mapped in await mapper.map(entity, row)) {
++                final local = mapped.values;
++                if (entity == 'units') {
++                  final actual = await db
++                      .customSelect(
++                        'SELECT * FROM units WHERE unit_id=?',
++                        variables: [Variable(local['unit_id'] as String)],
++                      )
++                      .get();
++                  if (actual.length != 1 ||
++                      recoveryCanonical(actual.single.data) !=
++                          recoveryCanonical(local)) {
++                    throw const FormatException(
++                      'Unidad distinta del seed acreditado.',
++                    );
++                  }
++                  continue;
++                }
++                await db.customStatement(
++                  'INSERT INTO "${mapped.table}" (${local.keys.map((k) => '"$k"').join(',')}) VALUES (${local.keys.map((_) => '?').join(',')})',
++                  local.values.toList(),
++                );
++              }
++            }
++          }
++        }
++        final beforeAllocations = await db
++            .customSelect(
++              'SELECT * FROM credit_allocations ORDER BY payment_id,credit_id',
++            )
++            .get();
++        var customerAfter = '';
++        while (true) {
++          final customers = await db
++              .customSelect(
++                'SELECT id FROM clientes WHERE id>? ORDER BY id LIMIT 200',
++                variables: [Variable(customerAfter)],
++              )
++              .get();
++          if (customers.isEmpty) break;
++          for (final c in customers) {
++            customerAfter = c.read<String>('id');
++            await DriftCustomerCreditStore(db).rebuild(customerAfter);
++          }
++        }
++        final afterAllocations = await db
++            .customSelect(
++              'SELECT * FROM credit_allocations ORDER BY payment_id,credit_id',
++            )
++            .get();
++        if (recoveryCanonical(beforeAllocations.map((r) => r.data).toList()) !=
++            recoveryCanonical(afterAllocations.map((r) => r.data).toList())) {
++          throw const FormatException('Asignaciones FIFO bootstrap distintas.');
+         }
+         var cursor = 0;
+         while (true) {
+@@ -213,6 +289,7 @@
+             final payload = Map<String, Object?>.from(
+               jsonDecode(event.payload) as Map,
+             );
++            if (event.deliveryStatus != 'delivered') continue;
+             for (final dependency in RecoveryEventContract.dependencies(
+               event.eventType,
+               payload,
+@@ -250,7 +327,7 @@
+           LEFT JOIN events e ON e.event_id=b.last_event_id
+           WHERE i.id IS NULL OR e.delivery_status IS NOT 'delivered'
+             OR e.server_sequence IS NOT b.last_server_sequence
+-            OR b.quantity_on_hand_atomic IS NOT (SELECT coalesce(sum(m.quantity_delta_atomic),0) FROM inventory_movements m WHERE m.inventory_item_id=b.inventory_item_id)
++            OR b.quantity_on_hand_atomic IS NOT ((SELECT coalesce(sum(m.quantity_delta_atomic),0) FROM inventory_movements m WHERE m.inventory_item_id=b.inventory_item_id)+(SELECT coalesce(sum(r.delta),0) FROM sale_reconciliation_effects r WHERE r.ledger='stock' AND r.target_id=b.inventory_item_id))
+             OR b.quantity_available_atomic IS NOT b.quantity_on_hand_atomic LIMIT 1
+         ''').get();
+         if (invalidStock.isNotEmpty) {
+@@ -300,6 +377,14 @@
+       await File(
+         '${staging.path}/bootstrap.json',
+       ).writeAsString(recoveryCanonical(descriptor), flush: true);
++      await cache.directory.create(recursive: true);
++      final record = <String, Object?>{
++        'database_path': file.path,
++        'sha256': (await sha256.bind(file.openRead()).first).toString(),
++      };
++      final temporary = File('${cache.directory.path}/installed.tmp');
++      await temporary.writeAsString(recoveryCanonical(record), flush: true);
++      await temporary.rename(installed.path);
+       complete = true;
+       return file.path;
+     } finally {
+@@ -316,8 +401,14 @@
+       case 'boolean':
+         if (value is! bool) throw FormatException('Booleano inválido: $field');
+         return value ? 1 : 0;
++      case 'numeric':
++        if (value is! String ||
++            !RegExp(r'^(0|-?[1-9][0-9]*)$').hasMatch(value) ||
++            value.length > 100) {
++          throw FormatException('Decimal inválido: $field');
++        }
++        return value;
+       case 'bigint':
+-      case 'numeric':
+         if (value is! String ||
+             !RegExp(r'^(0|-?[1-9][0-9]*)$').hasMatch(value)) {
+           throw FormatException('Decimal inválido: $field');
+--- a/lib/data/local/recovery/sync_installation_file_store.dart
++++ b/lib/data/local/recovery/sync_installation_file_store.dart
+@@ -0,0 +1,56 @@
++import 'dart:convert';
++import 'dart:io';
++import '../../../application/recovery/recovery_json.dart';
++
++class SyncInstallationFileStore {
++  SyncInstallationFileStore(this.directory);
++  final Directory directory;
++  File get file => File('${directory.path}/installation.json');
++  Future<Map<String, Object?>?> read() async {
++    if (!await file.exists()) return null;
++    final text = await file.readAsString(),
++        value = Map<String, Object?>.from(jsonDecode(text) as Map);
++    if (recoveryCanonical(value) != text) {
++      throw const FormatException('Instalación no canónica.');
++    }
++    validate(value);
++    return value;
++  }
++
++  static void validate(Map<String, Object?> value) {
++    if (value['installation_version'] != 1 ||
++        !['active', 'needs_pull'].contains(value['phase'])) {
++      throw const FormatException(
++        'Instalación de sincronización incompatible.',
++      );
++    }
++    final binding = value['binding'] as Map;
++    for (final key in [
++      'device_id',
++      'server_instance_id',
++      'generation_id',
++      'dataset_id',
++    ]) {
++      if (binding[key] is! String ||
++          !RegExp(r'^[0-9a-f-]{36}$').hasMatch(binding[key] as String)) {
++        throw const FormatException('Identidad de sincronización incompleta.');
++      }
++    }
++    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(binding['token'] as String)) {
++      throw const FormatException('Binding inválido.');
++    }
++  }
++
++  Future<void> write(Map<String, Object?> value) async {
++    validate(value);
++    await directory.create(recursive: true);
++    final temporary = await directory.createTemp('.installation-');
++    try {
++      final staged = File('${temporary.path}/value');
++      await staged.writeAsString(recoveryCanonical(value), flush: true);
++      await staged.rename(file.path);
++    } finally {
++      await temporary.delete(recursive: true);
++    }
++  }
++}
+--- a/lib/data/local/sync/guarded_sync_client.dart
++++ b/lib/data/local/sync/guarded_sync_client.dart
+@@ -1,14 +1,23 @@
+ import 'package:http/http.dart' as http;
++import '../../../application/sync/sync_installation.dart';
+ import '../../../application/sync/sync_network_gate.dart';
+ 
+ /// Todos los transportes HTTP operativos registrados comparten la compuerta.
+ class GuardedSyncClient extends http.BaseClient {
+-  GuardedSyncClient(this.gate, this.inner);
++  GuardedSyncClient(this.gate, this.inner, {this.installation});
++  final SyncInstallation? installation;
+   final SyncNetworkGate gate;
+   final http.Client inner;
+ 
+   @override
+   Future<http.StreamedResponse> send(http.BaseRequest request) async {
++    if (installation?.allows(request.url) == false) {
++      throw StateError(
++        'El endpoint o la activación de esta generación no admite esta operación.',
++      );
++    }
++    request.headers.addAll(installation?.headers ?? const {});
++    if (installation?.value != null) request.followRedirects = false;
+     gate.beginRequest();
+     try {
+       final response = await inner.send(request);
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,3 +1,6 @@
++import 'package:pos_flutter/application/sync/sync_installation.dart';
++import 'package:pos_flutter/application/sync/sync_pull_service.dart';
++import 'package:pos_flutter/presentation/pages/recovery/recovery_activation_screen.dart';
+ import 'dart:async';
+ 
+ import 'package:flutter/material.dart';
+@@ -73,6 +76,19 @@
+             ? getIt<AppConfigController>().config
+             : AppConfig.initial.copyWith(setupCompleted: true));
+ 
++    if (getIt.isRegistered<SyncInstallation>() &&
++        getIt<SyncInstallation>().needsPull) {
++      return RecoveryActivationScreen(
++        activate: () async {
++          await getIt<SyncPullService>().pullAvailableEvents();
++          await getIt<SyncInstallation>().activate();
++        },
++        onActivated: () {
++          setState(() {});
++          unawaited(startConfiguredRuntimeServices(config));
++        },
++      );
++    }
+     if (!config.setupCompleted) {
+       return const FirstRunSetupScreen();
+     }
+--- a/lib/presentation/pages/recovery/recovery_activation_screen.dart
++++ b/lib/presentation/pages/recovery/recovery_activation_screen.dart
+@@ -0,0 +1,69 @@
++import 'package:flutter/material.dart';
++
++/// Business screens stay unavailable until the first complete pull of the new
++/// generation. A failure preserves the baseline, binding and partial progress.
++class RecoveryActivationScreen extends StatefulWidget {
++  const RecoveryActivationScreen({
++    required this.activate,
++    required this.onActivated,
++    super.key,
++  });
++  final Future<void> Function() activate;
++  final VoidCallback onActivated;
++  @override
++  State<RecoveryActivationScreen> createState() =>
++      _RecoveryActivationScreenState();
++}
++
++class _RecoveryActivationScreenState extends State<RecoveryActivationScreen> {
++  bool _busy = false;
++  String? _error;
++  @override
++  void initState() {
++    super.initState();
++    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
++  }
++
++  Future<void> _run() async {
++    if (_busy) return;
++    setState(() {
++      _busy = true;
++      _error = null;
++    });
++    try {
++      await widget.activate();
++      if (mounted) widget.onActivated();
++    } catch (_) {
++      if (mounted) {
++        setState(
++          () => _error =
++              'No se completó la descarga de la nueva generación. Los datos y el progreso se conservan.',
++        );
++      }
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    appBar: AppBar(title: const Text('Activar dispositivo recuperado')),
++    body: Padding(
++      padding: const EdgeInsets.all(24),
++      child: Column(
++        mainAxisAlignment: MainAxisAlignment.center,
++        children: [
++          const Text(
++            'La base inicial está instalada. Se descargarán las operaciones posteriores a su corte antes de habilitar ventas y sincronización habitual.',
++          ),
++          if (_busy) const LinearProgressIndicator(),
++          if (_error != null) Text(_error!),
++          FilledButton(
++            onPressed: _busy ? null : _run,
++            child: const Text('Reintentar descarga y activar'),
++          ),
++        ],
++      ),
++    ),
++  );
++}
+--- a/lib/presentation/pages/recovery/recovery_readiness_screen.dart
++++ b/lib/presentation/pages/recovery/recovery_readiness_screen.dart
+@@ -1,3 +1,5 @@
++import 'dart:convert';
++import '../../app/app_restart_scope.dart';
+ import 'package:flutter/material.dart';
+ import '../../../application/config/app_config.dart';
+ import '../../../application/recovery/recovery_cancellation.dart';
+@@ -25,9 +27,42 @@
+ class _RecoveryReadinessScreenState extends State<RecoveryReadinessScreen> {
+   final _destination = TextEditingController();
+   final _token = TextEditingController();
++  final _enrollment = TextEditingController();
++  bool _confirmBinding = false;
++  bool _binding = false;
+   final _cancellation = RecoveryCancellation();
+   Map<String, Object?>? _source;
+   Map<String, Object?>? _target;
++  Map<String, Object?>? _package;
++  Map<String, Object?>? _attempt;
++  List<Map<String, Object?>> _history = [];
++  bool _confirmPublication = false;
++
++  @override
++  void initState() {
++    super.initState();
++    _restore();
++  }
++
++  Future<void> _restore() async {
++    try {
++      final attempt = await widget.service.attempt(),
++          package = await widget.service.prepared();
++      final history = await widget.service.history();
++      if (mounted) {
++        setState(() {
++          _attempt = attempt;
++          _package = package;
++          _history = history;
++        });
++      }
++    } catch (_) {
++      if (mounted) {
++        setState(() => _error = 'No se pudo leer el intento conservado.');
++      }
++    }
++  }
++
+   String? _error;
+   String? _checkedDestination;
+   bool _busy = false;
+@@ -39,6 +74,8 @@
+     _destination.dispose();
+     _token.clear();
+     _token.dispose();
++    _enrollment.clear();
++    _enrollment.dispose();
+     super.dispose();
+   }
+ 
+@@ -52,6 +89,8 @@
+       await action();
+     } on FormatException catch (error) {
+       if (mounted) setState(() => _error = error.message);
++    } on StateError catch (error) {
++      if (mounted) setState(() => _error = error.message.toString());
+     } on RecoveryCancelled {
+       // Salir cancela trabajo local pendiente; no hay sesión remota que abortar.
+     } catch (_) {
+@@ -70,6 +109,81 @@
+     setState(() => _source = null);
+     final report = await widget.service.diagnose(widget.mode, _cancellation);
+     if (mounted) setState(() => _source = report);
++  });
++
++  Future<void> _prepare() => _run(() async {
++    final source = _source;
++    if (source == null) return;
++    final package = await widget.service.preparePackage(
++      source,
++      widget.mode,
++      _cancellation,
++    );
++    if (mounted) setState(() => _package = package);
++  });
++  Future<void> _transfer({bool publish = false, bool abort = false}) =>
++      _run(() async {
++        if (_attempt == null) {
++          final target = _target,
++              package = _package,
++              destination = _checkedDestination;
++          if (target == null || package == null || destination == null) {
++            throw const FormatException(
++              'Prepara el paquete y comprueba el destino.',
++            );
++          }
++          final attempt = await widget.service.beginTransfer(
++            package,
++            target,
++            destination,
++            _token.text.trim(),
++            widget.mode,
++          );
++          if (mounted) setState(() => _attempt = attempt);
++          _token.clear();
++        }
++        final attempt = await widget.service.transfer(
++          _cancellation,
++          publish: publish,
++          abort: abort,
++          onProgress: (value) {
++            if (mounted) setState(() => _attempt = value);
++          },
++        );
++        if (mounted) {
++          setState(() {
++            _attempt = attempt;
++            _confirmPublication = false;
++          });
++        }
++      });
++
++  Future<void> _archive() => _run(() async {
++    await widget.service.archiveAttempt();
++    if (mounted) {
++      setState(() {
++        _attempt = null;
++        _package = null;
++        _source = null;
++        _target = null;
++      });
++    }
++    await _restore();
++  });
++  Future<void> _reopen(String key) => _run(() async {
++    await widget.service.reopenAttempt(key);
++    await _restore();
++  });
++
++  Future<void> _bind() => _run(() async {
++    setState(() => _binding = true);
++    try {
++      await widget.service.bindSource(_enrollment.text.trim());
++    } finally {
++      if (mounted) setState(() => _binding = false);
++    }
++    _enrollment.clear();
++    if (mounted) await AppRestartScope.restart(context);
+   });
+ 
+   Future<void> _inspect() => _run(() async {
+@@ -95,136 +209,283 @@
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final source = _source;
++    final source = _package ?? _source;
+     final diagnostic = source?['diagnostic'] as Map?;
+     final cut = source?['cut'] as Map?;
+     final target = _target;
+-    return Scaffold(
+-      appBar: AppBar(title: const Text('Recuperar servidor')),
+-      body: ListView(
+-        padding: const EdgeInsets.all(16),
+-        children: [
+-          const Text(
+-            'Recuperar servidor desde este dispositivo',
+-            style: TextStyle(fontSize: 20),
+-          ),
+-          const SizedBox(height: 12),
+-          const Text(
+-            'Esta versión permite revisar el origen y comprobar el destino. '
+-            'La transferencia y la vinculación todavía no están disponibles. '
+-            'Puedes salir conservando tus datos y configuración.',
+-          ),
+-          const SizedBox(height: 12),
+-          Text(
+-            widget.mode == AppMode.standalone
+-                ? 'Modo local: solo diagnóstico local. No se contactará ningún servidor.'
+-                : 'La sincronización habitual permanece pausada mientras esta pantalla está abierta.',
+-          ),
+-          const SizedBox(height: 20),
+-          FilledButton.icon(
+-            onPressed: _busy ? null : _diagnose,
+-            icon: const Icon(Icons.fact_check_outlined),
+-            label: const Text('Diagnosticar origen'),
+-          ),
+-          if (source != null) ...[
+-            const SizedBox(height: 12),
+-            Text('Fecha del corte: ${cut?['cut_at']}'),
+-            Text('Captura conservada en: ${source['snapshot_path']}'),
+-            Text(
+-              diagnostic?['admissible'] == true
+-                  ? 'Origen admisible para preparar un paquete. No acredita aceptación del destino.'
+-                  : 'Origen bloqueado: ${diagnostic?['blocking_count']} comprobaciones no satisfechas.',
+-            ),
+-            for (final issue in (diagnostic?['blockers'] as List? ?? const []))
+-              Text('• ${_reason((issue as Map)['code'].toString())}'),
+-            for (final warning
+-                in (diagnostic?['warnings'] as List? ?? const []))
+-              Text('Advertencia: ${_reason(warning.toString())}'),
++    return PopScope(
++      canPop: !_binding,
++      child: Scaffold(
++        appBar: AppBar(title: const Text('Recuperar servidor')),
++        body: ListView(
++          padding: const EdgeInsets.all(16),
++          children: [
+             const Text(
+-              'Se excluyen borradores, cotizaciones, preferencias y diarios locales. '
+-              'Los datos SQLite excluidos se conservan en la captura; las preferencias '
+-              'externas permanecen en la instalación. No se garantiza recuperar '
+-              'operaciones que nunca llegaron a este dispositivo.',
+-            ),
+-            ExpansionTile(
+-              title: const Text('Alcance disponible en el corte'),
+-              children: [
+-                for (final entry
+-                    in (diagnostic?['counts'] as Map? ?? const {}).entries)
+-                  ListTile(
+-                    dense: true,
+-                    title: Text(entry.key.toString()),
+-                    trailing: Text('${entry.value}'),
+-                  ),
+-              ],
+-            ),
+-          ],
+-          if (widget.mode == AppMode.serverSync) ...[
+-            const SizedBox(height: 20),
+-            const Text('Servidor destino'),
+-            TextField(
+-              controller: _destination,
+-              enabled: !_busy,
+-              keyboardType: TextInputType.url,
+-              onChanged: (_) => setState(() {
+-                _target = null;
+-                _checkedDestination = null;
+-              }),
+-              decoration: const InputDecoration(
+-                labelText: 'URL HTTPS del destino',
+-              ),
+-            ),
+-            TextField(
+-              controller: _token,
+-              enabled: !_busy,
+-              obscureText: true,
+-              autocorrect: false,
+-              enableSuggestions: false,
+-              onChanged: (_) => setState(() {
+-                _target = null;
+-                _checkedDestination = null;
+-              }),
+-              decoration: const InputDecoration(
+-                labelText: 'Credencial temporal del operador',
+-              ),
++              'Recuperar servidor desde este dispositivo',
++              style: TextStyle(fontSize: 20),
+             ),
+             const SizedBox(height: 12),
+-            OutlinedButton(
+-              onPressed: _busy ? null : _inspect,
+-              child: const Text('Comprobar destino'),
++            const Text(
++              'Revisa el corte y el destino antes de publicar. Puedes salir y '
++              'reanudar el mismo intento; el origen y sus cambios se conservan.',
+             ),
+-            if (target != null) ...[
+-              Text('Destino comprobado: $_checkedDestination'),
+-              Text('Identidad: ${target['server_instance_id']}'),
+-              Text('Generación: ${target['generation_id']}'),
++            const SizedBox(height: 12),
++            Text(
++              widget.mode == AppMode.standalone
++                  ? 'Modo local: solo diagnóstico local. No se contactará ningún servidor.'
++                  : 'La sincronización habitual permanece pausada mientras esta pantalla está abierta.',
++            ),
++            const SizedBox(height: 20),
++            FilledButton.icon(
++              onPressed: _busy || _package != null || _attempt != null
++                  ? null
++                  : _diagnose,
++              icon: const Icon(Icons.fact_check_outlined),
++              label: const Text('Diagnosticar origen'),
++            ),
++            if (source != null) ...[
++              const SizedBox(height: 12),
++              Text('Fecha del corte: ${cut?['cut_at']}'),
++              Text('Captura conservada en: ${source['snapshot_path']}'),
+               Text(
+-                target['eligible'] == true
+-                    ? 'Elegible en esta consulta; aún no está reservado.'
+-                    : 'Destino bloqueado.',
+-              ),
+-              for (final reason in (target['reasons'] as List))
+-                Text('• ${_reason(reason.toString())}'),
+-              if (target['commercial_recovery_complete'] != true)
++                diagnostic?['admissible'] == true
++                    ? 'Origen admisible para preparar un paquete. No acredita aceptación del destino.'
++                    : 'Origen bloqueado: ${diagnostic?['blocking_count']} comprobaciones no satisfechas.',
++              ),
++              for (final issue
++                  in (diagnostic?['blockers'] as List? ?? const []))
++                Text('• ${_reason((issue as Map)['code'].toString())}'),
++              for (final warning
++                  in (diagnostic?['warnings'] as List? ?? const []))
++                Text('Advertencia: ${_reason(warning.toString())}'),
++              const Text(
++                'Se excluyen borradores, cotizaciones, preferencias y diarios locales. '
++                'Los datos SQLite excluidos se conservan en la captura; las preferencias '
++                'externas permanecen en la instalación. No se garantiza recuperar '
++                'operaciones que nunca llegaron a este dispositivo.',
++              ),
++              ExpansionTile(
++                title: const Text('Alcance disponible en el corte'),
++                children: [
++                  for (final entry
++                      in (diagnostic?['counts'] as Map? ?? const {}).entries)
++                    ListTile(
++                      dense: true,
++                      title: Text(entry.key.toString()),
++                      trailing: Text('${entry.value}'),
++                    ),
++                ],
++              ),
++            ],
++            if (widget.mode == AppMode.serverSync &&
++                diagnostic?['admissible'] == true &&
++                _package == null)
++              OutlinedButton(
++                onPressed: _busy ? null : _prepare,
++                child: const Text('Preparar paquete del corte'),
++              ),
++            if (_package != null) ...[
++              Text('Paquete: ${_package!['package_id']}'),
++              SelectableText('Digest: ${_package!['manifest_digest']}'),
++              Text('Conservado en: ${_package!['package_path']}'),
++              const Text(
++                'Entrega el ID y digest al operador para obtener la credencial temporal de este paquete.',
++              ),
++            ],
++            if (widget.mode == AppMode.serverSync) ...[
++              const SizedBox(height: 20),
++              const Text('Servidor destino'),
++              TextField(
++                controller: _destination,
++                enabled: !_busy,
++                keyboardType: TextInputType.url,
++                onChanged: (_) => setState(() {
++                  _target = null;
++                  _checkedDestination = null;
++                }),
++                decoration: const InputDecoration(
++                  labelText: 'URL HTTPS del destino',
++                ),
++              ),
++              TextField(
++                controller: _token,
++                enabled: !_busy,
++                obscureText: true,
++                autocorrect: false,
++                enableSuggestions: false,
++                onChanged: (_) => setState(() {
++                  _target = null;
++                  _checkedDestination = null;
++                }),
++                decoration: const InputDecoration(
++                  labelText: 'Credencial temporal del operador',
++                ),
++              ),
++              const SizedBox(height: 12),
++              OutlinedButton(
++                onPressed: _busy ? null : _inspect,
++                child: const Text('Comprobar destino'),
++              ),
++              if (target != null) ...[
++                Text('Destino comprobado: $_checkedDestination'),
++                Text('Identidad: ${target['server_instance_id']}'),
++                Text('Generación: ${target['generation_id']}'),
++                Text(
++                  target['eligible'] == true
++                      ? 'Elegible en esta consulta; aún no está reservado.'
++                      : 'Destino bloqueado.',
++                ),
++                for (final reason in (target['reasons'] as List))
++                  Text('• ${_reason(reason.toString())}'),
++                if (target['commercial_recovery_complete'] != true)
++                  const Text(
++                    'El destino no admite todavía recuperar todo el negocio: ventas, caja e inventario.',
++                  ),
+                 const Text(
+-                  'El destino no admite todavía recuperar todo el negocio: ventas, caja e inventario.',
+-                ),
+-              const Text(
+-                'La secuencia 0 no demuestra que un servidor esté vacío. '
+-                'Esta comprobación no modifica el endpoint habitual ni inicia una recuperación.',
+-              ),
++                  'La secuencia 0 no demuestra que un servidor esté vacío. '
++                  'Esta comprobación no modifica el endpoint habitual ni inicia una recuperación.',
++                ),
++              ],
+             ],
++            if (widget.mode == AppMode.serverSync &&
++                _attempt == null &&
++                _package != null &&
++                _target?['eligible'] == true &&
++                _target?['commercial_recovery_complete'] == true)
++              FilledButton(
++                onPressed: _busy ? null : () => _transfer(),
++                child: const Text('Transferir y validar paquete'),
++              ),
++            if (_attempt != null) ...[
++              OutlinedButton(
++                onPressed: _busy
++                    ? null
++                    : () => _run(() async {
++                        await widget.service.renewCredential(
++                          _token.text.trim(),
++                        );
++                        _token.clear();
++                      }),
++                child: const Text(
++                  'Actualizar credencial temporal de este intento',
++                ),
++              ),
++              Text('Destino del intento: ${_attempt!['destination']}'),
++              Text('Generación del intento: ${_attempt!['generation_id']}'),
++              Text('Estado: ${_attempt!['state']}'),
++              Text(
++                'Lotes confirmados: ${_attempt!['received_chunks'] ?? 0} / ${_attempt!['total_chunks'] ?? '?'}',
++              ),
++              Text(
++                'Sesión: ${_attempt!['recovery_id'] ?? 'inicio pendiente de respuesta'}',
++              ),
++              ExpansionTile(
++                title: const Text('Diagnóstico y resultado del intento'),
++                children: [
++                  SelectableText(
++                    const JsonEncoder.withIndent('  ').convert(
++                      (_attempt!['progress'] as Map?)?['diagnostic'] ??
++                          (_attempt!['progress'] as Map?)?['receipt'] ??
++                          'Aún sin resultado remoto',
++                    ),
++                  ),
++                ],
++              ),
++              if (!['completed', 'aborted'].contains(_attempt!['state'])) ...[
++                OutlinedButton(
++                  onPressed: _busy ? null : () => _transfer(),
++                  child: const Text('Consultar y reanudar intento'),
++                ),
++                OutlinedButton(
++                  onPressed: _busy ? null : () => _transfer(abort: true),
++                  child: const Text('Abortar antes de publicar'),
++                ),
++              ],
++              if (_attempt!['state'] == 'ready_to_commit') ...[
++                CheckboxListTile(
++                  value: _confirmPublication,
++                  onChanged: _busy
++                      ? null
++                      : (value) => setState(
++                          () => _confirmPublication = value ?? false,
++                        ),
++                  title: const Text(
++                    'Revisé el corte, las exclusiones, el diagnóstico y este destino. Confirmo publicar.',
++                  ),
++                ),
++                FilledButton(
++                  onPressed: _busy || !_confirmPublication
++                      ? null
++                      : () => _transfer(publish: true),
++                  child: const Text('Publicar recuperación'),
++                ),
++              ],
++              if (['completed', 'aborted'].contains(_attempt!['state']))
++                OutlinedButton(
++                  onPressed: _busy ? null : _archive,
++                  child: const Text('Archivar intento conservando evidencia'),
++                ),
++              if (_attempt!['state'] == 'completed') ...[
++                const Text(
++                  'Publicación confirmada. Vincula este origen explícitamente con la credencial de alta emitida por el operador para esta generación.',
++                ),
++                TextField(
++                  controller: _enrollment,
++                  enabled: !_busy,
++                  obscureText: true,
++                  autocorrect: false,
++                  enableSuggestions: false,
++                  decoration: const InputDecoration(
++                    labelText: 'Credencial de alta del dispositivo',
++                  ),
++                ),
++                CheckboxListTile(
++                  value: _confirmBinding,
++                  onChanged: _busy
++                      ? null
++                      : (value) =>
++                            setState(() => _confirmBinding = value ?? false),
++                  title: const Text(
++                    'Confirmo sustituir esta base por el baseline validado, conservando el respaldo. Si cambió después del corte, se bloqueará la sustitución.',
++                  ),
++                ),
++                FilledButton(
++                  onPressed: _busy || !_confirmBinding ? null : _bind,
++                  child: const Text('Vincular este origen y reabrir'),
++                ),
++              ],
++            ],
++            if (_history.isNotEmpty)
++              ExpansionTile(
++                title: const Text('Historial de intentos conservados'),
++                children: [
++                  for (final entry in _history)
++                    ListTile(
++                      title: Text(
++                        '${entry['state']} · ${entry['destination']}',
++                      ),
++                      subtitle: Text('${entry['package_id']}'),
++                      trailing: TextButton(
++                        onPressed: _busy || _attempt != null
++                            ? null
++                            : () => _reopen(entry['key'] as String),
++                        child: const Text('Reabrir'),
++                      ),
++                    ),
++                ],
++              ),
++            if (_busy)
++              const Padding(
++                padding: EdgeInsets.all(16),
++                child: LinearProgressIndicator(),
++              ),
++            if (_error != null)
++              Text(
++                _error!,
++                style: TextStyle(color: Theme.of(context).colorScheme.error),
++              ),
+           ],
+-          if (_busy)
+-            const Padding(
+-              padding: EdgeInsets.all(16),
+-              child: LinearProgressIndicator(),
+-            ),
+-          if (_error != null)
+-            Text(
+-              _error!,
+-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+-            ),
+-        ],
++        ),
+       ),
+     );
+   }
+--- a/test/application/recovery/recovery_attempt_history_test.dart
++++ b/test/application/recovery/recovery_attempt_history_test.dart
+@@ -0,0 +1,91 @@
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/recovery/recovery_attempt_store.dart';
++import 'package:pos_flutter/application/recovery/recovery_transfer_service.dart';
++
++void main() {
++  test(
++    'invalid archived journal is rejected before moving the selected attempt',
++    () async {
++      final root = await Directory.systemTemp.createTemp(
++        'pos-attempt-invalid-',
++      );
++      addTearDown(() => root.delete(recursive: true));
++      final store = RecoveryAttemptStore(Directory('${root.path}/attempt'));
++      await store.directory.create();
++      final history = Directory('${root.path}/history');
++      final archived = Directory(
++        '${history.path}/10000000-0000-4000-8000-000000000001-1794286800000',
++      );
++      await archived.create(recursive: true);
++      await File('${archived.path}/attempt.json').writeAsString('[]');
++      await expectLater(
++        RecoveryAttemptStore(archived).read(),
++        throwsFormatException,
++      );
++      await expectLater(
++        RecoveryTransferService(store).reopen(
++          history,
++          archived.uri.pathSegments.where((s) => s.isNotEmpty).last,
++        ),
++        throwsFormatException,
++      );
++      expect(await store.directory.exists(), isTrue);
++      expect(await File('${archived.path}/attempt.json').readAsString(), '[]');
++    },
++  );
++
++  test(
++    'terminal attempts retain all evidence and can be reopened without a new package or identity',
++    () async {
++      final root = await Directory.systemTemp.createTemp(
++        'pos-attempt-history-',
++      );
++      addTearDown(() => root.delete(recursive: true));
++      final store = RecoveryAttemptStore(Directory('${root.path}/attempt')),
++          service = RecoveryTransferService(
++            RecoveryAttemptStore(Directory('${root.path}/attempt')),
++          ),
++          history = Directory('${root.path}/history');
++      final original = <String, Object?>{
++        'journal_version': 1,
++        'package_id': '10000000-0000-4000-8000-000000000001',
++        'recovery_id': 'original-attempt',
++        'manifest_digest': 'original-digest',
++        'recovery_token': 'original-scoped-token',
++        'state': 'receiving',
++        'prepared_source': {'snapshot_path': '/private/original.sqlite'},
++        'progress': {'receipt': null},
++      };
++      await store.write(original);
++      await expectLater(service.archive(history), throwsStateError);
++      expect(await store.read(), original);
++      await store.write({
++        ...original,
++        'state': 'completed',
++        'progress': {
++          'receipt': {'dataset_id': 'published-dataset'},
++        },
++      });
++      final bytes = await store.file.readAsString();
++      await service.archive(history);
++      expect(await store.read(), isNull);
++      final archived = (await history.list().toList()).single;
++      expect(await File('${archived.path}/attempt.json').readAsString(), bytes);
++      final key = archived.uri.pathSegments.where((s) => s.isNotEmpty).last;
++      await service.reopen(history, key);
++      expect(await store.file.readAsString(), bytes);
++      await service.renewCredential('a' * 64);
++      final renewed = (await store.read())!;
++      expect(renewed['recovery_id'], 'original-attempt');
++      expect(renewed['prepared_source'], original['prepared_source']);
++      expect((renewed['progress'] as Map)['receipt'], {
++        'dataset_id': 'published-dataset',
++      });
++      await expectLater(
++        service.reopen(history, '../outside'),
++        throwsFormatException,
++      );
++    },
++  );
++}
+--- a/test/application/sync/sync_installation_test.dart
++++ b/test/application/sync/sync_installation_test.dart
+@@ -0,0 +1,86 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:http/testing.dart';
++import 'package:pos_flutter/application/sync/sync_installation.dart';
++import 'package:pos_flutter/application/sync/sync_network_gate.dart';
++import 'package:pos_flutter/data/local/sync/guarded_sync_client.dart';
++
++void main() {
++  test(
++    'every operational transport uses only the bound generation and token; cross-endpoint and early push blocked',
++    () async {
++      final saved = <Map<String, Object?>>[], seen = <http.Request>[];
++      final installation = SyncInstallation(
++        {
++          'endpoint': 'https://destination.example',
++          'phase': 'needs_pull',
++          'binding': {
++            'server_instance_id': 'server-new',
++            'generation_id': 'generation-new',
++            'device_id': 'device-new',
++            'token': 'operational-token',
++          },
++        },
++        persist: (v) async {
++          saved.add(v);
++        },
++      );
++      final client = GuardedSyncClient(
++        SyncNetworkGate(isServerSync: () => true),
++        MockClient((r) async {
++          seen.add(r);
++          return http.Response('{}', 200);
++        }),
++        installation: installation,
++      );
++      for (final path in [
++        '/sync/push',
++        '/sync/preflight',
++        '/sync/conflict-reports',
++      ]) {
++        await expectLater(
++          client.post(Uri.parse('https://destination.example$path')),
++          throwsStateError,
++        );
++      }
++      await expectLater(
++        client.get(Uri.parse('https://old.example/sync/pull')),
++        throwsStateError,
++      );
++      expect(seen, isEmpty);
++      await client.get(
++        Uri.parse('https://destination.example/sync/pull?since=100'),
++      );
++      await installation.activate();
++      expect(saved.single['phase'], 'active');
++      for (final path in [
++        '/sync/health',
++        '/sync/push',
++        '/sync/pull',
++        '/sync/preflight',
++        '/sync/conflict-reports',
++      ]) {
++        await client.get(Uri.parse('https://destination.example$path'));
++      }
++      expect(seen, hasLength(6));
++      for (final request in seen) {
++        expect(request.headers['Authorization'], 'Bearer operational-token');
++        expect(request.headers['X-POS-Protocol'], '2');
++        expect(request.headers['X-POS-Generation'], 'generation-new');
++        expect(request.headers['X-POS-Device'], 'device-new');
++        expect(request.followRedirects, isFalse);
++      }
++      client.close();
++    },
++  );
++  test('failed activation persistence retains the gate and binding', () async {
++    final installation = SyncInstallation(
++      {'phase': 'needs_pull', 'endpoint': 'https://new.example'},
++      persist: (_) async {
++        throw StateError('disk unavailable');
++      },
++    );
++    await expectLater(installation.activate(), throwsStateError);
++    expect(installation.needsPull, isTrue);
++  });
++}
+--- a/test/data/local/recovery/baseline_bootstrap_test.dart
++++ b/test/data/local/recovery/baseline_bootstrap_test.dart
+@@ -15,6 +15,8 @@
+   final Map<String, Object?> manifest;
+   final List<List<int>> chunks;
+   int calls = 0;
++  bool loseBindingResponse = false;
++  final downloaded = <int>[];
+   @override
+   Future<List<int>> descriptor() async {
+     calls++;
+@@ -24,12 +26,17 @@
+   @override
+   Future<List<int>> chunk(int i) async {
+     calls++;
++    downloaded.add(i);
+     return chunks[i];
+   }
+ 
+   @override
+   Future<Map<String, Object?>> bind(String dataset, String digest) async {
+     calls++;
++    if (loseBindingResponse) {
++      loseBindingResponse = false;
++      throw const SocketException('lost binding response');
++    }
+     return {
+       'server_instance_id': manifest['server_instance_id'],
+       'generation_id': manifest['generation_id'],
+@@ -160,15 +167,49 @@
+     expect(await dir.list().toList(), isEmpty);
+   });
+   test(
++    'lost binding response resumes committed local database without downloading or replay',
++    () async {
++      transport.loseBindingResponse = true;
++      await expectLater(install(), throwsA(isA<SocketException>()));
++      final caches = (await dir.list().toList())
++          .whereType<Directory>()
++          .where((d) => d.path.split('/').last.startsWith('download-'))
++          .single;
++      final committed =
++          jsonDecode(await File('${caches.path}/installed.json').readAsString())
++              as Map;
++      final downloads = List<int>.from(transport.downloaded);
++      final result = await install();
++      expect(result['database_path'], committed['database_path']);
++      expect(transport.downloaded, downloads);
++      final db = AppDatabase.forTesting(
++        NativeDatabase(File(result['database_path'] as String)),
++      );
++      expect(await db.select(db.events).get(), hasLength(1));
++      await db.close();
++    },
++  );
++  test(
+     'corruption removes only own staging and never sends binding ack',
+     () async {
++      final original = transport.chunks[3];
+       transport.chunks[3] = utf8.encode('corrupt');
+       final sentinel = File('${dir.path}/preserve.txt');
+       await sentinel.writeAsString('unchanged');
+       await expectLater(install(), throwsFormatException);
+       expect(await sentinel.readAsString(), 'unchanged');
+-      expect(await dir.list().toList(), hasLength(1));
++      final files = await dir.list().toList();
++      expect(
++        files.whereType<Directory>().every(
++          (d) => d.path.split('/').last.startsWith('download-'),
++        ),
++        isTrue,
++      );
+       expect(transport.calls, 5);
++      expect(transport.downloaded, [0, 1, 2, 3]);
++      transport.chunks[3] = original;
++      await install();
++      expect(transport.downloaded, [0, 1, 2, 3, 3, 4]);
+     },
+   );
+ }
+--- a/test/presentation/pages/recovery/recovery_activation_screen_test.dart
++++ b/test/presentation/pages/recovery/recovery_activation_screen_test.dart
+@@ -0,0 +1,33 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/presentation/pages/recovery/recovery_activation_screen.dart';
++
++void main() {
++  testWidgets('failed first pull keeps operation blocked and permits retry', (
++    tester,
++  ) async {
++    var calls = 0, activated = 0;
++    await tester.pumpWidget(
++      MaterialApp(
++        home: RecoveryActivationScreen(
++          activate: () async {
++            calls++;
++            if (calls == 1) throw StateError('offline');
++          },
++          onActivated: () => activated++,
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++    expect(calls, 1);
++    expect(activated, 0);
++    expect(
++      find.textContaining('Los datos y el progreso se conservan.'),
++      findsOneWidget,
++    );
++    await tester.tap(find.text('Reintentar descarga y activar'));
++    await tester.pumpAndSettle();
++    expect(calls, 2);
++    expect(activated, 1);
++  });
++}
+--- a/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
++++ b/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+@@ -36,6 +36,12 @@
+         deviceId: 'fixture',
+         appRevision: 'fixture',
+       );
++  @override
++  Future<Map<String, Object?>?> attempt() async => null;
++  @override
++  Future<List<Map<String,Object?>>> history()async=>[];
++  @override
++  Future<Map<String, Object?>?> prepared() async => null;
+   int calls = 0;
+   Completer<Map<String, Object?>>? pending;
+   @override
+@@ -62,6 +68,8 @@
+ }
+ 
+ class _Inspector implements RecoveryDestinationInspector {
++  _Inspector({this.complete = false});
++  final bool complete;
+   int calls = 0;
+   int cancellations = 0;
+   @override
+@@ -79,10 +87,77 @@
+     return {
+       'eligible': true,
+       'reasons': <Object?>[],
+-      'commercial_recovery_complete': false,
++      'commercial_recovery_complete': complete,
+       'server_instance_id': 'fixture-server',
+       'generation_id': 'fixture-generation',
+     };
++  }
++}
++
++class _WorkflowService extends _Service {
++  int transfers = 0, publications = 0;
++  Map<String, Object?>? saved;
++  final package = <String, Object?>{
++    'package_id': 'package-fixture',
++    'manifest_digest': 'digest-fixture',
++    'package_path': '/private/package',
++    'snapshot_path': '/private/source.sqlite',
++    'cut': {'cut_at': '2026-11-09T12:00:00Z'},
++    'diagnostic': {
++      'admissible': true,
++      'counts': {},
++      'warnings': [],
++      'blockers': [],
++    },
++  };
++  @override
++  Future<Map<String, Object?>?> prepared() async => package;
++  @override
++  Future<Map<String, Object?>?> attempt() async => saved;
++  @override
++  Future<Map<String, Object?>> beginTransfer(
++    Map<String, Object?> package,
++    Map<String, Object?> target,
++    String destination,
++    String token,
++    AppMode mode,
++  ) async => saved = {
++    'state': 'prepared',
++    'destination': destination,
++    'generation_id': 'generation-fixture',
++    'recovery_id': 'recovery-fixture',
++  };
++  @override
++  Future<Map<String, Object?>> transfer(
++    RecoveryCancellation cancellation, {
++    bool publish = false,
++    bool abort = false,
++    void Function(Map<String, Object?>)? onProgress,
++  }) async {
++    transfers++;
++    if (publish) publications++;
++    saved = {
++      ...saved!,
++      'state': abort
++          ? 'aborted'
++          : publish
++          ? 'completed'
++          : 'ready_to_commit',
++      'total_chunks': 4,
++      'received_chunks': 4,
++      'progress': publish
++          ? {
++              'receipt': {'dataset_id': 'dataset-fixture'},
++            }
++          : {
++              'diagnostic': {
++                'valid': true,
++                'summary': {'sales': '5'},
++              },
++            },
++    };
++    onProgress?.call(saved!);
++    return saved!;
+   }
+ }
+ 
+@@ -149,6 +224,63 @@
+ }
+ 
+ void main() {
++  testWidgets(
++    'prepared package transfers, resumes review and publishes only after explicit selection',
++    (tester) async {
++      tester.view.physicalSize = const Size(1200, 3000);
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetPhysicalSize);
++      addTearDown(tester.view.resetDevicePixelRatio);
++      final service = _WorkflowService(),
++          inspector = _Inspector(complete: true);
++      Widget screen() => MaterialApp(
++        home: RecoveryReadinessScreen(
++          mode: AppMode.serverSync,
++          service: service,
++          inspector: inspector,
++        ),
++      );
++      await tester.pumpWidget(screen());
++      await tester.pumpAndSettle();
++      await tester.enterText(
++        find.widgetWithText(TextField, 'URL HTTPS del destino'),
++        'https://destination.example',
++      );
++      await tester.enterText(
++        find.widgetWithText(TextField, 'Credencial temporal del operador'),
++        'scoped-recovery-token',
++      );
++      await tester.tap(find.text('Comprobar destino'));
++      await tester.pumpAndSettle();
++      await tester.ensureVisible(find.text('Transferir y validar paquete'));
++      await tester.tap(find.text('Transferir y validar paquete'));
++      await tester.pumpAndSettle();
++      expect(service.transfers, 1);
++      expect(service.publications, 0);
++      expect(find.text('Lotes confirmados: 4 / 4'), findsOneWidget);
++      await tester.pumpWidget(const SizedBox());
++      await tester.pumpWidget(screen());
++      await tester.pumpAndSettle();
++      final publish = find.widgetWithText(
++        FilledButton,
++        'Publicar recuperación',
++      );
++      expect(tester.widget<FilledButton>(publish).onPressed, isNull);
++      await tester.ensureVisible(find.byType(CheckboxListTile));
++      await tester.tap(find.byType(CheckboxListTile));
++      await tester.pump();
++      await tester.ensureVisible(publish);
++      await tester.tap(publish);
++      await tester.pumpAndSettle();
++      expect(service.publications, 1);
++      expect(find.text('Abortar antes de publicar'), findsNothing);
++      expect(
++        find.widgetWithText(TextField, 'Credencial de alta del dispositivo'),
++        findsOneWidget,
++      );
++    },
++  );
++
+   testWidgets(
+     'guardar configuración en curso impide entrar a recuperación hasta terminar',
+     (tester) async {
+--- a/test/support/recovery_commercial_http_worker.dart
++++ b/test/support/recovery_commercial_http_worker.dart
+@@ -0,0 +1,423 @@
++import 'package:pos_flutter/data/repositories/customer_account_repository_impl.dart';
++import 'package:pos_flutter/data/repositories/transfer_summary_repository_impl.dart';
++import 'package:pos_flutter/data/repositories/account_balance_baseline_repository_impl.dart';
++import 'package:pos_flutter/domain/cuenta/saldo_cuenta_estimado.dart';
++import 'package:pos_flutter/application/commands/ventas/conciliar_operacion_venta_command.dart';
++import 'package:pos_flutter/application/sync/payloads/operacion_venta_conciliada_payload.dart';
++// Isolated S4 integration worker, invoked by the PostgreSQL recovery suite.
++import 'dart:convert';
++import 'dart:io';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/commands/inventario/registrar_movimiento_inventario_command.dart';
++import 'package:pos_flutter/application/commands/creditos/credito_command_service.dart';
++import 'package:pos_flutter/application/commands/creditos/registrar_abono_command.dart';
++import 'package:pos_flutter/application/commands/ventas/agregar_producto_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/confirmar_venta_command.dart';
++import 'package:pos_flutter/application/commands/ventas/registrar_devolucion_venta_command.dart';
++import 'package:pos_flutter/application/recovery/baseline_bootstrap_service.dart';
++import 'package:pos_flutter/application/sync/event_processor.dart';
++import 'package:pos_flutter/application/sync/handlers/abono_cliente_event_handler.dart';
++import 'package:pos_flutter/application/sync/models/sync_event.dart';
++import 'package:pos_flutter/application/sync/payloads/devolucion_venta_registrada_payload.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/drift_cliente_projection_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_customer_credit_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_local_event_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_synced_event_store.dart';
++import 'package:pos_flutter/data/local/recovery/http_baseline_bootstrap_transport.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart';
++import 'package:pos_flutter/domain/inventario/tipo_movimiento_inventario.dart';
++import 'variant_tracking_harness.dart';
++import 'package:http/http.dart' as http;
++import 'package:pos_flutter/application/sync/exceptions/sync_push_exception.dart';
++import 'package:pos_flutter/data/local/sync/guarded_sync_client.dart';
++import 'package:pos_flutter/application/sync/sync_network_gate.dart';
++import 'package:pos_flutter/application/sync/sync_installation.dart';
++import 'package:pos_flutter/application/sync/server_echo_acknowledger.dart';
++import 'package:pos_flutter/data/local/drift/drift_confirmed_sale_store.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_diagnostic.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_service.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_reader.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_snapshot_source.dart';
++import 'package:pos_flutter/application/commands/caja/abrir_caja_command.dart';
++
++void main() {
++  test(
++    'commercial HTTP bootstrap and new sale, payment, return, stock with duplicate delivery',
++    () async {
++      final overrides = HttpOverrides.current;
++      HttpOverrides.global = null;
++      addTearDown(() => HttpOverrides.global = overrides);
++      final inputPath = Platform.environment['POS_RECOVERY_S4_BOOTSTRAP']!;
++      if (!inputPath.startsWith('/tmp/pos-recovery-s4-')) {
++        throw StateError('Isolated fixture required');
++      }
++      final input = jsonDecode(await File(inputPath).readAsString()) as Map;
++      final uri = Uri.parse(input['url'] as String);
++      if (uri.host != '127.0.0.1') throw StateError('Loopback required');
++      final dir = await Directory.systemTemp.createTemp(
++        'pos-recovery-s4-commercial-',
++      );
++      addTearDown(() => dir.delete(recursive: true));
++      final transport = HttpBaselineBootstrapTransport(
++        baseUri: uri,
++        serverInstanceId: input['server_instance_id'] as String,
++        generationId: input['generation_id'] as String,
++        enrollmentToken: input['token'] as String,
++      );
++      addTearDown(transport.close);
++      final result = await BaselineBootstrapService().installEmpty(
++        mode: AppMode.serverSync,
++        expectedServer: input['server_instance_id'] as String,
++        expectedGeneration: input['generation_id'] as String,
++        expectedDigest: input['digest'] as String,
++        transport: transport,
++        installer: SqliteBaselineBootstrapInstaller(dir),
++      );
++      final binding = result['binding'] as Map, ids = input['ids'] as Map;
++      final context = LocalCommandContext(
++        deviceId: binding['device_id'] as String,
++        userId: 'commercial-user-C',
++      );
++      final h = VariantTrackingHarness(
++        database: AppDatabase.forTesting(
++          NativeDatabase(File(result['database_path'] as String)),
++        ),
++        mode: AppMode.serverSync,
++        context: context,
++        isolatedSyncHarness: true,
++      );
++      addTearDown(h.db.close);
++      final frontier = int.parse(input['h'] as String);
++      final baselineAdjustments=(input['counts'] as Map)['sale_adjustments'] as int;
++      expect(
++        await h.db.syncCheckpointDao.obtenerLastFullPullServerSequence(),
++        frontier,
++      );
++      expect(await h.db.select(h.db.sales).get(), hasLength(5));
++      expect(await h.db.select(h.db.saleAdjustments).get(), hasLength(baselineAdjustments));
++      expect(await h.db.select(h.db.cashSessions).get(), hasLength(1));
++      expect(
++        (await h.db.select(h.db.cashSessions).get()).single.status,
++        'closed',
++      );
++      expect(await h.history.pendingEvents(), isEmpty);
++      final bank=(await AccountBalanceBaselineRepositoryImpl(h.db).watchBaseline().first)!;
++      final transfers=TransferSummaryRepositoryImpl(h.db);
++      final initialTransfers=await transfers.watchTransferSummary(fromMs:0,toMs:9007199254740991).first;
++      expect(SaldoCuentaEstimado.fromMovements(baseline:bank,movements:initialTransfers.movements).estimatedMinor,BigInt.from(-1200));
++      expect((await CustomerAccountRepositoryImpl(h.db).watchAccount(ids['customer'] as String).first).balanceMinor,BigInt.from(300));
++      expect((await h.db.select(h.db.cashSessions).get()).single.expectedMinor,'250');
++      final resource = ids['resource'] as String;
++      final beforeStock = (await h.db.select(h.db.inventoryBalances).get())
++          .firstWhere((b) => b.inventoryItemId == resource)
++          .quantityOnHandAtomic;
++      await h.inventoryCommands.registrarMovimiento(
++        RegistrarMovimientoInventarioCommand(
++          inventoryItemId: resource,
++          movementType: TipoMovimientoInventario.stockReceipt,
++          quantityDeltaAtomic: 7,
++        ),
++      );
++      final credit = DriftCustomerCreditStore(h.db),
++          abonoHandler = AbonoClienteEventHandler(
++            DriftCustomerCreditStore(h.db),
++          );
++      final processor = EventProcessor(
++        handlers: {
++          'abono_cliente_registrado': abonoHandler.apply,
++          for (final type in [
++            'caja_abierta',
++            'venta_confirmada',
++            'devolucion_venta_registrada',
++            'operacion_venta_conciliada',
++            'movimiento_inventario_registrado',
++          ])
++            type: h.processor.apply,
++        },
++      );
++      final local = DriftLocalEventStore(
++        db: h.db,
++        eventDao: h.db.eventDao,
++        eventRefDao: h.db.eventRefDao,
++        appConfigController: h.config,
++        eventProcessor: processor,
++      );
++      await CreditoCommandService(
++        store: credit,
++        clientes: DriftClienteProjectionStore(h.db.clienteDao),
++        events: local,
++        context: context,
++      ).registrarAbono(
++        RegistrarAbonoCommand(
++          id: const Uuid().v4(),
++          clienteId: ids['customer'] as String,
++          amountMinor: 300,
++          method: 'transfer',
++        ),
++      );
++      await h.drafts.agregar(
++        AgregarProductoBorradorCommand(variantId: ids['variant'] as String),
++      );
++      final draft = (await h.db.saleDao.findDraft(
++        context.userId,
++        context.deviceId,
++      ))!;
++      await h.sales.confirmar(
++        ConfirmarVentaCommand(
++          saleId: draft.id,
++          expectedDraftEventId: draft.lastEventId!,
++          expectedTotalMinor: draft.totalMinor,
++          paymentMethod: 'transfer',
++        ),
++      );
++      final ownSession = const Uuid().v4();
++      await h.cash.abrir(
++        AbrirCajaCommand(sessionId: ownSession, openingMinor: 100),
++      );
++      final old = (await h.db.select(h.db.events).get()).firstWhere(
++        (e) =>
++            e.eventType == 'devolucion_venta_registrada' &&
++            e.aggregateId == ids['measuredSale'],
++      );
++      final p = Map<String, Object?>.from(jsonDecode(old.payload) as Map);
++      final previousEvent = p['event_id'];
++      p['operation_id'] = const Uuid().v4();
++      p['event_id'] = const Uuid().v4();
++      p['expected_revision'] = 1;
++      p['previous_adjustment_event_id'] = previousEvent;
++      p['total_minor'] = 34;
++      final now = DateTime.now().toUtc();
++      p['occurred_at_ms'] = now.millisecondsSinceEpoch;
++      p['business_date'] = now.toIso8601String().substring(0, 10);
++      final line = Map<String, Object?>.from(
++        (p['lines'] as List).single as Map,
++      );
++      line['amount_minor'] = 34;
++      line['recovered_cost_minor'] = 16;
++      final stock = Map<String, Object?>.from(
++        (line['stock'] as List).single as Map,
++      );
++      stock['movement_id'] = const Uuid().v4();
++      line['stock'] = [stock];
++      p['lines'] = [line];
++      final cash = (await h.cash.binding(method: 'cash', amountMinor: 34))!;
++      final settlement = Map<String, Object?>.from(p['settlement'] as Map);
++      settlement['cash_enabled'] = true;
++      settlement['cash'] = cash.toJson();
++      p['settlement'] = settlement;
++      p['dependency_event_ids'] = [
++        p['confirmation_event_id'],
++        previousEvent,
++        cash.openingEventId,
++      ];
++      await h.adjustments.devolver(
++        RegistrarDevolucionVentaCommand(
++          payload: DevolucionVentaRegistradaPayload.fromJson(p),
++          userId: context.userId,
++          deviceId: context.deviceId,
++        ),
++      );
++      final pending = await h.history.pendingEvents();
++      expect(pending, hasLength(5));
++      // An incompatible/old-generation terminal keeps its original pending
++      // intentions and physical projection after the actual push service fails.
++      final pendingBefore = pending.map((e) => e.toPushJson()).toList();
++      final legacy = http.Client();
++      addTearDown(legacy.close);
++      await expectLater(
++        h.push(uri.toString(), client: legacy).pushPendingEvents(),
++        throwsA(isA<SyncPushException>()),
++      );
++      expect(
++        (await h.history.pendingEvents()).map((e) => e.toPushJson()).toList(),
++        pendingBefore,
++      );
++      final stale = GuardedSyncClient(
++        SyncNetworkGate(isServerSync: () => true),
++        http.Client(),
++        installation: SyncInstallation({
++          'phase': 'active',
++          'endpoint': uri.toString(),
++          'binding': {...binding, 'generation_id': const Uuid().v4()},
++        }, persist: (_) async {}),
++      );
++      addTearDown(stale.close);
++      await expectLater(
++        h.push(uri.toString(), client: stale).pushPendingEvents(),
++        throwsA(isA<SyncPushException>()),
++      );
++      expect(
++        (await h.history.pendingEvents()).map((e) => e.toPushJson()).toList(),
++        pendingBefore,
++      );
++      final client = HttpClient();
++      addTearDown(() => client.close(force: true));
++      Future<Map<String, Object?>> request(String path, [Object? body]) async {
++        final req = await client.openUrl(
++          body == null ? 'GET' : 'POST',
++          uri.resolve(path),
++        );
++        for (final e in {
++          'X-POS-Protocol': '2',
++          'X-POS-Server': binding['server_instance_id'],
++          'X-POS-Generation': binding['generation_id'],
++          'X-POS-Device': binding['device_id'],
++          'Authorization': 'Bearer ${binding['token']}',
++        }.entries) {
++          req.headers.set(e.key, e.value!);
++        }
++        if (body != null) {
++          req.headers.contentType = ContentType.json;
++          req.write(jsonEncode(body));
++        }
++        final res = await req.close(), text = await utf8.decodeStream(res);
++        expect(res.statusCode, inInclusiveRange(200, 299), reason: text);
++        return Map<String, Object?>.from(jsonDecode(text) as Map);
++      }
++
++      final push = {
++        'device_id': binding['device_id'],
++        'last_full_pull_server_sequence': frontier,
++        'last_preflight_server_sequence': frontier,
++        'events': pending.map((e) => e.toPushJson()).toList(),
++      };
++      final response = await request('/sync/push', push);
++      expect(
++        (response['results'] as List).map((e) => e['status']),
++        everyElement('accepted'),
++        reason: jsonEncode(response),
++      );
++      expect(
++        ((await request('/sync/push', push))['results'] as List).map(
++          (e) => e['status'],
++        ),
++        everyElement('duplicate'),
++      );
++      final pulled = await request('/sync/pull?since=$frontier');
++      final events = (pulled['events'] as List)
++          .map((e) => SyncEvent.fromJson(Map<String, Object?>.from(e as Map)))
++          .toList();
++      expect(events, hasLength(5));
++      final echo = ServerEchoAcknowledger(
++        categoriaProjectionStore: h.categories,
++        inventoryProjectionStore: h.inventory,
++        productoProjectionStore: h.products,
++        confirmedSaleStore: DriftConfirmedSaleStore(h.db),
++        customerCreditStore: credit,
++        cashProjectionStore: h.cashStore,
++        saleAdjustmentStore: h.adjustmentStore,
++        saleReconciliationStore: h.reconciliationStore,
++      );
++      final store = DriftSyncedEventStore(db: h.db);
++      for (var attempt = 0; attempt < 2; attempt++) {
++        await store.applySyncedEvents(
++          events,
++          applyEvent: processor.apply,
++          acknowledgeEcho: echo.acknowledge,
++          afterApply: () =>
++              h.db.syncCheckpointDao.actualizarLastFullPullServerSequence(
++                pulled['next_cursor'] as int,
++              ),
++        );
++      }
++      expect(await h.history.pendingEvents(), isEmpty);
++      expect(
++        (await h.db.select(h.db.inventoryBalances).get())
++            .firstWhere((b) => b.inventoryItemId == resource)
++            .quantityOnHandAtomic,
++        beforeStock + 6,
++      );
++      expect(await h.db.select(h.db.sales).get(), hasLength(6));
++      expect(await h.db.select(h.db.customerPayments).get(), hasLength(2));
++      expect(await h.db.select(h.db.saleAdjustments).get(), hasLength(baselineAdjustments+1));
++      // An admissible ORIGINAL physical losing branch, authored by the real
++      // Flutter command before an independently accepted competing return.
++      final oldCredit=(await h.db.select(h.db.events).get()).firstWhere((e)=>e.eventType=='devolucion_venta_registrada'&&e.aggregateId==ids['creditSale']&&e.deliveryStatus=='delivered');
++      final losing=Map<String,Object?>.from(jsonDecode(oldCredit.payload) as Map);
++      (losing['settlement'] as Map)['cash_enabled']=true;
++      losing['operation_id']=const Uuid().v4();losing['event_id']=const Uuid().v4();losing['expected_revision']=1;losing['previous_adjustment_event_id']=oldCredit.eventId;
++      final lossTime=DateTime.now().toUtc();losing['occurred_at_ms']=lossTime.millisecondsSinceEpoch;losing['business_date']=lossTime.toIso8601String().substring(0,10);losing['dependency_event_ids']=[losing['confirmation_event_id'],oldCredit.eventId];
++      final losingLine=Map<String,Object?>.from((losing['lines'] as List).single as Map),losingStock=Map<String,Object?>.from((((losing['lines'] as List).single as Map)['stock'] as List).single as Map);losingStock['movement_id']=const Uuid().v4();losingLine['stock']=[losingStock];losing['lines']=[losingLine];
++      await h.adjustments.devolver(RegistrarDevolucionVentaCommand(payload:DevolucionVentaRegistradaPayload.fromJson(losing),userId:context.userId,deviceId:context.deviceId));
++      final opponentTransport=HttpBaselineBootstrapTransport(baseUri:uri,serverInstanceId:input['server_instance_id'] as String,generationId:input['generation_id'] as String,enrollmentToken:input['opponent_token'] as String);addTearDown(opponentTransport.close);
++      final opponentResult=await BaselineBootstrapService().installEmpty(mode:AppMode.serverSync,expectedServer:input['server_instance_id'] as String,expectedGeneration:input['generation_id'] as String,expectedDigest:input['digest'] as String,transport:opponentTransport,installer:SqliteBaselineBootstrapInstaller(Directory('${dir.path}/opponent')));
++      final opponent=Map<String,Object?>.from(opponentResult['binding'] as Map),winning=Map<String,Object?>.from(jsonDecode(jsonEncode(losing)) as Map);
++      winning['operation_id']=const Uuid().v4();winning['event_id']=const Uuid().v4();(((winning['lines'] as List).single as Map)['stock'] as List).single['movement_id']=const Uuid().v4();
++      final winnerRequest=await client.postUrl(uri.resolve('/sync/push'));
++      for(final entry in {'X-POS-Protocol':'2','X-POS-Server':opponent['server_instance_id'],'X-POS-Generation':opponent['generation_id'],'X-POS-Device':opponent['device_id'],'Authorization':'Bearer ${opponent['token']}'}.entries){winnerRequest.headers.set(entry.key,entry.value!);}
++      winnerRequest.headers.contentType=ContentType.json;winnerRequest.write(jsonEncode({'device_id':opponent['device_id'],'last_full_pull_server_sequence':frontier,'last_preflight_server_sequence':frontier,'events':[{'event_id':winning['event_id'],'aggregate_type':'sale','aggregate_id':ids['creditSale'],'event_type':'devolucion_venta_registrada','device_id':opponent['device_id'],'user_id':'fixture-opponent','local_sequence':1,'created_at_local':lossTime.toIso8601String(),'base_version':2,'base_server_sequence':oldCredit.serverSequence,'payload':winning}]}));
++      final winnerResponse=await winnerRequest.close(),winnerText=await utf8.decodeStream(winnerResponse);expect(winnerResponse.statusCode,inInclusiveRange(200,299),reason:winnerText);expect(((jsonDecode(winnerText) as Map)['results'] as List).single['status'],'accepted');
++      final boundClient=GuardedSyncClient(SyncNetworkGate(isServerSync:()=>true),http.Client(),installation:SyncInstallation({'phase':'active','endpoint':uri.toString(),'binding':binding},persist:(_)async{}));addTearDown(boundClient.close);
++      final conflict=await h.push(uri.toString(),client:boundClient).pushPendingEvents();expect(conflict.conflicts,1);
++      final wonPull=await request('/sync/pull?since=${pulled['next_cursor']}');
++      await store.applySyncedEvents((wonPull['events'] as List).map((e)=>SyncEvent.fromJson(Map<String,Object?>.from(e as Map))).toList(),applyEvent:processor.apply,acknowledgeEcho:echo.acknowledge,afterApply:()=>h.db.syncCheckpointDao.actualizarLastFullPullServerSequence(wonPull['next_cursor'] as int));
++      final incident=(await h.reconciliationStore.incident(losing['event_id'] as String))!;
++      final resolvedAt=DateTime.now().toUtc();
++      final resolution=OperacionVentaConciliadaPayload.fromJson({'schema_version':1,'operation_id':const Uuid().v4(),'event_id':const Uuid().v4(),'incident_id':incident.id,'sale_id':incident.saleId,'loser_event_id':incident.loser.eventId,'winner_event_id':incident.winnerEventId,'official_base_event_id':incident.officialBaseEventId,'expected_revision':incident.officialRevision,'occurred_at_ms':resolvedAt.millisecondsSinceEpoch,'utc_offset_minutes':0,'business_date':resolvedAt.toIso8601String().substring(0,10),'reason':'Evidencia original conservada y exceso recuperado','preserved_effects':incident.evidence.map((e)=>e.toJson()).toList(),'recovery_effects':incident.evidence.map((e)=>{...e.toJson(),'effect_id':const Uuid().v4(),'delta':-e.delta,'occurred_at_ms':resolvedAt.millisecondsSinceEpoch,'business_date':resolvedAt.toIso8601String().substring(0,10)}).toList()});
++      await h.reconciliations.conciliar(ConciliarOperacionVentaCommand(payload:resolution,userId:context.userId,deviceId:context.deviceId));
++      final resolved=await h.push(uri.toString(),client:boundClient).pushPendingEvents();expect(resolved.synced,1);
++      final resolutionPull=await request('/sync/pull?since=${wonPull['next_cursor']}');
++      await store.applySyncedEvents((resolutionPull['events'] as List).map((e)=>SyncEvent.fromJson(Map<String,Object?>.from(e as Map))).toList(),applyEvent:processor.apply,acknowledgeEcho:echo.acknowledge,afterApply:()=>h.db.syncCheckpointDao.actualizarLastFullPullServerSequence(resolutionPull['next_cursor'] as int));
++      expect(await h.history.pendingEvents(),isEmpty);expect((await h.db.select(h.db.saleDeliveryIncidents).get()).single.resolutionEventId,resolution.eventId);
++      final currentTransfers=await transfers.watchTransferSummary(fromMs:0,toMs:9007199254740991).first;
++      expect(SaldoCuentaEstimado.fromMovements(baseline:bank,movements:currentTransfers.movements).estimatedMinor,BigInt.from(-400));
++      expect((await CustomerAccountRepositoryImpl(h.db).watchAccount(ids['customer'] as String).first).balanceMinor,BigInt.from(1100));
++      final exportRoot = Directory('${File(inputPath).parent.path}/roundtrip');
++      final cancellation = RecoveryCancellation();
++      final snapshot = await DriftRecoverySnapshotSource(h.db).capture(
++        privateDirectory: exportRoot,
++        mode: AppMode.serverSync,
++        deviceId: context.deviceId,
++        appRevision: 'isolated-commercial-roundtrip',
++        cancellation: cancellation,
++      );
++      try {
++        final diagnostic = await RecoveryDiagnostic.inspect(
++          snapshot,
++          cancellation,
++        );
++        expect(
++          diagnostic.admissible,
++          isTrue,
++          reason: jsonEncode(diagnostic.toJson()),
++        );
++        final package = await RecoveryPackageService().generate(
++          snapshot,
++          privateDirectory: exportRoot,
++          cancellation: cancellation,
++        );
++        await File(
++          '${File(inputPath).parent.path}/roundtrip-path.txt',
++        ).writeAsString(package.path);
++        await File(
++          '${File(inputPath).parent.path}/source-prepared.json',
++        ).writeAsString(
++          jsonEncode({
++            'cut': snapshot.cut,
++            'snapshot_path': snapshot.file.path,
++            'package_id': snapshot.cut['package_id'],
++            'package_path': package.path,
++            'manifest_digest': await RecoveryPackageReader().verify(
++              package,
++              cancellation,
++            ),
++          }),
++        );
++      } finally {
++        snapshot.close();
++      }
++      expect(
++        (await h.db.select(h.db.saleAdjustments).get())
++            .where((a) => a.saleId == ids['measuredSale'])
++            .fold(0, (int n, a) => n + a.amountMinor),
++        67,
++      );
++    },
++  );
++}
+--- a/test/support/recovery_source_binding_crash_worker.dart
++++ b/test/support/recovery_source_binding_crash_worker.dart
+@@ -0,0 +1,94 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_source_binder.dart';
++import 'package:pos_flutter/data/local/recovery/recovery_content_comparer.dart';
++import 'package:pos_flutter/data/local/recovery/sync_installation_file_store.dart';
++
++void main() {
++  test('source binding SIGKILL and fresh-process recovery', () async {
++    final overrides = HttpOverrides.current;
++    HttpOverrides.global = null;
++    addTearDown(() => HttpOverrides.global = overrides);
++    final path = Platform.environment['POS_RECOVERY_S5_BINDING']!;
++    if (!path.startsWith('/tmp/pos-recovery-s4-')) {
++      throw StateError('Isolated fixture required');
++    }
++    final input = jsonDecode(await File(path).readAsString()) as Map,
++        root = File(path).parent;
++    final prepared = Map<String, Object?>.from(
++          jsonDecode(
++                await File('${root.path}/source-prepared.json').readAsString(),
++              )
++              as Map,
++        ),
++        source = File(prepared['snapshot_path'] as String);
++    final phase = input['crash_phase'] as String,
++        mode = Platform.environment['POS_RECOVERY_S5_CRASH_MODE'];
++    final target = File('${root.path}/crash-$phase.sqlite'),
++        directory = Directory('${root.path}/crash-$phase');
++    if (mode == 'crash') await source.copy(target.path);
++    final db = AppDatabase.forTesting(NativeDatabase(target));
++    if (mode == 'crash') {
++      Future<void> terminate() async {
++        await File(
++          '${root.path}/killed-$phase.json',
++        ).writeAsString(jsonEncode({'phase': phase, 'pid': pid}), flush: true);
++        Process.killPid(pid, ProcessSignal.sigkill);
++        await Completer<void>().future;
++      }
++
++      await DriftRecoverySourceBinder(
++        db: db,
++        directory: directory,
++        mode: () => AppMode.serverSync,
++        afterCopyForTesting: phase == 'before' ? terminate : null,
++        afterCommitForTesting: phase == 'after' ? terminate : null,
++      ).bind(
++        prepared: prepared,
++        attempt: {
++          'state': 'completed',
++          'destination': input['url'],
++          'progress': {'receipt': input['receipt']},
++        },
++        enrollmentToken: input['token'] as String,
++      );
++      fail('SIGKILL phase not reached');
++    } else {
++      await DriftRecoverySourceBinder.recover(db, directory);
++      final state =
++          (await db
++                  .customSelect('SELECT * FROM recovery_local_state')
++                  .getSingle())
++              .data;
++      if (phase == 'before') {
++        expect(
++          state['dataset_id'],
++          (prepared['cut'] as Map)['source_dataset_id'],
++        );
++        expect(await SyncInstallationFileStore(directory).read(), isNull);
++        final comparison = File('${root.path}/crash-before-comparison.sqlite');
++        await db.customStatement('VACUUM INTO ?', [comparison.path]);
++        expect(RecoveryContentComparer.matches(source, comparison), isTrue);
++      } else {
++        expect(state['dataset_id'], (input['receipt'] as Map)['dataset_id']);
++        expect(
++          (await SyncInstallationFileStore(directory).read())!['phase'],
++          'needs_pull',
++        );
++        expect(await db.select(db.sales).get(), hasLength(6));
++        expect(
++          (await db.select(db.events).get()).any(
++            (e) => e.deliveryStatus == 'pending',
++          ),
++          isFalse,
++        );
++      }
++      await db.close();
++    }
++  });
++}
+--- a/test/support/recovery_source_binding_http_worker.dart
++++ b/test/support/recovery_source_binding_http_worker.dart
+@@ -0,0 +1,310 @@
++import 'package:uuid/uuid.dart';
++import 'package:http/http.dart' as http;
++import 'package:pos_flutter/application/sync/sync_installation.dart';
++import 'package:pos_flutter/application/sync/sync_network_gate.dart';
++import 'package:pos_flutter/application/sync/sync_pull_service.dart';
++import 'package:pos_flutter/application/sync/sync_socket_listener.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/commands/inventario/registrar_movimiento_inventario_command.dart';
++import 'package:pos_flutter/domain/inventario/tipo_movimiento_inventario.dart';
++import 'package:pos_flutter/data/local/sync/guarded_sync_client.dart';
++import 'variant_tracking_harness.dart';
++import 'dart:async';
++// S5 original-device replacement, only with synthetic copies under /tmp.
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_json.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/recovery_revision_schema.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_source_binder.dart';
++import 'package:pos_flutter/data/local/recovery/sync_installation_file_store.dart';
++import 'package:pos_flutter/application/recovery/recovery_attempt_store.dart';
++import 'package:sqlite3/sqlite3.dart' as sqlite;
++
++void main() {
++  test(
++    'source binding conserves every post-cut table, excludes queued writers and recovers local commit',
++    () async {
++      final overrides = HttpOverrides.current;
++      HttpOverrides.global = null;
++      addTearDown(() => HttpOverrides.global = overrides);
++      final inputPath = Platform.environment['POS_RECOVERY_S5_BINDING']!;
++      if (!inputPath.startsWith('/tmp/pos-recovery-s4-')) {
++        throw StateError('Isolated fixture required');
++      }
++      final input = jsonDecode(await File(inputPath).readAsString()) as Map;
++      final root = File(inputPath).parent,
++          prepared = Map<String, Object?>.from(
++            jsonDecode(
++                  await File(
++                    '${root.path}/source-prepared.json',
++                  ).readAsString(),
++                )
++                as Map,
++          );
++      final callerZone = Zone.current;
++      var writerSequence=0;
++    Future<void> writeAfterBaseline(String label)async{
++      final actor=input['writer_binding'] as Map,client=HttpClient()..connectionTimeout=const Duration(seconds:10);
++      try{
++        final request=await client.postUrl(Uri.parse('${input['url']}/sync/push'));
++        for(final entry in {'X-POS-Protocol':'2','X-POS-Server':actor['server_instance_id'],'X-POS-Generation':actor['generation_id'],'X-POS-Device':actor['device_id'],'Authorization':'Bearer ${actor['token']}'}.entries){request.headers.set(entry.key,entry.value!);}
++        final eventId=const Uuid().v4();request.headers.contentType=ContentType.json;request.write(jsonEncode({'device_id':actor['device_id'],'last_full_pull_server_sequence':int.parse((input['receipt'] as Map)['baseline_high_watermark'] as String),'last_preflight_server_sequence':int.parse((input['receipt'] as Map)['baseline_high_watermark'] as String),'events':[{'event_id':eventId,'aggregate_id':const Uuid().v4(),'aggregate_type':'supplier','event_type':'proveedor_creado','device_id':actor['device_id'],'user_id':'fixture-late-writer','local_sequence':++writerSequence,'base_version':1,'base_server_sequence':null,'created_at_local':DateTime.now().toUtc().toIso8601String(),'payload':{'name':'Proveedor $label','phone':null,'notes':null}}]}));
++        final response=await request.close(),body=await utf8.decodeStream(response);expect(response.statusCode,inInclusiveRange(200,299),reason:body);expect(((jsonDecode(body) as Map)['results'] as List).single['status'],'accepted',reason:body);
++      }finally{client.close(force:true);}
++    }
++    final source = File(prepared['snapshot_path'] as String),
++          originalDigest = (await sha256.bind(source.openRead()).first)
++              .toString();
++      final attempt = <String, Object?>{
++        'state': 'completed',
++        'destination': input['url'],
++        'progress': {'receipt': input['receipt']},
++      };
++      Future<AppDatabase> copy(String name) async {
++        final file = await source.copy('${root.path}/source-$name.sqlite');
++        return AppDatabase.forTesting(NativeDatabase(file));
++      }
++
++      Future<Map<String, Object?>> content(AppDatabase db) async => {
++        for (final table in recoveryRevisionTables)
++          table:
++              (await db.customSelect('SELECT * FROM "$table"').get())
++                  .map((r) => recoveryCanonical(r.data))
++                  .toList()
++                ..sort(),
++      };
++      final inventory = await copy('inventory');
++      final populated = <String>[];
++      for (final table in recoveryRevisionTables) {
++        if ((await inventory
++                .customSelect('SELECT 1 FROM "$table" LIMIT 1')
++                .get())
++            .isNotEmpty) {
++          populated.add(table);
++        }
++      }
++      await inventory.close();
++      for (final table in populated) {
++        final db = await copy(table),
++            directory = Directory('${root.path}/bind-$table');
++        try {
++          final column =
++              (await db.customSelect('PRAGMA table_info("$table")').get()).first
++                  .read<String>('name');
++          await db.customStatement('UPDATE "$table" SET "$column"="$column"');
++          final before = await content(db);
++          await expectLater(
++            DriftRecoverySourceBinder(
++              db: db,
++              directory: directory,
++              mode: () => AppMode.serverSync,
++            ).bind(
++              prepared: prepared,
++              attempt: attempt,
++              enrollmentToken: input['token'] as String,
++            ),
++            throwsStateError,
++            reason: 'post-cut $table',
++          );
++          expect(await content(db), before, reason: 'preserve $table');
++          expect(await SyncInstallationFileStore(directory).read(), isNull);
++        } finally {
++          await db.close();
++        }
++      }
++      // A restored/reused counter cannot conceal altered content.
++      final reused = await copy('reused-counter');
++      await reused.customStatement(
++        "UPDATE suppliers SET name='Post-cut preserved'",
++      );
++      await reused.customStatement(
++        'UPDATE recovery_local_state SET data_revision=?',
++        [(prepared['cut'] as Map)['data_revision']],
++      );
++      final reusedBefore = await content(reused);
++      await expectLater(
++        DriftRecoverySourceBinder(
++          db: reused,
++          directory: Directory('${root.path}/bind-reused'),
++          mode: () => AppMode.serverSync,
++        ).bind(
++          prepared: prepared,
++          attempt: attempt,
++          enrollmentToken: input['token'] as String,
++        ),
++        throwsStateError,
++      );
++      expect(await content(reused), reusedBefore);
++      await reused.close();
++      for (final phase in ['rollback', 'commit', 'normal']) {
++        final db = await copy(phase),
++            directory = Directory('${root.path}/bind-$phase');
++        Future<void>? queued;
++        bool writerRejected = false;
++        final before = await content(db);
++        final binder = DriftRecoverySourceBinder(
++          db: db,
++          directory: directory,
++          mode: () => AppMode.serverSync,
++          beforeCopyForTesting: () async {
++            if(phase=='normal')await writeAfterBaseline('durante sustitución');
++            queued = callerZone
++                .run(() => db.customStatement('UPDATE units SET active=active'))
++                .catchError((Object error) {
++                  writerRejected = true;
++                });
++          },
++          afterCopyForTesting: () async {
++            final raw = sqlite.sqlite3.open(
++              '${root.path}/source-$phase.sqlite',
++              mode: sqlite.OpenMode.readOnly,
++            );
++            try {
++              expect(
++                raw
++                    .select('SELECT dataset_id FROM recovery_local_state')
++                    .single['dataset_id'],
++                (prepared['cut'] as Map)['source_dataset_id'],
++              );
++            } finally {
++              raw.close();
++            }
++            if (phase == 'rollback') {
++              throw StateError('Synthetic interruption before commit');
++            }
++          },
++          afterCommitForTesting: phase == 'commit'
++              ? () async {
++                  throw StateError(
++                    'Synthetic interruption after commit before identity file',
++                  );
++                }
++              : null,
++        );
++        if (phase == 'rollback') {
++          await expectLater(
++            binder.bind(
++              prepared: prepared,
++              attempt: attempt,
++              enrollmentToken: input['token'] as String,
++            ),
++            throwsA(
++              isA<StateError>().having(
++                (e) => e.message,
++                'message',
++                contains('Synthetic interruption before commit'),
++              ),
++            ),
++          );
++          await queued;
++          expect(await content(db), before);
++          expect(await SyncInstallationFileStore(directory).read(), isNull);
++          await db.close();
++          continue;
++        }
++        if (phase == 'commit') {
++          await expectLater(
++            binder.bind(
++              prepared: prepared,
++              attempt: attempt,
++              enrollmentToken: input['token'] as String,
++            ),
++            throwsA(
++              isA<StateError>().having(
++                (e) => e.message,
++                'message',
++                contains('Synthetic interruption after commit'),
++              ),
++            ),
++          );
++        } else {
++          await binder.bind(
++            prepared: prepared,
++            attempt: attempt,
++            enrollmentToken: input['token'] as String,
++          );
++        }
++        await queued;
++        expect(writerRejected, isTrue);
++        final installedState =
++            (await db
++                    .customSelect('SELECT * FROM recovery_local_state')
++                    .getSingle())
++                .data;
++        expect(
++          installedState['dataset_id'],
++          (input['receipt'] as Map)['dataset_id'],
++        );
++        expect(
++          installedState['generation_id'],
++          (input['receipt'] as Map)['generation_id'],
++        );
++        expect(await db.select(db.sales).get(), hasLength(6));
++        expect(
++          (await db.select(db.events).get()).any(
++            (e) => e.deliveryStatus == 'pending',
++          ),
++          isFalse,
++        );
++        await db.close();
++        final reopened = AppDatabase.forTesting(
++          NativeDatabase(File('${root.path}/source-$phase.sqlite')),
++        );
++        addTearDown(reopened.close);
++        await DriftRecoverySourceBinder.recover(reopened, directory);
++        final installation = (await SyncInstallationFileStore(
++          directory,
++        ).read())!;
++        expect(installation['phase'], 'needs_pull');
++        expect(
++          (installation['binding'] as Map)['device_id'],
++          isNot(
++            (prepared['cut'] as Map)['source'] is Map
++                ? ((prepared['cut'] as Map)['source'] as Map)['device_id']
++                : null,
++          ),
++        );
++        expect(
++          await reopened.syncCheckpointDao.obtenerLastFullPullServerSequence(),
++          int.parse(
++            (input['receipt'] as Map)['baseline_high_watermark'] as String,
++          ),
++        );
++        expect(
++          (await RecoveryAttemptStore(
++            Directory('${directory.path}/source-binding'),
++          ).read())!['state'],
++          'installed',
++        );
++        if(phase=='normal'){
++        final store=SyncInstallationFileStore(directory),identity=SyncInstallation(installation,persist:store.write),binding=installation['binding'] as Map;
++        final h=VariantTrackingHarness(database:reopened,mode:AppMode.serverSync,context:LocalCommandContext(deviceId:binding['device_id'] as String,userId:'source-new-operator'),isolatedSyncHarness:true);
++        final client=GuardedSyncClient(SyncNetworkGate(isServerSync:()=>true),http.Client(),installation:identity);
++        final pull=SyncPullService(syncPersistence:h.history,remoteEventApplier:h.remote,endpointConfig:SyncEndpointConfig(initialBaseUrl:input['url'] as String),commandContext:h.context,client:client);
++        try{
++          expect(identity.needsPull,isTrue);final first=await pull.pullAvailableEvents();expect(first.total,greaterThanOrEqualTo(1));expect((await reopened.select(reopened.suppliers).get()).any((s)=>s.name=='Proveedor durante sustitución'),isTrue);
++          await identity.activate();expect((await store.read())!['phase'],'active');
++          final listener=SyncSocketListener(endpointConfig:SyncEndpointConfig(initialBaseUrl:input['url'] as String),commandContext:h.context,syncPersistence:h.history,allowsNetwork:()=>!identity.needsPull,authentication:()=>{'protocol':'2','server_instance_id':binding['server_instance_id'],'generation_id':binding['generation_id'],'device_id':binding['device_id'],'token':binding['token']});
++          addTearDown(listener.stop);
++          final connected=listener.connectionEstablished.first.timeout(const Duration(seconds:10)),notice=listener.eventsAvailable.first.timeout(const Duration(seconds:10));listener.start();await connected;await writeAfterBaseline('WebSocket vinculado');expect((await notice).latestServerSequence,greaterThan(int.parse((input['receipt'] as Map)['baseline_high_watermark'] as String)));listener.stop();await pull.pullAvailableEvents();
++          expect((await reopened.select(reopened.suppliers).get()).any((s)=>s.name=='Proveedor WebSocket vinculado'),isTrue);
++          final item=(await reopened.select(reopened.inventoryItems).get()).firstWhere((i)=>i.active),before=(await reopened.select(reopened.inventoryBalances).get()).firstWhere((b)=>b.inventoryItemId==item.id).quantityOnHandAtomic;
++          await h.inventoryCommands.registrarMovimiento(RegistrarMovimientoInventarioCommand(inventoryItemId:item.id,movementType:TipoMovimientoInventario.stockReceipt,quantityDeltaAtomic:3));expect((await h.push(input['url'] as String,client:client).pushPendingEvents()).synced,1);await pull.pullAvailableEvents();await pull.pullAvailableEvents();expect(await h.history.pendingEvents(),isEmpty);expect((await reopened.select(reopened.inventoryBalances).get()).firstWhere((b)=>b.inventoryItemId==item.id).quantityOnHandAtomic,before+3);
++        }finally{client.close();}
++      }
++      await reopened.close();
++      }
++      expect(
++        (await sha256.bind(source.openRead()).first).toString(),
++        originalDigest,
++      );
++    },
++    timeout: const Timeout(Duration(minutes: 2)),
++  );
++}
+--- a/test/support/recovery_transfer_http_worker.dart
++++ b/test/support/recovery_transfer_http_worker.dart
+@@ -0,0 +1,171 @@
++// Durable transfer against the isolated real NestJS/PG receiver.
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_attempt_store.dart';
++import 'package:pos_flutter/application/recovery/recovery_transfer_service.dart';
++import 'package:pos_flutter/application/recovery/recovery_transport.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/data/local/recovery/http_recovery_transport.dart';
++
++class LostResponse implements RecoveryTransport {
++  LostResponse(this.inner, this.phase);
++  final RecoveryTransport inner;
++  final String phase;
++  bool dropped = false;
++  @override
++  Future<Map<String, Object?>> request(
++    String method,
++    String path, {
++    List<int>? bytes,
++    Map<String, String> headers = const {},
++  }) async {
++    final result = await inner.request(
++      method,
++      path,
++      bytes: bytes,
++      headers: headers,
++    );
++    final matches = switch (phase) {
++      'start' => path == '/recovery/sessions',
++      'chunk' => path.contains('/chunks/'),
++      'validate' => path.endsWith('/validate'),
++      'finalize' => path.endsWith('/finalize'),
++      _ => false,
++    };
++    if (matches && !dropped) {
++      dropped = true;
++      throw const SocketException(
++        'Synthetic lost response after remote commit',
++      );
++    }
++    return result;
++  }
++
++  @override
++  void close() => inner.close();
++}
++
++void main() {
++  test(
++    'durable recovery transfer resumes the same package after a lost response',
++    () async {
++      final overrides = HttpOverrides.current;
++      HttpOverrides.global = null;
++      addTearDown(() => HttpOverrides.global = overrides);
++      final inputPath = Platform.environment['POS_RECOVERY_S5_TRANSFER']!;
++      if (!inputPath.startsWith('/tmp/pos-recovery-s4-')) {
++        throw StateError('Isolated fixture required');
++      }
++      final input = jsonDecode(await File(inputPath).readAsString()) as Map;
++      final uri = Uri.parse(input['url'] as String);
++      if (uri.host != '127.0.0.1') throw StateError('Loopback required');
++      RecoveryTransport transport() => HttpRecoveryTransport(
++        mode: AppMode.serverSync,
++        destination: uri,
++        server: input['server'] as String,
++        generation: input['generation'] as String,
++        token: input['token'] as String,
++      );
++      final store = RecoveryAttemptStore(
++        Directory('${File(inputPath).parent.path}/attempt'),
++      );
++      var service = RecoveryTransferService(store);
++      await service.begin(
++        mode: AppMode.serverSync,
++        package: Directory(input['package'] as String),
++        destination: uri,
++        server: input['server'] as String,
++        generation: input['generation'] as String,
++        token: input['token'] as String,
++      );
++      final phase = input['phase'] as String;
++      if (phase == 'abort') {
++        final connection = transport();
++        addTearDown(connection.close);
++        expect(
++          (await service.run(
++            connection,
++            cancellation: RecoveryCancellation(),
++          ))['state'],
++          'ready_to_commit',
++        );
++        final aborted = await service.run(
++          connection,
++          cancellation: RecoveryCancellation(),
++          abort: true,
++        );
++        expect(aborted['state'], 'aborted');
++        final reopened = RecoveryTransferService(
++          RecoveryAttemptStore(store.directory),
++        );
++        expect(
++          (await reopened.run(
++            connection,
++            cancellation: RecoveryCancellation(),
++          ))['state'],
++          'aborted',
++        );
++        return;
++      }
++      var connection = LostResponse(
++        transport(),
++        phase == 'finalize' ? 'none' : phase,
++      );
++      if (phase != 'finalize') {
++        await expectLater(
++          service.run(connection, cancellation: RecoveryCancellation()),
++          throwsA(isA<SocketException>()),
++        );
++      } else {
++        expect(
++          (await service.run(
++            connection,
++            cancellation: RecoveryCancellation(),
++          ))['state'],
++          'ready_to_commit',
++        );
++      }
++      connection.close();
++      // New coordinator and transport model a fresh process opening the journal.
++      service = RecoveryTransferService(RecoveryAttemptStore(store.directory));
++      connection = LostResponse(
++        transport(),
++        phase == 'finalize' ? 'finalize' : 'none',
++      );
++      if (phase == 'finalize') {
++        await expectLater(
++          service.run(
++            connection,
++            cancellation: RecoveryCancellation(),
++            publish: true,
++          ),
++          throwsA(isA<SocketException>()),
++        );
++      } else {
++        expect(
++          (await service.run(
++            connection,
++            cancellation: RecoveryCancellation(),
++          ))['state'],
++          'ready_to_commit',
++        );
++      }
++      connection.close();
++      final resumed = transport();
++      addTearDown(resumed.close);
++      final completed = await RecoveryTransferService(
++        store,
++      ).run(resumed, cancellation: RecoveryCancellation(), publish: true);
++      expect(completed['state'], 'completed');
++      final receipt = (completed['progress'] as Map)['receipt'];
++      expect(receipt, isA<Map>());
++      final queried = await RecoveryTransferService(
++        store,
++      ).run(resumed, cancellation: RecoveryCancellation(), abort: true);
++      expect(queried['state'], 'completed');
++      expect((queried['progress'] as Map)['receipt'], receipt);
++    },
++  );
++}

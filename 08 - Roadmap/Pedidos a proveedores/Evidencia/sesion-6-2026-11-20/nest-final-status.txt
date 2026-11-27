@@ -1,0 +1,48 @@
+ M src/app.module.ts
+ M src/entities/product-variant.entity.ts
+ M src/migrations/1794096000000-CreateRecoveryProtocol.ts
+ M src/recovery/recovery-catalog-validation.ts
+ M src/recovery/recovery-event-references.ts
+ M src/recovery/recovery-import.postgres.spec.ts
+ M src/recovery/recovery-inventory-validation.ts
+ M src/recovery/recovery-logical-schema.ts
+ M src/recovery/recovery-product-shape.ts
+ M src/recovery/recovery-publication.service.ts
+ M src/recovery/recovery-schema.ts
+ M src/recovery/recovery-staging.service.ts
+ M src/recovery/recovery-validation.service.ts
+ M src/sync/payloads/producto-actualizado.payload.ts
+ M src/sync/payloads/producto-creado.payload.ts
+ M src/sync/payloads/supplier-event-identity.ts
+ M src/sync/producto-event.handler.ts
+ M src/sync/sync.service.spec.ts
+ M src/sync/sync.service.ts
+ M test/support/recovery-commercial-fixture.ts
+?? src/entities/supplier-order-item.entity.ts
+?? src/entities/supplier-order.entity.ts
+?? src/entities/supplier-receipt-item.entity.ts
+?? src/entities/supplier-receipt.entity.ts
+?? src/migrations/1795046400000-CreateSupplierOrders.postgres.spec.ts
+?? src/migrations/1795046400000-CreateSupplierOrders.ts
+?? src/recovery/recovery-supplier-order-validation.ts
+?? src/sync/payloads/producto-replenishment.spec.ts
+?? src/sync/payloads/supplier-closed-line.ts
+?? src/sync/payloads/supplier-order-cancelled-payload.ts
+?? src/sync/payloads/supplier-order-closed-payload.ts
+?? src/sync/payloads/supplier-order-confirmed-payload.ts
+?? src/sync/payloads/supplier-order-contract.spec.ts
+?? src/sync/payloads/supplier-order-draft-saved-payload.ts
+?? src/sync/payloads/supplier-order-json.ts
+?? src/sync/payloads/supplier-order-line.ts
+?? src/sync/payloads/supplier-order-status.ts
+?? src/sync/payloads/supplier-order-transport.spec.ts
+?? src/sync/payloads/supplier-receipt-confirmed-payload.ts
+?? src/sync/payloads/supplier-receipt-line.ts
+?? src/sync/payloads/supplier-replenishment-patch.ts
+?? src/sync/supplier-order-event.handler.ts
+?? src/sync/supplier-order.postgres.spec.ts
+?? src/sync/supplier-receipt-effects.ts
+?? src/sync/supplier-receipt.postgres.spec.ts
+?? test/fixtures/supplier_orders_v1/
+?? test/support/supplier-orders-server.ts
+?? test/support/supplier-replenishment-server.ts

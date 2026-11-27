@@ -1,0 +1,104 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_readiness_test.dart: preparación AppMode.standalone conserva todas las tablas y diagnóstico al reabrir
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_readiness_test.dart: preparación AppMode.serverSync conserva todas las tablas y diagnóstico al reabrir
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: doble pulsación y salida durante diagnóstico no duplican ni usan widget eliminado
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: acceso real AppMode.standalone inicial preserva modo/setup/endpoint y pausa hasta volver
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <false>
+  Actual: <true>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart:291:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart line 291
+The test description was:
+  acceso real AppMode.standalone inicial preserva modo/setup/endpoint y pausa hasta volver
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +4 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: acceso real AppMode.standalone inicial preserva modo/setup/endpoint y pausa hasta volver [E]
+  Test failed. See exception logs above.
+  The test description was: acceso real AppMode.standalone inicial preserva modo/setup/endpoint y pausa hasta volver
+  
+00:00 +4 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: acceso real AppMode.standalone configurado preserva modo/setup/endpoint y pausa hasta volver
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <false>
+  Actual: <true>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart:291:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart line 291
+The test description was:
+  acceso real AppMode.standalone configurado preserva modo/setup/endpoint y pausa hasta volver
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +4 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +4 -2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart: acceso real AppMode.standalone configurado preserva modo/setup/endpoint y pausa hasta volver [E]
+  Test failed. See exception logs above.
+  The test description was: acceso real AppMode.standalone configurado preserva modo/setup/endpoint y pausa hasta volver
+  
+00:01 +5 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +6 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +7 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +8 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +9 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +10 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +11 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:03 +12 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:03 +13 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:03 +14 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:03 +15 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:03 +16 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: venta/pago originales y snapshot histórico; reabre captura sin leer origen
+00:03 +17 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: lector rechaza corrupción, extras y sustitución de manifest
+00:03 +18 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_reconciliation_test.dart: conciliación entregada: valida efectos y exporta una vez; alteración bloquea
+00:04 +19 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +20 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +21 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +22 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +23 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +24 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +25 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +26 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +27 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +28 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +29 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +30 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +31 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +32 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +33 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +34 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +35 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:05 +36 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:06 +37 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:06 +38 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:06 +39 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +40 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: rechazo histórico sin efecto es aviso; sin secuencia solo queda evidencia original
+00:07 +41 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: intención sin evento, reserva masiva y secretos extra bloquean
+00:07 +42 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: fila enorme se diagnostica antes de traerla a Dart
+00:08 +43 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: writer SQLite en otro isolate durante VACUUM: corte WAL de un solo commit
+00:08 +44 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad conocida no se inventa y cambio de dataset se detecta
+00:08 +45 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: contador igual tras restauración/reuso no oculta contenido distinto
+00:08 +46 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: secuencia oficial duplicada y fecha incompatible se diagnostican
+00:08 +47 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad de paquete alterada no puede derivar rutas externas
+00:08 +48 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: mapeo preserva totales exactos de caja mayores que entero JSON seguro y rechaza identificación vacía
+00:08 +49 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: refs locales repetidas de un mismo evento se exportan como conjunto sin modificar origen
+00:08 +50 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:09 +51 -2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: serialización rechaza flotantes, conserva null y payload entero
+00:09 +52 -2: Some tests failed.

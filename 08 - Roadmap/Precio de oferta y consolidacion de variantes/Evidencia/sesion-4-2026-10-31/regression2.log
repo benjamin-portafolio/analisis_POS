@@ -1,0 +1,157 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12: el vínculo sólo verifica el borrador capturado, sin consultar catálogo
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12: el vínculo sólo verifica el borrador capturado, sin consultar catálogo
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12: el vínculo sólo verifica el borrador capturado, sin consultar catálogo
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P01/P02/P03/P06/P07/P10/P12/P23/P24: fixtures reales sin importes quotation, venta vigente AppMode.standalone
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P01/P02/P03/P06/P07/P10/P12/P23/P24: fixtures reales sin importes quotation, venta vigente AppMode.standalone
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P01/P02/P03/P06/P07/P10/P12/P23/P24: fixtures reales sin importes quotation, venta vigente AppMode.standalone
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: sobre remoto, base, propietario, fecha y tipo rechazados atómicamente
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: sobre remoto, base, propietario, fecha y tipo rechazados atómicamente
+00:00 +8: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: sobre remoto, base, propietario, fecha y tipo rechazados atómicamente
+00:00 +9: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: sobre remoto, base, propietario, fecha y tipo rechazados atómicamente
+00:00 +10: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P01/P02/P03/P06/P07/P10/P12/P23/P24: fixtures reales sin importes quotation, venta vigente AppMode.serverSync
+00:00 +11: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: pestañas aíslan captura, edición y limpieza en standalone
+00:00 +12: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone importe nuevo usa oferta: 250 g / desactivar 1250
+00:00 +13: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita total
+00:00 +14: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita total
+00:00 +15: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita total
+00:00 +16: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio mode antes de escribir
+00:00 +17: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio mode antes de escribir
+00:00 +18: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P14/P15/P16/P17: edición conservada, limpiar permite otro precio, replay no resucita ni regresa vínculo
+00:00 +19: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P14/P15/P16/P17: edición conservada, limpiar permite otro precio, replay no resucita ni regresa vínculo
+00:00 +20: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P14/P15/P16/P17: edición conservada, limpiar permite otro precio, replay no resucita ni regresa vínculo
+00:00 +21: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P14/P15/P16/P17: edición conservada, limpiar permite otro precio, replay no resucita ni regresa vínculo
+00:00 +22: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone captura iniciada rechaza cambio catalog antes de escribir
+00:00 +23: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita created
+00:00 +24: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita created
+00:00 +25: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftEvent
+00:00 +26: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftEvent
+00:00 +27: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftEvent
+00:00 +28: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftEvent
+00:00 +29: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftEvent
+00:00 +30: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:00 +31: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: lectura reactiva observa borrador propio, precios capturados, totales y limpieza
+00:00 +32: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita owner
+00:00 +33: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftRefs
+00:00 +34: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftRefs
+00:00 +35: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar draftRefs
+00:00 +36: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita confirmed
+00:00 +37: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone fallo SQL sale rollback completo y reintento una vez
+00:00 +38: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: un precio nuevo crea otra línea y conserva el precio original
+00:00 +39: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkEvent
+00:00 +40: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkEvent
+00:00 +41: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita quantity
+00:00 +42: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P12/P13: vínculo rechaza borrador que no acredita quantity
+00:00 +43: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: toques concurrentes no pierden cantidades ni crean dos borradores
+00:00 +44: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: toques concurrentes no pierden cantidades ni crean dos borradores
+00:00 +45: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkRefs
+00:00 +46: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkRefs
+00:00 +47: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkRefs
+00:00 +48: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/cotizaciones/quotation_selection_v2_test.dart: P13: rollback integral y secuencia estable al fallar linkRefs
+00:00 +49: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +50: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +51: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +52: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +53: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +54: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +55: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +56: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +57: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +58: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +59: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +60: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +61: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +62: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +63: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +64: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +65: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +66: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +67: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +68: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +69: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:00 +70: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de sale antes de upsert
+00:00 +71: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de sale antes de upsert
+00:00 +72: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de sale antes de upsert
+00:00 +73: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en standalone rechaza reference obsoleto por importe
+00:00 +74: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone cobro transfer conserva precio y evento histórico separado de consumo
+00:00 +75: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone cobro transfer conserva precio y evento histórico separado de consumo
+00:00 +76: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de line antes de upsert
+00:00 +77: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de line antes de upsert
+00:00 +78: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone cobro credit conserva precio y evento histórico separado de consumo
+00:00 +79: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone cobro credit conserva precio y evento histórico separado de consumo
+00:00 +80: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone cobro credit conserva precio y evento histórico separado de consumo
+00:00 +81: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: comando protege identidad ocupada de event antes de upsert
+00:00 +82: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en standalone captura manual acepta condiciones completas y normaliza texto
+00:00 +83: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: standalone carrera pricing primero: solo un ganador usando la misma revisión
+00:00 +84: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P13: revisión alterada al insertar vínculo revierte todas las líneas/eventos
+00:00 +85: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en standalone piezas rechazan importe o condiciones medidas; legado funciona
+00:00 +86: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en standalone piezas rechazan importe o condiciones medidas; legado funciona
+00:00 +87: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +88: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +89: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +90: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +91: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +92: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +93: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +94: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +95: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +96: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +97: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +98: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +99: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +100: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +101: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +102: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +103: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +104: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +105: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +106: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +107: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +108: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:00 +109: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +110: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +111: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +112: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +113: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +114: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +115: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart: P17/P18: confirmado con cotización atrasada nunca se vuelve a vincular
+00:01 +116: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync captura iniciada rechaza cambio tab antes de escribir
+00:01 +117: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en serverSync rechaza price obsoleto por peso
+00:01 +118: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:01 +119: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:01 +120: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en serverSync rechaza unit obsoleto por peso
+00:01 +121: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL item rollback completo y reintento una vez
+00:01 +122: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL item rollback completo y reintento una vez
+00:01 +123: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en serverSync piezas rechazan importe o condiciones medidas; legado funciona
+00:01 +124: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL sale rollback completo y reintento una vez
+00:01 +125: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL sale rollback completo y reintento una vez
+00:01 +126: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: importe objetivo en serverSync BigInt admite límite seguro y rechaza acumulación fuera de rango
+00:01 +127: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL event rollback completo y reintento una vez
+00:01 +128: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL event rollback completo y reintento una vez
+00:01 +129: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: 250 gramos a 200 pesos por kilo cuestan 50 pesos
+00:01 +130: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync fallo SQL refs rollback completo y reintento una vez
+00:01 +131: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: rechaza cantidades inválidas, cambio de unidad y desbordamiento
+00:01 +132: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync legado conserva importes, bloquea toggle y cobra venta mixta
+00:01 +133: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync legado conserva importes, bloquea toggle y cobra venta mixta
+00:01 +134: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync legado conserva importes, bloquea toggle y cobra venta mixta
+00:01 +135: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: actualizar medida usa la unidad capturada y ajusta el importe
+00:01 +136: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync cobro cash conserva precio y evento histórico separado de consumo
+00:01 +137: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: rechaza cantidades inválidas sin cambiar el borrador
+00:01 +138: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync cobro transfer conserva precio y evento histórico separado de consumo
+00:01 +139: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: rechaza medidas inválidas, vacías o fuera de precisión
+00:01 +140: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync cobro credit conserva precio y evento histórico separado de consumo
+00:01 +141: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync cobro credit conserva precio y evento histórico separado de consumo
+00:01 +142: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: eliminar sólo la línea indicada recalcula el total
+00:01 +143: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: eliminar sólo la línea indicada recalcula el total
+00:01 +144: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync carrera payment primero: solo un ganador usando la misma revisión
+00:01 +145: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync carrera payment primero: solo un ganador usando la misma revisión
+00:01 +146: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: eliminar valida propietario, línea y contexto
+00:01 +147: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync no-op no genera evento y revisión obsoleta rechaza aunque total igual
+00:01 +148: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/venta_borrador_command_service_test.dart: reaplicar edición o eliminación no modifica ni duplica
+00:01 +149: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: serverSync catálogo sin evento rechaza captura sin fabricar historia
+00:01 +150: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart: reapertura real conserva tarifa, aislamiento y venta nueva normal
+00:01 +151: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: P23/P24: runtime inicia servicios solo del modo standalone
+00:01 +152: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: DI completa resuelve guardar/recuperar/handlers/repositorio en standalone
+00:01 +153: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: P23/P24: runtime inicia servicios solo del modo serverSync
+00:01 +154: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: DI completa resuelve guardar/recuperar/handlers/repositorio en serverSync
+00:01 +155: All tests passed!

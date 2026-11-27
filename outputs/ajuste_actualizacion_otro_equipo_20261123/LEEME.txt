@@ -1,0 +1,45 @@
+AJUSTE DEL PLAN PARA EL OTRO EQUIPO - 23/11/2026
+
+Paquete de origen: 20261123-actualizacion-conservar/POS-Setup.
+Version instalada admitida: pos-0fefe801d024bdcd.
+Version destino: pos-2c62293c7d165fb7.
+Solo se modifica plan.json. No se cambia la migracion, el actualizador ni upgrade.cjs.
+El plan admite exclusivamente la huella fisica exacta recibida de ese equipo.
+
+USO
+1. Descomprimir este ZIP en una carpeta temporal del otro equipo.
+2. Copiar plan.json a C:\POS-Actualizar\plan.json, reemplazando el archivo existente.
+   No copiarlo a C:\POS ni a una carpeta release.
+3. En una pausa del POS, con las cajas sin operar y PowerShell como administrador:
+   Set-Location 'C:\POS-Actualizar'
+   .\Actualizar-Conservando-Datos.ps1
+4. Si termina correctamente:
+   .\Verificar-POS.ps1
+
+No es necesario volver a editar el plan con Set-Content. Se entrega UTF-8 sin BOM.
+No agregar huellas adicionales ni modificar los archivos del servidor instalado.
+El script original comprueba servicios/runtime/cluster/rol/esquema, crea y verifica
+un respaldo antes de migrar y comprueba la huella exacta despues de migrar.
+Si rechaza otra comprobacion, conservar el mensaje y no forzar la migracion.
+
+CAUSA
+La version anterior del plan se ensayo sobre otra construccion de la misma huella
+logica. El esquema recibido tiene las mismas 47 tablas y las mismas columnas,
+tipos, nulabilidad y defaults. Cambian posiciones fisicas, siete nombres de claves
+y sus indices, comentarios con caracteres reemplazados y formas textuales de CHECK.
+Ademas contiene dos indices unicos de conciliacion definidos por las migraciones
+reales de NestJS. No se borran ni normalizan estas diferencias en el servidor.
+
+ENSAYO
+Se reconstruyo un PostgreSQL temporal desde el catalogo adjunto. Se comprobo que
+su captura y SHA-256 son exactamente iguales al archivo recibido. Se aplico la
+misma migracion compilada, validada por SHA-256. Con datos sinteticos previos se
+probaron preflight, rechazo sin ruta admitida, rollback tras fallo, conservacion
+de valores de todas las columnas anteriores, identidad e historial, y repeticion
+sin duplicar la migracion. Se apago el cluster temporal al terminar.
+No se recibieron datos de negocio del otro equipo, no se aplicaron cambios alli
+y no se ensayo en este paso su instalacion de servicios Windows ni datos reales.
+No se cambiaron esquemas persistentes ni archivos de migraciones de los proyectos.
+
+PRUEBAS.log contiene los resultados. Los archivos de evidencia detallada quedan
+en la carpeta de trabajo del analisis; no son necesarios para ejecutar el ajuste.

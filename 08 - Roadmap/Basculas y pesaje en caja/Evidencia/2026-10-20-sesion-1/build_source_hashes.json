@@ -1,0 +1,117 @@
+[
+  {
+    "path": "lib/core/di/application_dependencies.dart",
+    "sha256": "8C235977792ED34A1B720F58550E6E0F326BA292E1899804CC7BFD09E0B7F1CA",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/core/di/data_dependencies.dart",
+    "sha256": "0B10041C7E6F574B07A8F5E7D3BBF6F7A8D2A06F453F826EE0FBF6884C17F2F4",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/core/di/injection.dart",
+    "sha256": "FAB221ECFC39178066AC1BF35E0A3ACB8A8BBE0DAFBBCA3DCF0B1674C8DD6054",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_device.dart",
+    "sha256": "90358A806DE6C158FE5B732B5F4406EEB960A4502BF330D149C33B5B10D60473",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_exception.dart",
+    "sha256": "7C784BC791222EEC9AB3A0D8E95BDDC4D292B1DCD9647F8D6B282934E526803D",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_failure.dart",
+    "sha256": "17626BEC5A48460B19F75B1291E0E704BEAFBFC8A436426B7BFEF559EFAC3AD9",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_gateway.dart",
+    "sha256": "B229E076D3616721DD35D34E6AB3270D94422B208AAE977969C1A56D5FE1428C",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_measurement.dart",
+    "sha256": "D3FA43082BBF30445EEA5BA9F0CEF1AE5E052C47867B7186F8A279C7C9F21F71",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_profile.dart",
+    "sha256": "D7ED5911FB766DD73CE05199FD04CE7F0026E5A4D7054732716E7668757284A2",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_serial_settings.dart",
+    "sha256": "0F78AB913149E2C7B26AD2B64EC570F9EF66BB790C37E6C211DBA834EB06CFD4",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_session.dart",
+    "sha256": "981DD3BF4881DC2B15345A2CA093C26531ADDA5633EDB7BF0555E2B3C6CEFB19",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_session_service.dart",
+    "sha256": "2E1079BCF2AC29E1D1E294CFC60513AC3B8D5FB6F1A187DDB7435433A4509268",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_session_snapshot.dart",
+    "sha256": "7491F051E503FBBD4E2516BA7320F7FD9C16E46BB12CA6E510C5C53914925A83",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/application/weighing/scale_weight.dart",
+    "sha256": "999768FFEE65B3B3D1806050A6997FFEECDCA2337A22F2B91E292564D490B63E",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/data/weighing/rhino_bar8rs_protocol.dart",
+    "sha256": "FA9532E12B8AA815BBE0EFB46FD7EEF8FABD11795DBA5562BE35B1FFCD530ACC",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_gateway.dart",
+    "sha256": "8D28B911C28FB4EA51008D114B55C999490F42E5035F95578355845618CA503F",
+    "matchesBuild": true
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_native.dart",
+    "sha256": "B58BBE5BACCC98CDF4C95905D96B71092C5C3E1F4E915D3B4258348353FCB09E",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/application/weighing/scale_session_service_test.dart",
+    "sha256": "65559B6B69A119763A7FE9C587D3F8E835892B4488583D7E01312FCA280BDE35",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/core/di/weighing_dependencies_test.dart",
+    "sha256": "506DFC4D9F7CF08AD72EB654B8B111AB536A19238EA8D2390990FB8738E63DE6",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/data/weighing/rhino_bar8rs_protocol_test.dart",
+    "sha256": "0D216AB18C88E7216EE5D21834EB9C5FC88F3CAAC8440DF9DE6B0232A724C045",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/data/weighing/windows_scale_gateway_test.dart",
+    "sha256": "B30779EB6C8BCAABF5A8F4AB74EC2F6DF1F379A1A31220329B2AB7E7643D5BA2",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/fixtures/weighing/rhino_bar8rs_2026_10_20.json",
+    "sha256": "A84D1AF7EDC9C56447D2457F59D046F57BD34FC6D2F2496044E40BE96A1D28D0",
+    "matchesBuild": true
+  },
+  {
+    "path": "test/support/fake_scale_gateway.dart",
+    "sha256": "F34FE76E0B4FC4939BA10DCDE26AEE8F6B558AA07B0000CD4881A73041569368",
+    "matchesBuild": true
+  }
+]

@@ -1,0 +1,899 @@
+diff --git a/lib/application/recovery/baseline_bootstrap_installer.dart b/lib/application/recovery/baseline_bootstrap_installer.dart
+new file mode 100644
+index 0000000..2e274cc
+--- /dev/null
++++ b/lib/application/recovery/baseline_bootstrap_installer.dart
+@@ -0,0 +1,7 @@
++/// Publica una base nueva privada. Nunca sustituye una instalación con datos.
++abstract interface class BaselineBootstrapInstaller {
++  Future<String> install(
++    Map<String, Object?> descriptor,
++    Future<List<int>> Function(int index) download,
++  );
++}
+diff --git a/lib/application/recovery/baseline_bootstrap_service.dart b/lib/application/recovery/baseline_bootstrap_service.dart
+new file mode 100644
+index 0000000..add00f1
+--- /dev/null
++++ b/lib/application/recovery/baseline_bootstrap_service.dart
+@@ -0,0 +1,53 @@
++import 'dart:convert';
++import 'package:crypto/crypto.dart';
++import '../config/app_config.dart';
++import 'baseline_bootstrap_transport.dart';
++import 'baseline_bootstrap_installer.dart';
++import 'recovery_json.dart';
++
++/// S4: bootstrap de cliente vacío sin UI, vínculo del origen ni replay histórico.
++class BaselineBootstrapService {
++  Future<Map<String, Object?>> installEmpty({
++    required AppMode mode,
++    required String expectedServer,
++    required String expectedGeneration,
++    required String expectedDigest,
++    required BaselineBootstrapTransport transport,
++    required BaselineBootstrapInstaller installer,
++  }) async {
++    if (mode != AppMode.serverSync) {
++      throw StateError('Bootstrap remoto solo admite server_sync.');
++    }
++    final bytes = await transport.descriptor();
++    if (bytes.length > 16777216 ||
++        sha256.convert(bytes).toString() != expectedDigest) {
++      throw const FormatException('Digest del bootstrap incompatible.');
++    }
++    final text = utf8.decode(bytes);
++    final descriptor = Map<String, Object?>.from(jsonDecode(text) as Map);
++    if (recoveryCanonical(descriptor) != text ||
++        descriptor['format'] != 'pos-baseline-bootstrap/1' ||
++        descriptor['bootstrap_version'] != 1 ||
++        descriptor['server_instance_id'] != expectedServer ||
++        descriptor['generation_id'] != expectedGeneration) {
++      throw const FormatException(
++        'Identidad o contrato bootstrap incompatible.',
++      );
++    }
++    final path = await installer.install(descriptor, transport.chunk);
++    // El ack ocurre después del commit local. Repetir el mismo ack retorna el
++    // mismo dispositivo/token; no se copian permisos del user_id histórico.
++    final binding = await transport.bind(
++      descriptor['dataset_id'] as String,
++      expectedDigest,
++    );
++    if (binding['server_instance_id'] != expectedServer ||
++        binding['generation_id'] != expectedGeneration ||
++        binding['dataset_id'] != descriptor['dataset_id'] ||
++        binding['baseline_high_watermark'] !=
++            descriptor['baseline_high_watermark']) {
++      throw const FormatException('Binding de otra generación.');
++    }
++    return {'database_path': path, 'binding': binding};
++  }
++}
+diff --git a/lib/application/recovery/baseline_bootstrap_transport.dart b/lib/application/recovery/baseline_bootstrap_transport.dart
+new file mode 100644
+index 0000000..fb39e74
+--- /dev/null
++++ b/lib/application/recovery/baseline_bootstrap_transport.dart
+@@ -0,0 +1,6 @@
++/// Cliente dedicado; no cambia configuración ni arranca el monitor de sync.
++abstract interface class BaselineBootstrapTransport {
++  Future<List<int>> descriptor();
++  Future<List<int>> chunk(int index);
++  Future<Map<String, Object?>> bind(String datasetId, String digest);
++}
+diff --git a/lib/data/local/recovery/http_baseline_bootstrap_transport.dart b/lib/data/local/recovery/http_baseline_bootstrap_transport.dart
+new file mode 100644
+index 0000000..a96c2b6
+--- /dev/null
++++ b/lib/data/local/recovery/http_baseline_bootstrap_transport.dart
+@@ -0,0 +1,78 @@
++import 'dart:convert';
++import 'dart:io';
++import '../../../application/recovery/baseline_bootstrap_transport.dart';
++
++/// Canal dedicado de enrolamiento. Nunca escribe endpoint/configuración de sync.
++class HttpBaselineBootstrapTransport implements BaselineBootstrapTransport {
++  HttpBaselineBootstrapTransport({
++    required this.baseUri,
++    required this.serverInstanceId,
++    required this.generationId,
++    required String enrollmentToken,
++  }) : _token = enrollmentToken {
++    if (baseUri.scheme != 'https' &&
++        !(baseUri.scheme == 'http' &&
++            {'127.0.0.1', 'localhost', '::1'}.contains(baseUri.host))) {
++      throw ArgumentError('Bootstrap requiere TLS fuera de loopback.');
++    }
++    if (baseUri.userInfo.isNotEmpty ||
++        baseUri.hasQuery ||
++        baseUri.hasFragment) {
++      throw ArgumentError('Endpoint bootstrap inválido.');
++    }
++  }
++  final Uri baseUri;
++  final String serverInstanceId;
++  final String generationId;
++  final String _token;
++  final _client = HttpClient();
++  void close() => _client.close(force: true);
++  Future<List<int>> _request(String path, int limit, [Object? body]) async {
++    final request = await _client.openUrl(
++      body == null ? 'GET' : 'POST',
++      baseUri.resolve(path),
++    );
++    request.followRedirects = false;
++    request.headers.set('X-POS-Protocol', '2');
++    request.headers.set('X-POS-Server', serverInstanceId);
++    request.headers.set('X-POS-Generation', generationId);
++    request.headers.set('Authorization', 'Bearer $_token');
++    if (body != null) {
++      request.headers.contentType = ContentType.json;
++      request.write(jsonEncode(body));
++    }
++    final response = await request.close();
++    if (response.statusCode < 200 || response.statusCode >= 300) {
++      await response.drain<void>();
++      throw HttpException('Bootstrap HTTP ${response.statusCode}');
++    }
++    final bytes = <int>[];
++    await for (final part in response) {
++      if (bytes.length + part.length > limit) {
++        throw const FormatException('Respuesta bootstrap demasiado grande.');
++      }
++      bytes.addAll(part);
++    }
++    return bytes;
++  }
++
++  @override
++  Future<List<int>> descriptor() => _request('/sync/bootstrap', 16777216);
++  @override
++  Future<List<int>> chunk(int index) =>
++      _request('/sync/bootstrap/chunks/$index', 4194304);
++  @override
++  Future<Map<String, Object?>> bind(String datasetId, String digest) async =>
++      Map<String, Object?>.from(
++        jsonDecode(
++              utf8.decode(
++                await _request('/sync/bindings', 100000, {
++                  'protocol_version': 1,
++                  'dataset_id': datasetId,
++                  'bootstrap_digest': digest,
++                }),
++              ),
++            )
++            as Map,
++      );
++}
+diff --git a/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart b/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
+new file mode 100644
+index 0000000..c0cce30
+--- /dev/null
++++ b/lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart
+@@ -0,0 +1,351 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:drift/drift.dart';
++import '../../../application/recovery/baseline_bootstrap_installer.dart';
++import '../../../application/recovery/recovery_event_contract.dart';
++import '../../../application/recovery/recovery_json.dart';
++import '../../../application/recovery/recovery_logical_schema.dart';
++import '../drift/app_database.dart';
++import '../drift/current_database_schema.dart';
++import 'package:sqlite3/sqlite3.dart' as sqlite;
++import 'recovery_columns.dart';
++
++/// Materializa únicamente las familias acreditadas por el validador remoto S4.
++/// Base nueva v10 y privada; un fallo nunca reemplaza una base ya instalada.
++class SqliteBaselineBootstrapInstaller implements BaselineBootstrapInstaller {
++  SqliteBaselineBootstrapInstaller(this.privateDirectory);
++  final Directory privateDirectory;
++  @override
++  Future<String> install(
++    Map<String, Object?> descriptor,
++    Future<List<int>> Function(int index) download,
++  ) async {
++    final chunks = descriptor['chunks'];
++    final h = int.tryParse('${descriptor['baseline_high_watermark']}');
++    if (chunks is! List ||
++        chunks.length > 100000 ||
++        h == null ||
++        h < 0 ||
++        h >= 9007199254740991) {
++      throw const FormatException('Descriptor bootstrap inválido.');
++    }
++    await privateDirectory.create(recursive: true);
++    final staging = await privateDirectory.createTemp('bootstrap-');
++    final file = File('${staging.path}/database.sqlite');
++    final db = AppDatabase.forTesting(NativeDatabase(file));
++    var complete = false;
++    var closed = false;
++    try {
++      final counts = <String, int>{};
++      final results = {
++        for (final e in [
++          'units',
++          'events',
++          'event_refs',
++          'suppliers',
++          'clientes',
++        ])
++          e: _DigestResult(),
++      };
++      final hashes = {
++        for (final e in results.entries)
++          e.key: sha256.startChunkedConversion(e.value),
++      };
++      final lastKeys = <String, List<String>>{};
++      await db.transaction(() async {
++        // Es una base nueva, sembrada por AppDatabase. Las unidades se contrastan.
++        for (var i = 0; i < chunks.length; i++) {
++          final c = Map<String, Object?>.from(chunks[i] as Map);
++          if (c['index'] != i ||
++              c['bytes'] is! int ||
++              (c['bytes'] as int) > 4194304 ||
++              c['rows'] is! int ||
++              (c['rows'] as int) < 1 ||
++              (c['rows'] as int) > 1000) {
++            throw const FormatException('Lote bootstrap inválido.');
++          }
++          final bytes = await download(i);
++          if (bytes.length != c['bytes'] ||
++              sha256.convert(bytes).toString() != c['sha256']) {
++            throw const FormatException('Integridad bootstrap inválida.');
++          }
++          final text = utf8.decode(bytes);
++          if (!text.endsWith('\n')) throw const FormatException('Falta LF.');
++          final lines = text.substring(0, text.length - 1).split('\n');
++          if (lines.length != c['rows']) {
++            throw const FormatException('Cantidad distinta.');
++          }
++          for (final line in lines) {
++            final envelope = Map<String, Object?>.from(jsonDecode(line) as Map);
++            if (recoveryCanonical(envelope) != line ||
++                envelope.length != 2 ||
++                envelope['entity'] != c['entity']) {
++              throw const FormatException('Fila bootstrap incompatible.');
++            }
++            final entity = envelope['entity'] as String;
++            if (!{
++              'units',
++              'events',
++              'event_refs',
++              'event_provenance',
++              'suppliers',
++              'clientes',
++            }.contains(entity)) {
++              throw UnsupportedError(
++                'Familia bootstrap no acreditada: $entity',
++              );
++            }
++            final row = Map<String, Object?>.from(envelope['row'] as Map);
++            final key = RecoveryLogicalSchema.key(entity, row);
++            final last = lastKeys[entity];
++            if (last != null && RecoveryLogicalSchema.compare(last, key) >= 0) {
++              throw const FormatException('Identidad duplicada/desordenada.');
++            }
++            lastKeys[entity] = key;
++            if (entity == 'event_provenance') {
++              if (row['non_official_evidence'] != null) {
++                throw UnsupportedError('Evidencia no oficial no acreditada.');
++              }
++              continue; // Su procedencia queda en el descriptor/artefacto durable.
++            }
++            final columns = recoveryColumns[entity]!;
++            if (row.length != columns.length ||
++                columns.keys.any((k) => !row.containsKey(k))) {
++              throw const FormatException('Columnas bootstrap incompatibles.');
++            }
++            counts[entity] = (counts[entity] ?? 0) + 1;
++            hashes[entity]!.add(utf8.encode('${recoveryCanonical(row)}\n'));
++            final local = <String, Object?>{};
++            for (final field in columns.entries) {
++              if (entity == 'events' &&
++                  {
++                    'local_sequence',
++                    'updated_at_server',
++                    'sync_status',
++                  }.contains(field.key)) {
++                continue;
++              }
++              var name = field.key;
++              if (entity == 'suppliers' && name == 'supplier_id' ||
++                  entity == 'clientes' && name == 'cliente_id') {
++                name = 'id';
++              }
++              final value = row[field.key];
++              local[name] = _convert(field.key, field.value, value);
++            }
++            if (entity == 'events') {
++              final payload = Map<String, Object?>.from(row['payload'] as Map);
++              RecoveryEventContract.assertAggregate(
++                row['event_type'] as String,
++                row['aggregate_type'] as String,
++              );
++              RecoveryEventContract.dependencies(
++                row['event_type'] as String,
++                payload,
++              ).toList();
++              local['application_status'] = 'applied';
++              local['delivery_status'] = row['sync_status'] == 'synced'
++                  ? 'delivered'
++                  : row['sync_status'];
++            }
++            if (entity == 'units') {
++              final actual = await db.customSelect('SELECT * FROM units').get();
++              final matching = actual
++                  .where((r) => r.data['unit_id'] == local['unit_id'])
++                  .toList();
++              if (matching.length != 1 ||
++                  recoveryCanonical(matching.single.data) !=
++                      recoveryCanonical(local)) {
++                throw const FormatException(
++                  'Unidad distinta del seed acreditado.',
++                );
++              }
++              continue;
++            }
++            final names = local.keys.map((k) => '"$k"').join(',');
++            final placeholders = local.keys.map((_) => '?').join(',');
++            await db.customStatement(
++              'INSERT INTO "$entity" ($names) VALUES ($placeholders)',
++              local.values.toList(),
++            );
++          }
++        }
++        final expected = Map<String, Object?>.from(
++          descriptor['summary'] as Map,
++        );
++        final expectedHashes = Map<String, Object?>.from(
++          expected['row_digests'] as Map,
++        );
++        for (final e in hashes.entries) {
++          e.value.close();
++          if (results[e.key]!.value != expectedHashes[e.key]) {
++            throw FormatException('Identidades/contenido distintos: ${e.key}');
++          }
++        }
++        for (final entity in [
++          'units',
++          'events',
++          'event_refs',
++          'suppliers',
++          'clientes',
++        ]) {
++          if ('${counts[entity] ?? 0}' != expected[entity]) {
++            throw FormatException('Conteo distinto: $entity');
++          }
++        }
++        var cursor = 0;
++        while (true) {
++          final page =
++              await (db.select(db.events)
++                    ..where((t) => t.localSequence.isBiggerThanValue(cursor))
++                    ..orderBy([(t) => OrderingTerm.asc(t.localSequence)])
++                    ..limit(500))
++                  .get();
++          if (page.isEmpty) break;
++          for (final event in page) {
++            cursor = event.localSequence;
++            if (event.serverSequence == null ||
++                event.serverSequence! <= 0 ||
++                event.serverSequence! > h) {
++              throw const FormatException(
++                'Secuencia fuera del corte bootstrap.',
++              );
++            }
++            final payload = Map<String, Object?>.from(
++              jsonDecode(event.payload) as Map,
++            );
++            for (final dependency in RecoveryEventContract.dependencies(
++              event.eventType,
++              payload,
++            )) {
++              final prior = await db.eventDao.obtenerEventoPorId(dependency);
++              if (prior == null || prior.deliveryStatus != 'delivered') {
++                throw const FormatException(
++                  'Dependencia del bootstrap ausente.',
++                );
++              }
++            }
++          }
++        }
++        for (final table in ['suppliers', 'clientes']) {
++          final invalid = await db
++              .customSelect(
++                'SELECT p.id FROM "$table" p LEFT JOIN events c ON c.event_id=p.created_event_id LEFT JOIN events e ON e.event_id=p.last_event_id WHERE c.delivery_status IS NOT \'delivered\' OR e.delivery_status IS NOT \'delivered\' OR e.server_sequence IS NOT p.last_server_sequence LIMIT 1',
++              )
++              .get();
++          if (invalid.isNotEmpty) {
++            throw FormatException('Procedencia local inválida: $table');
++          }
++        }
++        await db.customStatement(
++          'INSERT INTO sync_checkpoints(checkpoint_id,last_full_pull_server_sequence,last_preflight_server_sequence) VALUES(?,?,?)',
++          ['full_pull', h, h],
++        );
++        await db.customStatement(
++          'UPDATE recovery_local_state SET server_instance_id=?,generation_id=?,dataset_id=? WHERE singleton=1',
++          [
++            descriptor['server_instance_id'],
++            descriptor['generation_id'],
++            descriptor['dataset_id'],
++          ],
++        );
++        if ((await db.customSelect('PRAGMA foreign_key_check').get())
++            .isNotEmpty) {
++          throw StateError('Dependencia SQLite ausente.');
++        }
++        if ((await db.customSelect('PRAGMA integrity_check').get())
++                .single
++                .data
++                .values
++                .single !=
++            'ok') {
++          throw StateError('SQLite no íntegro.');
++        }
++      });
++      await db.close();
++      closed = true;
++      final verify = sqlite.sqlite3.open(
++        file.path,
++        mode: sqlite.OpenMode.readOnly,
++      );
++      try {
++        if (!hasCurrentAppDatabaseSchema(verify)) {
++          throw StateError('Huella SQLite desconocida.');
++        }
++      } finally {
++        verify.close();
++      }
++      // No configuration points at this file before all checks and SQLite close.
++      await File(
++        '${staging.path}/bootstrap.json',
++      ).writeAsString(recoveryCanonical(descriptor), flush: true);
++      complete = true;
++      return file.path;
++    } finally {
++      if (!complete) {
++        if (!closed) await db.close();
++        if (await staging.exists()) await staging.delete(recursive: true);
++      }
++    }
++  }
++
++  Object? _convert(String field, String type, Object? value) {
++    if (value == null) return null;
++    switch (type) {
++      case 'boolean':
++        if (value is! bool) throw FormatException('Booleano inválido: $field');
++        return value ? 1 : 0;
++      case 'bigint':
++      case 'numeric':
++        if (value is! String ||
++            !RegExp(r'^(0|-?[1-9][0-9]*)$').hasMatch(value)) {
++          throw FormatException('Decimal inválido: $field');
++        }
++        final number = int.parse(value);
++        if (number.abs() > 9007199254740991) {
++          throw FormatException('Rango inválido: $field');
++        }
++        return number;
++      case 'integer':
++        if (value is! int || value.abs() > 2147483647) {
++          throw FormatException('Entero inválido: $field');
++        }
++        return value;
++      case 'timestamptz':
++        if (value is! String ||
++            !RegExp(
++              r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$',
++            ).hasMatch(value)) {
++          throw FormatException('Instante inválido: $field');
++        }
++        final date = DateTime.parse(value);
++        if (date.toIso8601String() != value) {
++          throw FormatException('Fecha inválida: $field');
++        }
++        return date.millisecondsSinceEpoch ~/ 1000;
++      case 'jsonb':
++        return jsonEncode(value);
++      case 'uuid':
++        if (value is! String ||
++            !RegExp(
++              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
++            ).hasMatch(value)) {
++          throw FormatException('UUID inválido: $field');
++        }
++        return value;
++      default:
++        if (value is! String) throw FormatException('Texto inválido: $field');
++        return value;
++    }
++  }
++}
++
++class _DigestResult implements Sink<Digest> {
++  String? value;
++  @override
++  void add(Digest data) => value = data.toString();
++  @override
++  void close() {}
++}
+diff --git a/test/data/local/recovery/baseline_bootstrap_test.dart b/test/data/local/recovery/baseline_bootstrap_test.dart
+new file mode 100644
+index 0000000..00855df
+--- /dev/null
++++ b/test/data/local/recovery/baseline_bootstrap_test.dart
+@@ -0,0 +1,174 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/baseline_bootstrap_service.dart';
++import 'package:pos_flutter/application/recovery/baseline_bootstrap_transport.dart';
++import 'package:pos_flutter/application/recovery/recovery_json.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart';
++
++class _Transport implements BaselineBootstrapTransport {
++  _Transport(this.manifest, this.chunks);
++  final Map<String, Object?> manifest;
++  final List<List<int>> chunks;
++  int calls = 0;
++  @override
++  Future<List<int>> descriptor() async {
++    calls++;
++    return utf8.encode(recoveryCanonical(manifest));
++  }
++
++  @override
++  Future<List<int>> chunk(int i) async {
++    calls++;
++    return chunks[i];
++  }
++
++  @override
++  Future<Map<String, Object?>> bind(String dataset, String digest) async {
++    calls++;
++    return {
++      'server_instance_id': manifest['server_instance_id'],
++      'generation_id': manifest['generation_id'],
++      'dataset_id': dataset,
++      'baseline_high_watermark': manifest['baseline_high_watermark'],
++      'device_id': 'new-device-C',
++      'token': 'dedicated-binding',
++    };
++  }
++}
++
++void main() {
++  late Directory dir;
++  late _Transport transport;
++  setUp(() async {
++    dir = await Directory.systemTemp.createTemp('pos-bootstrap-s4-test-');
++    final source = Directory('test/fixtures/recovery_s3');
++    final original =
++        jsonDecode(await File('${source.path}/manifest.json').readAsString())
++            as Map;
++    final chunks = <List<int>>[];
++    for (final c in original['chunks'] as List) {
++      chunks.add(await File('${source.path}/${c['file']}').readAsBytes());
++    }
++    final entityRows = <String, List<String>>{};
++    for (final bytes in chunks) {
++      for (final line in utf8.decode(bytes).trim().split('\n')) {
++        final envelope = jsonDecode(line) as Map;
++        entityRows
++            .putIfAbsent(envelope['entity'] as String, () => [])
++            .add(
++              recoveryCanonical(
++                Map<String, Object?>.from(envelope['row'] as Map),
++              ),
++            );
++      }
++    }
++    final rowDigests = {
++      for (final e in [
++        'units',
++        'events',
++        'event_refs',
++        'suppliers',
++        'clientes',
++      ])
++        e: sha256
++            .convert(
++              utf8.encode((entityRows[e] ?? []).map((x) => '$x\n').join()),
++            )
++            .toString(),
++    };
++    transport = _Transport({
++      'format': 'pos-baseline-bootstrap/1',
++      'bootstrap_version': 1,
++      'dataset_id': '10000000-0000-4000-8000-000000000001',
++      'server_instance_id': '10000000-0000-4000-8000-000000000002',
++      'generation_id': '10000000-0000-4000-8000-000000000003',
++      'baseline_high_watermark': '99',
++      'summary': {
++        'units': '5',
++        'events': '1',
++        'event_refs': '1',
++        'suppliers': '1',
++        'clientes': '0',
++        'row_digests': rowDigests,
++      },
++      'chunks': [
++        for (final c in original['chunks'] as List)
++          {
++            'index': c['index'],
++            'entity': c['entity'],
++            'rows': c['rows'],
++            'bytes': c['bytes'],
++            'sha256': c['sha256'],
++          },
++      ],
++    }, chunks);
++  });
++  tearDown(() async {
++    await dir.delete(recursive: true);
++  });
++  Future<Map<String, Object?>> install([AppMode mode = AppMode.serverSync]) =>
++      BaselineBootstrapService().installEmpty(
++        mode: mode,
++        expectedServer: transport.manifest['server_instance_id'] as String,
++        expectedGeneration: transport.manifest['generation_id'] as String,
++        expectedDigest: sha256
++            .convert(utf8.encode(recoveryCanonical(transport.manifest)))
++            .toString(),
++        transport: transport,
++        installer: SqliteBaselineBootstrapInstaller(dir),
++      );
++  test(
++    'empty v10 installs evidence once, refs server, identity/checkpoint H; no historical replay or pending',
++    () async {
++      final result = await install();
++      final db = AppDatabase.forTesting(
++        NativeDatabase(File(result['database_path'] as String)),
++      );
++      addTearDown(db.close);
++      expect(
++        (await db.select(db.suppliers).get()).single.name,
++        'Proveedor acreditado',
++      );
++      final event = (await db.select(db.events).get()).single;
++      expect(event.deliveryStatus, 'delivered');
++      expect(event.applicationStatus, 'applied');
++      expect((await db.select(db.eventRefs).get()).single.source, 'server');
++      expect(
++        await db.syncCheckpointDao.obtenerLastFullPullServerSequence(),
++        99,
++      );
++      expect(
++        await db.syncCheckpointDao.obtenerLastPreflightServerSequence(),
++        99,
++      );
++      expect(
++        (await db.select(db.recoveryLocalState).get()).single.generationId,
++        transport.manifest['generation_id'],
++      );
++      expect(await db.select(db.inventoryMovements).get(), isEmpty);
++      expect(await db.select(db.cashMovements).get(), isEmpty);
++    },
++  );
++  test('standalone stops before network and database creation', () async {
++    await expectLater(install(AppMode.standalone), throwsStateError);
++    expect(transport.calls, 0);
++    expect(await dir.list().toList(), isEmpty);
++  });
++  test(
++    'corruption removes only own staging and never sends binding ack',
++    () async {
++      transport.chunks[3] = utf8.encode('corrupt');
++      final sentinel = File('${dir.path}/preserve.txt');
++      await sentinel.writeAsString('unchanged');
++      await expectLater(install(), throwsFormatException);
++      expect(await sentinel.readAsString(), 'unchanged');
++      expect(await dir.list().toList(), hasLength(1));
++      expect(transport.calls, 5);
++    },
++  );
++}
+diff --git a/test/fixtures/recovery_s3/000000-event_provenance.ndjson b/test/fixtures/recovery_s3/000000-event_provenance.ndjson
+new file mode 100644
+index 0000000..0ab958f
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000000-event_provenance.ndjson
+@@ -0,0 +1 @@
++{"entity":"event_provenance","row":{"application_status":"applied","delivery_status":"delivered","event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","non_official_evidence":null,"observed_local_sequence":"1","sequence_origin":"sqlite_insertion_order"}}
+diff --git a/test/fixtures/recovery_s3/000001-event_refs.ndjson b/test/fixtures/recovery_s3/000001-event_refs.ndjson
+new file mode 100644
+index 0000000..23b0ce0
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000001-event_refs.ndjson
+@@ -0,0 +1 @@
++{"entity":"event_refs","row":{"event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","event_ref_id":"0eb49f2e-f581-52ca-ab30-c9d35eb9aca2","ref_id":"557f43bd-54fc-4b8e-a637-94e474959398","ref_type":"supplier","relationship":"affects","server_sequence":"7","source":"server"}}
+diff --git a/test/fixtures/recovery_s3/000002-events.ndjson b/test/fixtures/recovery_s3/000002-events.ndjson
+new file mode 100644
+index 0000000..3fee040
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000002-events.ndjson
+@@ -0,0 +1 @@
++{"entity":"events","row":{"aggregate_id":"557f43bd-54fc-4b8e-a637-94e474959398","aggregate_type":"supplier","base_server_sequence":null,"base_version":1,"created_at_local":"2026-11-09T12:05:09.000Z","created_at_server":"2026-11-08T16:00:00.000Z","device_id":"supplier-device","event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","event_type":"proveedor_creado","local_sequence":null,"payload":{"name":"Proveedor acreditado","notes":null,"phone":null},"rejection_reason":null,"server_sequence":"7","sync_status":"synced","updated_at_server":null,"user_id":"supplier-user"}}
+diff --git a/test/fixtures/recovery_s3/000003-suppliers.ndjson b/test/fixtures/recovery_s3/000003-suppliers.ndjson
+new file mode 100644
+index 0000000..a915116
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000003-suppliers.ndjson
+@@ -0,0 +1 @@
++{"entity":"suppliers","row":{"active":true,"created_event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","last_event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","last_server_sequence":"7","name":"Proveedor acreditado","notes":null,"phone":null,"supplier_id":"557f43bd-54fc-4b8e-a637-94e474959398","version":1}}
+diff --git a/test/fixtures/recovery_s3/000004-units.ndjson b/test/fixtures/recovery_s3/000004-units.ndjson
+new file mode 100644
+index 0000000..26eb697
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000004-units.ndjson
+@@ -0,0 +1,5 @@
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"piece","dimension":"count","max_fraction_digits":0,"name":"Pieza","symbol":"pza","unit_id":"10000000-0000-4000-8000-000000000001"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"g","dimension":"mass","max_fraction_digits":0,"name":"Gramo","symbol":"g","unit_id":"10000000-0000-4000-8000-000000000002"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1000","code":"kg","dimension":"mass","max_fraction_digits":3,"name":"Kilogramo","symbol":"kg","unit_id":"10000000-0000-4000-8000-000000000003"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"ml","dimension":"volume","max_fraction_digits":0,"name":"Mililitro","symbol":"ml","unit_id":"10000000-0000-4000-8000-000000000004"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1000","code":"l","dimension":"volume","max_fraction_digits":3,"name":"Litro","symbol":"L","unit_id":"10000000-0000-4000-8000-000000000005"}}
+diff --git a/test/fixtures/recovery_s3/manifest.json b/test/fixtures/recovery_s3/manifest.json
+new file mode 100644
+index 0000000..29f0f60
+--- /dev/null
++++ b/test/fixtures/recovery_s3/manifest.json
+@@ -0,0 +1 @@
++{"baseline_high_watermark":"99","checkpoint":{"last_full_pull_at":"2026-11-08T16:00:00.000Z","last_full_pull_sequence":"12"},"chunks":[{"bytes":251,"entity":"event_provenance","file":"000000-event_provenance.ndjson","index":0,"rows":1,"sha256":"92f97f14a5c462367a726643ad76c588901f005ec913d6e74144e18023f4852f"},{"bytes":271,"entity":"event_refs","file":"000001-event_refs.ndjson","index":1,"rows":1,"sha256":"b0e80a5b42c93b0432e8bdd894480248598a9654c494a1b46965e7c8e1c18e8a"},{"bytes":570,"entity":"events","file":"000002-events.ndjson","index":2,"rows":1,"sha256":"02df6e4fb9e1e6aca696e248dd678f03092688a21dfd79d3fc258718c8a63e82"},{"bytes":306,"entity":"suppliers","file":"000003-suppliers.ndjson","index":3,"rows":1,"sha256":"46ecddf552759c4b8178cb42f4ba1fe4ea14fd511015fef5ca38619588cfb6f4"},{"bytes":989,"entity":"units","file":"000004-units.ndjson","index":4,"rows":5,"sha256":"37c68970def2d60e75bb2e9726ccdb6ba17a18828e71abab8266facfc9c9de36"}],"contracts":{"bootstrap":1,"pricing":[1,2],"recovery":1,"sale_adjustments":1},"coverage":{"dependency_closure":"unchecked","global_completeness":"unknown"},"cut_at":"2026-11-09T12:05:09.159Z","eligibility":{"failed":0,"pending":0,"unresolved_incidents":0},"exclusions":[{"count":0,"entity":"drafts","reason":"local_only"},{"count":0,"entity":"quotations","reason":"local_only"},{"count":0,"entity":"preferences","reason":"outside_sqlite_not_read"},{"count":0,"entity":"local_journals","reason":"local_only"}],"format":"pos-server-recovery/1","package_id":"e8bba43e-1866-40dc-9bf1-0a2ae4a57544","source":{"app_revision":"fixture-s3","device_id":"fixture-device","generation_id":null,"identity_provenance":"legacy_unknown","mode":"server_sync","schema_fingerprint":"c5a129e2d98ad16a28983fe6b97e2d3e5facbce09e474e8cccc39693fc021254","schema_version":10,"server_instance_id":null}}
+\ No newline at end of file
+diff --git a/test/support/baseline_bootstrap_http_worker.dart b/test/support/baseline_bootstrap_http_worker.dart
+new file mode 100644
+index 0000000..982062c
+--- /dev/null
++++ b/test/support/baseline_bootstrap_http_worker.dart
+@@ -0,0 +1,141 @@
++// Invoked only by the S4 isolated PostgreSQL harness; no production configuration.
++import 'dart:convert';
++import 'dart:io';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/commands/proveedores/editar_proveedor_command.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/baseline_bootstrap_service.dart';
++import 'package:pos_flutter/application/sync/models/sync_event.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/drift_synced_event_store.dart';
++import 'package:pos_flutter/data/local/recovery/http_baseline_bootstrap_transport.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart';
++import 'package:pos_flutter/data/repositories/proveedor_repository_impl.dart';
++import 'product_supplier_harness.dart';
++
++void main() {
++  test(
++    'real HTTP baseline → empty Flutter SQLite → command → push/pull/echo without replay',
++    () async {
++      final previousOverrides = HttpOverrides.current;
++      HttpOverrides.global = null;
++      addTearDown(() => HttpOverrides.global = previousOverrides);
++      final inputPath = Platform.environment['POS_RECOVERY_S4_BOOTSTRAP'];
++      if (inputPath == null || !inputPath.startsWith('/tmp/pos-recovery-s4-')) {
++        throw StateError('Explicit isolated S4 input required');
++      }
++      final input = jsonDecode(await File(inputPath).readAsString()) as Map;
++      final uri = Uri.parse(input['url'] as String);
++      if (uri.host != '127.0.0.1') {
++        throw StateError('Loopback fixture required');
++      }
++      final dir = await Directory.systemTemp.createTemp(
++        'pos-recovery-s4-client-',
++      );
++      addTearDown(() => dir.delete(recursive: true));
++      final transport = HttpBaselineBootstrapTransport(
++        baseUri: uri,
++        serverInstanceId: input['server_instance_id'] as String,
++        generationId: input['generation_id'] as String,
++        enrollmentToken: input['token'] as String,
++      );
++      addTearDown(transport.close);
++      final result = await BaselineBootstrapService().installEmpty(
++        mode: AppMode.serverSync,
++        expectedServer: input['server_instance_id'] as String,
++        expectedGeneration: input['generation_id'] as String,
++        expectedDigest: input['digest'] as String,
++        transport: transport,
++        installer: SqliteBaselineBootstrapInstaller(dir),
++      );
++      final binding = result['binding'] as Map;
++      final h = ProductSupplierHarness(
++        database: AppDatabase.forTesting(
++          NativeDatabase(File(result['database_path'] as String)),
++        ),
++        mode: AppMode.serverSync,
++        context: LocalCommandContext(
++          deviceId: binding['device_id'] as String,
++          userId: 'fixture-user-C',
++        ),
++      );
++      addTearDown(h.dispose);
++      final repo = ProveedorRepositoryImpl(h.db.proveedorDao);
++      final base = (await repo.watchProveedores().first).single;
++      expect(base.nombre, 'Proveedor acreditado');
++      expect(
++        (await h.db.select(h.db.events).get()).single.deliveryStatus,
++        'delivered',
++      );
++      expect(
++        await h.db.syncCheckpointDao.obtenerLastFullPullServerSequence(),
++        99,
++      );
++      await h.supplierCommands.editarProveedor(
++        EditarProveedorCommand(base: base, nombre: 'Proveedor editado desde C'),
++      );
++      final pending = await h.tracking.history.pendingEvents();
++      expect(pending, hasLength(1));
++      final client = HttpClient();
++      addTearDown(() => client.close(force: true));
++      Future<Map<String, Object?>> request(String path, [Object? body]) async {
++        final r = await client.openUrl(
++          body == null ? 'GET' : 'POST',
++          uri.resolve(path),
++        );
++        r.headers.set('X-POS-Protocol', '2');
++        r.headers.set('X-POS-Server', binding['server_instance_id'] as String);
++        r.headers.set('X-POS-Generation', binding['generation_id'] as String);
++        r.headers.set('X-POS-Device', binding['device_id'] as String);
++        r.headers.set('Authorization', 'Bearer ${binding['token']}');
++        if (body != null) {
++          r.headers.contentType = ContentType.json;
++          r.write(jsonEncode(body));
++        }
++        final response = await r.close();
++        final text = await utf8.decodeStream(response);
++        expect(response.statusCode, inInclusiveRange(200, 299));
++        return Map<String, Object?>.from(jsonDecode(text) as Map);
++      }
++
++      final pushBody = {
++        'device_id': binding['device_id'],
++        'last_full_pull_server_sequence': 99,
++        'last_preflight_server_sequence': 99,
++        'events': pending.map((e) => e.toPushJson()).toList(),
++      };
++      final pushed = await request('/sync/push', pushBody);
++      final accepted = (pushed['results'] as List).single as Map;
++      expect(accepted['status'], 'accepted');
++      expect(accepted['server_sequence'], greaterThan(99));
++      expect(
++        ((await request('/sync/push', pushBody))['results'] as List)
++            .single['status'],
++        'duplicate',
++      );
++      final pull = await request('/sync/pull?since=99');
++      final events = (pull['events'] as List)
++          .map((e) => SyncEvent.fromJson(Map<String, Object?>.from(e as Map)))
++          .toList();
++      expect(events, hasLength(1));
++      await DriftSyncedEventStore(db: h.db).applySyncedEvents(
++        events,
++        applyEvent: h.tracking.processor.apply,
++        acknowledgeEcho: (e) async {},
++        afterApply: () => h.db.syncCheckpointDao
++            .actualizarLastFullPullServerSequence(pull['next_cursor'] as int),
++      );
++      expect(await h.tracking.history.pendingEvents(), isEmpty);
++      expect(
++        (await repo.watchProveedores().first).single.nombre,
++        'Proveedor editado desde C',
++      );
++      expect((await h.db.select(h.db.suppliers).get()).single.version, 2);
++      expect(await h.db.select(h.db.events).get(), hasLength(2));
++      expect(await h.db.select(h.db.inventoryMovements).get(), isEmpty);
++      expect(await h.db.select(h.db.cashMovements).get(), isEmpty);
++    },
++  );
++}

@@ -1,0 +1,8 @@
+PostgreSQL 18.4 (Postgres.app) on aarch64-apple-darwin23.6.0, compiled by Apple clang version 15.0.0 (clang-1500.3.9.4), 64-bit
+pos_nest_test_recovery_s2|UTF8
+pos_nest_test_recovery_regressions|UTF8
+pos_cash_test_recovery_regressions|UTF8
+pos_nest_test_recovery_admin|UTF8
+recovery_test|t|t|t
+recovery_s2_runtime|f|f|f
+empty|f

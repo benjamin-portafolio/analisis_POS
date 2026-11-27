@@ -1,0 +1,53 @@
+{"url":"http://127.0.0.1:65147","schema":"seg_phase3_http_37428_1795170763550","database":"pos_nest_test_supplier_s4"}
+/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345
+            throw new QueryFailedError(query, parameters, err)
+                  ^
+QueryFailedError: terminating connection due to administrator command
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+    at async stop (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/test/support/supplier-orders-server.ts:125:5) {
+  query: 'DROP SCHEMA "seg_phase3_http_37428_1795170763550" CASCADE',
+  parameters: undefined,
+  driverError: error: terminating connection due to administrator command
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+      at async stop (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/test/support/supplier-orders-server.ts:125:5) {
+    length: 116,
+    severity: 'FATAL',
+    code: '57P01',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'postgres.c',
+    line: '3356',
+    routine: 'ProcessInterrupts'
+  },
+  length: 116,
+  severity: 'FATAL',
+  code: '57P01',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '3356',
+  routine: 'ProcessInterrupts'
+}

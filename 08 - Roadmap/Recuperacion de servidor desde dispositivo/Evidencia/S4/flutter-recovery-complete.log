@@ -1,0 +1,52 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +1: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_migration_test.dart
+00:02 +1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_migration_test.dart: v9 reconocida -> v10 conserva todas las filas (not_required), revisión transaccional
+00:03 +2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_migration_test.dart: v9 reconocida -> v10 conserva todas las filas (pending), revisión transaccional
+00:03 +3: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart
+00:03 +3: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: mismo snapshot: origen intacto, WAL, metadata inmutable, chunks reproducibles
+00:04 +4: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: espera transacción en curso; corte excluye escrituras posteriores
+00:04 +5: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: revisión cubre entrega/checkpoint y rollback no avanza
+00:04 +6: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: pending, failed, shared not_required, contrato desconocido y dependencia ausente bloquean sin alterar origen
+00:04 +7: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: standalone no red, no refs nuevas y no promoción de not_required
+00:04 +8: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: fallo de espacio y cancelación limpian staging, conservan snapshot y paquete válido
+00:04 +9: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: cancelación antes de captura no crea archivos
+00:04 +10: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: venta/pago originales y snapshot histórico; reabre captura sin leer origen
+00:05 +11: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: lector rechaza corrupción, extras y sustitución de manifest
+00:05 +12: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:09 +13: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: rechazo histórico sin efecto es aviso; sin secuencia solo queda evidencia original
+00:09 +14: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: intención sin evento, reserva masiva y secretos extra bloquean
+00:09 +15: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: fila enorme se diagnostica antes de traerla a Dart
+00:09 +16: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: writer SQLite en otro isolate durante VACUUM: corte WAL de un solo commit
+00:10 +17: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad conocida no se inventa y cambio de dataset se detecta
+00:10 +18: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: contador igual tras restauración/reuso no oculta contenido distinto
+00:10 +19: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: secuencia oficial duplicada y fecha incompatible se diagnostican
+00:10 +20: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad de paquete alterada no puede derivar rutas externas
+00:10 +21: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: mapeo preserva totales exactos de caja mayores que entero JSON seguro y rechaza identificación vacía
+00:10 +22: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: refs locales repetidas de un mismo evento se exportan como conjunto sin modificar origen
+00:10 +23: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:10 +24: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: serialización rechaza flotantes, conserva null y payload entero
+00:10 +25: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_reconciliation_test.dart
+00:11 +25: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_reconciliation_test.dart: conciliación entregada: valida efectos y exporta una vez; alteración bloquea
+00:11 +26: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_schema_test.dart
+00:11 +26: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_schema_test.dart: physical v10
+00:11 +27: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart
+00:11 +27: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart: empty v10 installs evidence once, refs server, identity/checkpoint H; no historical replay or pending
+00:12 +27 -1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart: empty v10 installs evidence once, refs server, identity/checkpoint H; no historical replay or pending [E]
+  SqliteException(1): while preparing statement, no such column: "delivered" - should this be a string literal in single-quotes?, SQL logic error (code 1)
+    Causing statement (at position 163): SELECT p.id FROM "suppliers" p LEFT JOIN events c ON c.event_id=p.created_event_id LEFT JOIN events e ON e.event_id=p.last_event_id WHERE c.delivery_status IS NOT "delivered" OR e.delivery_status IS NOT "delivered" OR e.server_sequence IS NOT p.last_server_sequence LIMIT 1
+  package:sqlite3/src/implementation/exception.dart 101:3                             throwException
+  package:sqlite3/src/implementation/database.dart 378:9                              DatabaseImplementation._prepareInternal
+  package:sqlite3/src/implementation/database.dart 449:19                             DatabaseImplementation.prepare
+  package:sqlite3/src/ffi/implementation.dart 161:18                                  FfiDatabaseImplementation.prepare
+  package:drift/src/sqlite3/database.dart 183:29                                      Sqlite3Delegate._getPreparedStatement
+  package:drift/src/sqlite3/database.dart 164:28                                      Sqlite3Delegate.runSelect
+  package:drift/src/runtime/executor/helpers/engines.dart 82:19                       _BaseExecutor.runSelect.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 64:20                       _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 79:26                       _BaseExecutor.runSelect
+  package:drift/src/runtime/query_builder/statements/select/custom_select.dart 51:45  CustomSelectStatement._executeRaw.<fn>
+  package:drift/src/runtime/api/connection_user.dart 172:16                           DatabaseConnectionUser.doWhenOpened.<fn>
+  
+00:12 +27 -1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart: standalone stops before network and database creation
+00:12 +28 -1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart: corruption removes only own staging and never sends binding ack
+00:12 +29 -1: Some tests failed.

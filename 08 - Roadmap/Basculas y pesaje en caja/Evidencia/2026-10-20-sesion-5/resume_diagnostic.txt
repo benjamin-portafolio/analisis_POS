@@ -1,0 +1,9 @@
+start: stopping=false, session=false, leaving=false, focused=true, activity=null, route=null
+focus: ViewFocusState.unfocused
+lifecycle: AppLifecycleState.inactive
+focus: ViewFocusState.focused
+lifecycle: AppLifecycleState.resumed
+focus: ViewFocusState.unfocused
+lifecycle: AppLifecycleState.inactive
+start: stopping=false, session=false, leaving=false, focused=false, activity=AppLifecycleState.inactive, route=true
+start: stopping=false, session=false, leaving=false, focused=false, activity=AppLifecycleState.inactive, route=true

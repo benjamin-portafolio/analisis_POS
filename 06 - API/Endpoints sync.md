@@ -435,3 +435,8 @@ Opcional. Confirma que el dispositivo aplico eventos recibidos.
 
 - [[03 - Dominio/Modulos/Articulos|Modulo Articulos]]
 - [[03 - Dominio/Modulos/Categorias|Modulo Categorias]]
+
+## Administración de recuperación en escritorio
+
+Ver [[06 - API/Administracion de recuperacion|Administración de recuperación]] para
+los endpoints protegidos de consulta, habilitación y aprobación de solicitudes.

@@ -1,0 +1,22 @@
+  1s compiling builders/aot
+  2s compiling builders/aot
+  3s compiling builders/aot
+  4s compiling builders/aot
+  5s compiling builders/aot
+  6s compiling builders/aot
+  7s compiling builders/aot
+  8s compiling builders/aot
+  9s compiling builders/aot
+  10s compiling builders/aot
+  11s compiling builders/aot
+  12s compiling builders/aot
+  0s drift_dev on 4320 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 4320 inputs: 14 output; lib/application/commands/articulos/producto_import_lote_result.dart
+  4s drift_dev on 4320 inputs: 324 output; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  5s drift_dev on 4320 inputs: 560 output; spent 4s analyzing; lib/presentation/app/app_restart_scope.dart
+  6s drift_dev on 4320 inputs: 1331 output, 84 no-op; spent 5s analyzing; lib/data/local/drift/current_database_schema.dart
+  8s drift_dev on 4320 inputs: 334 skipped, 1993 output, 502 no-op; spent 5s analyzing; lib/data/local/drift/app_database.dart.types.temp.dart
+  8s drift_dev on 4320 inputs: 1079 skipped, 1993 output, 1248 no-op; spent 5s analyzing, 2s building
+  0s source_gen:combining_builder on 2160 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 2160 inputs: 1079 skipped, 1 output, 1080 no-op
+  Built with build_runner/aot in 22s; wrote 1995 outputs.

@@ -1,0 +1,18 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/sync/supplier-receipt.postgres.spec.ts
+
+FAIL src/sync/supplier-receipt.postgres.spec.ts
+  ● S4 PostgreSQL real aislado: recepción atómica › 50 partidas sobre un mismo recurso: un evento/versión; fallo en segunda partida revierte primera
+
+    QueryFailedError: duplicate key value violates unique constraint "ux_product_variants_inventory_item"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at DataSource.query (data-source/DataSource.ts:521:20)
+      at Object.<anonymous> (sync/supplier-receipt.postgres.spec.ts:244:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        0.76 s, estimated 1 s
+Ran all test suites matching src/sync/supplier-receipt.postgres.spec.ts.

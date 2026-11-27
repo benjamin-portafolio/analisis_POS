@@ -1,0 +1,66 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/recovery/recovery_attempt_history_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_event_contract_test.dart: legacy absence of initial movement and explicit unknown origin are admitted intact
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_event_contract_test.dart: legacy absence of initial movement and explicit unknown origin are admitted intact
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_event_contract_test.dart: legacy absence of initial movement and explicit unknown origin are admitted intact
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_event_contract_test.dart: unknown null payload fields are still rejected
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +7: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:01 +8: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +9: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +10: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +11: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_interruption_test.dart: SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte
+00:02 +12: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: pending, failed, shared not_required, contrato desconocido y dependencia ausente bloquean sin alterar origen
+00:02 +13: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: standalone no red, no refs nuevas y no promoción de not_required
+00:02 +14: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: fallo de espacio y cancelación limpian staging, conservan snapshot y paquete válido
+00:02 +15: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_reconciliation_test.dart: conciliación entregada: valida efectos y exporta una vez; alteración bloquea
+00:03 +16: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_reconciliation_test.dart: conciliación entregada: valida efectos y exporta una vez; alteración bloquea
+00:03 +17: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: venta/pago originales y snapshot histórico; reabre captura sin leer origen
+00:03 +18: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: lector rechaza corrupción, extras y sustitución de manifest
+00:03 +19: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:03 +20: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +21: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +22: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +23: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +24: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +25: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +26: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +27: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +28: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +29: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +30: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +31: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +32: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +33: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +34: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +35: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +36: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:04 +37: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +38: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +39: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +40: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +41: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +42: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +43: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +44: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +45: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: 20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada
+00:07 +46: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: rechazo histórico sin efecto es aviso; sin secuencia solo queda evidencia original
+00:07 +47: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: intención sin evento, reserva masiva y secretos extra bloquean
+00:08 +48: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: fila enorme se diagnostica antes de traerla a Dart
+00:08 +49: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_activation_screen_test.dart: failed first pull keeps operation blocked and permits retry
+00:08 +50: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: writer SQLite en otro isolate durante VACUUM: corte WAL de un solo commit
+00:08 +51: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad conocida no se inventa y cambio de dataset se detecta
+00:08 +52: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: contador igual tras restauración/reuso no oculta contenido distinto
+00:08 +53: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: secuencia oficial duplicada y fecha incompatible se diagnostican
+00:08 +54: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: secuencia oficial duplicada y fecha incompatible se diagnostican
+00:08 +55: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: secuencia oficial duplicada y fecha incompatible se diagnostican
+00:08 +56: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: identidad de paquete alterada no puede derivar rutas externas
+00:08 +57: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: mapeo preserva totales exactos de caja mayores que entero JSON seguro y rechaza identificación vacía
+00:09 +58: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: refs locales repetidas de un mismo evento se exportan como conjunto sin modificar origen
+00:09 +59: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:09 +60: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:09 +61: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:09 +62: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red
+00:09 +63: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/recovery_capture_test.dart: serialización rechaza flotantes, conserva null y payload entero
+00:09 +64: All tests passed!

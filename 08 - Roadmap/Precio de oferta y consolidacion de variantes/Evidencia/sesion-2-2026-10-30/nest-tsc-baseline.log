@@ -1,0 +1,52 @@
+src/sync/categoria-event.handler.spec.ts(924,3): error TS2322: Type '{ id: string; name: string; categoryId: string | null; category: CategoryEntity | null; saleMode?: SaleMode | undefined; saleUnitId?: string | null | undefined; saleUnit?: UnitEntity | ... 1 more ... | undefined; ... 7 more ...; updatedAtServer: Date; }' is not assignable to type 'ProductEntity'.
+  Types of property 'saleMode' are incompatible.
+    Type 'SaleMode | undefined' is not assignable to type 'SaleMode'.
+      Type 'undefined' is not assignable to type 'SaleMode'.
+src/sync/financial-entry-event.handler.spec.ts(162,36): error TS2554: Expected 1 arguments, but got 0.
+src/sync/financial-entry-event.handler.spec.ts(213,36): error TS2554: Expected 1 arguments, but got 0.
+src/sync/financial-entry-event.handler.spec.ts(325,24): error TS2538: Type '{}' cannot be used as an index type.
+src/sync/financial-entry-event.handler.spec.ts(332,28): error TS2538: Type '{}' cannot be used as an index type.
+src/sync/product-suppliers.postgres.spec.ts(651,13): error TS2353: Object literal may only specify known properties, and 'ref_type' does not exist in type 'PreflightPendingRefDto'.
+src/sync/producto-event.handler.spec.ts(1039,29): error TS18048: 'options.baseEventRef' is possibly 'undefined'.
+src/sync/producto-event.handler.spec.ts(1040,27): error TS18048: 'options.baseEventRef' is possibly 'undefined'.
+src/sync/producto-event.handler.spec.ts(1041,34): error TS18048: 'options.baseEventRef' is possibly 'undefined'.
+src/sync/sale-adjustments.postgres.spec.ts(254,7): error TS2540: Cannot assign to 'kind' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(255,7): error TS2540: Cannot assign to 'event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(256,7): error TS2540: Cannot assign to 'operation_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(257,7): error TS2540: Cannot assign to 'total_minor' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(258,16): error TS2540: Cannot assign to 'quantity_atomic' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(259,16): error TS2540: Cannot assign to 'amount_minor' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(260,16): error TS2540: Cannot assign to 'recovered_cost_minor' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(261,16): error TS2540: Cannot assign to 'destination' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(262,25): error TS2540: Cannot assign to 'quantity_atomic' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(263,25): error TS2540: Cannot assign to 'movement_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(303,13): error TS2739: Type '{ aggregate_type: string; aggregate_id: string; refs: never[]; }' is missing the following properties from type 'PreflightPendingRefDto': event_id, event_type
+src/sync/sale-adjustments.postgres.spec.ts(312,9): error TS2540: Cannot assign to 'total_minor' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(319,11): error TS2540: Cannot assign to 'reason' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(427,7): error TS2540: Cannot assign to 'settlement' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(436,7): error TS2540: Cannot assign to 'dependency_event_ids' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(568,16): error TS2540: Cannot assign to 'settlement' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(674,11): error TS2540: Cannot assign to 'event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(675,11): error TS2540: Cannot assign to 'reason' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(685,12): error TS2540: Cannot assign to 'expected_revision' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(686,12): error TS2540: Cannot assign to 'previous_adjustment_event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(688,21): error TS2540: Cannot assign to 'quantity_atomic' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(698,12): error TS2540: Cannot assign to 'expected_revision' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(699,12): error TS2540: Cannot assign to 'previous_adjustment_event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(714,9): error TS2739: Type '{ aggregate_type: string; aggregate_id: string; refs: never[]; }' is missing the following properties from type 'PreflightPendingRefDto': event_id, event_type
+src/sync/sale-adjustments.postgres.spec.ts(732,12): error TS2540: Cannot assign to 'operation_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(733,12): error TS2540: Cannot assign to 'event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(734,12): error TS2540: Cannot assign to 'sale_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(735,12): error TS2540: Cannot assign to 'confirmation_event_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(739,23): error TS2540: Cannot assign to 'payment_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(740,21): error TS2540: Cannot assign to 'sale_item_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(741,30): error TS2540: Cannot assign to 'original_movement_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(743,30): error TS2540: Cannot assign to 'movement_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(745,24): error TS2540: Cannot assign to 'cash_enabled' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(746,24): error TS2540: Cannot assign to 'cash' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(747,13): error TS2540: Cannot assign to 'dependency_event_ids' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(826,45): error TS2540: Cannot assign to 'payment_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(828,29): error TS2540: Cannot assign to 'original_movement_id' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(829,53): error TS2540: Cannot assign to 'quantity_atomic' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(830,40): error TS2540: Cannot assign to 'recovered_cost_minor' because it is a read-only property.
+src/sync/sale-adjustments.postgres.spec.ts(831,44): error TS2540: Cannot assign to 'method' because it is a read-only property.

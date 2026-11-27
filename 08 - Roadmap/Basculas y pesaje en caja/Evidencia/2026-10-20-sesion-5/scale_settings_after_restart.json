@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "3f737212-5d39-47fb-bf25-c00cd3eb1e7b",
+      "alias": "R",
+      "port": "COM3",
+      "systemId": "USB\\VID_1A86&PID_7523\\6&822DB66&0&2",
+      "model": "rhinoBar8Rs",
+      "serial": {
+        "baudRate": 9600,
+        "dataBits": 8,
+        "parity": 0,
+        "stopBits": 1
+      }
+    }
+  ],
+  "defaultId": "3f737212-5d39-47fb-bf25-c00cd3eb1e7b"
+}

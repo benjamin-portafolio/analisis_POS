@@ -1,0 +1,27 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts src/recovery/recovery-contract.spec.ts
+
+FAIL src/recovery/recovery-import.postgres.spec.ts (473.504 s)
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › failure after sequence reservation rolls back publication and never reduces the generator
+
+    thrown: "Exceeded timeout of 30000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      457 |       expect((await finalize(v)).body.state).toBe('completed');
+      458 |     });
+    > 459 |     test('failure after sequence reservation rolls back publication and never reduces the generator', async () => {
+          |     ^
+      460 |       await prepare();
+      461 |       await upload();
+      462 |       const v = (await validate()).body;
+
+      at recovery/recovery-import.postgres.spec.ts:459:5
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:22:1)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 38 passed, 39 total
+Snapshots:   0 total
+Time:        473.694 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts|src/recovery/recovery-contract.spec.ts.

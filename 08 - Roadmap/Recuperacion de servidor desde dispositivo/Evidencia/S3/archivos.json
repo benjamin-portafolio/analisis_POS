@@ -1,0 +1,242 @@
+{
+  "flutter_head": "d95f0c29119d0f754bc8c0795b70324dc292d42f",
+  "flutter_initial_status": "clean",
+  "flutter_modified_files": [
+    {
+      "path": "lib/application/recovery/recovery_cancellation.dart",
+      "bytes": 408,
+      "sha256": "8d1da97410703b9f92fc08872d4e8726a905108f71ceaaeabd45d90a10d5284f"
+    },
+    {
+      "path": "lib/application/recovery/recovery_diagnostic.dart",
+      "bytes": 15451,
+      "sha256": "58af24243a34166ea7f8ec964d2a507473f5477e5b72766c34a0bb45f00a8a0b"
+    },
+    {
+      "path": "lib/application/recovery/recovery_event_contract.dart",
+      "bytes": 10042,
+      "sha256": "96f717fce771ca9ebd82064d1d16de7616628b2248580926f00b309e38bb933a"
+    },
+    {
+      "path": "lib/application/recovery/recovery_json.dart",
+      "bytes": 1582,
+      "sha256": "f3ef9c58db81edc6ed8ffcb9a2fc1ab1d9a39b14240fbd9c1eff392171fb0475"
+    },
+    {
+      "path": "lib/application/recovery/recovery_logical_schema.dart",
+      "bytes": 2263,
+      "sha256": "588c339b3a9793a2f898a60ec1605cf50637688cc67bb7fcb9701c46055b0a80"
+    },
+    {
+      "path": "lib/application/recovery/recovery_package_reader.dart",
+      "bytes": 4839,
+      "sha256": "7b61d903b2f5f2db28b9671fdbd12791adffbc2bf283c00ec93de2d80c382044"
+    },
+    {
+      "path": "lib/application/recovery/recovery_package_service.dart",
+      "bytes": 7328,
+      "sha256": "8b9eab5f608820b755063370a41df4e0e3cc14102caf51d257989537afc5c7f3"
+    },
+    {
+      "path": "lib/application/recovery/recovery_physical_provenance.dart",
+      "bytes": 1401,
+      "sha256": "b740897b4747981efed9de372545e7a75d843692b3c9634c6ba391d4c8801512"
+    },
+    {
+      "path": "lib/application/recovery/recovery_reconciliation_validator.dart",
+      "bytes": 4595,
+      "sha256": "083c1199ae2d3d4ffa36009d09a39b90ca1124926d1d802c249c3295274f65e1"
+    },
+    {
+      "path": "lib/application/recovery/recovery_snapshot.dart",
+      "bytes": 858,
+      "sha256": "33fda77ff3348448e170743acfdbb26204800dca272306d9605c1b0d6daac7a7"
+    },
+    {
+      "path": "lib/application/recovery/recovery_snapshot_source.dart",
+      "bytes": 537,
+      "sha256": "035f45e592f8ac0cfd3de6c8fddc9b0341aa01c43c6528984e4c36a6fa51a176"
+    },
+    {
+      "path": "lib/core/di/application_dependencies.dart",
+      "bytes": 36663,
+      "sha256": "d777d0653a9220796f469def105265861bdd8d34c9cd90cabec0f7cd129680c8"
+    },
+    {
+      "path": "lib/core/di/data_dependencies.dart",
+      "bytes": 15975,
+      "sha256": "a05c6df006752e1285833a738a667abe0166fde3fa59ed578a1ef276236bcc0b"
+    },
+    {
+      "path": "lib/data/local/drift/app_database.dart",
+      "bytes": 9002,
+      "sha256": "04417daf3cede37429bcaacf0f74b225574bc2ca8a54c2288e606ed76483e557"
+    },
+    {
+      "path": "lib/data/local/drift/app_database.g.dart",
+      "bytes": 1711182,
+      "sha256": "a5d047ca760083eb4ff4d1009f21d02fed120eb67ba59760d5cda3730aebef43"
+    },
+    {
+      "path": "lib/data/local/drift/current_database_schema.dart",
+      "bytes": 2940,
+      "sha256": "d2c655a8816064cbf5aedb8f833addb5b9d3b8529659c7f2d708cfd6ec9b5431"
+    },
+    {
+      "path": "lib/data/local/drift/offer_pricing_schema.dart",
+      "bytes": 8652,
+      "sha256": "dac309373a724671c4cede722e22f81b2a9d2c27f65fda3f6e668845eb2a282a"
+    },
+    {
+      "path": "lib/data/local/drift/recovery_revision_schema.dart",
+      "bytes": 1663,
+      "sha256": "3e840e57f09d9948517912d36b2d668bae520fab15fdaaa7bb42775df6b76ddd"
+    },
+    {
+      "path": "lib/data/local/drift/tables/recovery_local_state.dart",
+      "bytes": 967,
+      "sha256": "7b293d61c53c1d5ce5a510beb385469800a5c18bfd22168f84b768388c60894a"
+    },
+    {
+      "path": "lib/data/local/recovery/drift_recovery_snapshot_source.dart",
+      "bytes": 5277,
+      "sha256": "46e8cb2b4a47b71f64244858afe5ed249315ca8b28f81f1b5e093b1c44fff2b8"
+    },
+    {
+      "path": "lib/data/local/recovery/recovery_columns.dart",
+      "bytes": 10220,
+      "sha256": "327ad94514ac4d40f229cb21311e25828544eeb360da854bafcef91474dcb14a"
+    },
+    {
+      "path": "lib/data/local/recovery/recovery_row_mapper.dart",
+      "bytes": 7619,
+      "sha256": "b218e0d84b161d4bcb0f8b1d443b4c401d381a4ef910727d5da165bd74b710b5"
+    },
+    {
+      "path": "lib/data/local/recovery/sqlite_recovery_snapshot.dart",
+      "bytes": 10481,
+      "sha256": "566e21a162c6c4766084931425ee0949dc974c29402be2af1e1c860416408ed8"
+    },
+    {
+      "path": "test/application/commands/articulos/actualizar_articulo_csv_test.dart",
+      "bytes": 35043,
+      "sha256": "c2ad3de5018460625c87f8f25c087377136fe0ec8aaf8088c0313ef9f2b5c23d"
+    },
+    {
+      "path": "test/application/commands/articulos/asignar_codigo_barras_variante_test.dart",
+      "bytes": 28114,
+      "sha256": "82dcb07481d4985fa6ea408337d7631bb5ec6a29342e84a126dacc972de6e551"
+    },
+    {
+      "path": "test/application/commands/edicion_masiva/recepcion_reapertura_test.dart",
+      "bytes": 13939,
+      "sha256": "505e9e76c12518da0ec192baafb79735ad5767b868aa26c1ef237f46ee42e61f"
+    },
+    {
+      "path": "test/data/local/drift/minimum_stock_schema_test.dart",
+      "bytes": 7177,
+      "sha256": "ae42ba7d46d02430fb931c66af87e9ecb9e98915842d67680c222c30b259ca9f"
+    },
+    {
+      "path": "test/data/local/drift/offer_pricing_migration_test.dart",
+      "bytes": 16625,
+      "sha256": "c22514742bbc4396939cecfec5ae02d81900b223ae23bd91ea50c17ab2c0783f"
+    },
+    {
+      "path": "test/data/local/drift/quotation_backup_test.dart",
+      "bytes": 15446,
+      "sha256": "1d5f7c8c01b93d988c1053d8eb49e2f9eb67e27bca9c42555fb008838411087e"
+    },
+    {
+      "path": "test/data/local/drift/supplier_backup_test.dart",
+      "bytes": 6959,
+      "sha256": "839961e02116fb0ac849a7273456ca7f4105e4444083ee5a5a8bda569a31f727"
+    },
+    {
+      "path": "test/data/local/drift/supplier_local_acceptance_test.dart",
+      "bytes": 23355,
+      "sha256": "e27ddd86766f3ca21b2d278c7d1ac8cdc17f8254549fa17ec68116c0abb6e5a1"
+    },
+    {
+      "path": "test/data/local/drift/supplier_schema_test.dart",
+      "bytes": 5115,
+      "sha256": "b5ec4a33eeb87ad23a90edeef3e573ac7067b37266e6b7d8b4ef0b08b77f9689"
+    },
+    {
+      "path": "test/data/local/drift/variant_inventory_memory_schema_test.dart",
+      "bytes": 12092,
+      "sha256": "3a0784cf2e1fcf2b557e5e46c506990d08db1388ed027d660e3dfd4e6d9aed54"
+    },
+    {
+      "path": "test/data/local/recovery/recovery_capture_test.dart",
+      "bytes": 34196,
+      "sha256": "cb1d0bdae5d4ef53ed45632b6507277c6479ae9d3956d9447a5a5780dac0af01"
+    },
+    {
+      "path": "test/data/local/recovery/recovery_interruption_test.dart",
+      "bytes": 4586,
+      "sha256": "bdfbeccd653619b14b51f9c2353f84b7608ce8c862d58e016f84fd63fa4ddead"
+    },
+    {
+      "path": "test/data/local/recovery/recovery_migration_test.dart",
+      "bytes": 2570,
+      "sha256": "ff9962ba7121bd108bdcd300c911da77fe6cfb879b0b033d52122bafbc589e3c"
+    },
+    {
+      "path": "test/data/local/recovery/recovery_reconciliation_test.dart",
+      "bytes": 3403,
+      "sha256": "46df5e48e19f75ac68b5ae4c8d20851b1db2bc325fb2464118e8b3c3221c4339"
+    },
+    {
+      "path": "test/data/local/recovery/recovery_schema_test.dart",
+      "bytes": 561,
+      "sha256": "07510b863f11739b7ab9a86b9132f64047b62c529edd44d2f5afab80c74537a0"
+    },
+    {
+      "path": "test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart",
+      "bytes": 25603,
+      "sha256": "f98bc17b3d3a781e99920456fc4c194c3e5a3f929077531842fc2be9ffe7bca2"
+    },
+    {
+      "path": "test/support/inventory_barcode_fixture.dart",
+      "bytes": 6476,
+      "sha256": "ed108b2a996c68c5aab9f6a0c8bd95d6ba5f71372ae76b83208fac40d979b7a6"
+    },
+    {
+      "path": "test/support/quotation_harness.dart",
+      "bytes": 13105,
+      "sha256": "75dab216287e156bb375aafd5abb655ffed5c274d18e6d953ab4d684e77a3694"
+    },
+    {
+      "path": "test/support/recepcion_masiva_fixture.dart",
+      "bytes": 4536,
+      "sha256": "42f641114f1cb47685e807a4bf2caac89c263bae45d495817d03158a8c3c0903"
+    },
+    {
+      "path": "test/support/recovery_export_crash_worker.dart",
+      "bytes": 3226,
+      "sha256": "18391a397bbb5c4e66e78b06052f10f58a6fb753f86748585fe0d491fa7f0c7e"
+    }
+  ],
+  "nest_head": "cd94513a144ed8acbbf15196b502bfe097f977f6",
+  "nest_modified_by_s3": [
+    {
+      "path": "src/recovery/recovery-contract.spec.ts",
+      "sha256": "3c9bb874f3130e807566a85d3f0dfb6623dcd5e9cf7c0ea67fdb9f9f88586137",
+      "s2_original_sha256": "11b4f1bba671c195e242c37a3694480bf47c05e314efa0e3586663b8e33d0319"
+    },
+    {
+      "path": "src/recovery/recovery-contract.ts",
+      "sha256": "047c864d06627031bdad34d69b88971636d2cd2c2937a807443cfa3c5a6663cc",
+      "s2_original_sha256": "cd689092a8883bdbafc12c22d869dacbaffe90dda7fc53fe06a987ed6add21fd"
+    },
+    {
+      "path": "src/recovery/recovery-schema.ts",
+      "sha256": "245df3bffe566805eb5ea17803a166b55aaebc59f8c8b25e944cba4cd8138a48",
+      "s2_original_sha256": "6a5f328afa29cf425457157990c53cb0c6b2d5f2e90986afe37b874bf5203585"
+    }
+  ],
+  "commits_created": false,
+  "deployments": false,
+  "productive_databases_opened": false
+}

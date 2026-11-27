@@ -1,0 +1,5 @@
+Analyzing pos_flutter...
+
+warning - lib/application/recovery/recovery_package_service.dart:85:56 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+
+1 issue found.

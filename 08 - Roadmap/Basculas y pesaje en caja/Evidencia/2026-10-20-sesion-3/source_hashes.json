@@ -1,0 +1,22 @@
+[
+  {
+    "path": "lib/presentation/pages/caja/weighing/sale_weighing_controller.dart",
+    "sha256": "2d214f848fd7635cff3ee8e88cec4b0191043624f349447759415e0dd22b4127"
+  },
+  {
+    "path": "lib/presentation/pages/caja/weighing/sale_weighing_dialog.dart",
+    "sha256": "d58d79849e62a1652f69ff8acbeeb9b8e14ce3e5a73d85c0c9a18f9c7bf53a9d"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_controller_test.dart",
+    "sha256": "a5266edad896a91e2cea5b7500324fee5ab31a7a36e82b6c0224a78efd648552"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_dialog_test.dart",
+    "sha256": "4f7f4d5ec5b1343eaf869bbaf01b3c10383d4a345fa05179b9bd6afa4e6b38bd"
+  },
+  {
+    "path": "test/presentation/pages/caja/weighing/sale_weighing_result_test.dart",
+    "sha256": "043d95559f65050c795584176285f68e3514a5b7d01e03799d587432acef4e86"
+  }
+]

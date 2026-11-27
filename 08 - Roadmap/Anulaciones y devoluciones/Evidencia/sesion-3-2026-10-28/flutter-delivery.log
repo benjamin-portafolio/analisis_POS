@@ -1,0 +1,12 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart
+00:00 +0: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +1: 3B pending conserva documento/stock/caja y respeta resultado original
+00:01 +2: 3B conflict conserva documento/stock/caja y respeta resultado original
+00:01 +3: 3B rejected conserva documento/stock/caja y respeta resultado original
+00:01 +4: 3B duplicate:synced conserva documento/stock/caja y respeta resultado original
+00:01 +5: 3B duplicate:conflict conserva documento/stock/caja y respeta resultado original
+00:01 +6: 3B duplicate:rejected conserva documento/stock/caja y respeta resultado original
+00:01 +7: 3B duplicate:pending conserva documento/stock/caja y respeta resultado original
+00:01 +8: S08 dependencia ausente: espera o propaga al corte sin deshacer hechos
+00:01 +9: S08 dependencia terminal: espera o propaga al corte sin deshacer hechos
+00:01 +10: All tests passed!

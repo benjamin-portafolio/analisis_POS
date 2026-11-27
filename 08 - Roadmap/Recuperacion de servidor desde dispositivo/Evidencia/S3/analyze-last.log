@@ -1,0 +1,7 @@
+Analyzing pos_flutter...
+
+   info - lib/application/recovery/recovery_diagnostic.dart:113:17 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/application/recovery/recovery_diagnostic.dart:121:17 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/application/recovery/recovery_package_reader.dart:16:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+3 issues found.

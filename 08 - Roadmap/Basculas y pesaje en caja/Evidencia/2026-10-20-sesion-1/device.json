@@ -1,0 +1,29 @@
+[
+  {
+    "KeyName": "DEVPKEY_Device_HardwareIds",
+    "Data": [
+      "USB\\VID_1A86&PID_7523&REV_8134",
+      "USB\\VID_1A86&PID_7523"
+    ]
+  },
+  {
+    "KeyName": "DEVPKEY_Device_Manufacturer",
+    "Data": "wch.cn"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_LocationInfo",
+    "Data": "Port_#0002.Hub_#0002"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_BusReportedDeviceDesc",
+    "Data": "USB Serial"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_DriverVersion",
+    "Data": "3.9.2024.9"
+  },
+  {
+    "KeyName": "DEVPKEY_Device_DriverProvider",
+    "Data": "wch.cn"
+  }
+]

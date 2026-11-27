@@ -1,0 +1,16 @@
+{
+  "cluster": "/var/folders/04/yg6cpm0s6ndgdwzkk756x3nm0000gn/T/pos-offer-s6-review-tlm9j5r_/pgdata",
+  "host": "127.0.0.1",
+  "port": 55459,
+  "user": "offer_test",
+  "databases": [
+    "pos_nest_test_offer_s6_review",
+    "pos_cash_test_offer_s6_review"
+  ],
+  "http": {
+    "url": "http://127.0.0.1:58636",
+    "schema": "seg_phase3_http_22491_1793432452085"
+  },
+  "stopped": true,
+  "no_production": true
+}

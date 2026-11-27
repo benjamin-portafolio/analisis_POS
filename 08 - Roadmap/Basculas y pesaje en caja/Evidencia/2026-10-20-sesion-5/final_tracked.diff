@@ -1,0 +1,497 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index c02bfa1..d288188 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -192,3 +192,17 @@ guarda solo ese barcode mediante `producto_actualizado`, con la base confirmada.
+ No agrega lineas de venta ni movimientos. La verificacion automatizada I01-I19
+ esta cerrada; la prueba fisica I20 sigue pendiente por decision del usuario.
+ Evidencia y limites: `docs/testing/inventory_barcode_verification.md`.
++
++Basculas en Windows ofrece perfiles locales, predeterminada opcional y prueba
++exclusiva para Rhino BAR-8RS. El acceso HID de Caja abre pesaje solo para masa
++kg/g con predeterminada; camara, captura manual, piezas, volumen, buscador y
++edicion conservan sus recorridos. El peso confirmado usa el comando/evento de
++borrador existente, sin cambios de esquema ni sincronizacion. La sesion 5
++verifica analisis, regresiones y build; con Rhino real y teclado manual verifica
++configuracion/reinicio, boton/Enter, acumulacion y ticket de prueba 700 g/$35.00,
++cancelacion, desconexion/silencio, recuperacion explicita y foco/segundo plano.
++Conserva HID fisico/cola pendientes (lector sin entrada), limites B04/B15 y suite
++global Windows no verde. Los datos del ensayo estan aislados de los del usuario.
++No declarar cierre ni compatibilidad fisica completa por los fakes/build.
++Resultados, revision y punto de reanudacion:
++`docs/testing/weighing_windows_verification.md` y evidencia S5 del plan del vault.
+diff --git a/lib/core/di/application_dependencies.dart b/lib/core/di/application_dependencies.dart
+index 778a491..228f7be 100644
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,7 @@
++import '../../application/weighing/scale_gateway.dart';
++import '../../application/weighing/scale_settings_controller.dart';
++import '../../application/weighing/scale_settings_store.dart';
++import '../../application/weighing/scale_session_service.dart';
+ import '../../application/printing/printer_gateway.dart';
+ import '../../application/printing/ticket_encoder.dart';
+ import '../../application/printing/printer_settings_controller.dart';
+@@ -137,6 +141,17 @@ void registerApplicationDependencies(
+   required String? storedSyncBaseUrl,
+   required bool requireWifiForServerDetection,
+ }) {
++  getIt.registerLazySingleton<ScaleSessionService>(
++    () => ScaleSessionService(getIt<ScaleGateway>()),
++    dispose: (service) => service.dispose(),
++  );
++  getIt.registerLazySingleton<ScaleSettingsController>(
++    () => ScaleSettingsController(
++      getIt<ScaleSettingsStore>(),
++      sessionService: () => getIt<ScaleSessionService>(),
++    ),
++    dispose: (controller) => controller.dispose(),
++  );
+   getIt.registerLazySingleton<PrinterSettingsController>(
+     () => PrinterSettingsController(getIt<PrinterSettingsStore>()),
+     dispose: (controller) => controller.dispose(),
+diff --git a/lib/core/di/data_dependencies.dart b/lib/core/di/data_dependencies.dart
+index 96f7080..b757408 100644
+--- a/lib/core/di/data_dependencies.dart
++++ b/lib/core/di/data_dependencies.dart
+@@ -1,3 +1,7 @@
++import '../../application/weighing/scale_gateway.dart';
++import '../../application/weighing/scale_settings_store.dart';
++import '../../data/local/weighing/scale_settings_file_store.dart';
++import '../../data/weighing/windows_scale_gateway.dart';
+ import '../../application/import/articulo_import_catalog_reader.dart';
+ import '../../application/import/articulo_import_preparation_service.dart';
+ import '../../data/local/import/drift_articulo_import_catalog_reader.dart';
+@@ -104,6 +108,13 @@ class DataDependencyBootstrap {
+ }
+ 
+ Future<DataDependencyBootstrap> registerDataDependencies(GetIt getIt) async {
++  getIt.registerLazySingleton<ScaleGateway>(
++    () => WindowsScaleGateway(),
++    dispose: (gateway) => gateway.close(),
++  );
++  getIt.registerLazySingleton<ScaleSettingsStore>(
++    () => ScaleSettingsFileStore(),
++  );
+   getIt.registerLazySingleton<TicketEncoder>(() => const EscPosTicketEncoder());
+   getIt.registerLazySingleton<PrinterSettingsStore>(
+     () => PrinterSettingsFileStore(),
+diff --git a/lib/core/di/injection.dart b/lib/core/di/injection.dart
+index ee4d443..6280700 100644
+--- a/lib/core/di/injection.dart
++++ b/lib/core/di/injection.dart
+@@ -1,3 +1,5 @@
++import '../../application/weighing/scale_session_service.dart';
++import '../../application/weighing/scale_settings_controller.dart';
+ import '../../application/printing/ticket_print_service.dart';
+ import '../../application/printing/printer_settings_controller.dart';
+ import 'package:get_it/get_it.dart';
+@@ -27,6 +29,7 @@ Future<DependencyBootstrap> setupDependencyInjection() async {
+     requireWifiForServerDetection: bootstrap.requireWifiForServerDetection,
+   );
+   await getIt<PrinterSettingsController>().load();
++  await getIt<ScaleSettingsController>().load();
+   return DependencyBootstrap(appConfig: bootstrap.appConfig);
+ }
+ 
+@@ -57,6 +60,13 @@ Future<DependencyBootstrap> restartDependencyInjection({
+   required AppConfig previousConfig,
+ }) async {
+   await stopConfiguredRuntimeServices(previousConfig);
++  if (getIt.isRegistered<ScaleSettingsController>()) {
++    await getIt<ScaleSettingsController>().dispose();
++  }
++  // Preserve the lease if serial I/O or CloseHandle has not completed.
++  if (getIt.isRegistered<ScaleSessionService>()) {
++    await getIt<ScaleSessionService>().dispose();
++  }
+   // reset(dispose: false) cannot terminate native work. Drain printing first;
+   // any failed close stops the reset, preserving ownership of the old gateway.
+   if (getIt.isRegistered<TicketPrintService>()) {
+diff --git a/lib/presentation/pages/caja/barcode/physical_barcode_reader.dart b/lib/presentation/pages/caja/barcode/physical_barcode_reader.dart
+index 600eda6..7a858da 100644
+--- a/lib/presentation/pages/caja/barcode/physical_barcode_reader.dart
++++ b/lib/presentation/pages/caja/barcode/physical_barcode_reader.dart
+@@ -9,7 +9,7 @@ import '../../../../domain/articulos/variante_por_codigo_barras.dart';
+ import '../../../../domain/repositories/producto_repository.dart';
+ import '../../../../domain/repositories/sale_draft_repository.dart';
+ import '../../articulos/sale_quantity_form_result.dart';
+-import '../../articulos/sale_quantity_dialog.dart';
++import '../weighing/sale_barcode_quantity_dialog.dart';
+ import 'barcode_product_selection_dialog.dart';
+ import 'physical_barcode_finish_dialog.dart';
+ import 'physical_barcode_read_admission.dart';
+@@ -163,10 +163,11 @@ class PhysicalBarcodeReaderState extends State<PhysicalBarcodeReader>
+         (_) => BarcodeProductSelectionDialog(candidates: candidates),
+       ),
+       requestQuantity: (candidate) => _showReaderDialog<SaleQuantityFormResult>(
+-        (_) => SaleQuantityDialog(
++        (_) => SaleBarcodeQuantityDialog(
++          physicalReader: true,
+           loadConditions: () =>
+               widget.coordinator.conditionsFor(candidate.varianteId),
+-          draft: widget.saleDraftRepository.watchCurrentDraft(),
++          watchDraft: widget.saleDraftRepository.watchCurrentDraft,
+         ),
+       ),
+       assignUnknownCode: (code, canContinue) => _showReaderInteraction(
+diff --git a/lib/presentation/pages/caja/sale_barcode_scanner_screen.dart b/lib/presentation/pages/caja/sale_barcode_scanner_screen.dart
+index 36f1232..77ea8a4 100644
+--- a/lib/presentation/pages/caja/sale_barcode_scanner_screen.dart
++++ b/lib/presentation/pages/caja/sale_barcode_scanner_screen.dart
+@@ -11,7 +11,7 @@ import '../../../domain/repositories/producto_repository.dart';
+ import '../../../domain/repositories/sale_draft_repository.dart';
+ import '../../../domain/ventas/sale_draft.dart';
+ import '../../../domain/ventas/sale_draft_item.dart';
+-import '../articulos/sale_quantity_dialog.dart';
++import 'weighing/sale_barcode_quantity_dialog.dart';
+ import '../articulos/sale_quantity_form_result.dart';
+ import 'barcode/barcode_product_selection_dialog.dart';
+ import 'barcode/barcode_read_gate.dart';
+@@ -226,12 +226,13 @@ class _SaleBarcodeScannerScreenState extends State<SaleBarcodeScannerScreen>
+             ),
+         requestQuantity: (candidate) =>
+             _showReaderDialog<SaleQuantityFormResult>(
+-              (_) => SaleQuantityDialog(
++              (_) => SaleBarcodeQuantityDialog(
++                physicalReader: false,
+                 loadConditions: () =>
+                     _coordinator.conditionsFor(candidate.varianteId),
+-                draft:
++                watchDraft:
+                     (widget.saleDraftRepository ?? getIt<SaleDraftRepository>())
+-                        .watchCurrentDraft(),
++                        .watchCurrentDraft,
+               ),
+             ),
+         onSaving: () => _setMessage('Guardando artículo…'),
+diff --git a/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart b/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
+index df03b8c..6214c47 100644
+--- a/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
++++ b/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
+@@ -1,4 +1,8 @@
+ import 'package:flutter/material.dart';
++import '../../../application/weighing/scale_gateway.dart';
++import '../../../application/weighing/scale_session_service.dart';
++import '../../../application/weighing/scale_settings_controller.dart';
++import '../basculas/scale_settings_screen.dart';
+ import '../../../application/printing/printer_gateway.dart';
+ import '../../../application/printing/printer_settings_controller.dart';
+ import '../../../application/printing/ticket_print_service.dart';
+@@ -185,6 +189,25 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
+             ),
+           ),
+           const SizedBox(height: 16),
++          ListTile(
++            contentPadding: EdgeInsets.zero,
++            leading: const Icon(Icons.scale_outlined),
++            title: const Text('Básculas'),
++            subtitle: const Text(
++              'Perfiles, predeterminada y prueba de lectura local.',
++            ),
++            trailing: const Icon(Icons.chevron_right),
++            onTap: () => Navigator.of(context).push(
++              MaterialPageRoute(
++                builder: (_) => ScaleSettingsScreen(
++                  controller: getIt<ScaleSettingsController>(),
++                  gateway: getIt<ScaleGateway>(),
++                  service: getIt<ScaleSessionService>(),
++                ),
++              ),
++            ),
++          ),
++          const SizedBox(height: 16),
+           if (_mode == AppMode.serverSync) ...[
+             Text(
+               'Sincronizacion',
+diff --git a/test/presentation/pages/caja/physical_barcode_assignment_test.dart b/test/presentation/pages/caja/physical_barcode_assignment_test.dart
+index 1a614c9..e1b28f1 100644
+--- a/test/presentation/pages/caja/physical_barcode_assignment_test.dart
++++ b/test/presentation/pages/caja/physical_barcode_assignment_test.dart
+@@ -10,6 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:pos_flutter/application/commands/articulos/crear_articulo_command.dart';
+ import 'package:pos_flutter/application/commands/articulos/crear_articulo_variante_command.dart';
+ import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/weighing/scale_session_service.dart';
++import 'package:pos_flutter/application/weighing/scale_settings.dart';
++import 'package:pos_flutter/application/weighing/scale_settings_controller.dart';
++import 'package:pos_flutter/core/di/injection.dart';
++import 'package:pos_flutter/presentation/pages/caja/weighing/sale_weighing_dialog.dart';
+ import 'package:pos_flutter/application/sync/payloads/producto_actualizado_payload.dart';
+ import 'package:pos_flutter/application/sync/payloads/producto_agregado_borrador_payload.dart';
+ import 'package:pos_flutter/data/local/drift/app_database.dart';
+@@ -24,6 +29,9 @@ import 'package:pos_flutter/presentation/pages/gestion_inventario/articulos/inve
+ import 'package:pos_flutter/presentation/pages/gestion_inventario/articulos/inventory_barcode_variant_selector.dart';
+ 
+ import '../../../support/inventory_barcode_fixture.dart';
++import '../../../support/fake_scale_gateway.dart';
++import '../../../support/fake_scale_settings_store.dart';
++import 'weighing/sale_weighing_controller_test.dart' show profile, weight;
+ 
+ void main() {
+   late InventoryBarcodeFixture f;
+@@ -57,6 +65,7 @@ void main() {
+     await initialize(AppMode.standalone);
+   });
+   tearDown(() async {
++    await getIt.reset();
+     debugDefaultTargetPlatformOverride = null;
+     await f.h.dispose();
+     await directory.delete(recursive: true);
+@@ -512,74 +521,134 @@ void main() {
+     );
+   });
+ 
+-  for (final cancel in [false, true]) {
+-    assignmentTest('cantidad medida después de asignar, cancelar=$cancel', (
+-      tester,
+-    ) async {
+-      await tester.runAsync(
+-        () => f.h.commands.crearArticulo(
+-          CrearArticuloCommand.conVariantes(
+-            nombre: 'A granel',
+-            saleConfiguration: MeasuredSaleConfiguration(
+-              saleUnitId: InventoryUnitIds.kilogram,
+-              priceReferenceQuantityAtomic: 1000,
+-            ),
+-            variantes: [
+-              const CrearArticuloVarianteCommand(
+-                nombre: null,
+-                costoEstandar: null,
+-                precioVenta: '20',
++  for (final scenario in [
++    (false, false),
++    (true, false),
++    (false, true),
++    (true, true),
++  ]) {
++    final cancel = scenario.$1;
++    final weighed = scenario.$2;
++    assignmentTest(
++      'cantidad medida después de asignar, cancelar=$cancel, pesaje=$weighed',
++      (tester) async {
++        final resources = (await tester.runAsync(() async {
++          final gateway = FakeScaleGateway();
++          final service = ScaleSessionService(
++            gateway,
++            now: () => Duration.zero,
++          );
++          final settings = ScaleSettingsController(
++            FakeScaleSettingsStore()
++              ..settings = ScaleSettings(
++                profiles: [profile],
++                defaultId: profile.id,
++              ),
++            sessionService: () => service,
++          );
++          await settings.load();
++          return (gateway, service, settings);
++        }))!;
++        final (gateway, service, settings) = resources;
++        if (weighed) {
++          getIt.registerSingleton<ScaleSettingsController>(settings);
++          getIt.registerSingleton<ScaleSessionService>(service);
++        }
++        addTearDown(() async {
++          for (final read in gateway.reads) {
++            if (!read.isCompleted) read.complete([]);
++          }
++          await service.dispose();
++          await settings.dispose();
++        });
++        await tester.runAsync(
++          () => f.h.commands.crearArticulo(
++            CrearArticuloCommand.conVariantes(
++              nombre: 'A granel',
++              saleConfiguration: MeasuredSaleConfiguration(
++                saleUnitId: InventoryUnitIds.kilogram,
++                priceReferenceQuantityAtomic: 1000,
+               ),
+-            ],
++              variantes: [
++                const CrearArticuloVarianteCommand(
++                  nombre: null,
++                  costoEstandar: null,
++                  precioVenta: '20',
++                ),
++              ],
++            ),
+           ),
+-        ),
+-      );
+-      final measured =
+-          (await tester.runAsync(() => f.h.repository.watchArticulos().first))!
+-              .singleWhere((a) => a.nombre == 'A granel')
+-              .variantesActivas
+-              .single
+-              .varianteId;
+-      await open(tester);
+-      await send(tester, '00042');
+-      await settle(tester);
+-      await select(tester, measured);
+-      await confirm(tester);
+-      expect(find.byType(SaleQuantityDialog), findsOneWidget);
+-      if (!cancel) {
+-        await tester.enterText(
+-          find.byKey(const ValueKey('sale-measured-quantity')),
+-          '0.750',
+         );
+-        await tester.pump();
+-      }
+-      await tester.tap(find.text(cancel ? 'Cancelar' : 'Agregar'));
+-      await settle(tester);
+-      expect(input(tester).focusNode!.hasFocus, isTrue);
+-      expect(
+-        (await tester.runAsync(
+-          () => f.products.buscarVariantesPorCodigoBarras('00042'),
+-        ))!.single.varianteId,
+-        measured,
+-      );
+-      final sale = (await tester.runAsync(
+-        () => drafts.watchCurrentDraft().first,
+-      ))!;
+-      expect(sale.items, hasLength(cancel ? 1 : 2));
+-      if (cancel) {
++        final measured =
++            (await tester.runAsync(
++                  () => f.h.repository.watchArticulos().first,
++                ))!
++                .singleWhere((a) => a.nombre == 'A granel')
++                .variantesActivas
++                .single
++                .varianteId;
++        await open(
++          tester,
++          platform: weighed ? TargetPlatform.windows : TargetPlatform.macOS,
++        );
++        await send(tester, '00042');
++        await settle(tester);
++        await select(tester, measured);
++        await confirm(tester);
+         expect(
+-          find.text('Código guardado. Cantidad cancelada.'),
++          find.byType(weighed ? SaleWeighingDialog : SaleQuantityDialog),
+           findsOneWidget,
+         );
+-      } else {
++        if (weighed) {
++          gateway.reads.last.complete([weight(750)]);
++          await settle(tester);
++        } else if (!cancel) {
++          await tester.enterText(
++            find.byKey(const ValueKey('sale-measured-quantity')),
++            '0.750',
++          );
++          await tester.pump();
++        }
++        await tester.tap(
++          find.text(
++            cancel
++                ? 'Cancelar'
++                : weighed
++                ? 'Aceptar'
++                : 'Agregar',
++          ),
++        );
++        for (final read in gateway.reads) {
++          if (!read.isCompleted) read.complete([]);
++        }
++        await settle(tester);
++        expect(service.active, isNull);
++        expect(input(tester).focusNode!.hasFocus, isTrue);
+         expect(
+-          sale.items
+-              .singleWhere((v) => v.variantId == measured)
+-              .measuredQuantityAtomic,
+-          750,
++          (await tester.runAsync(
++            () => f.products.buscarVariantesPorCodigoBarras('00042'),
++          ))!.single.varianteId,
++          measured,
+         );
+-        expect(sale.totalMinor, 2500);
+-      }
+-    });
++        final sale = (await tester.runAsync(
++          () => drafts.watchCurrentDraft().first,
++        ))!;
++        expect(sale.items, hasLength(cancel ? 1 : 2));
++        if (cancel) {
++          expect(
++            find.text('Código guardado. Cantidad cancelada.'),
++            findsOneWidget,
++          );
++        } else {
++          expect(
++            sale.items
++                .singleWhere((v) => v.variantId == measured)
++                .measuredQuantityAtomic,
++            750,
++          );
++          expect(sale.totalMinor, 2500);
++        }
++      },
++    );
+   }
+ }
+diff --git a/test/presentation/pages/pantalla_principal/menu_lateral_test.dart b/test/presentation/pages/pantalla_principal/menu_lateral_test.dart
+index 6d7ef96..386e972 100644
+--- a/test/presentation/pages/pantalla_principal/menu_lateral_test.dart
++++ b/test/presentation/pages/pantalla_principal/menu_lateral_test.dart
+@@ -27,6 +27,12 @@ import 'package:pos_flutter/presentation/pages/pantalla_principal/menu_lateral.d
+ import 'package:pos_flutter/presentation/pages/pantalla_principal/sync_settings_page.dart';
+ import 'package:pos_flutter/presentation/pages/pantalla_principal/sync_settings_screen.dart';
+ import 'dart:async';
++import 'package:pos_flutter/application/weighing/scale_gateway.dart';
++import 'package:pos_flutter/application/weighing/scale_settings_controller.dart';
++import 'package:pos_flutter/application/weighing/scale_session_service.dart';
++import 'package:pos_flutter/presentation/pages/basculas/scale_settings_screen.dart';
++import '../../../support/fake_scale_gateway.dart';
++import '../../../support/fake_scale_settings_store.dart';
+ import 'package:pos_flutter/application/printing/printer_gateway.dart';
+ import 'package:pos_flutter/application/printing/printer_settings_controller.dart';
+ import 'package:pos_flutter/application/printing/ticket_print_service.dart';
+@@ -71,6 +77,43 @@ void main() {
+   });
+ 
+   for (final mode in AppMode.values) {
++    testWidgets('B09 Configuracion opens local Basculas in ${mode.name}', (
++      tester,
++    ) async {
++      getIt<AppConfigController>().update(
++        getIt<AppConfigController>().config.copyWith(mode: mode),
++      );
++      final gateway = FakeScaleGateway();
++      final service = ScaleSessionService(gateway);
++      final settings = ScaleSettingsController(
++        FakeScaleSettingsStore(),
++        sessionService: () => service,
++      );
++      await settings.load();
++      getIt.registerSingleton<ScaleGateway>(gateway);
++      getIt.registerSingleton<ScaleSessionService>(service);
++      getIt.registerSingleton<ScaleSettingsController>(settings);
++      await tester.pumpWidget(
++        const MaterialApp(home: Scaffold(body: SyncSettingsScreen())),
++      );
++      await tester.scrollUntilVisible(
++        find.text('Básculas'),
++        200,
++        scrollable: find.byType(Scrollable).first,
++      );
++      await tester.tap(find.text('Básculas'));
++      await tester.pumpAndSettle();
++      final screen = tester.widget<ScaleSettingsScreen>(
++        find.byType(ScaleSettingsScreen),
++      );
++      expect(screen.controller, same(settings));
++      expect(screen.service, same(service));
++      expect(gateway.calls, isEmpty);
++      await tester.pumpWidget(const SizedBox());
++      await settings.dispose();
++      await service.dispose();
++    });
++
+     testWidgets('Configuracion opens local Impresoras in ${mode.name}', (
+       tester,
+     ) async {

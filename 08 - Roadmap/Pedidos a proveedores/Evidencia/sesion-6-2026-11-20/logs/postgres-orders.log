@@ -1,0 +1,10 @@
+COMMAND ['npm', 'test', '--', '--runInBand', 'src/sync/supplier-order.postgres.spec.ts'] ENV {'RUN_SUPPLIER_ORDERS_PG': '1', 'DATABASE_HOST': '127.0.0.1', 'DATABASE_PORT': '55493', 'DATABASE_NAME': 'pos_nest_test_supplier_s3'}
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/sync/supplier-order.postgres.spec.ts
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.195 s
+Ran all test suites matching src/sync/supplier-order.postgres.spec.ts.

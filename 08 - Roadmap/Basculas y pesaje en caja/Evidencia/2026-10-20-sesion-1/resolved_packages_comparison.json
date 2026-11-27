@@ -1,0 +1,6 @@
+{
+  "originalCount": 130,
+  "baselineCount": 130,
+  "differences": [],
+  "note": "Offline pub get refreshed lock metadata for meta/test_api in temporary copies; resolved package entries match the original workspace exactly. Delivered pubspec.yaml and pubspec.lock unchanged."
+}

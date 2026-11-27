@@ -1,0 +1,24 @@
+{
+  "/Users/benjamin/Projects/POS/pos_flutter": {
+    "modified_inherited_files": [],
+    "missing_inherited_files": [],
+    "preserved_count": 43
+  },
+  "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest": {
+    "modified_inherited_files": [
+      "src/recovery/recovery-admin.ts",
+      "src/recovery/recovery-authorization.service.ts",
+      "src/recovery/recovery-contract.ts",
+      "src/recovery/recovery-runtime-policy.service.ts",
+      "src/recovery/recovery-schema.ts",
+      "src/recovery/recovery-session.service.ts",
+      "src/recovery/recovery.controller.ts",
+      "src/recovery/recovery.postgres.spec.ts",
+      "src/recovery/server-state.service.ts",
+      "src/app.module.ts",
+      "src/sync/sync.service.ts"
+    ],
+    "missing_inherited_files": [],
+    "preserved_count": 11
+  }
+}

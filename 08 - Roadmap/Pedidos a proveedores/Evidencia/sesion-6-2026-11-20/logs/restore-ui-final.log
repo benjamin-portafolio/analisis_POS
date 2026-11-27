@@ -1,0 +1,12 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/data/local/drift/supplier_receipt_backup_test.dart', 'test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_receipt_backup_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_receipt_backup_test.dart: Recepción real: backup/restore por staging conserva conjunto y modo standalone
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar selector conserva relaciones y eventos SQLite
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar selector conserva relaciones y eventos SQLite
+00:01 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:02 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar artículo conserva relaciones y eventos SQLite
+00:03 +5: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+00:09 +6: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: fallo atómico al guardar conserva borrador y reintento persiste una vez
+00:11 +7: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: alta de artículo desde menú guarda proveedores solo al finalizar
+00:12 +8: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: edición medida muestra y conserva referencia original al guardar precios
+00:14 +9: All tests passed!

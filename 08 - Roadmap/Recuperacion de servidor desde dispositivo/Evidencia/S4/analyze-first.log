@@ -1,0 +1,13 @@
+Analyzing pos_flutter...
+
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:63:13 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:93:17 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:110:17 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:114:17 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:184:13 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:200:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:207:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:217:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:219:16 - 'dispose' is deprecated and shouldn't be used. Call close() instead. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+
+9 issues found.

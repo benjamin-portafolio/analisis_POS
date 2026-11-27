@@ -1,0 +1,76 @@
+00:00 +0: loading C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart
+00:00 +0: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto
+00:00 +0 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Caja/Fixtures/open-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                   _File.readAsStringSync
+  test\application\commands\caja\cash_flow_test.dart 25:40  main.<fn>.read
+  test\application\commands\caja\cash_flow_test.dart 27:40  main.<fn>
+  
+00:00 +0 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: apertura duplicada, una abierta y reintento de cierre
+00:00 +1 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: ingreso/gasto explícitos, transfer y cash fuera del cajón excluidos
+00:00 +2 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: requiere apertura, guarda atómicamente y retry de operación tras cierre
+00:00 +3 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: operación preparada contra apertura cerrada revierte origen y evento
+00:00 +4 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: cierre y nueva apertura offline mantienen cadena causal y movimientos separados
+00:01 +5 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: acumulación BigInt excede entero seguro sin perder centavos
+00:01 +6 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: eventos históricos sin asociación no generan caja retrospectiva
+00:01 +7 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: standalone termina localmente, valida refs y no persiste event_refs
+00:04 +8 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=false)
+00:05 +9 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=true)
+00:05 +10 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco
+00:07 +10 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\Benjamin\AppData\Local\Temp\csv-reopen-d3f28d89' (OS Error: El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso, errno = 32)
+  dart:io                                                                       FileSystemEntity.delete
+  test\application\commands\articulos\actualizar_articulo_csv_test.dart 205:37  main.<fn>.<fn>.<fn>
+  
+00:07 +10 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone sameState normalizado no emite, ni cambia metadatos
+00:07 +11 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone asocia categoría oficial y declara su referencia
+00:07 +12 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone barcode compartido no impone unicidad ni modifica la omitida
+00:07 +13 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza producto ausente dentro de la transacción
+00:07 +14 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza producto inactivo dentro de la transacción
+00:07 +15 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza variante ausente dentro de la transacción
+00:07 +16 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza variante inactiva dentro de la transacción
+00:07 +17 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza variante ajena dentro de la transacción
+00:07 +18 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza base vacía dentro de la transacción
+00:07 +19 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone rechaza base obsoleta dentro de la transacción
+00:07 +20 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone valida colisión omitida sobre el agregado completo
+00:07 +21 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone valida variante duplicada sobre el agregado completo
+00:07 +22 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone valida lista vacía sobre el agregado completo
+00:07 +23 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone valida precio inválido sobre el agregado completo
+00:08 +24 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone valida barcode inválido sobre el agregado completo
+00:08 +25 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone conserva proveedores conocidos vacíos
+00:08 +26 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone conserva proveedores desconocidos
+00:08 +27 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone el store valida refs incluso si no las persiste
+00:08 +28 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone cambiar a server_sync no promueve historial standalone
+00:08 +29 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync edición parcial conserva datos exactos (medido=false)
+00:08 +30 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync edición parcial conserva datos exactos (medido=true)
+00:08 +31 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco
+00:10 +31 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\Benjamin\AppData\Local\Temp\csv-reopen-2c74f4c2' (OS Error: El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso, errno = 32)
+  dart:io                                                                       FileSystemEntity.delete
+  test\application\commands\articulos\actualizar_articulo_csv_test.dart 205:37  main.<fn>.<fn>.<fn>
+  
+00:10 +31 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync sameState normalizado no emite, ni cambia metadatos
+00:10 +32 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync asocia categoría oficial y declara su referencia
+00:10 +33 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync barcode compartido no impone unicidad ni modifica la omitida
+00:10 +34 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza producto ausente dentro de la transacción
+00:10 +35 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza producto inactivo dentro de la transacción
+00:10 +36 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza variante ausente dentro de la transacción
+00:10 +37 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza variante inactiva dentro de la transacción
+00:10 +38 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza variante ajena dentro de la transacción
+00:10 +39 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza base vacía dentro de la transacción
+00:10 +40 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync rechaza base obsoleta dentro de la transacción
+00:10 +41 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync valida colisión omitida sobre el agregado completo
+00:10 +42 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync valida variante duplicada sobre el agregado completo
+00:10 +43 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync valida lista vacía sobre el agregado completo
+00:10 +44 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync valida precio inválido sobre el agregado completo
+00:10 +45 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync valida barcode inválido sobre el agregado completo
+00:10 +46 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync conserva proveedores conocidos vacíos
+00:11 +47 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync conserva proveedores desconocidos
+00:11 +48 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync el store valida refs incluso si no las persiste
+00:11 +49 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync mantiene base oficial y dependencia de base pendiente
+00:11 +50 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto

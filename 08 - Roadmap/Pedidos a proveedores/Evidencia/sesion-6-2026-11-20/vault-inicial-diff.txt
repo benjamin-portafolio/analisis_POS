@@ -1,0 +1,2510 @@
+diff --git a/.DS_Store b/.DS_Store
+index 71a568d1d8a56e00a46f022d06c4185edb1069e0..e84ba0b3be0bb683311d5ce15e71cfe8e3b890c4 100644
+GIT binary patch
+literal 8196
+zcmeHMYitx%6u#fIv@>>qX(>>U$!;yLV6od$g@WMHmPe%(WLvr|#k!B79huJ5o!Kpq
+z)RY)skwoJw@fY#=vr(f_Vo>y#iLYoH5=kURO~gO`;twXE=gyr)+d|?GVn~?N+<Wf1
+z_ndR*esj*=JzK^YTJzaP#%dU2GBwV%3hJ&we4V#hBn2~N#6k9qMOg>4naMKLLJAQG
+z5eN|o5eN|o5x5x<pgWtBe4Tq=tcHDvK#0ICi2(n6h*IM`9`Fgl{f`dn{1Sk8DNXxC
+zW2ysun`pq}0iO`uHzl8<dO%=`pu~VMr}ZdTCms*@gy6!QL6|cHJ0qx2;O|a$QD2=Q
+zE_m372!sgCMu6Au6)Z-7QMQ)aKlQs)NaSqGv4=>5C*1<lX%4g!RNvcF<>#2=*ZW6V
+z%CGrJN{_jtY0F8I#i{hDWx8H0b{0}e>7251qKfhZiD73f;ibI1+nUPl=Tf)hSn1+8
+zmELC>V}n|Cn`3(^(>8LxftfW(WuVuzv(8wnlee?3Z<`Pc3eljp<k+#smZn&JbbZTs
+zee_sk^LiS$G_4ySSLB6t4V(539<oMk=UI9<BJg8znk(4V{sfKw<8fzzR8D~8na4)`
+z-nHC9n*gIEQ3T^$0EVpGR-w+-dy{?r>Oj)WICjE3Y7A=gT|%UT#63BqKuGjv94kL!
+zyMtO~CS_&vR?0KBS{7HPx%qA;=UCPr$2C3EvHOyqao8(5nzoeecb%Nq<~tkIw7hHV
+zHOQA)Fxtr@xvJv3?H=WB+<ivQC0-Yg2~d>Dd5a^<SFdeae{XzSN7sW>^R>z<wOU=&
+zTQFTSZ5cgdX4V_-OSu`t&YJd6KfM;)GY^_ZPN_t_(ru?kjH#-cB};E#rt34ci(ZoX
+zwE1Y>^p0qCvMlzf)$0`P19>1z5835pxyP)(qSxxHWO+ZIZ_63fi)nR@Uax2=x!Wax
+zgo_5XQPEtb`w+#BFl|=vk+rPSW2MrDC8k=`O|rI2=`Dzpi^*#BK3Pd-oRJYaj4S3^
+z^>$hNLVk#E+?jH{-J^zGe56)=r!4oo!>OFHdyFEtXwfOl{)?q~Zn7<FdQQ$q<AGXT
+z@8hnvX0t|?4!yKyNtK?^dt~i<ve8VtU{bEoyAUZO*A=6*F1|(#>(1D5f8=AVR2LNj
+z&Tm$otz;YMChcYiDL{|26YL~=pPgo(u&>!!cAovp{$Q8bpX@Tbf)c2x!ZIw!S~MVr
+zMr_0;Y{nMsLN|J_4{02N1se`LjN>s(;5eSdb9f#v;6=QO*YO74!rPd{hxiDm@HxK3
+zSNI0s;yixC1^kYSxQr|KORAKXO3S4c(n_g8ib+k<I%&JKL)s(tNoi?F8WtyzifMXa
+z`pKjtB+pK`;L}H%ymrDxcI@o9U+ui<6Yht3JjE7NFI==Zx?)X3^M=h^uLh!s+hVBx
+zI|clxpO!0r)ccV!Gh#(9s*xT_3*+$hQc^4D=_^lh?b<ukh&G23M~Ev|kyu7aBg8xF
+zBN0uaToq!hF`{ZEl!=OOdv`sF2!xi6s;ZSzPKvcHI*BY0THDAC&oKE$$NG2d9Q%n~
+zU>DgXl%WC|B3O;P&`hzt9Xlz$JJCh)okTzOV*mz*VB!&qb`J#{#t|IF<9Gs3;b}ZW
+zvHlWX#w$39*C^iKq==uyJ9roG;bWY}r#OSp{K%iekN6qC%!uW#>9LH9vtxP2)iT}S
+zMo1;XNe!?6w_X4D{~NJY=p#fRMBpYx0Hy7T_Evhh;zc|2IeD!erS>p2PF!z7aNmSF
+puEOX2a-8_pe;Cp@8mz?wJ|Q@*5dH5z1cdj0@QpRR|8M2{|8LhLwq*bS
+
+delta 116
+zcmZp1XfcprU|?W$DortDU=RQ@Ie-{MGjUEV6q~50$jH1gU^gQp^JX3aKgP*h#e+6B
+yM6)br=im@z2C4!A0d64S3evE#@H_Klei=uQi42Sk3@jj;31TEzY;!!%9A*GvxDkB-
+
+diff --git a/.obsidian/appearance.json b/.obsidian/appearance.json
+index bf8e846..af1318f 100644
+--- a/.obsidian/appearance.json
++++ b/.obsidian/appearance.json
+@@ -1,5 +1,6 @@
+ {
+   "accentColor": "#2563eb",
+   "baseFontSize": 16,
+-  "enabledCssSnippets": []
++  "enabledCssSnippets": [],
++  "showRibbon": true
+ }
+\ No newline at end of file
+diff --git a/.obsidian/graph.json b/.obsidian/graph.json
+index c41470b..d8fca4b 100644
+--- a/.obsidian/graph.json
++++ b/.obsidian/graph.json
+@@ -17,6 +17,6 @@
+   "repelStrength": 10,
+   "linkStrength": 1,
+   "linkDistance": 250,
+-  "scale": 1.7997630683544776,
++  "scale": 0.10707184365271026,
+   "close": false
+ }
+\ No newline at end of file
+diff --git a/.obsidian/workspace.json b/.obsidian/workspace.json
+index c975dab..6af71ab 100644
+--- a/.obsidian/workspace.json
++++ b/.obsidian/workspace.json
+@@ -4,21 +4,21 @@
+     "type": "split",
+     "children": [
+       {
+-        "id": "426369ab051a490a",
++        "id": "bec6a7002da00f66",
+         "type": "tabs",
+         "children": [
+           {
+-            "id": "5c5fc9361a1cd884",
++            "id": "a26ac902300473c6",
+             "type": "leaf",
+             "state": {
+               "type": "markdown",
+               "state": {
+-                "file": "05 - Datos/Modelo de tablas.md",
++                "file": "05 - Datos/Diagrama ER actual.md",
+                 "mode": "preview",
+                 "source": false
+               },
+               "icon": "lucide-file",
+-              "title": "Modelo de tablas"
++              "title": "Diagrama ER actual"
+             }
+           }
+         ]
+@@ -80,7 +80,8 @@
+       }
+     ],
+     "direction": "horizontal",
+-    "width": 290.91015625
++    "width": 394.765625,
++    "collapsed": true
+   },
+   "right": {
+     "id": "6c2c71ed176fdfb1",
+@@ -185,53 +186,53 @@
+       "bases:Create new base": false
+     }
+   },
+-  "active": "5c5fc9361a1cd884",
++  "active": "a26ac902300473c6",
+   "lastOpenFiles": [
+-    "08 - Roadmap/Escaneo en inventario/Plan de implementacion.md",
+-    "08 - Roadmap/Escaneo en inventario/Estado y continuidad.md",
+-    "08 - Roadmap/Escaneo en inventario",
+-    "08 - Roadmap/Venta a granel por importe/Prompts/02 - Ventana e integracion.md",
+-    "08 - Roadmap/Venta a granel por importe/Prompts/01 - Conversion y comandos.md",
+-    "08 - Roadmap/Venta a granel por importe/Prompts",
+-    "08 - Roadmap/Venta a granel por importe/Plan de implementacion.md",
+-    "08 - Roadmap/Venta a granel por importe",
+-    "tmp/catalogo3_20261013/barcodes_fuentes.png",
+-    "tmp/catalogo3_20261013/barcodes_despues.png",
+-    "tmp/catalogo3_20261013/catalogo3_antes_de_codigos.xlsx",
+-    "tmp/catalogo3_20261013/catalogo3_antes_de_codigos.csv",
+-    "tmp/catalogo3_20261013/barcodes_antes.png",
+-    "tmp/catalogo3_20261013/completar_codigos.mjs",
+-    "tmp/catalogo3_20261013/codigos_verificados.json",
+-    "tmp/catalogo3_20261013/multipack_preview.png",
+-    "tmp/catalogo3_20261013/origen_preview.png",
+-    "tmp/catalogo3_20261013/carga_preview.png",
+-    "outputs/catalogo3_20261013/catalogo3_revision.xlsx.inspect.ndjson",
+-    "outputs/catalogo3_20261013/catalogo3_revision.xlsx",
+-    "tmp/catalogo3_20261013/mapeo_validado.json",
+-    "tmp/catalogo3_20261013/danone_licuado_detalle.png",
+-    "tmp/catalogo3_20261013/danone.png",
+-    "tmp/catalogo3_20261013/bebidas_derecha.png",
+-    "tmp/catalogo3_20261013/bebidas_izquierda.png",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/presentations/api/references/cookbook/imported-deck.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/presentations/api/references/cookbook/layout.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/session-management.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/video-recording.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/tracing.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/test-generation.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/storage-state.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/running-code.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/request-mocking.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/playwright-tests.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/element-attributes.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/vue.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/react.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/migration.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/gallery-spec.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/thread.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/table.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/sparkline.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/sheet.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/shape.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/range.md"
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/sha256.json",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/flutter-diff-check.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/flutter-global-final.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/iteracion-cantidad-precio.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/iteracion-compilacion.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/entorno-y-limpieza.json",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/README.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/flutter-global-primera.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/flutter-supplier-isolated.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/er-check.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/analyze-final.log",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/logs/flutter-ui-final.log",
++    "08 - Roadmap/Pedidos a proveedores/Contrato S5.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/ticket-recepcion.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/ticket-pedido.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/ticket-medido-320.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/ticket-medido-1024.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/revision-mixta-320.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/revision-mixta-1024.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/conforme-320-standalone.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/conforme-320-serverSync.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/conforme-1024-standalone.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-5-2026-11-20/visual/conforme-1024-serverSync.png",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-4-2026-11-19/README.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-4-2026-11-19/fuentes/flutter/docs/architecture/offline_feature_flow.md",
++    "08 - Roadmap/Pedidos a proveedores/Contrato S4.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-3-2026-11-19/README.md",
++    "08 - Roadmap/Pedidos a proveedores/Contrato S3.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-2-2026-11-19/README.md",
++    "08 - Roadmap/Pedidos a proveedores/Contrato S2.md",
++    "08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-1-2026-11-19/README.md",
++    "08 - Roadmap/Pedidos a proveedores/Contrato S1.md",
++    "08 - Roadmap/Pedidos a proveedores/Plan de implementacion.md",
++    "08 - Roadmap/Pedidos a proveedores/Matriz de aceptacion.md",
++    "08 - Roadmap/Pedidos a proveedores/Estado y continuidad.md",
++    "03 - Dominio/Modulos/Articulos.md",
++    "tools/er/README.md",
++    "tools/er/notas.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/S6/README.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/S6/estado-previo.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Informe S6.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Matriz de aceptacion S6.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Guia operativa S6.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/Continuacion-S4-S5/estado-previo.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Evidencia/Continuacion-S4-S5/README.md",
++    "08 - Roadmap/Recuperacion de servidor desde dispositivo/Cierre tecnico S4-S5.md"
+   ]
+ }
+\ No newline at end of file
+diff --git a/00 - Inicio/Mapa del vault.md b/00 - Inicio/Mapa del vault.md
+index 4fc6291..b38b16b 100644
+--- a/00 - Inicio/Mapa del vault.md	
++++ b/00 - Inicio/Mapa del vault.md	
+@@ -1,7 +1,7 @@
+ ---
+ tipo: indice
+ estado: activo
+-actualizado: 2026-10-19
++actualizado: 2026-11-19
+ ---
+ 
+ # Mapa del vault
+@@ -19,7 +19,9 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ 7. [[02 - Decisiones/Registro de decisiones|Registro de decisiones]]
+ 8. [[05 - Datos/Modelo de tablas|Modelo de tablas]]
+ 9. [[05 - Datos/Catalogo e inventario|Catalogo e inventario]]
+-   Este es el único diagrama ER canónico para catálogo e inventario.
++   Modelo conceptual de catálogo e inventario. Para el esquema físico implementado,
++   consultar [[05 - Datos/Diagrama ER actual|Diagrama ER actual: SQLite y PostgreSQL]],
++   que debe actualizarse con cada cambio de estructura de base de datos.
+ 10. [[04 - Sincronizacion/Inicializacion de nuevos dispositivos|Inicializacion de nuevos dispositivos]]
+ 11. [[04 - Sincronizacion/Paridad operativa offline|Paridad operativa offline]]
+ 12. [[04 - Sincronizacion/Patron para nuevas funcionalidades offline first|Patron para nuevas funcionalidades offline first]]
+@@ -37,6 +39,8 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ 24. [[08 - Roadmap/Edicion masiva y recepcion de mercancia/Plan de implementacion|Plan de edición masiva y recepción compacta con costo, venta y existencias, en seis sesiones]]
+ 25. [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion|Plan de alertas de existencias mínimas por variante, en cinco sesiones]]
+ 26. [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion|Plan de carga CSV de hasta 200 filas, seguimiento y sincronización por paquetes]]
++27. [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion|Plan de registro de básculas y pesaje con importe en vivo en Caja, en cinco sesiones]]
++28. [[08 - Roadmap/Anulaciones y devoluciones/Plan de implementacion|Plan de anulación por error y devoluciones desde Hoy, en cinco sesiones para ambos modos]]
+ 
+ ## Secciones
+ 
+@@ -77,6 +81,7 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ 
+ | Area | Estado | Nota |
+ |---|---|---|
++| Pedidos automáticos por proveedor y recepción | Plan documentado; implementación pendiente | [[08 - Roadmap/Pedidos a proveedores/Plan de implementacion\|Plan en seis sesiones]], [[08 - Roadmap/Pedidos a proveedores/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Pedidos a proveedores/Matriz de aceptacion\|Matriz P01–P37]] |
+ | Estrategia offline-first | Decidido | [[02 - Decisiones/ADR-0001 Offline first con SQLite local|ADR-0001]] |
+ | Sincronizacion por eventos | Decidido | [[02 - Decisiones/ADR-0002 Sincronizacion por eventos|ADR-0002]] |
+ | Cursor de sincronizacion | Decidido | [[02 - Decisiones/ADR-0003 Server sequence como cursor|ADR-0003]] |
+@@ -93,6 +98,7 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ | Seguimiento directo de existencias | Decidido e implementado en alta y edición de recursos | [[02 - Decisiones/ADR-0014 Seguimiento directo de existencias por variante|ADR-0014]] |
+ | Alertas de existencias mínimas por variante | Implementadas; A01–A41 verificados, A42 parcial por hardware físico. Sesión 5: 2567 Flutter incluidas 23 HTTP sin skips, restore/manual macOS | [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Alertas de existencias minimas/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Alertas de existencias minimas/Evidencia/2026-10-19-sesion5/README\|Verificación final y pendiente físico]] |
+ | Carga masiva CSV y seguimiento remoto | Plan documentado; implementación pendiente; hasta 200 filas y una carga pendiente a la vez en modo servidor | [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion\|Plan en cuatro fases]] |
++| Básculas y pesaje en Caja | Plan documentado; implementación y prueba física pendientes; Rhino BAR-8RS en Windows como primera integración | [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Basculas y pesaje en caja/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Basculas y pesaje en caja/Matriz de verificacion\|Matriz B01–B38]] |
+ | Recuperación y descarte de recursos de seguimiento | Decidido; plan documentado, implementación pendiente | [[08 - Roadmap/Seguimiento de existencias/Plan de implementacion\|Plan en cinco fases]], [[02 - Decisiones/ADR-0017 Reutilizacion y descarte seguro de recursos de inventario\|ADR-0017]] |
+ | Crecimiento de eventos | En analisis | [[05 - Datos/Crecimiento y retencion de eventos|Crecimiento y retencion de eventos]] |
+ | Categorias | Implementado con pendientes identificados | [[03 - Dominio/Modulos/Categorias|Modulo Categorias]] |
+diff --git a/05 - Datos/Diagrama ER actual.md b/05 - Datos/Diagrama ER actual.md
+index 58cf35f..f513b81 100644
+--- a/05 - Datos/Diagrama ER actual.md	
++++ b/05 - Datos/Diagrama ER actual.md	
+@@ -1,582 +1,1710 @@
+ ---
+ tipo: datos
+-estado: alineado_con_codigo
+-actualizado: 2026-10-01
++estado: verificado_con_codigo_y_catalogo
++actualizado: 2026-11-19
+ ---
+ 
+ # Diagrama ER actual
+ 
+-Este diagrama describe el esquema que existe hoy en el codigo, no el modelo
+-propuesto. Se reconstruyo leyendo las definiciones reales:
++Archivo de consulta del esquema fisico del POS. Abrir en Obsidian para ver los
++diagramas Mermaid. Incluye tablas, columnas, tipos, nulabilidad, PK, FK y
++unicidad simple. Se divide por motor y modulo para facilitar la lectura.
++
++## Alcance y fuentes
++
++- SQLite: 43 tablas, `schemaVersion = 11`, creadas en memoria
++  por el `AppDatabase` actual de Flutter. No se abrio la base del usuario.
++- PostgreSQL: 44 tablas del esquema `public` de la conexion POS, consultadas
++  solo mediante metadatos. Incluye recuperacion y la tabla tecnica `migrations`.
++- El catalogo PostgreSQL describe lo instalado; las diferencias pendientes del
++  codigo se documentan expresamente mas abajo. No se ejecutaron migraciones.
++- Definiciones: `pos_flutter/lib/data/local/drift/tables/`, `app_database.dart`,
++  `pos-nest/src/entities/` y `pos-nest/src/migrations/`.
++- Capturas reproducibles de estructura: `tools/er/sqlite.json` y
++  `tools/er/postgresql.json`. Incluyen DDL SQLite, constraints e indices;
++  no contienen filas de negocio, credenciales ni tokens.
++
++Esta es la referencia fisica de consulta. El codigo y el catalogo son la evidencia
++para corregirla; los modelos conceptuales del vault pueden describir propuestas.
++Procedimiento de mantenimiento: [tools/er/README.md](../tools/er/README.md).
++
++## Como leer los diagramas
++
++- `PK`: clave primaria; varias columnas PK forman una clave compuesta.
++- `FK`: referencia fisica comprobada; `UK`: unicidad de una sola columna.
++  Las claves compuestas e indices parciales completos estan en las capturas JSON.
++- `||`: exactamente uno; `o|`: cero o uno; `o{`: cero o muchos.
++  Una FK no exige que un padre ya tenga hijos, por eso el minimo de hijos es cero.
++- Linea continua: FK incluida en la PK del hijo; discontinua: no identificadora.
++  Ambas representan FK fisicas; la linea discontinua **no** significa sin FK.
++- Las etiquetas indican columnas del hijo y accion `ON DELETE`.
++- Un nombre sin columnas dentro de un modulo es una tabla de otro modulo;
++  su definicion completa aparece una sola vez por motor.
++- Los tipos SQLite son los fisicos: texto para UUID/JSON y enteros para muchos
++  valores de dominio. No se asume igualdad de columnas entre ambos motores.
++
++## Inventario por motor
++
++| Grupo | Cantidad | Tablas |
++|---|---:|---|
++| Compartidas | 30 | `account_balance_baselines`, `cash_movements`, `cash_sessions`, `categories`, `clientes`, `credit_allocations`, `credit_sales`, `customer_payments`, `espacios`, `event_refs`, `events`, `financial_categories`, `financial_entries`, `inventory_balances`, `inventory_items`, `inventory_movements`, `product_variants`, `products`, `recipe_components`, `sale_adjustment_lines`, `sale_adjustments`, `sale_credit_reductions`, `sale_items`, `sale_payments`, `sale_reconciliation_effects`, `sales`, `suppliers`, `units`, `variant_inventory_memory`, `variant_suppliers` |
++| Solo SQLite | 13 | `bulk_edit_operations`, `inventory_item_discards`, `product_update_undo`, `quotation_items`, `quotations`, `recovery_local_state`, `sale_adjustment_intents`, `sale_delivery_incidents`, `supplier_order_items`, `supplier_orders`, `supplier_receipt_items`, `supplier_receipts`, `sync_checkpoints` |
++| Solo PostgreSQL | 14 | `migrations`, `recovery_audit`, `recovery_authorizations`, `recovery_bootstrap_grants`, `recovery_chunks`, `recovery_dataset_chunks`, `recovery_datasets`, `recovery_rows`, `recovery_sessions`, `sale_reconciliation_credit_allocations`, `server_state`, `sync_bindings`, `sync_conflict_participants`, `sync_conflicts` |
++
++## SQLite local
++
++### Relaciones generales
+ 
+-```text
+-SQLite local:
+-  pos_flutter/lib/data/local/drift/tables/*.dart
+-  pos_flutter/lib/data/local/drift/app_database.dart   (schemaVersion = 8)
+-
+-PostgreSQL central:
+-  pos-nest/src/entities/*.ts
+-  pos-nest/src/migrations/*.ts
++```mermaid
++erDiagram
++    account_balance_baselines
++    bulk_edit_operations
++    cash_movements
++    cash_sessions
++    categories
++    clientes
++    credit_allocations
++    credit_sales
++    customer_payments
++    espacios
++    event_refs
++    events
++    financial_categories
++    financial_entries
++    inventory_balances
++    inventory_item_discards
++    inventory_items
++    inventory_movements
++    product_update_undo
++    product_variants
++    products
++    quotation_items
++    quotations
++    recipe_components
++    recovery_local_state
++    sale_adjustment_intents
++    sale_adjustment_lines
++    sale_adjustments
++    sale_credit_reductions
++    sale_delivery_incidents
++    sale_items
++    sale_payments
++    sale_reconciliation_effects
++    sales
++    supplier_order_items
++    supplier_orders
++    supplier_receipt_items
++    supplier_receipts
++    suppliers
++    sync_checkpoints
++    units
++    variant_inventory_memory
++    variant_suppliers
++    sale_adjustments o|..o| cash_movements : "sale_adjustment_id / NO ACTION"
++    financial_entries o|..o| cash_movements : "financial_entry_id / RESTRICT"
++    customer_payments o|..o| cash_movements : "customer_payment_id / RESTRICT"
++    sale_payments o|..o| cash_movements : "sale_payment_id / RESTRICT"
++    cash_sessions ||..o{ cash_movements : "session_id / RESTRICT"
++    credit_sales ||--o{ credit_allocations : "credit_id / NO ACTION"
++    customer_payments ||--o{ credit_allocations : "payment_id / NO ACTION"
++    clientes ||..o{ credit_sales : "cliente_id / NO ACTION"
++    sales ||..o| credit_sales : "sale_id / NO ACTION"
++    clientes ||..o{ customer_payments : "cliente_id / NO ACTION"
++    financial_categories ||..o{ financial_entries : "category_id / RESTRICT"
++    inventory_items ||--o| inventory_balances : "inventory_item_id / CASCADE"
++    units ||..o{ inventory_items : "default_unit_id / RESTRICT"
++    sale_adjustments o|..o{ inventory_movements : "sale_adjustment_id / NO ACTION"
++    inventory_movements o|..o{ inventory_movements : "reversal_of_movement_id / RESTRICT"
++    sale_items o|..o{ inventory_movements : "sale_item_id / RESTRICT"
++    inventory_items ||..o{ inventory_movements : "inventory_item_id / RESTRICT"
++    inventory_items o|..o| product_variants : "inventory_item_id / RESTRICT"
++    products ||..o{ product_variants : "product_id / CASCADE"
++    units o|..o{ products : "sale_unit_id / RESTRICT"
++    categories o|..o{ products : "category_id / RESTRICT"
++    quotations ||..o{ quotation_items : "quotation_id / RESTRICT"
++    inventory_items ||--o{ recipe_components : "inventory_item_id / RESTRICT"
++    product_variants ||--o{ recipe_components : "variant_id / CASCADE"
++    sale_items ||--o{ sale_adjustment_lines : "sale_item_id / NO ACTION"
++    sale_adjustments ||--o{ sale_adjustment_lines : "operation_id / NO ACTION"
++    clientes o|..o{ sale_adjustments : "cliente_id / NO ACTION"
++    sale_payments o|..o{ sale_adjustments : "sale_payment_id / NO ACTION"
++    events ||..o| sale_adjustments : "event_id / NO ACTION"
++    events ||..o{ sale_adjustments : "base_event_id / NO ACTION"
++    events ||..o{ sale_adjustments : "confirmation_event_id / NO ACTION"
++    sales ||..o{ sale_adjustments : "sale_id / NO ACTION"
++    credit_sales ||..o{ sale_credit_reductions : "credit_id / NO ACTION"
++    sale_adjustments ||--o| sale_credit_reductions : "operation_id / NO ACTION"
++    events o|..o{ sale_delivery_incidents : "winner_event_id / NO ACTION"
++    events ||..o| sale_delivery_incidents : "loser_event_id / NO ACTION"
++    sales ||..o{ sale_delivery_incidents : "sale_id / NO ACTION"
++    product_variants ||..o{ sale_items : "variant_id / RESTRICT"
++    sales ||..o{ sale_items : "sale_id / RESTRICT"
++    sales ||..o| sale_payments : "sale_id / RESTRICT"
++    events ||..o{ sale_reconciliation_effects : "event_id / NO ACTION"
++    clientes o|..o{ sales : "cliente_id / NO ACTION"
++    units ||..o{ supplier_order_items : "unit_id / RESTRICT"
++    inventory_items ||..o{ supplier_order_items : "inventory_item_id / RESTRICT"
++    product_variants ||..o{ supplier_order_items : "variant_id / RESTRICT"
++    supplier_orders ||..o{ supplier_order_items : "order_id / RESTRICT"
++    suppliers ||..o{ supplier_orders : "supplier_id / RESTRICT"
++    supplier_order_items ||..o{ supplier_receipt_items : "order_id,order_item_id / RESTRICT"
++    supplier_receipts ||..o{ supplier_receipt_items : "order_id,receipt_id / RESTRICT"
++    inventory_movements ||..o| supplier_receipt_items : "movement_id / RESTRICT"
++    supplier_order_items ||..o{ supplier_receipt_items : "order_item_id / RESTRICT"
++    supplier_orders ||..o{ supplier_receipt_items : "order_id / RESTRICT"
++    supplier_receipts ||..o{ supplier_receipt_items : "receipt_id / RESTRICT"
++    supplier_orders ||..o{ supplier_receipts : "order_id / RESTRICT"
++    inventory_items ||..o{ variant_inventory_memory : "inventory_item_id / CASCADE"
++    product_variants ||--o| variant_inventory_memory : "variant_id / CASCADE"
++    suppliers ||--o{ variant_suppliers : "supplier_id / RESTRICT"
++    product_variants ||--o{ variant_suppliers : "variant_id / CASCADE"
+ ```
+ 
+-Si este diagrama contradice a [[05 - Datos/Modelo de tablas|Modelo de tablas]] o a
+-[[05 - Datos/Catalogo e inventario|Catalogo e inventario]], prevalece este
+-documento y hay que actualizar aquellos.
++### SQLite: Catalogo y proveedores
+ 
+-## Inventario de tablas
++```mermaid
++erDiagram
++    categories {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text name  "NOT NULL"
++        text color_key  "NOT NULL"
++        integer sort_order  "NOT NULL"
++    }
++    espacios {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text nombre  "NOT NULL"
++        text identificacion  "NULL"
++        integer visibilidad  "NOT NULL"
++    }
++    product_variants {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text product_id FK "NOT NULL"
++        text name  "NULL"
++        text name_key  "NULL"
++        text barcode  "NULL"
++        integer sale_price_minor  "NOT NULL"
++        integer offer_price_minor  "NULL"
++        integer standard_cost_minor  "NULL"
++        text inventory_item_id FK, UK "NULL"
++        integer minimum_stock_atomic  "NULL"
++        text current_supplier_id  "NULL"
++        integer target_stock_atomic  "NULL"
++        integer sort_order  "NOT NULL"
++    }
++    products {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text name  "NOT NULL"
++        text category_id FK "NULL"
++        text sale_mode  "NOT NULL"
++        text sale_unit_id FK "NULL"
++        integer price_reference_quantity_atomic  "NULL"
++    }
++    suppliers {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text name  "NOT NULL"
++        text phone  "NULL"
++        text notes  "NULL"
++    }
++    units {
++        text unit_id PK "NOT NULL"
++        text code UK "NOT NULL"
++        text name  "NOT NULL"
++        text symbol  "NOT NULL"
++        text dimension  "NOT NULL"
++        integer atomic_factor  "NOT NULL"
++        integer max_fraction_digits  "NOT NULL"
++        integer active  "NOT NULL"
++    }
++    variant_suppliers {
++        text variant_id PK, FK "NOT NULL"
++        text supplier_id PK, FK "NOT NULL"
++        integer quoted_price_minor  "NOT NULL"
++        integer quoted_at_ms  "NOT NULL"
++    }
++    inventory_items o|..o| product_variants : "inventory_item_id / RESTRICT"
++    products ||..o{ product_variants : "product_id / CASCADE"
++    units o|..o{ products : "sale_unit_id / RESTRICT"
++    categories o|..o{ products : "category_id / RESTRICT"
++    suppliers ||--o{ variant_suppliers : "supplier_id / RESTRICT"
++    product_variants ||--o{ variant_suppliers : "variant_id / CASCADE"
++```
+ 
+-| Ambito | Tablas | Cantidad |
+-|---|---|---:|
+-| Nucleo compartido | clientes, categories, products, product_variants, recipe_components, espacios, events, event_refs, units, inventory_items, inventory_balances, inventory_movements, sales, sale_items, sale_payments, credit_sales, customer_payments, credit_allocations, financial_categories, financial_entries, cash_sessions, cash_movements, account_balance_baselines | 23 |
+-| Solo SQLite local | sync_checkpoints, product_update_undo | 2 |
+-| Solo PostgreSQL | sync_conflicts, sync_conflict_participants | 2 |
+-| Total | | 27 |
++### SQLite: Pedidos y recepciones a proveedores
+ 
+-## Diagrama general
++```mermaid
++erDiagram
++    supplier_order_items {
++        text id PK "NOT NULL"
++        text order_id FK "NOT NULL"
++        text variant_id FK "NOT NULL"
++        text inventory_item_id FK "NOT NULL"
++        text unit_id FK "NOT NULL"
++        text product_name_snapshot  "NOT NULL"
++        text variant_name_snapshot  "NULL"
++        text dimension  "NOT NULL"
++        text unit_code_snapshot  "NOT NULL"
++        text unit_symbol_snapshot  "NOT NULL"
++        integer unit_atomic_factor  "NOT NULL"
++        integer reference_quantity_atomic  "NOT NULL"
++        integer quantity_atomic  "NOT NULL"
++        integer quoted_price_minor  "NULL"
++        integer total_minor  "NULL"
++        integer closed_quantity_atomic  "NOT NULL"
++        integer position  "NOT NULL"
++    }
++    supplier_orders {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text supplier_id FK "NOT NULL"
++        text status  "NOT NULL"
++        integer occurred_at_ms  "NOT NULL"
++        text currency  "NOT NULL"
++        text supplier_name_snapshot  "NOT NULL"
++        text supplier_phone_snapshot  "NULL"
++        text notes  "NULL"
++        integer total_minor  "NULL"
++    }
++    supplier_receipt_items {
++        text id PK "NOT NULL"
++        text receipt_id FK "NOT NULL"
++        text order_id FK "NOT NULL"
++        text order_item_id FK "NOT NULL"
++        integer quantity_atomic  "NOT NULL"
++        integer actual_price_minor  "NOT NULL"
++        integer total_minor  "NOT NULL"
++        text movement_id FK, UK "NOT NULL"
++    }
++    supplier_receipts {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text order_id FK "NOT NULL"
++        text event_id UK "NOT NULL"
++        text intent_hash  "NOT NULL"
++        text base_event_id  "NOT NULL"
++        integer occurred_at_ms  "NOT NULL"
++        integer total_minor  "NOT NULL"
++    }
++    units ||..o{ supplier_order_items : "unit_id / RESTRICT"
++    inventory_items ||..o{ supplier_order_items : "inventory_item_id / RESTRICT"
++    product_variants ||..o{ supplier_order_items : "variant_id / RESTRICT"
++    supplier_orders ||..o{ supplier_order_items : "order_id / RESTRICT"
++    suppliers ||..o{ supplier_orders : "supplier_id / RESTRICT"
++    supplier_order_items ||..o{ supplier_receipt_items : "order_id,order_item_id / RESTRICT"
++    supplier_receipts ||..o{ supplier_receipt_items : "order_id,receipt_id / RESTRICT"
++    inventory_movements ||..o| supplier_receipt_items : "movement_id / RESTRICT"
++    supplier_order_items ||..o{ supplier_receipt_items : "order_item_id / RESTRICT"
++    supplier_orders ||..o{ supplier_receipt_items : "order_id / RESTRICT"
++    supplier_receipts ||..o{ supplier_receipt_items : "receipt_id / RESTRICT"
++    supplier_orders ||..o{ supplier_receipts : "order_id / RESTRICT"
++```
+ 
+-Relaciones derivadas de las llaves foraneas reales. Las lineas marcadas como
+-logica no tienen FK en la base.
++### SQLite: Inventario
+ 
+ ```mermaid
+ erDiagram
+-    CATEGORIES o|--o{ PRODUCTS : "opcional, RESTRICT"
+-    UNITS o|--o{ PRODUCTS : "opcional, RESTRICT"
+-    PRODUCTS ||--|{ PRODUCT_VARIANTS : "CASCADE"
+-    PRODUCT_VARIANTS o|--o| INVENTORY_ITEMS : "seguimiento directo, UNIQUE"
+-    PRODUCT_VARIANTS ||--o{ RECIPE_COMPONENTS : "CASCADE"
+-    INVENTORY_ITEMS ||--o{ RECIPE_COMPONENTS : "RESTRICT"
+-    UNITS ||--o{ INVENTORY_ITEMS : "RESTRICT"
+-    INVENTORY_ITEMS ||--o| INVENTORY_BALANCES : "CASCADE"
+-    INVENTORY_ITEMS ||--o{ INVENTORY_MOVEMENTS : "RESTRICT"
+-    INVENTORY_MOVEMENTS o|--o{ INVENTORY_MOVEMENTS : "reversal_of, RESTRICT"
+-
+-    CLIENTES o|--o{ SALES : "opcional, RESTRICT"
+-    SALES ||--|{ SALE_ITEMS : "RESTRICT"
+-    PRODUCT_VARIANTS ||--o{ SALE_ITEMS : "RESTRICT"
+-    SALES ||--o| SALE_PAYMENTS : "UNIQUE, RESTRICT"
+-    SALE_ITEMS o|--o{ INVENTORY_MOVEMENTS : "RESTRICT"
+-    SALES ||--o| CREDIT_SALES : "UNIQUE, RESTRICT"
+-    CLIENTES ||--o{ CREDIT_SALES : "RESTRICT"
+-    CLIENTES ||--o{ CUSTOMER_PAYMENTS : "RESTRICT"
+-    CUSTOMER_PAYMENTS ||--o{ CREDIT_ALLOCATIONS : "RESTRICT"
+-    CREDIT_SALES ||--o{ CREDIT_ALLOCATIONS : "RESTRICT"
+-
+-    FINANCIAL_CATEGORIES ||--o{ FINANCIAL_ENTRIES : "RESTRICT"
+-    CASH_SESSIONS ||--o{ CASH_MOVEMENTS : "RESTRICT"
+-    SALE_PAYMENTS o|--o| CASH_MOVEMENTS : "excluyente, UNIQUE"
+-    CUSTOMER_PAYMENTS o|--o| CASH_MOVEMENTS : "excluyente, UNIQUE"
+-    FINANCIAL_ENTRIES o|--o| CASH_MOVEMENTS : "excluyente, UNIQUE"
+-
+-    EVENTS o|--o{ EVENT_REFS : "logica, sin FK"
+-    EVENTS o|--o{ INVENTORY_MOVEMENTS : "event_id, sin FK"
+-    EVENTS o|--o{ SYNC_CONFLICT_PARTICIPANTS : "logica, sin FK"
+-    SYNC_CONFLICTS ||--o{ SYNC_CONFLICT_PARTICIPANTS : "logica, sin FK"
++    inventory_balances {
++        text inventory_item_id PK, FK "NOT NULL"
++        integer quantity_on_hand_atomic  "NOT NULL"
++        integer quantity_available_atomic  "NOT NULL"
++        integer version  "NOT NULL"
++        text last_event_id  "NOT NULL"
++        integer last_server_sequence  "NULL"
++    }
++    inventory_item_discards {
++        text inventory_item_id PK "NOT NULL"
++        text discard_event_id  "NOT NULL"
++        text trigger_product_event_id  "NOT NULL"
++    }
++    inventory_items {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text default_unit_id FK "NOT NULL"
++        text name  "NOT NULL"
++        text origin_variant_id  "NULL"
++    }
++    inventory_movements {
++        text movement_id PK "NOT NULL"
++        text inventory_item_id FK "NOT NULL"
++        text sale_item_id FK "NULL"
++        text event_id  "NOT NULL"
++        text reversal_of_movement_id FK "NULL"
++        text sale_adjustment_id FK "NULL"
++        text movement_type  "NOT NULL"
++        integer quantity_delta_atomic  "NOT NULL"
++        integer total_cost_minor  "NULL"
++        text reason  "NULL"
++        integer created_at_local  "NOT NULL"
++        integer server_sequence  "NULL"
++    }
++    recipe_components {
++        text variant_id PK, FK "NOT NULL"
++        text inventory_item_id PK, FK "NOT NULL"
++        integer quantity_atomic  "NOT NULL"
++    }
++    variant_inventory_memory {
++        text variant_id PK, FK "NOT NULL"
++        text inventory_item_id FK "NOT NULL"
++        text source_event_id  "NOT NULL"
++        integer source_server_sequence  "NULL"
++    }
++    inventory_items ||--o| inventory_balances : "inventory_item_id / CASCADE"
++    units ||..o{ inventory_items : "default_unit_id / RESTRICT"
++    sale_adjustments o|..o{ inventory_movements : "sale_adjustment_id / NO ACTION"
++    inventory_movements o|..o{ inventory_movements : "reversal_of_movement_id / RESTRICT"
++    sale_items o|..o{ inventory_movements : "sale_item_id / RESTRICT"
++    inventory_items ||..o{ inventory_movements : "inventory_item_id / RESTRICT"
++    inventory_items ||--o{ recipe_components : "inventory_item_id / RESTRICT"
++    product_variants ||--o{ recipe_components : "variant_id / CASCADE"
++    inventory_items ||..o{ variant_inventory_memory : "inventory_item_id / CASCADE"
++    product_variants ||--o| variant_inventory_memory : "variant_id / CASCADE"
+ ```
+ 
+-`ESPACIOS`, `UNITS`, `ACCOUNT_BALANCE_BASELINES`, `SYNC_CHECKPOINTS` y
+-`PRODUCT_UPDATE_UNDO` son agregados independientes: no tienen FK de salida hacia
+-otra tabla de negocio. Los identificadores de usuario, dispositivo y rol viajan
+-como texto dentro de `events`, `sales` y `cash_sessions`; no existen tablas
+-`users`, `roles` ni `devices`.
++### SQLite: Ventas y cotizaciones
+ 
+-`events.aggregate_id` es una referencia polimorfica y por eso no se dibuja como
+-relacion: apunta al agregado afectado segun `aggregate_type`, y ninguna FK puede
+-expresarlo. Lo mismo aplica a `event_refs.ref_id`, `sync_conflicts.ref_id` y
+-`cash_sessions.device_id`.
++```mermaid
++erDiagram
++    quotation_items {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text quotation_id FK "NOT NULL"
++        text variant_id  "NOT NULL"
++        text product_name_snapshot  "NOT NULL"
++        text variant_name_snapshot  "NULL"
++        text sale_mode_snapshot  "NOT NULL"
++        integer quantity  "NULL"
++        integer measured_quantity_atomic  "NULL"
++        text sale_unit_code_snapshot  "NULL"
++        text sale_unit_symbol_snapshot  "NULL"
++        integer sale_unit_atomic_factor_snapshot  "NULL"
++        integer sort_order  "NOT NULL"
++    }
++    quotations {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text user_id  "NOT NULL"
++        text device_id  "NOT NULL"
++        integer issued_at_local  "NOT NULL"
++        text source_sale_id  "NOT NULL"
++        text source_draft_event_id  "NOT NULL"
++        text current_sale_id  "NULL"
++    }
++    sale_items {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text sale_id FK "NOT NULL"
++        text variant_id FK "NOT NULL"
++        text consumption_configuration_key  "NULL"
++        text product_name_snapshot  "NOT NULL"
++        text variant_name_snapshot  "NULL"
++        text sale_mode_snapshot  "NOT NULL"
++        integer quantity  "NULL"
++        integer measured_quantity_atomic  "NULL"
++        integer unit_price_minor  "NOT NULL"
++        integer price_snapshot_version  "NULL"
++        integer normal_price_minor_snapshot  "NULL"
++        integer offer_price_minor_snapshot  "NULL"
++        text effective_price_source  "NULL"
++        text price_selection  "NULL"
++        text price_configuration_event_id  "NULL"
++        integer standard_cost_minor_snapshot  "NULL"
++        integer price_reference_quantity_atomic_snapshot  "NULL"
++        text sale_unit_code_snapshot  "NULL"
++        text sale_unit_symbol_snapshot  "NULL"
++        integer sale_unit_atomic_factor_snapshot  "NULL"
++        integer total_minor  "NOT NULL"
++        integer sort_order  "NOT NULL"
++    }
++    sale_payments {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text sale_id FK, UK "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        text method  "NOT NULL"
++        text reference  "NULL"
++        integer received_minor  "NOT NULL"
++        integer change_minor  "NOT NULL"
++        text currency  "NOT NULL"
++    }
++    sales {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        integer pricing_contract_version  "NULL"
++        text pricing_mode  "NULL"
++        text cliente_id FK "NULL"
++        text user_id  "NOT NULL"
++        text device_id  "NOT NULL"
++        text status  "NOT NULL"
++        integer total_minor  "NOT NULL"
++        integer created_at_local  "NOT NULL"
++        integer updated_at_local  "NOT NULL"
++    }
++    quotations ||..o{ quotation_items : "quotation_id / RESTRICT"
++    product_variants ||..o{ sale_items : "variant_id / RESTRICT"
++    sales ||..o{ sale_items : "sale_id / RESTRICT"
++    sales ||..o| sale_payments : "sale_id / RESTRICT"
++    clientes o|..o{ sales : "cliente_id / NO ACTION"
++```
+ 
+-## Nucleo de eventos
++### SQLite: Credito de clientes
+ 
+ ```mermaid
+ erDiagram
+-    EVENTS {
+-        uuid event_id PK
+-        text aggregate_type
+-        uuid aggregate_id
+-        text event_type
+-        text device_id
+-        text user_id
+-        int local_sequence "autoincremento en SQLite"
+-        bigint server_sequence "unico y generado en PG"
+-        bigint base_server_sequence "nullable"
+-        int base_version "nullable"
+-        ts created_at_local
+-        ts created_at_server "nullable en SQLite"
+-        json payload
+-        text application_status "solo SQLite"
+-        text delivery_status "solo SQLite"
+-        text sync_status "solo PostgreSQL"
+-        text rejection_reason "nullable"
+-        ts updated_at_server "solo PostgreSQL"
+-    }
+-
+-    EVENT_REFS {
+-        uuid event_ref_id PK
+-        uuid event_id
+-        text ref_type
+-        text ref_id
+-        text relationship
+-        bigint server_sequence "nullable"
+-        text source
+-    }
+-
+-    SYNC_CHECKPOINTS {
+-        text checkpoint_id PK
+-        int last_full_pull_server_sequence
+-        int last_preflight_server_sequence
+-        ts last_full_pull_at "nullable"
+-        ts last_preflight_at "nullable"
+-    }
+-
+-    PRODUCT_UPDATE_UNDO {
+-        text event_id PK
+-        text product_id
+-        text snapshot_json
+-    }
+-
+-    SYNC_CONFLICTS {
+-        uuid conflict_id PK
+-        text conflict_type
+-        text ref_type
+-        text ref_id
+-        text status "enum"
+-        uuid default_winner_event_id "nullable"
+-        uuid resolution_event_id "nullable"
+-        text reason "nullable"
+-        ts created_at_server
+-        ts updated_at_server
+-    }
+-
+-    SYNC_CONFLICT_PARTICIPANTS {
+-        uuid participant_id PK
+-        uuid conflict_id
+-        uuid event_id
+-        text participant_role "enum"
+-        text aggregate_type
+-        uuid aggregate_id
+-        text event_type
+-        text sync_status
+-        bigint server_sequence "nullable"
+-        text reason "nullable"
+-        ts created_at_server
++    clientes {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text nombre  "NOT NULL"
++        text telefono  "NULL"
++    }
++    credit_allocations {
++        text payment_id PK, FK "NOT NULL"
++        text credit_id PK, FK "NOT NULL"
++        integer amount_minor  "NOT NULL"
++    }
++    credit_sales {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text sale_id FK, UK "NOT NULL"
++        text cliente_id FK "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        integer occurred_at_ms  "NOT NULL"
++    }
++    customer_payments {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text cliente_id FK "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        text method  "NOT NULL"
++        text reference  "NULL"
++        integer occurred_at_ms  "NOT NULL"
+     }
++    credit_sales ||--o{ credit_allocations : "credit_id / NO ACTION"
++    customer_payments ||--o{ credit_allocations : "payment_id / NO ACTION"
++    clientes ||..o{ credit_sales : "cliente_id / NO ACTION"
++    sales ||..o| credit_sales : "sale_id / NO ACTION"
++    clientes ||..o{ customer_payments : "cliente_id / NO ACTION"
+ ```
+ 
+-`EVENT_REFS`, `PRODUCT_UPDATE_UNDO` y `SYNC_CONFLICT_PARTICIPANTS` no declaran FK
+-hacia `events`: son referencias de auditoria y preflight, no integridad.
+-
+-## Catalogo
++### SQLite: Caja y finanzas
+ 
+ ```mermaid
+ erDiagram
+-    CATEGORIES {
+-        uuid category_id PK
+-        varchar name "160"
+-        varchar color_key "default neutral"
+-        int sort_order
+-        bool active "heredado, sin uso funcional"
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    PRODUCTS {
+-        uuid product_id PK
+-        varchar name "160"
+-        uuid category_id FK "nullable"
+-        varchar sale_mode "unit, measured"
+-        uuid sale_unit_id FK "nullable"
+-        bigint price_reference_quantity_atomic "nullable"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    PRODUCT_VARIANTS {
+-        uuid variant_id PK
+-        uuid product_id FK
+-        varchar name "160, nullable"
+-        varchar name_key "320, nullable"
+-        varchar barcode "32 digitos, nullable"
+-        bigint sale_price_minor "mayor que cero"
+-        bigint standard_cost_minor "nullable"
+-        uuid inventory_item_id FK "UNIQUE, nullable"
+-        int sort_order
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    UNITS {
+-        uuid unit_id PK
+-        varchar code UK "24"
+-        varchar name "80"
+-        varchar symbol "16"
+-        varchar dimension "count, mass, volume"
+-        bigint atomic_factor "mayor que cero"
+-        int max_fraction_digits
+-        bool active
+-    }
+-
+-    ESPACIOS {
+-        uuid espacio_id PK
+-        varchar nombre "160"
+-        varchar identificacion "160, nullable, UNIQUE"
+-        int visibilidad
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++    account_balance_baselines {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text device_id  "NOT NULL"
++        text declared_by_user_id  "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        integer as_of_ms  "NOT NULL"
++    }
++    cash_movements {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text session_id FK "NOT NULL"
++        text direction  "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        text sale_payment_id FK, UK "NULL"
++        text customer_payment_id FK, UK "NULL"
++        text financial_entry_id FK, UK "NULL"
++        text sale_adjustment_id FK, UK "NULL"
++    }
++    cash_sessions {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text device_id  "NOT NULL"
++        text opened_by_user_id  "NOT NULL"
++        text closed_by_user_id  "NULL"
++        text status  "NOT NULL"
++        integer opened_at_ms  "NOT NULL"
++        integer closed_at_ms  "NULL"
++        integer opening_minor  "NOT NULL"
++        integer counted_minor  "NULL"
++        text income_minor  "NULL"
++        text expense_minor  "NULL"
++        text expected_minor  "NULL"
++        text difference_minor  "NULL"
++        text close_snapshot  "NULL"
++        text previous_close_event_id  "NULL"
++        text notes  "NULL"
++    }
++    financial_categories {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text name  "NOT NULL"
++        text direction  "NOT NULL"
++        text nature  "NOT NULL"
++    }
++    financial_entries {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text category_id FK "NOT NULL"
++        text category_name_snapshot  "NOT NULL"
++        text direction  "NOT NULL"
++        text nature  "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        text currency  "NOT NULL"
++        text method  "NOT NULL"
++        integer occurred_at_ms  "NOT NULL"
++        text notes  "NULL"
++        text reference  "NULL"
+     }
++    sale_adjustments o|..o| cash_movements : "sale_adjustment_id / NO ACTION"
++    financial_entries o|..o| cash_movements : "financial_entry_id / RESTRICT"
++    customer_payments o|..o| cash_movements : "customer_payment_id / RESTRICT"
++    sale_payments o|..o| cash_movements : "sale_payment_id / RESTRICT"
++    cash_sessions ||..o{ cash_movements : "session_id / RESTRICT"
++    financial_categories ||..o{ financial_entries : "category_id / RESTRICT"
+ ```
+ 
+-`UNITS` es dato de referencia compartido, no proyeccion de evento: por eso no
+-hereda `active`, `version` ni trazabilidad. No existe columna `sku`; el
+-identificador de negocio de la variante es `barcode`.
++### SQLite: Anulaciones, devoluciones y conciliacion
+ 
+-## Inventario
++```mermaid
++erDiagram
++    sale_adjustment_intents {
++        text operation_id PK "NOT NULL"
++        text event_id UK "NOT NULL"
++        text event_json  "NOT NULL"
++    }
++    sale_adjustment_lines {
++        text operation_id PK, FK "NOT NULL"
++        text sale_item_id PK, FK "NOT NULL"
++        integer quantity_atomic  "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        integer recovered_cost_minor  "NULL"
++        text destination  "NOT NULL"
++        text reason  "NULL"
++    }
++    sale_adjustments {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        integer commercial_active  "NOT NULL"
++        text sale_id FK "NOT NULL"
++        text confirmation_event_id FK "NOT NULL"
++        text base_event_id FK "NOT NULL"
++        text event_id FK, UK "NOT NULL"
++        text kind  "NOT NULL"
++        integer revision  "NOT NULL"
++        text business_date  "NOT NULL"
++        integer occurred_at_ms  "NOT NULL"
++        integer utc_offset_minutes  "NOT NULL"
++        text reason  "NOT NULL"
++        text user_id  "NOT NULL"
++        text device_id  "NOT NULL"
++        integer amount_minor  "NOT NULL"
++        text method  "NOT NULL"
++        text sale_payment_id FK "NULL"
++        text cliente_id FK "NULL"
++        text currency  "NOT NULL"
++        text settlement_reference  "NULL"
++        integer cash_enabled  "NOT NULL"
++        text settlement_action  "NOT NULL"
++        text payload_json  "NOT NULL"
++    }
++    sale_credit_reductions {
++        text operation_id PK, FK "NOT NULL"
++        text credit_id FK "NOT NULL"
++        integer amount_minor  "NOT NULL"
++    }
++    sale_delivery_incidents {
++        text id PK "NOT NULL"
++        integer active  "NOT NULL"
++        integer version  "NOT NULL"
++        text created_event_id  "NULL"
++        text last_event_id  "NULL"
++        integer last_server_sequence  "NULL"
++        text sale_id FK "NOT NULL"
++        text loser_event_id FK, UK "NOT NULL"
++        text winner_event_id FK "NULL"
++        text blocked_by_event_id  "NULL"
++        text reason  "NOT NULL"
++        text preserved_payload_json  "NOT NULL"
++        text resolution_event_id  "NULL"
++    }
++    sale_reconciliation_effects {
++        text effect_id PK "NOT NULL"
++        text event_id FK "NOT NULL"
++        text ledger  "NOT NULL"
++        text target_id  "NOT NULL"
++        integer delta  "NOT NULL"
++        text cash_session_id  "NULL"
++        text payload_json  "NOT NULL"
++        integer is_recovery  "NOT NULL"
++        integer applied_locally  "NOT NULL"
++    }
++    sale_items ||--o{ sale_adjustment_lines : "sale_item_id / NO ACTION"
++    sale_adjustments ||--o{ sale_adjustment_lines : "operation_id / NO ACTION"
++    clientes o|..o{ sale_adjustments : "cliente_id / NO ACTION"
++    sale_payments o|..o{ sale_adjustments : "sale_payment_id / NO ACTION"
++    events ||..o| sale_adjustments : "event_id / NO ACTION"
++    events ||..o{ sale_adjustments : "base_event_id / NO ACTION"
++    events ||..o{ sale_adjustments : "confirmation_event_id / NO ACTION"
++    sales ||..o{ sale_adjustments : "sale_id / NO ACTION"
++    credit_sales ||..o{ sale_credit_reductions : "credit_id / NO ACTION"
++    sale_adjustments ||--o| sale_credit_reductions : "operation_id / NO ACTION"
++    events o|..o{ sale_delivery_incidents : "winner_event_id / NO ACTION"
++    events ||..o| sale_delivery_incidents : "loser_event_id / NO ACTION"
++    sales ||..o{ sale_delivery_incidents : "sale_id / NO ACTION"
++    events ||..o{ sale_reconciliation_effects : "event_id / NO ACTION"
++```
++
++### SQLite: Eventos y operacion local
+ 
+ ```mermaid
+ erDiagram
+-    INVENTORY_ITEMS {
+-        uuid inventory_item_id PK
+-        uuid default_unit_id FK
+-        varchar name "160"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    INVENTORY_BALANCES {
+-        uuid inventory_item_id PK
+-        bigint quantity_on_hand_atomic
+-        bigint quantity_available_atomic
+-        int version
+-        uuid last_event_id
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    INVENTORY_MOVEMENTS {
+-        uuid movement_id PK
+-        uuid inventory_item_id FK
+-        uuid sale_item_id FK "nullable"
+-        uuid event_id "sin FK"
+-        uuid reversal_of_movement_id FK "nullable, autorreferencia"
+-        varchar movement_type "40"
+-        bigint quantity_delta_atomic "nunca cero"
+-        bigint total_cost_minor "nullable, siempre null hoy"
+-        varchar reason "500, nullable"
+-        ts created_at_local
+-        bigint server_sequence "nullable"
+-    }
+-
+-    RECIPE_COMPONENTS {
+-        uuid variant_id PK
+-        uuid inventory_item_id PK
+-        bigint quantity_atomic "mayor que cero"
++    bulk_edit_operations {
++        text operation_id PK "NOT NULL"
++        text batch_id  "NOT NULL"
++        text product_id  "NOT NULL"
++        text mode  "NOT NULL"
++        text intent_json  "NOT NULL"
++        text local_state  "NOT NULL"
++        text result_json  "NULL"
++        integer confirmed_at  "NOT NULL"
++        integer finished_at  "NULL"
++    }
++    event_refs {
++        text event_ref_id PK "NOT NULL"
++        text event_id  "NOT NULL"
++        text ref_type  "NOT NULL"
++        text ref_id  "NOT NULL"
++        text relationship  "NOT NULL"
++        integer server_sequence  "NULL"
++        text source  "NOT NULL"
++    }
++    events {
++        text event_id UK "NOT NULL"
++        text aggregate_type  "NOT NULL"
++        text aggregate_id  "NOT NULL"
++        text event_type  "NOT NULL"
++        text device_id  "NOT NULL"
++        text user_id  "NOT NULL"
++        integer local_sequence PK "NOT NULL"
++        integer server_sequence  "NULL"
++        integer base_server_sequence  "NULL"
++        integer base_version  "NULL"
++        integer created_at_local  "NOT NULL"
++        integer created_at_server  "NULL"
++        text payload  "NOT NULL"
++        text application_status  "NOT NULL"
++        text delivery_status  "NOT NULL"
++        text rejection_reason  "NULL"
++    }
++    product_update_undo {
++        text event_id PK "NOT NULL"
++        text product_id  "NOT NULL"
++        text snapshot_json  "NOT NULL"
++        text memory_json  "NOT NULL"
++    }
++    recovery_local_state {
++        integer singleton PK "NOT NULL"
++        integer data_revision  "NOT NULL"
++        text server_instance_id  "NULL"
++        text generation_id  "NULL"
++        text dataset_id  "NULL"
++    }
++    sync_checkpoints {
++        text checkpoint_id PK "NOT NULL"
++        integer last_full_pull_server_sequence  "NOT NULL"
++        integer last_preflight_server_sequence  "NOT NULL"
++        integer last_full_pull_at  "NULL"
++        integer last_preflight_at  "NULL"
+     }
+ ```
+ 
+-`INVENTORY_BALANCES`, `INVENTORY_MOVEMENTS` y `RECIPE_COMPONENTS` no heredan los
+-campos comunes: el saldo usa la PK del recurso, y el movimiento y la receta son
+-hijos sin ciclo de vida propio.
++## PostgreSQL instalado
+ 
+-Tipos de movimiento reales:
++### Relaciones generales
+ 
+-```text
+-initial_balance     delta positivo
+-stock_receipt       delta positivo
+-manual_adjustment   delta con signo, exige reason
+-reversal            exige reversal_of_movement_id
+-sale_consumption    delta negativo, exige sale_item_id
++```mermaid
++erDiagram
++    account_balance_baselines
++    cash_movements
++    cash_sessions
++    categories
++    clientes
++    credit_allocations
++    credit_sales
++    customer_payments
++    espacios
++    event_refs
++    events
++    financial_categories
++    financial_entries
++    inventory_balances
++    inventory_items
++    inventory_movements
++    migrations
++    product_variants
++    products
++    recipe_components
++    recovery_audit
++    recovery_authorizations
++    recovery_bootstrap_grants
++    recovery_chunks
++    recovery_dataset_chunks
++    recovery_datasets
++    recovery_rows
++    recovery_sessions
++    sale_adjustment_lines
++    sale_adjustments
++    sale_credit_reductions
++    sale_items
++    sale_payments
++    sale_reconciliation_credit_allocations
++    sale_reconciliation_effects
++    sales
++    server_state
++    suppliers
++    sync_bindings
++    sync_conflict_participants
++    sync_conflicts
++    units
++    variant_inventory_memory
++    variant_suppliers
++    financial_entries o|..o| cash_movements : "financial_entry_id / RESTRICT"
++    customer_payments o|..o| cash_movements : "customer_payment_id / RESTRICT"
++    sale_payments o|..o| cash_movements : "sale_payment_id / RESTRICT"
++    cash_sessions ||..o{ cash_movements : "session_id / RESTRICT"
++    sale_adjustments o|..o| cash_movements : "sale_adjustment_id / RESTRICT"
++    credit_sales ||--o{ credit_allocations : "credit_id / RESTRICT"
++    customer_payments ||--o{ credit_allocations : "payment_id / RESTRICT"
++    sales ||..o| credit_sales : "sale_id / RESTRICT"
++    clientes ||..o{ credit_sales : "cliente_id / RESTRICT"
++    clientes ||..o{ customer_payments : "cliente_id / RESTRICT"
++    financial_categories ||..o{ financial_entries : "category_id / RESTRICT"
++    inventory_items ||--o| inventory_balances : "inventory_item_id / CASCADE"
++    units ||..o{ inventory_items : "default_unit_id / RESTRICT"
++    inventory_movements o|..o{ inventory_movements : "reversal_of_movement_id / RESTRICT"
++    sale_items o|..o{ inventory_movements : "sale_item_id / RESTRICT"
++    inventory_items ||..o{ inventory_movements : "inventory_item_id / RESTRICT"
++    sale_adjustments o|..o{ inventory_movements : "sale_adjustment_id / RESTRICT"
++    inventory_items o|..o| product_variants : "inventory_item_id / RESTRICT"
++    products ||..o{ product_variants : "product_id / CASCADE"
++    units o|..o{ products : "sale_unit_id / RESTRICT"
++    categories o|..o{ products : "category_id / RESTRICT"
++    inventory_items ||--o{ recipe_components : "inventory_item_id / RESTRICT"
++    product_variants ||--o{ recipe_components : "variant_id / CASCADE"
++    recovery_datasets ||..o{ recovery_bootstrap_grants : "dataset_id / NO ACTION"
++    recovery_sessions ||--o{ recovery_chunks : "recovery_id / NO ACTION"
++    recovery_datasets ||--o{ recovery_dataset_chunks : "dataset_id / NO ACTION"
++    recovery_sessions ||..o| recovery_datasets : "recovery_id / NO ACTION"
++    recovery_sessions ||--o{ recovery_rows : "recovery_id / NO ACTION"
++    sale_adjustments ||--o{ sale_adjustment_lines : "operation_id / RESTRICT"
++    sale_items ||--o{ sale_adjustment_lines : "sale_item_id / RESTRICT"
++    clientes o|..o{ sale_adjustments : "cliente_id / RESTRICT"
++    events ||..o| sale_adjustments : "event_id / RESTRICT"
++    sale_payments o|..o{ sale_adjustments : "payment_id / RESTRICT"
++    sales ||..o{ sale_adjustments : "sale_id / RESTRICT"
++    credit_sales ||..o{ sale_credit_reductions : "credit_id / RESTRICT"
++    sale_adjustments ||--o| sale_credit_reductions : "operation_id / RESTRICT"
++    product_variants ||..o{ sale_items : "variant_id / RESTRICT"
++    sales ||..o{ sale_items : "sale_id / RESTRICT"
++    sales ||..o| sale_payments : "sale_id / RESTRICT"
++    clientes ||..o{ sale_reconciliation_credit_allocations : "cliente_id / RESTRICT"
++    cash_sessions o|..o{ sale_reconciliation_effects : "cash_session_id / RESTRICT"
++    events ||..o{ sale_reconciliation_effects : "event_id / RESTRICT"
++    clientes o|..o{ sales : "cliente_id / RESTRICT"
++    inventory_items ||..o{ variant_inventory_memory : "inventory_item_id / CASCADE"
++    product_variants ||--o| variant_inventory_memory : "variant_id / CASCADE"
++    suppliers ||--o{ variant_suppliers : "supplier_id / RESTRICT"
++    product_variants ||--o{ variant_suppliers : "variant_id / CASCADE"
+ ```
+ 
+-## Ventas
++### PostgreSQL: Catalogo y proveedores
+ 
+ ```mermaid
+ erDiagram
+-    SALES {
+-        uuid sale_id PK
+-        uuid cliente_id FK "nullable"
+-        text user_id
+-        text device_id
+-        text status "borrador, descartada, confirmada"
+-        bigint total_minor
+-        varchar currency "solo PostgreSQL"
+-        ts created_at_local "solo SQLite"
+-        ts updated_at_local "solo SQLite"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    SALE_ITEMS {
+-        uuid sale_item_id PK
+-        uuid sale_id FK
+-        uuid variant_id FK
+-        text consumption_configuration_key "nullable, solo SQLite"
+-        text product_name_snapshot
+-        text variant_name_snapshot "nullable"
+-        text sale_mode_snapshot "unit, measured"
+-        int quantity "nullable en measured"
+-        int measured_quantity_atomic "nullable en unit"
+-        int unit_price_minor
+-        int standard_cost_minor_snapshot "nullable"
+-        int price_reference_quantity_atomic_snapshot "nullable en unit"
+-        text sale_unit_code_snapshot "nullable en unit"
+-        text sale_unit_symbol_snapshot "nullable en unit"
+-        int sale_unit_atomic_factor_snapshot "nullable en unit"
+-        int total_minor
+-        int sort_order
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    SALE_PAYMENTS {
+-        uuid payment_id PK
+-        uuid sale_id FK "UNIQUE"
+-        bigint amount_minor
+-        varchar method "cash, transfer"
+-        varchar reference "500, nullable"
+-        bigint received_minor
+-        bigint change_minor
+-        varchar currency "MXN"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++    categories {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid category_id PK "NOT NULL"
++        varchar name  "NOT NULL"
++        varchar color_key  "NOT NULL"
++        int4 sort_order  "NOT NULL"
+     }
++    espacios {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid espacio_id PK "NOT NULL"
++        varchar nombre  "NOT NULL"
++        varchar identificacion UK "NULL"
++        int4 visibilidad  "NOT NULL"
++    }
++    product_variants {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid variant_id PK "NOT NULL"
++        uuid product_id FK "NOT NULL"
++        varchar name  "NULL"
++        varchar name_key  "NULL"
++        varchar barcode  "NULL"
++        int8 sale_price_minor  "NOT NULL"
++        int8 offer_price_minor  "NULL"
++        int8 standard_cost_minor  "NULL"
++        int8 minimum_stock_atomic  "NULL"
++        uuid inventory_item_id FK, UK "NULL"
++        int4 sort_order  "NOT NULL"
++    }
++    products {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid product_id PK "NOT NULL"
++        varchar name  "NOT NULL"
++        uuid category_id FK "NULL"
++        varchar sale_mode  "NOT NULL"
++        uuid sale_unit_id FK "NULL"
++        int8 price_reference_quantity_atomic  "NULL"
++    }
++    suppliers {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid supplier_id PK "NOT NULL"
++        text name  "NOT NULL"
++        text phone  "NULL"
++        text notes  "NULL"
++    }
++    units {
++        uuid unit_id PK "NOT NULL"
++        varchar code UK "NOT NULL"
++        varchar name  "NOT NULL"
++        varchar symbol  "NOT NULL"
++        varchar dimension  "NOT NULL"
++        int8 atomic_factor  "NOT NULL"
++        int4 max_fraction_digits  "NOT NULL"
++        bool active  "NOT NULL"
++    }
++    variant_suppliers {
++        uuid variant_id PK, FK "NOT NULL"
++        uuid supplier_id PK, FK "NOT NULL"
++        int8 quoted_price_minor  "NOT NULL"
++        int8 quoted_at_ms  "NOT NULL"
++    }
++    inventory_items o|..o| product_variants : "inventory_item_id / RESTRICT"
++    products ||..o{ product_variants : "product_id / CASCADE"
++    units o|..o{ products : "sale_unit_id / RESTRICT"
++    categories o|..o{ products : "category_id / RESTRICT"
++    suppliers ||--o{ variant_suppliers : "supplier_id / RESTRICT"
++    product_variants ||--o{ variant_suppliers : "variant_id / CASCADE"
+ ```
+ 
+-En PostgreSQL, `sale_items` no repite las once columnas de snapshot: las
+-contiene en una sola columna `snapshot jsonb`, cuyo tipo es la linea de venta
+-confirmada (`ConfirmedSaleLine`). SQLite si las materializa para consultarlas
+-sin parsear JSON.
+-
+-## Credito de clientes
++### PostgreSQL: Inventario
+ 
+ ```mermaid
+ erDiagram
+-    CLIENTES {
+-        uuid cliente_id PK
+-        text nombre
+-        text telefono "nullable"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    CREDIT_SALES {
+-        uuid id PK
+-        uuid sale_id FK "UNIQUE, mismo id que la venta"
+-        uuid cliente_id FK
+-        bigint amount_minor "deuda original, inmutable"
+-        bigint occurred_at_ms
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++    inventory_balances {
++        uuid inventory_item_id PK, FK "NOT NULL"
++        int8 quantity_on_hand_atomic  "NOT NULL"
++        int8 quantity_available_atomic  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid last_event_id  "NOT NULL"
++        int8 last_server_sequence  "NULL"
++    }
++    inventory_items {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid inventory_item_id PK "NOT NULL"
++        uuid default_unit_id FK "NOT NULL"
++        varchar name  "NOT NULL"
++        uuid origin_variant_id  "NULL"
+     }
++    inventory_movements {
++        uuid sale_adjustment_id FK "NULL"
++        uuid movement_id PK "NOT NULL"
++        uuid inventory_item_id FK "NOT NULL"
++        uuid sale_item_id FK "NULL"
++        uuid event_id  "NOT NULL"
++        uuid reversal_of_movement_id FK "NULL"
++        varchar movement_type  "NOT NULL"
++        int8 quantity_delta_atomic  "NOT NULL"
++        int8 total_cost_minor  "NULL"
++        varchar reason  "NULL"
++        timestamptz created_at_local  "NOT NULL"
++        int8 server_sequence  "NULL"
++    }
++    recipe_components {
++        uuid variant_id PK, FK "NOT NULL"
++        uuid inventory_item_id PK, FK "NOT NULL"
++        int8 quantity_atomic  "NOT NULL"
++    }
++    variant_inventory_memory {
++        uuid variant_id PK, FK "NOT NULL"
++        uuid inventory_item_id FK "NOT NULL"
++        uuid source_event_id  "NOT NULL"
++        int8 source_server_sequence  "NULL"
++    }
++    inventory_items ||--o| inventory_balances : "inventory_item_id / CASCADE"
++    units ||..o{ inventory_items : "default_unit_id / RESTRICT"
++    inventory_movements o|..o{ inventory_movements : "reversal_of_movement_id / RESTRICT"
++    sale_items o|..o{ inventory_movements : "sale_item_id / RESTRICT"
++    inventory_items ||..o{ inventory_movements : "inventory_item_id / RESTRICT"
++    sale_adjustments o|..o{ inventory_movements : "sale_adjustment_id / RESTRICT"
++    inventory_items ||--o{ recipe_components : "inventory_item_id / RESTRICT"
++    product_variants ||--o{ recipe_components : "variant_id / CASCADE"
++    inventory_items ||..o{ variant_inventory_memory : "inventory_item_id / CASCADE"
++    product_variants ||--o| variant_inventory_memory : "variant_id / CASCADE"
++```
+ 
+-    CUSTOMER_PAYMENTS {
+-        uuid id PK
+-        uuid cliente_id FK
+-        bigint amount_minor
+-        text method "cash, transfer"
+-        text reference "nullable"
+-        bigint occurred_at_ms
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++### PostgreSQL: Ventas y cotizaciones
++
++```mermaid
++erDiagram
++    sale_items {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid sale_item_id PK "NOT NULL"
++        uuid sale_id FK "NOT NULL"
++        uuid variant_id FK "NOT NULL"
++        int8 total_minor  "NOT NULL"
++        int4 sort_order  "NOT NULL"
++        jsonb snapshot  "NOT NULL"
++    }
++    sale_payments {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid payment_id PK "NOT NULL"
++        uuid sale_id FK, UK "NOT NULL"
++        varchar method  "NOT NULL"
++        varchar currency  "NOT NULL"
++        varchar reference  "NULL"
++        int8 amount_minor  "NOT NULL"
++        int8 received_minor  "NOT NULL"
++        int8 change_minor  "NOT NULL"
+     }
++    sales {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        int4 pricing_contract_version  "NULL"
++        varchar pricing_mode  "NULL"
++        uuid cliente_id FK "NULL"
++        uuid sale_id PK "NOT NULL"
++        varchar user_id  "NOT NULL"
++        varchar device_id  "NOT NULL"
++        varchar status  "NOT NULL"
++        int8 total_minor  "NOT NULL"
++        varchar currency  "NOT NULL"
++        timestamptz created_at_local  "NOT NULL"
++    }
++    product_variants ||..o{ sale_items : "variant_id / RESTRICT"
++    sales ||..o{ sale_items : "sale_id / RESTRICT"
++    sales ||..o| sale_payments : "sale_id / RESTRICT"
++    clientes o|..o{ sales : "cliente_id / RESTRICT"
++```
++
++### PostgreSQL: Credito de clientes
+ 
+-    CREDIT_ALLOCATIONS {
+-        uuid payment_id PK
+-        uuid credit_id PK
+-        bigint amount_minor "distribucion FIFO"
++```mermaid
++erDiagram
++    clientes {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid cliente_id PK "NOT NULL"
++        text nombre  "NOT NULL"
++        text telefono  "NULL"
++    }
++    credit_allocations {
++        uuid payment_id PK, FK "NOT NULL"
++        uuid credit_id PK, FK "NOT NULL"
++        int8 amount_minor  "NOT NULL"
+     }
++    credit_sales {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        uuid sale_id FK, UK "NOT NULL"
++        uuid cliente_id FK "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        int8 occurred_at_ms  "NOT NULL"
++    }
++    customer_payments {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        uuid cliente_id FK "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        text method  "NOT NULL"
++        text reference  "NULL"
++        int8 occurred_at_ms  "NOT NULL"
++    }
++    credit_sales ||--o{ credit_allocations : "credit_id / RESTRICT"
++    customer_payments ||--o{ credit_allocations : "payment_id / RESTRICT"
++    sales ||..o| credit_sales : "sale_id / RESTRICT"
++    clientes ||..o{ credit_sales : "cliente_id / RESTRICT"
++    clientes ||..o{ customer_payments : "cliente_id / RESTRICT"
++```
+ 
+-    CLIENTES ||--o{ CREDIT_SALES : "RESTRICT"
+-    CLIENTES ||--o{ CUSTOMER_PAYMENTS : "RESTRICT"
+-    SALES ||--o| CREDIT_SALES : "UNIQUE, RESTRICT"
+-    CUSTOMER_PAYMENTS ||--o{ CREDIT_ALLOCATIONS : "RESTRICT"
+-    CREDIT_SALES ||--o{ CREDIT_ALLOCATIONS : "RESTRICT"
++### PostgreSQL: Caja y finanzas
++
++```mermaid
++erDiagram
++    account_balance_baselines {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        text device_id  "NOT NULL"
++        text declared_by_user_id  "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        int8 as_of_ms  "NOT NULL"
++    }
++    cash_movements {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid sale_adjustment_id FK, UK "NULL"
++        uuid id PK "NOT NULL"
++        uuid session_id FK "NOT NULL"
++        text direction  "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        uuid sale_payment_id FK, UK "NULL"
++        uuid customer_payment_id FK, UK "NULL"
++        uuid financial_entry_id FK, UK "NULL"
++    }
++    cash_sessions {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        text device_id  "NOT NULL"
++        text opened_by_user_id  "NOT NULL"
++        text closed_by_user_id  "NULL"
++        text status  "NOT NULL"
++        int8 opened_at_ms  "NOT NULL"
++        int8 closed_at_ms  "NULL"
++        int8 opening_minor  "NOT NULL"
++        int8 counted_minor  "NULL"
++        numeric income_minor  "NULL"
++        numeric expense_minor  "NULL"
++        numeric expected_minor  "NULL"
++        numeric difference_minor  "NULL"
++        jsonb close_snapshot  "NULL"
++        uuid previous_close_event_id  "NULL"
++        text notes  "NULL"
++    }
++    financial_categories {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        varchar name  "NOT NULL"
++        text direction  "NOT NULL"
++        text nature  "NOT NULL"
++    }
++    financial_entries {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        uuid category_id FK "NOT NULL"
++        varchar category_name_snapshot  "NOT NULL"
++        text direction  "NOT NULL"
++        text nature  "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        varchar currency  "NOT NULL"
++        text method  "NOT NULL"
++        int8 occurred_at_ms  "NOT NULL"
++        text notes  "NULL"
++        text reference  "NULL"
++    }
++    financial_entries o|..o| cash_movements : "financial_entry_id / RESTRICT"
++    customer_payments o|..o| cash_movements : "customer_payment_id / RESTRICT"
++    sale_payments o|..o| cash_movements : "sale_payment_id / RESTRICT"
++    cash_sessions ||..o{ cash_movements : "session_id / RESTRICT"
++    sale_adjustments o|..o| cash_movements : "sale_adjustment_id / RESTRICT"
++    financial_categories ||..o{ financial_entries : "category_id / RESTRICT"
+ ```
+ 
+-`CREDIT_ALLOCATIONS` es una proyeccion reconstruible: no tiene `active`, `version`
+-ni trazabilidad, y su identidad es el par abono, credito.
++### PostgreSQL: Anulaciones, devoluciones y conciliacion
++
++```mermaid
++erDiagram
++    sale_adjustment_lines {
++        uuid operation_id PK, FK "NOT NULL"
++        uuid sale_item_id PK, FK "NOT NULL"
++        int8 quantity_atomic  "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++        int8 recovered_cost_minor  "NULL"
++        text destination  "NOT NULL"
++        text reason  "NULL"
++    }
++    sale_adjustments {
++        bool active  "NOT NULL"
++        int4 version  "NOT NULL"
++        uuid created_event_id  "NULL"
++        uuid last_event_id  "NULL"
++        int8 last_server_sequence  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
++        uuid id PK "NOT NULL"
++        uuid event_id FK, UK "NOT NULL"
++        uuid sale_id FK "NOT NULL"
++        int4 revision  "NOT NULL"
++        text kind  "NOT NULL"
++        text reason  "NOT NULL"
++        int8 total_minor  "NOT NULL"
++        int8 occurred_at_ms  "NOT NULL"
++        int4 utc_offset_minutes  "NOT NULL"
++        text business_date  "NOT NULL"
++        text currency  "NOT NULL"
++        text method  "NOT NULL"
++        text settlement_action  "NOT NULL"
++        text reference  "NULL"
++        uuid payment_id FK "NULL"
++        uuid cliente_id FK "NULL"
++    }
++    sale_credit_reductions {
++        uuid operation_id PK, FK "NOT NULL"
++        uuid credit_id FK "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++    }
++    sale_reconciliation_credit_allocations {
++        uuid source_id PK "NOT NULL"
++        uuid target_id PK "NOT NULL"
++        uuid cliente_id FK "NOT NULL"
++        int8 amount_minor  "NOT NULL"
++    }
++    sale_reconciliation_effects {
++        uuid effect_id PK "NOT NULL"
++        uuid event_id FK "NOT NULL"
++        text ledger  "NOT NULL"
++        uuid target_id  "NOT NULL"
++        int8 delta  "NOT NULL"
++        uuid cash_session_id FK "NULL"
++        bool is_recovery  "NOT NULL"
++        jsonb payload  "NOT NULL"
++    }
++    sale_adjustments ||--o{ sale_adjustment_lines : "operation_id / RESTRICT"
++    sale_items ||--o{ sale_adjustment_lines : "sale_item_id / RESTRICT"
++    clientes o|..o{ sale_adjustments : "cliente_id / RESTRICT"
++    events ||..o| sale_adjustments : "event_id / RESTRICT"
++    sale_payments o|..o{ sale_adjustments : "payment_id / RESTRICT"
++    sales ||..o{ sale_adjustments : "sale_id / RESTRICT"
++    credit_sales ||..o{ sale_credit_reductions : "credit_id / RESTRICT"
++    sale_adjustments ||--o| sale_credit_reductions : "operation_id / RESTRICT"
++    clientes ||..o{ sale_reconciliation_credit_allocations : "cliente_id / RESTRICT"
++    cash_sessions o|..o{ sale_reconciliation_effects : "cash_session_id / RESTRICT"
++    events ||..o{ sale_reconciliation_effects : "event_id / RESTRICT"
++```
+ 
+-## Caja y finanzas
++### PostgreSQL: Eventos y operacion local
+ 
+ ```mermaid
+ erDiagram
+-    CASH_SESSIONS {
+-        uuid id PK
+-        text device_id "UNIQUE mientras status open"
+-        text opened_by_user_id
+-        text closed_by_user_id "nullable"
+-        text status "open, closed"
+-        bigint opened_at_ms
+-        bigint closed_at_ms "nullable"
+-        bigint opening_minor "sin negativos"
+-        bigint counted_minor "nullable"
+-        numeric income_minor "nullable, decimal"
+-        numeric expense_minor "nullable, decimal"
+-        numeric expected_minor "nullable, decimal"
+-        numeric difference_minor "nullable, decimal"
+-        jsonb close_snapshot "nullable"
+-        uuid previous_close_event_id "nullable"
+-        text notes "500, nullable"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    CASH_MOVEMENTS {
+-        uuid id PK
+-        uuid session_id FK
+-        text direction "in, out"
+-        bigint amount_minor "mayor que cero"
+-        uuid sale_payment_id FK "UNIQUE, nullable"
+-        uuid customer_payment_id FK "UNIQUE, nullable"
+-        uuid financial_entry_id FK "UNIQUE, nullable"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    FINANCIAL_CATEGORIES {
+-        uuid id PK
+-        varchar name "100"
+-        text direction "in, out"
+-        text nature "operating, capital, asset_purchase, inventory_purchase, financing"
+-        bool active "no funcional"
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++    event_refs {
++        uuid event_ref_id PK "NOT NULL"
++        uuid event_id  "NOT NULL"
++        varchar ref_type  "NOT NULL"
++        text ref_id  "NOT NULL"
++        varchar relationship  "NOT NULL"
++        int8 server_sequence  "NULL"
++        varchar source  "NOT NULL"
++    }
++    events {
++        uuid event_id PK "NOT NULL"
++        varchar aggregate_type  "NOT NULL"
++        uuid aggregate_id  "NOT NULL"
++        varchar event_type  "NOT NULL"
++        varchar device_id  "NOT NULL"
++        varchar user_id  "NOT NULL"
++        int4 local_sequence  "NULL"
++        int8 server_sequence UK "NOT NULL"
++        int8 base_server_sequence  "NULL"
++        int4 base_version  "NULL"
++        timestamptz created_at_local  "NOT NULL"
++        timestamptz created_at_server  "NOT NULL"
++        jsonb payload  "NOT NULL"
++        event_sync_status sync_status  "NOT NULL"
++        text rejection_reason  "NULL"
++        timestamptz updated_at_server  "NOT NULL"
++    }
++    sync_conflict_participants {
++        uuid participant_id PK "NOT NULL"
++        uuid conflict_id  "NOT NULL"
++        uuid event_id  "NOT NULL"
++        sync_conflict_participant_role participant_role  "NOT NULL"
++        varchar aggregate_type  "NOT NULL"
++        uuid aggregate_id  "NOT NULL"
++        varchar event_type  "NOT NULL"
++        varchar sync_status  "NOT NULL"
++        int8 server_sequence  "NULL"
++        text reason  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++    }
++    sync_conflicts {
++        uuid conflict_id PK "NOT NULL"
++        varchar conflict_type  "NOT NULL"
++        varchar ref_type  "NOT NULL"
++        varchar ref_id  "NOT NULL"
++        sync_conflict_status status  "NOT NULL"
++        uuid default_winner_event_id  "NULL"
++        uuid resolution_event_id  "NULL"
++        text reason  "NULL"
++        timestamptz created_at_server  "NOT NULL"
++        timestamptz updated_at_server  "NOT NULL"
+     }
++```
+ 
+-    FINANCIAL_ENTRIES {
+-        uuid id PK
+-        uuid category_id FK
+-        varchar category_name_snapshot "100"
+-        text direction "in, out"
+-        text nature "mismos cinco valores"
+-        bigint amount_minor "mayor que cero"
+-        varchar currency "MXN"
+-        text method "cash, transfer"
+-        bigint occurred_at_ms
+-        text notes "500, nullable"
+-        text reference "500, nullable"
+-        bool active
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
++### PostgreSQL: Recuperacion del servidor
++
++```mermaid
++erDiagram
++    migrations {
++        int4 id PK "NOT NULL"
++        int8 timestamp  "NOT NULL"
++        varchar name  "NOT NULL"
++    }
++    recovery_audit {
++        int8 id PK "NOT NULL"
++        timestamptz occurred_at  "NOT NULL"
++        uuid recovery_id  "NULL"
++        text action  "NOT NULL"
++        jsonb details  "NOT NULL"
++    }
++    recovery_authorizations {
++        bpchar token_hash PK "NOT NULL"
++        uuid server_instance_id  "NOT NULL"
++        uuid generation_id  "NOT NULL"
++        uuid recovery_id  "NOT NULL"
++        uuid package_id  "NOT NULL"
++        bpchar manifest_digest  "NOT NULL"
++        text source_device_id  "NOT NULL"
++        _text operations  "NOT NULL"
++        timestamptz expires_at  "NOT NULL"
++        bool revoked  "NOT NULL"
++        bool consumed  "NOT NULL"
++        text issuer  "NOT NULL"
++        text recipient  "NOT NULL"
++    }
++    recovery_bootstrap_grants {
++        bpchar token_hash PK "NOT NULL"
++        uuid server_instance_id  "NOT NULL"
++        uuid generation_id  "NOT NULL"
++        uuid dataset_id FK "NOT NULL"
++        timestamptz expires_at  "NOT NULL"
++        bool revoked  "NOT NULL"
++        text device_id UK "NULL"
++        text issuer  "NOT NULL"
++        text recipient  "NOT NULL"
++    }
++    recovery_chunks {
++        uuid recovery_id PK, FK "NOT NULL"
++        int4 chunk_index PK "NOT NULL"
++        bpchar digest  "NOT NULL"
++        bytea content  "NOT NULL"
++        int4 row_count  "NOT NULL"
+     }
++    recovery_dataset_chunks {
++        uuid dataset_id PK, FK "NOT NULL"
++        int4 chunk_index PK "NOT NULL"
++        bytea content  "NOT NULL"
++    }
++    recovery_datasets {
++        uuid dataset_id PK "NOT NULL"
++        uuid recovery_id FK, UK "NOT NULL"
++        uuid generation_id  "NOT NULL"
++        bytea manifest_bytes  "NOT NULL"
++        bpchar digest  "NOT NULL"
++        jsonb summary  "NOT NULL"
++        timestamptz imported_at  "NOT NULL"
++    }
++    recovery_rows {
++        uuid recovery_id PK, FK "NOT NULL"
++        text entity PK "NOT NULL"
++        text row_key PK "NOT NULL"
++        jsonb row_data  "NOT NULL"
++    }
++    recovery_sessions {
++        uuid recovery_id PK "NOT NULL"
++        uuid package_id UK "NOT NULL"
++        bpchar manifest_digest  "NOT NULL"
++        bytea manifest_bytes  "NOT NULL"
++        text source_device_id  "NOT NULL"
++        uuid candidate_generation_id  "NOT NULL"
++        text state  "NOT NULL"
++        int4 revision  "NOT NULL"
++        jsonb diagnostic  "NULL"
++        bpchar validation_digest  "NULL"
++        jsonb receipt  "NULL"
++        timestamptz created_at  "NOT NULL"
++        timestamptz updated_at  "NOT NULL"
++    }
++    server_state {
++        bool singleton PK "NOT NULL"
++        uuid server_instance_id  "NOT NULL"
++        uuid generation_id  "NOT NULL"
++        text mode  "NOT NULL"
++        uuid active_recovery_id  "NULL"
++        uuid dataset_id  "NULL"
++        int8 baseline_high_watermark  "NOT NULL"
++        int4 revision  "NOT NULL"
++        text schema_fingerprint  "NOT NULL"
++        bool recovery_enabled  "NOT NULL"
++    }
++    sync_bindings {
++        bpchar token_hash PK "NOT NULL"
++        uuid server_instance_id  "NOT NULL"
++        uuid generation_id  "NOT NULL"
++        uuid dataset_id  "NOT NULL"
++        text device_id UK "NOT NULL"
++        bpchar bootstrap_digest  "NOT NULL"
++        int8 baseline_high_watermark  "NOT NULL"
++        timestamptz expires_at  "NOT NULL"
++        bool revoked  "NOT NULL"
++    }
++    recovery_datasets ||..o{ recovery_bootstrap_grants : "dataset_id / NO ACTION"
++    recovery_sessions ||--o{ recovery_chunks : "recovery_id / NO ACTION"
++    recovery_datasets ||--o{ recovery_dataset_chunks : "dataset_id / NO ACTION"
++    recovery_sessions ||..o| recovery_datasets : "recovery_id / NO ACTION"
++    recovery_sessions ||--o{ recovery_rows : "recovery_id / NO ACTION"
++```
+ 
+-    ACCOUNT_BALANCE_BASELINES {
+-        uuid id PK
+-        text device_id
+-        text declared_by_user_id
+-        bigint amount_minor "admite negativo"
+-        bigint as_of_ms
+-        bool active "indice unico parcial"
+-        int version
+-        uuid created_event_id "nullable"
+-        uuid last_event_id "nullable"
+-        bigint last_server_sequence "nullable"
+-    }
+-
+-    CASH_SESSIONS ||--o{ CASH_MOVEMENTS : "RESTRICT"
+-    FINANCIAL_CATEGORIES ||--o{ FINANCIAL_ENTRIES : "RESTRICT"
+-    SALE_PAYMENTS o|--o| CASH_MOVEMENTS : "UNIQUE, RESTRICT"
+-    CUSTOMER_PAYMENTS o|--o| CASH_MOVEMENTS : "UNIQUE, RESTRICT"
+-    FINANCIAL_ENTRIES o|--o| CASH_MOVEMENTS : "UNIQUE, RESTRICT"
++## Diferencias y reglas de interpretacion
++
++- `sale_items`: SQLite materializa snapshots en columnas; PostgreSQL usa
++  `snapshot jsonb`. Comparar la definicion de cada motor, no fusionarlas.
++- `sale_adjustments`: el esquema local conserva evidencia y `payload_json`;
++  el central usa su propia proyeccion, incluyendo `total_minor` y `payment_id`.
++- `events`, `event_refs`, conflictos y trazabilidad incluyen referencias logicas
++  que no siempre tienen FK. Un nombre terminado en `_id` no acredita una FK.
++  `aggregate_id`, `ref_id` y algunos destinos de conciliacion son polimorficos.
++- `event_refs` existe fisicamente en SQLite en ambos modos, pero Flutter solo
++  inserta filas en `server_sync`. Los command services declaran y validan
++  `LocalEventRef` en ambos modos. En `standalone`, los eventos usan
++  `delivery_status = not_required`, se aplican localmente y no generan filas
++  `event_refs`; no se ejecutan push, pull, preflight, health checks ni WebSocket.
++  Una importacion futura debe reconstruir referencias explicitamente.
++- Los esquemas de transporte/sidecars de recuperacion no implican una tabla
++  PostgreSQL. Ver `pos-nest/src/recovery/recovery-sidecar-schema.ts`.
++- Los CHECK, valores por defecto y condiciones completas de indices se
++  conservan en las capturas. Este ER no sustituye su revision en una migracion.
++
++## Diferencia pendiente entre codigo y servidor
++
++Verificada el 2026-11-19: `1794355200000-CreateConnectionAttempts.ts` declara
++`server_state.automatic_enrollment` y `recovery_connection_requests`, pero no
++aparecen en el catalogo PostgreSQL conectado. El diagrama instalado anterior
++conserva esa realidad. Este bloque muestra exclusivamente lo definido en codigo:
++
++```mermaid
++erDiagram
++    recovery_connection_requests {
++        uuid request_id PK "NOT NULL"
++        char proof_hash "NOT NULL, 64"
++        uuid server_instance_id "NOT NULL, sin FK"
++        uuid generation_id "NOT NULL, sin FK"
++        uuid package_id "NOT NULL, sin FK"
++        char manifest_digest "NOT NULL, 64"
++        text source_device_id "NOT NULL"
++        text decision "NOT NULL, default pending"
++        timestamptz created_at "NOT NULL, default now"
++    }
++    server_state {
++        boolean automatic_enrollment "NOT NULL, default false; columna pendiente"
++    }
+ ```
+ 
+-`CASH_MOVEMENTS` exige exactamente un origen: la restriccion cuenta los tres
+-origenes no nulos y exige el resultado `= 1`. Los totales de sesion
+-(`income_minor`, `expense_minor`, `expected_minor`, `difference_minor`) son
+-`numeric` y no `bigint` para evitar overflow acumulado.
+-
+-`ACCOUNT_BALANCE_BASELINES` es el unico agregado que admite `amount_minor`
+-negativo: una cuenta puede estar sobregirada y recortarla a cero corromperia el
+-estimado en silencio.
+-
+-## Diferencias entre SQLite local y PostgreSQL central
+-
+-| Tabla | SQLite local | PostgreSQL central |
+-|---|---|---|
+-| `events` | `application_status`, `delivery_status`, `local_sequence` autoincremental, `server_sequence` nullable | `sync_status` enum, `updated_at_server`, `server_sequence` unico generado |
+-| `events.event_refs` | se persiste solo en `server_sync` | siempre se persiste |
+-| `sync_checkpoints` | existe | no existe |
+-| `product_update_undo` | existe | no existe |
+-| `sync_conflicts` | no existe | existe |
+-| `sync_conflict_participants` | no existe | existe |
+-| `sale_items` | once columnas de snapshot | una columna `snapshot jsonb` |
+-| `sale_items` | `consumption_configuration_key` | no existe |
+-| `sales` | `created_at_local`, `updated_at_local` | `currency` |
+-| `sales.status` default | `borrador` | `confirmada` |
+-| `inventory_movements.event_id` | `text` | `uuid` |
+-| Proyecciones | sin `created_at_server` ni `updated_at_server` | ambas presentes |
+-| Tipos de fecha | `datetime` | `timestamptz(3)` |
+-| Cantidades | `integer` | `bigint` como texto |
+-
+-Las diferencias son intencionales: SQLite optimiza lecturas rapidas y permite
+-purgar eventos sin romper las proyecciones, PostgreSQL conserva la integridad
+-y el historial.
+-
+-## Divergencias contra el documento Modelo de tablas
+-
+-Estas diferencias ya existen en el codigo y deben corregirse en el documento
+-conceptual o explicarse como decision.
+-
+-| Documento dice | El codigo tiene |
+-|---|---|
+-| Tabla `payments` | `sale_payments`, con una unica fila por venta |
+-| `sale_payments.amount` decimal | `amount_minor` entero, mas `received_minor` y `change_minor` |
+-| `sales.subtotal_minor`, `discount_total_minor`, `tax_total_minor`, `table_name`, `opened_at`, `closed_at`, `canceled_at` | no existen; solo `total_minor` y fechas locales |
+-| `sale_items.status`, `notes`, `canceled_event_id` | no existen; la baja logica es `active` |
+-| `product_variants.sku` | no existe; el identificador es `barcode` |
+-| `product_variants.is_default` | eliminado por migracion |
+-| Tablas `kitchen_tickets` y `kitchen_ticket_items` | no existen en ningun motor |
+-| Tablas `users`, `roles`, `devices`, `settings` | no existen |
+-| `ESPACIOS` hospeda ventas | no hay columna `espacio_id` en `sales`; el vinculo es logico |
+-| `sync_checkpoints.device_id`, `last_pushed_local_sequence`, `last_push_at`, `updated_at` | no existen; solo los dos cursores de pull y preflight |
+-| `SYNC_CONFLICTS` con `aggregate_type`, `aggregate_id`, `field_name`, `resolved_at` | solo `conflict_type`, `ref_type`, `ref_id`, `status` y los dos eventos |
+-| `SYNC_CONFLICT_PARTICIPANTS` con `device_id`, `user_id`, `payload_snapshot`, `joined_at` | solo rol, agregado, tipo, `sync_status`, `server_sequence` y `reason` |
+-| `SYNC_CONFLICTS` y participantes con FK hacia `events` | son `uuid` sin FK |
+-| Recetas y credito de clientes | no figuraban; ya estan implementados |
+-| `inventory_movements` sin `sale_consumption` | el tipo `sale_consumption` existe y tiene indice unico |
++No hay FK declarada entre esas dos tablas. Al acreditar la instalacion de esta
++migracion, renovar la captura PostgreSQL y retirar este bloque pendiente.
++
++## Mantenimiento obligatorio
++
++Cada cambio de estructura debe actualizar este archivo en la misma tarea:
++tablas, columnas, tipos, nulabilidad, claves, relaciones, CHECK, indices,
++triggers relevantes, migraciones y diferencias entre motores o modos.
++Cambios de filas (ventas, pagos, productos, etc.) no requieren redibujar el ER.
++Si solo cambia una restriccion sin representacion grafica, actualizar su captura
++y documentar el efecto en estas notas. No declarar instalado un cambio pendiente.
++
++La regla tambien vive en los `AGENTS.md` del vault, Flutter y NestJS.
++No existe un observador automatico de cambios: es una instruccion de trabajo
++persistente, con regeneracion y comprobacion reproducibles.
+ 
+ ## Enlaces
+ 
+ - [[05 - Datos/Modelo de tablas|Modelo de tablas]]
+ - [[05 - Datos/Catalogo e inventario|Catalogo e inventario]]
+-- [[05 - Datos/Tablas de lectura|Tablas de lectura]]
+ - [[05 - Datos/Eventos|Eventos]]
+ - [[05 - Datos/Trazabilidad entre proyecciones y eventos|Trazabilidad entre proyecciones y eventos]]
++
++## Pedidos a proveedores — sesión 1 (2026-11-19)
++
++SQLite definido y ensayado: schemaVersion 11, cuatro tablas nuevas
++`supplier_orders`, `supplier_order_items`, `supplier_receipts`,
++`supplier_receipt_items`, y `product_variants.current_supplier_id` /
++`target_stock_atomic`. La captura renovada crea realmente Drift en memoria;
++las migraciones desde huellas v8/v9/v10 se probaron en archivos temporales en
++ambos modos, sin abrir bases operativas. No acredita actualización de terminales.
++La captura ahora conserva también los triggers, además de DDL/FK/índices.
++
++PostgreSQL instalado: captura de metadatos renovada mediante el conector POS el
++2026-11-19, incluidos triggers y funciones; las cuatro tablas/columnas de pedidos
++no están instaladas. `CreateSupplierOrders1795046400000` está definido en código y
++probado en clúster temporal privado PostgreSQL 18, puerto 55491. Ese ensayo no
++actualiza el servidor operativo. Sigue pendiente también la diferencia de
++`CreateConnectionAttempts1794355200000` documentada arriba.
++
++Esquema PostgreSQL de código **pendiente de instalación** (las cabeceras heredan
++SyncProjectionEntity; los hijos dependen de la versión del pedido):
++
++```mermaid
++erDiagram
++    suppliers ||..o{ supplier_orders : "supplier_id RESTRICT"
++    supplier_orders ||..o{ supplier_order_items : "order_id RESTRICT"
++    product_variants ||..o{ supplier_order_items : "variant_id RESTRICT"
++    inventory_items ||..o{ supplier_order_items : "inventory_item_id RESTRICT"
++    units ||..o{ supplier_order_items : "unit_id RESTRICT"
++    supplier_orders ||..o{ supplier_receipts : "order_id RESTRICT"
++    supplier_receipts ||..o{ supplier_receipt_items : "order_id,receipt_id RESTRICT"
++    supplier_order_items ||..o{ supplier_receipt_items : "order_id,order_item_id RESTRICT"
++    inventory_movements ||..o| supplier_receipt_items : "movement_id UNIQUE RESTRICT"
++    variant_suppliers o|..o| product_variants : "variant_id,current_supplier_id DIFERIBLE"
++    supplier_orders {
++        uuid id PK
++        uuid supplier_id FK
++        text status "draft,confirmed,partial,received,closed,cancelled"
++        bigint occurred_at_ms
++        text currency
++        text supplier_name_snapshot
++        text supplier_phone_snapshot "nullable"
++        text notes "nullable"
++        bigint total_minor "nullable: estimación incompleta"
++    }
++    supplier_order_items {
++        uuid id PK
++        uuid order_id FK
++        uuid variant_id FK "UNIQUE order_id,variante"
++        uuid inventory_item_id FK
++        uuid unit_id FK
++        text product_name_snapshot
++        text variant_name_snapshot "nullable"
++        text dimension
++        text unit_code_snapshot
++        text unit_symbol_snapshot
++        bigint unit_atomic_factor
++        bigint reference_quantity_atomic
++        bigint quantity_atomic
++        bigint quoted_price_minor "nullable"
++        bigint total_minor "nullable junto con precio"
++        bigint closed_quantity_atomic "default 0"
++        bigint position "0..49, UNIQUE order_id,posicion"
++    }
++    supplier_receipts {
++        uuid id PK
++        uuid order_id FK
++        uuid event_id UK
++        text intent_hash "SHA-256, 64 caracteres"
++        uuid base_event_id
++        bigint occurred_at_ms
++        bigint total_minor
++    }
++    supplier_receipt_items {
++        uuid id PK
++        uuid receipt_id FK
++        uuid order_id FK
++        uuid order_item_id FK "UNIQUE receipt_id,order_item_id"
++        bigint quantity_atomic
++        bigint actual_price_minor
++        bigint total_minor
++        uuid movement_id FK,UK
++    }
++    product_variants {
++        uuid current_supplier_id "nullable, pareja existente"
++        bigint target_stock_atomic "nullable, 0..9007199254740991"
++    }
++```
++
++Integridad de selección: SQLite usa triggers inmediatos para acreditar pareja
++existente e impedir DELETE/UPDATE de la seleccionada; PostgreSQL suma FK compuesta
++DEFERRABLE INITIALLY DEFERRED para proteger carreras. La selección se escribe
++tras la pareja. Reemplazar hijos exige quitar temporalmente la selección y
++restaurarla en la misma transacción; no es SET NULL automático. Reemplazos
++vigentes conservan selección cuando sigue en el conjunto y revierten ante fallo.
++No hay FK simple engañosa que acredite solo la existencia del proveedor.
++
++Recepciones/hijos tienen FK compuestas que impiden cruzar pedido, recepción y
++partida; movimiento y evento son únicos. Rangos enteros seguros, precio cero
++válido, precio desconocido nullable. Los acumulados recibidos se derivan. Los
++CHECK no acreditan sumas/transiciones/idempotencia funcional: los handlers
++atómicos siguen en S3/S4. Confirmar pedido nunca genera movimientos.
++
++Los triggers de revisión local incluyen las cuatro tablas; PostgreSQL instala
++gates de recuperación y renueva su huella. La migración histórica de recuperación
++congela el inventario anterior para seguir siendo ejecutable antes de las tablas
++nuevas. Backup/restore físico conserva documentos. Recuperación lógica v1 rechaza
++explícitamente configuración/documentos nuevos hasta ampliar mapeo y validadores
++antes de habilitar escritores: no se presenta como reconstrucción verificada.
++No cambia delivery_status ni persiste refs standalone al migrar o restaurar.
++
++Contrato y evidencia: [[08 - Roadmap/Pedidos a proveedores/Contrato S1]] y
++[[08 - Roadmap/Pedidos a proveedores/Estado y continuidad]].
+diff --git a/AGENTS.md b/AGENTS.md
+index 8aabde8..f5ae141 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -27,3 +27,17 @@ La carpeta actual contiene el analisis y documentacion de sincronizacion offline
+ - Una futura importacion de historial standalone debe reconstruir referencias
+   explicitamente; no debe convertir silenciosamente eventos locales en
+   pendientes de sincronizacion.
++
++## Diagrama ER obligatorio con cambios de base de datos
++
++- El archivo de consulta del esquema fisico es `05 - Datos/Diagrama ER actual.md`.
++- En cada tarea que cambie tablas, columnas, tipos, nulabilidad, PK/FK, relaciones,
++  restricciones, indices, triggers relevantes o migraciones de SQLite o PostgreSQL,
++  actualizar ese archivo como parte de la misma tarea; no dejarlo para despues.
++- Seguir `tools/er/README.md`: renovar las capturas de estructura del motor
++  afectado, actualizar `tools/er/notas.md`, regenerar el ER y ejecutar `--check`.
++- Validar contra Flutter y NestJS reales. Distinguir esquema definido en codigo,
++  esquema instalado y cambios pendientes; no ejecutar migraciones solo para
++  documentarlas. Conservar la ultima captura acreditada si no hay conexion.
++- Documentar diferencias entre motores y respetar las reglas por modo anteriores.
++- Los cambios de filas de negocio sin cambios de estructura no requieren ER nuevo.
+diff --git a/README.md b/README.md
+index 287bf99..d706d40 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,10 @@ Vault de Obsidian para documentar el analisis incremental de un sistema de punto
+ 
+ Entrada recomendada: [[00 - Inicio/Mapa del vault|Mapa del vault]]
+ 
++Consulta del esquema fisico: [[05 - Datos/Diagrama ER actual|Diagrama ER actual]]
++(SQLite y PostgreSQL). Se actualiza junto con cada cambio de estructura;
++procedimiento: [tools/er/README.md](tools/er/README.md).
++
+ Objetivo del vault:
+ 
+ - Mantener decisiones tomadas y pendientes.

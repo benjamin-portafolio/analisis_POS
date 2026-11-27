@@ -1,0 +1,2565 @@
+--- a/lib/application/commands/cotizaciones/cotizacion_command_service.dart
++++ b/lib/application/commands/cotizaciones/cotizacion_command_service.dart
+@@ -1,3 +1,4 @@
++import '../../sync/offer_pricing_availability.dart';
+ import 'dart:convert';
+ import '../../../domain/ventas/sale_status.dart';
+ import '../../sync/payloads/cotizacion_recuperada_payload.dart';
+@@ -30,12 +31,14 @@
+     required this.events,
+     required this.context,
+     required this.validator,
++    this.offerPricing,
+   });
+   final QuotationProjectionStore store;
+   final SaleDraftProjectionStore drafts;
+   final LocalEventStore events;
+   final LocalCommandContext context;
+   final QuotationRecoveryValidator validator;
++  final OfferPricingAvailability? offerPricing;
+ 
+   Future<GuardarCotizacionResult> guardar(GuardarCotizacionCommand command) =>
+       store.atomic(() async {
+@@ -208,6 +211,7 @@
+       );
+     }
+     final selection = await store.items(quotation.id);
++    await offerPricing?.requireCompatible();
+     final prepared = await validator.prepare(items: selection);
+     final identities = [
+       for (final l in prepared)
+--- a/lib/application/commands/ventas/agregar_producto_borrador_command.dart
++++ b/lib/application/commands/ventas/agregar_producto_borrador_command.dart
+@@ -1,6 +1,11 @@
+ class AgregarProductoBorradorCommand {
+   const AgregarProductoBorradorCommand({
+     required this.variantId,
++    this.expectedSaleId,
++    this.expectedDraftEventId,
++    this.expectedVersion,
++    this.expectedPricingMode,
++    this.expectedPriceConfigurationEventId,
+     this.measuredQuantity,
+     this.targetAmountMinor,
+     this.expectedUnitId,
+@@ -8,6 +13,13 @@
+     this.expectedPriceReferenceQuantityAtomic,
+   });
+   final String variantId;
++
++  /// Guarda completa del diálogo. Si se proporciona saleId se exige la revisión.
++  final String? expectedSaleId,
++      expectedDraftEventId,
++      expectedPricingMode,
++      expectedPriceConfigurationEventId;
++  final int? expectedVersion;
+ 
+   /// Texto capturado en la unidad visible, convertido exactamente en el servicio.
+   final String? measuredQuantity;
+--- a/lib/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart
++++ b/lib/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart
+@@ -0,0 +1,14 @@
++/// Intención durable. La vista previa conserva exactamente esta base al confirmar.
++class CambiarTarifaVentaBorradorCommand {
++  const CambiarTarifaVentaBorradorCommand({
++    required this.operationId,
++    required this.saleId,
++    required this.pricingMode,
++    required this.expectedVersion,
++    required this.expectedDraftEventId,
++    required this.expectedTotalMinor,
++  });
++  final String operationId, saleId, pricingMode;
++  final int expectedVersion, expectedTotalMinor;
++  final String? expectedDraftEventId;
++}
+--- a/lib/application/commands/ventas/confirmar_venta_command.dart
++++ b/lib/application/commands/ventas/confirmar_venta_command.dart
+@@ -3,6 +3,7 @@
+     required this.saleId,
+     required this.expectedDraftEventId,
+     required this.expectedTotalMinor,
++    this.expectedVersion,
+     this.receivedMinor,
+     this.clienteId,
+     this.paymentMethod = 'cash',
+@@ -11,6 +12,7 @@
+   final String saleId, expectedDraftEventId, paymentMethod;
+   final String? clienteId, paymentReference;
+   final int expectedTotalMinor;
++  final int? expectedVersion;
+ 
+   /// null equivale al importe exacto; nunca incluye cambio en el pago aplicado.
+   final int? receivedMinor;
+--- a/lib/application/commands/ventas/sale_capture_conditions.dart
++++ b/lib/application/commands/ventas/sale_capture_conditions.dart
+@@ -0,0 +1,39 @@
++import '../../../domain/ventas/measured_sale_conditions.dart';
++import '../../sync/payloads/sale_item_snapshot.dart';
++import 'agregar_producto_borrador_command.dart';
++
++/// Condiciones revisables, sin escritura. Vincula la captura a una venta/revisión.
++class SaleCaptureConditions {
++  const SaleCaptureConditions({
++    required this.saleId,
++    required this.version,
++    required this.draftEventId,
++    required this.pricingMode,
++    required this.snapshot,
++    required this.measured,
++  });
++  final String saleId, pricingMode;
++  final String? draftEventId;
++  final int version;
++  final SaleItemSnapshot snapshot;
++  final MeasuredSaleConditions? measured;
++  AgregarProductoBorradorCommand bind(AgregarProductoBorradorCommand command) {
++    if (command.variantId != snapshot.variantId) {
++      throw StateError('Variante distinta.');
++    }
++    return AgregarProductoBorradorCommand(
++      variantId: command.variantId,
++      expectedSaleId: saleId,
++      expectedVersion: version,
++      expectedDraftEventId: draftEventId,
++      expectedPricingMode: pricingMode,
++      expectedPriceConfigurationEventId: snapshot.priceConfigurationEventId,
++      measuredQuantity: command.measuredQuantity,
++      targetAmountMinor: command.targetAmountMinor,
++      expectedUnitId: command.expectedUnitId,
++      expectedUnitPriceMinor: command.expectedUnitPriceMinor,
++      expectedPriceReferenceQuantityAtomic:
++          command.expectedPriceReferenceQuantityAtomic,
++    );
++  }
++}
+--- a/lib/application/commands/ventas/venta_borrador_command_service.dart
++++ b/lib/application/commands/ventas/venta_borrador_command_service.dart
+@@ -1,3 +1,11 @@
++import '../../../domain/ventas/effective_sale_price.dart';
++import 'sale_capture_conditions.dart';
++import '../../../domain/ventas/measured_sale_conditions.dart';
++import '../../sync/applied_local_event_reader.dart';
++import '../../sync/offer_pricing_availability.dart';
++import '../../sync/payloads/inventory_movement_payload.dart';
++import '../../sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
++import 'cambiar_tarifa_venta_borrador_command.dart';
+ import 'package:uuid/uuid.dart';
+ 
+ import '../../../domain/articulos/sale_configuration.dart';
+@@ -32,6 +40,7 @@
+     required this.events,
+     required this.context,
+     this.drafts,
++    this.offerPricing,
+   });
+   final SaleDraftProjectionStore store;
+   final ProductoProjectionStore products;
+@@ -39,7 +48,195 @@
+   final LocalEventStore events;
+   final LocalCommandContext context;
+   final SaleDraftRepository? drafts;
++  final OfferPricingAvailability? offerPricing;
+   final _uuid = const Uuid();
++
++  /// Sin escrituras: la UI confirma esta base y sus totales en la sesión 5.
++  Future<TarifaVentaBorradorCambiadaPayload> previewTarifa(
++    CambiarTarifaVentaBorradorCommand command,
++  ) => store.atomic(() => _prepareTarifa(command));
++
++  Future<TarifaVentaBorradorCambiadaPayload?> cambiarTarifa(
++    CambiarTarifaVentaBorradorCommand command,
++  ) => store.atomic(() async {
++    InventoryMovementPayload.requiredUuidV4(
++      command.operationId,
++      'operation_id',
++    );
++    final applied = await (store as AppliedLocalEventReader).appliedLocalEvent(
++      command.operationId,
++    );
++    if (applied != null) {
++      if (applied.eventType != TarifaVentaBorradorCambiadaPayload.eventType ||
++          applied.aggregateType !=
++              TarifaVentaBorradorCambiadaPayload.aggregateType ||
++          applied.aggregateId != command.saleId ||
++          applied.userId != context.userId ||
++          applied.deviceId != context.deviceId ||
++          applied.baseVersion != command.expectedVersion) {
++        throw StateError('Identidad de operación reutilizada.');
++      }
++      final p = TarifaVentaBorradorCambiadaPayload.fromJson(applied.payload);
++      if (p.pricingMode != command.pricingMode ||
++          p.expectedDraftEventId != command.expectedDraftEventId ||
++          p.previousTotalMinor != command.expectedTotalMinor) {
++        throw StateError('Intención distinta para la misma operación.');
++      }
++      return p;
++    }
++    final sale = await _tarifaBase(command);
++    if ((sale?.pricingMode ?? 'normal') == command.pricingMode) {
++      var total = BigInt.zero;
++      for (final line in (await store.items(
++        command.saleId,
++      )).where((l) => l.active)) {
++        if (!line.snapshot.sameConditions(
++              line.snapshot.withPricingMode(command.pricingMode),
++            ) ||
++            (line.persistedTotalMinor != null &&
++                line.persistedTotalMinor != line.snapshot.totalMinor)) {
++          throw StateError(
++            'Las condiciones de precio no coinciden con el borrador.',
++          );
++        }
++        total += BigInt.from(line.snapshot.totalMinor);
++      }
++      if (total != BigInt.from(command.expectedTotalMinor)) {
++        throw StateError('El total del borrador es incoherente.');
++      }
++      return null;
++    }
++    final payload = await _prepareTarifa(command);
++    await offerPricing?.requireCompatible();
++    final refs = [
++      LocalEventRef.affects(refType: 'sale', refId: command.saleId),
++      for (final l in payload.lines)
++        LocalEventRef.affects(refType: 'sale_item', refId: l.id),
++    ];
++    if (refs.any((r) => r.refId.trim().isEmpty)) {
++      throw StateError('Referencias inválidas.');
++    }
++    await events.appendAndApply(
++      SyncEvent(
++        eventId: command.operationId,
++        aggregateType: TarifaVentaBorradorCambiadaPayload.aggregateType,
++        aggregateId: command.saleId,
++        eventType: TarifaVentaBorradorCambiadaPayload.eventType,
++        deviceId: context.deviceId,
++        userId: context.userId,
++        baseVersion: command.expectedVersion,
++        createdAtLocal: DateTime.now(),
++        deliveryStatus: 'not_required',
++        payload: payload.toJson(),
++      ),
++      refs: refs,
++    );
++    return payload;
++  });
++
++  Future<SaleProjection?> _tarifaBase(
++    CambiarTarifaVentaBorradorCommand c,
++  ) async {
++    InventoryMovementPayload.requiredUuidV4(c.operationId, 'operation_id');
++    InventoryMovementPayload.requiredUuidV4(c.saleId, 'sale_id');
++    if (context.userId.trim().isEmpty ||
++        context.deviceId.trim().isEmpty ||
++        !['normal', 'offer'].contains(c.pricingMode) ||
++        c.expectedVersion < 0 ||
++        c.expectedVersion > SaleItemSnapshot.maxInteger ||
++        c.expectedTotalMinor < 0 ||
++        c.expectedTotalMinor > SaleItemSnapshot.maxInteger) {
++      throw const FormatException('Contexto o tarifa inválidos.');
++    }
++    final s = await store.findById(c.saleId);
++    if (await store.wasCleared(c.saleId) ||
++        (s?.version ?? 0) != c.expectedVersion ||
++        s?.lastEventId != c.expectedDraftEventId ||
++        (s?.totalMinor ?? 0) != c.expectedTotalMinor ||
++        (s != null &&
++            (!s.active ||
++                s.status != SaleStatus.borrador ||
++                s.userId != context.userId ||
++                s.deviceId != context.deviceId))) {
++      throw StateError('El borrador cambió o ya fue cobrado.');
++    }
++    return s;
++  }
++
++  Future<TarifaVentaBorradorCambiadaPayload> _prepareTarifa(
++    CambiarTarifaVentaBorradorCommand c,
++  ) async {
++    final sale = await _tarifaBase(c);
++    final lines = (await store.items(c.saleId)).where((l) => l.active).toList();
++    final after = [
++      for (final l in lines)
++        (
++          id: l.id,
++          sortOrder: l.sortOrder,
++          before: l.snapshot,
++          after: l.snapshot.withPricingMode(c.pricingMode),
++        ),
++    ];
++    final total = after.fold(
++      BigInt.zero,
++      (sum, l) => sum + BigInt.from(l.after.totalMinor),
++    );
++    if (total > BigInt.from(SaleItemSnapshot.maxInteger)) {
++      throw const FormatException('Total fuera de rango.');
++    }
++    return TarifaVentaBorradorCambiadaPayload(
++      previousMode: sale?.pricingMode ?? 'normal',
++      pricingMode: c.pricingMode,
++      expectedDraftEventId: c.expectedDraftEventId,
++      previousTotalMinor: c.expectedTotalMinor,
++      totalMinor: total.toInt(),
++      lines: after,
++    );
++  }
++
++  Future<SaleCaptureConditions> prepararCaptura(String variantId) {
++    final selected = drafts?.selectedDraftId;
++    return store.atomic(() async {
++      final sale = await _findSelectedDraft(selected);
++      final saleId = sale?.id ?? selected ?? _uuid.v4();
++      if (await store.wasCleared(saleId)) {
++        throw StateError('La venta fue limpiada.');
++      }
++      final prepared = await _prepareDraftItem(
++        AgregarProductoBorradorCommand(variantId: variantId),
++        sale,
++        preview: true,
++      );
++      final s = prepared.snapshot;
++      final unit = prepared.unitId == null
++          ? null
++          : await units.obtenerUnidadPorId(prepared.unitId!);
++      return SaleCaptureConditions(
++        saleId: saleId,
++        version: sale?.version ?? 0,
++        draftEventId: sale?.lastEventId,
++        pricingMode: sale?.pricingMode ?? 'normal',
++        snapshot: s,
++        measured: unit == null
++            ? null
++            : MeasuredSaleConditions(
++                variantId: s.variantId,
++                productName: s.productName,
++                variantName: s.variantName,
++                unit: unit,
++                unitPriceMinor: s.unitPriceMinor,
++                standardCostMinor: s.standardCostMinor,
++                priceReferenceQuantityAtomic: s.priceReferenceQuantityAtomic!,
++                consumptionConfigurationKey: s.consumptionConfigurationKey!,
++                priceSnapshotVersion: s.priceSnapshotVersion,
++                normalPriceMinorSnapshot: s.normalPriceMinorSnapshot,
++                offerPriceMinorSnapshot: s.offerPriceMinorSnapshot,
++                effectivePriceSource: s.effectivePriceSource,
++                priceConfigurationEventId: s.priceConfigurationEventId,
++              ),
++      );
++    });
++  }
+ 
+   Future<void> limpiar(LimpiarVentaBorradorCommand command) =>
+       store.atomic(() async {
+@@ -94,10 +291,51 @@
+ 
+   Future<void> agregar(AgregarProductoBorradorCommand command) {
+     // Captura la selección antes de cualquier espera, incluida la transacción.
+-    final selectedId = drafts?.selectedDraftId;
++    final selectedId = command.expectedSaleId ?? drafts?.selectedDraftId;
++    final selection = drafts?.selectedDraftId;
+     return store.atomic(() async {
+-      final item = await _prepareDraftItem(command);
++      if (command.expectedSaleId != null &&
++          drafts != null &&
++          selection != null &&
++          selection != command.expectedSaleId) {
++        throw StateError('Cambió la pestaña de captura.');
++      }
++      if (command.expectedSaleId == null &&
++          [
++            command.expectedVersion,
++            command.expectedPricingMode,
++            command.expectedDraftEventId,
++            command.expectedPriceConfigurationEventId,
++          ].any((v) => v != null)) {
++        throw const FormatException(
++          'La guarda de captura requiere venta y revisión completas.',
++        );
++      }
++      if (command.expectedSaleId != null &&
++          (command.expectedVersion == null ||
++              command.expectedPricingMode == null ||
++              command.expectedPriceConfigurationEventId == null)) {
++        throw const FormatException('Faltan condiciones revisadas de captura.');
++      }
++      if (command.expectedSaleId != null &&
++          drafts != null &&
++          selection == null) {
++        final current = await store.findDraft(context.userId, context.deviceId);
++        if (current != null && current.id != command.expectedSaleId) {
++          throw StateError('Cambió la venta mientras se capturaba.');
++        }
++      }
+       final sale = await _findSelectedDraft(selectedId);
++      final item = await _prepareDraftItem(command, sale);
++      if (command.expectedSaleId != null &&
++          (command.expectedSaleId != (sale?.id ?? selectedId) ||
++              command.expectedDraftEventId != sale?.lastEventId ||
++              command.expectedVersion != (sale?.version ?? 0) ||
++              command.expectedPricingMode != (sale?.pricingMode ?? 'normal'))) {
++        throw StateError(
++          'La captura cambió. Revisa venta y tarifa antes de agregar.',
++        );
++      }
+       final saleId = sale?.id ?? selectedId ?? _uuid.v4();
+       if (sale == null && await store.wasCleared(saleId)) {
+         throw StateError('La venta ya fue limpiada. Abre otra captura.');
+@@ -280,7 +518,9 @@
+ 
+   Future<_PreparedDraftItem> _prepareDraftItem(
+     AgregarProductoBorradorCommand command,
+-  ) async {
++    SaleProjection? sale, {
++    bool preview = false,
++  }) async {
+     final variant = await products.findVariantById(command.variantId.trim());
+     if (variant == null || !variant.active) {
+       throw StateError('La variante ya no está disponible.');
+@@ -293,12 +533,24 @@
+     final unit = config is MeasuredSaleConfiguration
+         ? await units.obtenerUnidadPorId(config.saleUnitId)
+         : null;
+-    final atomic = _readMeasuredQuantity(
+-      command,
+-      config,
+-      unit,
+-      variant.precioVentaMenor,
+-    );
++    final priceEvent = variant.lastEventId ?? variant.createdEventId;
++    if (priceEvent == null) {
++      throw StateError('Falta trazabilidad de precio del artículo.');
++    }
++    if (command.expectedPriceConfigurationEventId != null &&
++        command.expectedPriceConfigurationEventId != priceEvent) {
++      throw StateError('El catálogo cambió durante la captura.');
++    }
++    await offerPricing?.requireCompatible();
++    final price = EffectiveSalePrice.resolve(
++      mode: sale?.pricingMode ?? 'normal',
++      normal: variant.precioVentaMenor,
++      offer: variant.offerPriceMinor,
++    );
++    final effective = price.amount;
++    final atomic = preview
++        ? (config is MeasuredSaleConfiguration ? 1 : null)
++        : _readMeasuredQuantity(command, config, unit, effective);
+     final snapshot = SaleItemSnapshot(
+       variantId: variant.id,
+       consumptionConfigurationKey: await products.consumptionConfigurationKey(
+@@ -309,7 +561,13 @@
+       saleMode: config is MeasuredSaleConfiguration ? 'measured' : 'unit',
+       quantity: atomic == null ? 1 : null,
+       measuredQuantityAtomic: atomic,
+-      unitPriceMinor: variant.precioVentaMenor,
++      priceSnapshotVersion: 2,
++      normalPriceMinorSnapshot: variant.precioVentaMenor,
++      offerPriceMinorSnapshot: variant.offerPriceMinor,
++      effectivePriceSource: price.source,
++      priceSelection: 'inherit',
++      priceConfigurationEventId: priceEvent,
++      unitPriceMinor: effective,
+       standardCostMinor: variant.costoEstandarMenor,
+       priceReferenceQuantityAtomic: config.priceReferenceQuantityAtomic,
+       unitCode: unit?.code,
+--- a/lib/application/commands/ventas/venta_command_service.dart
++++ b/lib/application/commands/ventas/venta_command_service.dart
+@@ -43,6 +43,8 @@
+         sale.userId != context.userId ||
+         sale.deviceId != context.deviceId ||
+         sale.lastEventId != command.expectedDraftEventId ||
++        (command.expectedVersion != null &&
++            sale.version != command.expectedVersion) ||
+         sale.totalMinor != command.expectedTotalMinor) {
+       throw StateError(
+         'El borrador cambió o ya fue cobrado. Revísalo antes de cobrar.',
+@@ -142,6 +144,9 @@
+         throw StateError('Falta trazabilidad del artículo.');
+       }
+       dependencies.add(configEvent);
++      if (item.snapshot.priceConfigurationEventId case final priceEvent?) {
++        dependencies.add(priceEvent);
++      }
+       lines.add(
+         ConfirmedSaleLine(
+           id: item.id,
+@@ -166,6 +171,8 @@
+         method: command.paymentMethod,
+         amountMinor: sale.totalMinor,
+       ),
++      pricingContractVersion: 2,
++      pricingMode: sale.pricingMode ?? 'normal',
+       paymentId: credit ? null : _uuid.v4(),
+       paymentMethod: command.paymentMethod,
+       paymentReference: VentaConfirmadaPayload.normalizeReference(
+--- a/lib/application/sync/applied_local_event_reader.dart
++++ b/lib/application/sync/applied_local_event_reader.dart
+@@ -0,0 +1,6 @@
++import 'models/sync_event.dart';
++
++/// Lectura durable del resultado dentro de la transacción de la proyección.
++abstract interface class AppliedLocalEventReader {
++  Future<SyncEvent?> appliedLocalEvent(String operationId);
++}
+--- a/lib/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart
++++ b/lib/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart
+@@ -0,0 +1,113 @@
++import 'dart:convert';
++import '../../../domain/ventas/sale_status.dart';
++import '../applied_local_event_reader.dart';
++import '../models/sync_event.dart';
++import '../payloads/inventory_movement_payload.dart';
++import '../payloads/tarifa_venta_borrador_cambiada_payload.dart';
++import '../projections/sale_draft_projection_store.dart';
++import '../projections/sale_item_projection.dart';
++import '../projections/sale_projection.dart';
++
++class TarifaVentaBorradorCambiadaEventHandler {
++  TarifaVentaBorradorCambiadaEventHandler(this.store);
++  final SaleDraftProjectionStore store;
++  Future<void> apply(SyncEvent event) => store.atomic(() async {
++    InventoryMovementPayload.requiredUuidV4(event.eventId, 'event_id');
++    InventoryMovementPayload.requiredUuidV4(event.aggregateId, 'sale_id');
++    final p = TarifaVentaBorradorCambiadaPayload.fromJson(event.payload);
++    if (event.aggregateType !=
++            TarifaVentaBorradorCambiadaPayload.aggregateType ||
++        event.eventType != TarifaVentaBorradorCambiadaPayload.eventType ||
++        event.deliveryStatus != 'not_required' ||
++        event.serverSequence != null ||
++        event.baseVersion == null ||
++        event.baseVersion! < 0 ||
++        event.baseVersion! >= 9007199254740991 ||
++        event.baseServerSequence != null ||
++        event.createdAtServer != null ||
++        event.userId.trim().isEmpty ||
++        event.deviceId.trim().isEmpty) {
++      throw StateError(
++        'Cambio de tarifa exclusivamente local con base exacta.',
++      );
++    }
++    final applied = await (store as AppliedLocalEventReader).appliedLocalEvent(
++      event.eventId,
++    );
++    if (applied != null) {
++      if (applied.aggregateId != event.aggregateId ||
++          applied.eventType != event.eventType ||
++          applied.userId != event.userId ||
++          applied.deviceId != event.deviceId ||
++          applied.baseVersion != event.baseVersion ||
++          jsonEncode(applied.payload) != jsonEncode(p.toJson())) {
++        throw StateError('Identidad de operación reutilizada.');
++      }
++      return;
++    }
++    final s = await store.findById(event.aggregateId);
++    if (await store.wasCleared(event.aggregateId) ||
++        (s?.version ?? 0) != event.baseVersion ||
++        s?.lastEventId != p.expectedDraftEventId ||
++        (s?.totalMinor ?? 0) != p.previousTotalMinor ||
++        (s?.pricingMode ?? 'normal') != p.previousMode ||
++        (s != null &&
++            (!s.active ||
++                s.status != SaleStatus.borrador ||
++                s.userId != event.userId ||
++                s.deviceId != event.deviceId))) {
++      throw StateError('El borrador cambió o ya fue cobrado.');
++    }
++    final lines = (await store.items(
++      event.aggregateId,
++    )).where((l) => l.active).toList();
++    if (lines.length != p.lines.length) {
++      throw StateError('Cambió el conjunto de líneas.');
++    }
++    for (var i = 0; i < lines.length; i++) {
++      final old = lines[i], l = p.lines[i];
++      if (old.id != l.id ||
++          old.saleId != event.aggregateId ||
++          old.sortOrder != l.sortOrder ||
++          jsonEncode(old.snapshot.toJson()) != jsonEncode(l.before.toJson()) ||
++          (old.persistedTotalMinor != null &&
++              old.persistedTotalMinor != l.before.totalMinor)) {
++        throw StateError('Cambió una línea de la vista previa.');
++      }
++    }
++    for (var i = 0; i < lines.length; i++) {
++      final old = lines[i];
++      await store.saveItem(
++        SaleItemProjection(
++          id: old.id,
++          active: true,
++          version: old.version + 1,
++          createdEventId: old.createdEventId,
++          lastEventId: event.eventId,
++          lastServerSequence: null,
++          saleId: event.aggregateId,
++          sortOrder: old.sortOrder,
++          snapshot: p.lines[i].after,
++        ),
++      );
++    }
++    await store.saveSale(
++      SaleProjection(
++        id: event.aggregateId,
++        active: true,
++        version: event.baseVersion! + 1,
++        createdEventId: s?.createdEventId ?? event.eventId,
++        lastEventId: event.eventId,
++        lastServerSequence: null,
++        userId: event.userId,
++        deviceId: event.deviceId,
++        status: SaleStatus.borrador,
++        totalMinor: p.totalMinor,
++        pricingContractVersion: 2,
++        pricingMode: p.pricingMode,
++        createdAtLocal: s?.createdAtLocal ?? event.createdAtLocal,
++        updatedAtLocal: event.createdAtLocal,
++      ),
++    );
++  });
++}
+--- a/lib/application/sync/handlers/venta_borrador_actualizado_event_handler.dart
++++ b/lib/application/sync/handlers/venta_borrador_actualizado_event_handler.dart
+@@ -11,9 +11,7 @@
+   final SaleDraftProjectionStore store;
+ 
+   Future<void> apply(SyncEvent event) => store.atomic(() async {
+-    final payload = ProductoActualizadoBorradorPayload.fromJson(
+-      event.payload,
+-    );
++    final payload = ProductoActualizadoBorradorPayload.fromJson(event.payload);
+     if (event.aggregateType !=
+             ProductoActualizadoBorradorPayload.aggregateType ||
+         event.serverSequence != null ||
+@@ -63,6 +61,8 @@
+         createdEventId: sale?.createdEventId ?? event.eventId,
+         lastEventId: event.eventId,
+         lastServerSequence: null,
++        pricingContractVersion: sale?.pricingContractVersion ?? 2,
++        pricingMode: sale?.pricingMode ?? 'normal',
+         userId: event.userId,
+         deviceId: event.deviceId,
+         status: SaleStatus.borrador,
+@@ -85,4 +85,4 @@
+       ),
+     );
+   });
+-}+}
+--- a/lib/application/sync/handlers/venta_borrador_eliminado_event_handler.dart
++++ b/lib/application/sync/handlers/venta_borrador_eliminado_event_handler.dart
+@@ -59,6 +59,8 @@
+         createdEventId: sale?.createdEventId ?? event.eventId,
+         lastEventId: event.eventId,
+         lastServerSequence: null,
++        pricingContractVersion: sale?.pricingContractVersion ?? 2,
++        pricingMode: sale?.pricingMode ?? 'normal',
+         userId: event.userId,
+         deviceId: event.deviceId,
+         status: SaleStatus.borrador,
+@@ -68,4 +70,4 @@
+       ),
+     );
+   });
+-}+}
+--- a/lib/application/sync/handlers/venta_borrador_event_handler.dart
++++ b/lib/application/sync/handlers/venta_borrador_event_handler.dart
+@@ -60,6 +60,8 @@
+         createdEventId: sale?.createdEventId ?? event.eventId,
+         lastEventId: event.eventId,
+         lastServerSequence: null,
++        pricingContractVersion: sale?.pricingContractVersion ?? 2,
++        pricingMode: sale?.pricingMode ?? 'normal',
+         userId: event.userId,
+         deviceId: event.deviceId,
+         status: SaleStatus.borrador,
+--- a/lib/application/sync/payloads/sale_item_snapshot.dart
++++ b/lib/application/sync/payloads/sale_item_snapshot.dart
+@@ -1,3 +1,4 @@
++import '../../../domain/ventas/effective_sale_price.dart';
+ import '../../../domain/ventas/measured_sale_calculator.dart';
+ import 'inventory_movement_payload.dart';
+ 
+@@ -136,6 +137,24 @@
+     return result.toInt();
+   }
+ 
++  SaleItemSnapshot withPricingMode(String mode) {
++    if (!['normal', 'offer'].contains(mode) || priceSnapshotVersion != 2) {
++      throw StateError(
++        'Recaptura las líneas legadas o termina con sus precios originales.',
++      );
++    }
++    final price = EffectiveSalePrice.resolve(
++      mode: mode,
++      normal: normalPriceMinorSnapshot!,
++      offer: offerPriceMinorSnapshot,
++    );
++    return SaleItemSnapshot.fromJson({
++      ...toJson(),
++      'effective_price_source': price.source,
++      'unit_price_minor': price.amount,
++    });
++  }
++
+   bool sameConditions(SaleItemSnapshot other) =>
+       variantId == other.variantId &&
+       priceSnapshotVersion == other.priceSnapshotVersion &&
+--- a/lib/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart
++++ b/lib/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart
+@@ -0,0 +1,122 @@
++import 'inventory_movement_payload.dart';
++import 'sale_item_snapshot.dart';
++
++/// Estado absoluto antes/después; incluye todas las líneas activas en su orden.
++class TarifaVentaBorradorCambiadaPayload {
++  TarifaVentaBorradorCambiadaPayload({
++    required this.previousMode,
++    required this.pricingMode,
++    required this.expectedDraftEventId,
++    required this.previousTotalMinor,
++    required this.totalMinor,
++    required List<
++      ({
++        String id,
++        int sortOrder,
++        SaleItemSnapshot before,
++        SaleItemSnapshot after,
++      })
++    >
++    lines,
++  }) : lines = List.unmodifiable(lines) {
++    if (!['normal', 'offer'].contains(previousMode) ||
++        !['normal', 'offer'].contains(pricingMode) ||
++        previousMode == pricingMode ||
++        previousTotalMinor < 0 ||
++        totalMinor < 0 ||
++        totalMinor > SaleItemSnapshot.maxInteger ||
++        previousTotalMinor > SaleItemSnapshot.maxInteger ||
++        lines.map((l) => l.id).toSet().length != lines.length) {
++      throw const FormatException('Cambio de tarifa inválido.');
++    }
++    if (expectedDraftEventId != null) {
++      InventoryMovementPayload.requiredUuidV4(
++        expectedDraftEventId!,
++        'expected_draft_event_id',
++      );
++    }
++    var beforeTotal = BigInt.zero, afterTotal = BigInt.zero;
++    var order = -1;
++    for (final l in lines) {
++      InventoryMovementPayload.requiredUuidV4(l.id, 'sale_item_id');
++      if (l.sortOrder <= order ||
++          l.sortOrder > SaleItemSnapshot.maxInteger ||
++          !l.before.sameConditions(l.before.withPricingMode(previousMode)) ||
++          !l.before.withPricingMode(pricingMode).sameConditions(l.after) ||
++          l.before.quantity != l.after.quantity ||
++          l.before.measuredQuantityAtomic != l.after.measuredQuantityAtomic) {
++        throw const FormatException('Condiciones de tarifa incoherentes.');
++      }
++      order = l.sortOrder;
++      beforeTotal += BigInt.from(l.before.totalMinor);
++      afterTotal += BigInt.from(l.after.totalMinor);
++    }
++    if (beforeTotal != BigInt.from(previousTotalMinor) ||
++        afterTotal != BigInt.from(totalMinor)) {
++      throw const FormatException('Totales de tarifa incoherentes.');
++    }
++  }
++  static const aggregateType = 'sale_draft';
++  static const eventType = 'tarifa_venta_borrador_cambiada';
++  final String previousMode, pricingMode;
++  final String? expectedDraftEventId;
++  final int previousTotalMinor, totalMinor;
++  final List<
++    ({
++      String id,
++      int sortOrder,
++      SaleItemSnapshot before,
++      SaleItemSnapshot after,
++    })
++  >
++  lines;
++  int get amountChangedLines =>
++      lines.where((l) => l.before.totalMinor != l.after.totalMinor).length;
++  int get sourceOnlyChangedLines => lines
++      .where(
++        (l) =>
++            l.before.totalMinor == l.after.totalMinor &&
++            l.before.effectivePriceSource != l.after.effectivePriceSource,
++      )
++      .length;
++  int get withoutOfferLines =>
++      lines.where((l) => l.before.offerPriceMinorSnapshot == null).length;
++
++  Map<String, Object?> toJson() => {
++    'previous_mode': previousMode,
++    'pricing_mode': pricingMode,
++    'expected_draft_event_id': expectedDraftEventId,
++    'previous_total_minor': previousTotalMinor,
++    'total_minor': totalMinor,
++    'lines': [
++      for (final l in lines)
++        {
++          'sale_item_id': l.id,
++          'sort_order': l.sortOrder,
++          'before': l.before.toJson(),
++          'after': l.after.toJson(),
++        },
++    ],
++  };
++  factory TarifaVentaBorradorCambiadaPayload.fromJson(Map<String, Object?> j) =>
++      TarifaVentaBorradorCambiadaPayload(
++        previousMode: j['previous_mode'] as String,
++        pricingMode: j['pricing_mode'] as String,
++        expectedDraftEventId: j['expected_draft_event_id'] as String?,
++        previousTotalMinor: j['previous_total_minor'] as int,
++        totalMinor: j['total_minor'] as int,
++        lines: [
++          for (final raw in j['lines'] as List)
++            (
++              id: (raw as Map)['sale_item_id'] as String,
++              sortOrder: raw['sort_order'] as int,
++              before: SaleItemSnapshot.fromJson(
++                Map<String, Object?>.from(raw['before'] as Map),
++              ),
++              after: SaleItemSnapshot.fromJson(
++                Map<String, Object?>.from(raw['after'] as Map),
++              ),
++            ),
++        ],
++      );
++}
+--- a/lib/application/sync/quotation_recovery_validator.dart
++++ b/lib/application/sync/quotation_recovery_validator.dart
+@@ -79,6 +79,13 @@
+         saleMode: s.saleMode,
+         quantity: s.quantity,
+         measuredQuantityAtomic: s.measuredQuantityAtomic,
++        priceSnapshotVersion: 2,
++        normalPriceMinorSnapshot: variant.precioVentaMenor,
++        offerPriceMinorSnapshot: variant.offerPriceMinor,
++        effectivePriceSource: 'normal',
++        priceSelection: 'inherit',
++        priceConfigurationEventId:
++            variant.lastEventId ?? variant.createdEventId,
+         unitPriceMinor: variant.precioVentaMenor,
+         standardCostMinor: variant.costoEstandarMenor,
+         priceReferenceQuantityAtomic: config.priceReferenceQuantityAtomic,
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,5 @@
++import '../../application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
++import '../../application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import '../../application/sync/offer_pricing_availability.dart';
+ import '../../application/sync/sync_capability_store.dart';
+ import '../../application/sync/sale_adjustment_availability.dart';
+@@ -314,6 +316,7 @@
+       store: getIt<QuotationProjectionStore>(),
+       drafts: getIt<SaleDraftProjectionStore>(),
+       validator: getIt<QuotationRecoveryValidator>(),
++      offerPricing: getIt<OfferPricingAvailability>(),
+       events: getIt<LocalEventStore>(),
+       context: getIt<LocalCommandContext>(),
+     ),
+@@ -327,6 +330,11 @@
+   );
+   getIt.registerLazySingleton<VentaBorradorEliminadoEventHandler>(
+     () => VentaBorradorEliminadoEventHandler(getIt<SaleDraftProjectionStore>()),
++  );
++  getIt.registerLazySingleton<TarifaVentaBorradorCambiadaEventHandler>(
++    () => TarifaVentaBorradorCambiadaEventHandler(
++      getIt<SaleDraftProjectionStore>(),
++    ),
+   );
+   getIt.registerLazySingleton<VentaBorradorCommandService>(
+     () => VentaBorradorCommandService(
+@@ -336,6 +344,7 @@
+       events: getIt<LocalEventStore>(),
+       context: getIt<LocalCommandContext>(),
+       drafts: getIt<SaleDraftRepository>(),
++      offerPricing: getIt<OfferPricingAvailability>(),
+     ),
+   );
+   getIt.registerLazySingleton<CustomerCreditStore>(
+@@ -512,6 +521,8 @@
+             getIt<VentaConfirmadaEventHandler>().apply,
+         VentaBorradorLimpiadaPayload.eventType:
+             getIt<VentaBorradorLimpiadaEventHandler>().apply,
++        TarifaVentaBorradorCambiadaPayload.eventType:
++            getIt<TarifaVentaBorradorCambiadaEventHandler>().apply,
+         ProductoAgregadoBorradorPayload.eventType:
+             getIt<VentaBorradorEventHandler>().apply,
+         ProductoActualizadoBorradorPayload.eventType:
+--- a/lib/data/local/drift/app_database.dart
++++ b/lib/data/local/drift/app_database.dart
+@@ -1,3 +1,4 @@
++import '../../../application/sync/applied_local_event_reader.dart';
+ import '../../../application/sync/sale_adjustment_sync_contract.dart';
+ import 'tables/sale_reconciliation_effects.dart';
+ import 'tables/sale_delivery_incidents.dart';
+--- a/lib/data/local/drift/daos/sale_dao.dart
++++ b/lib/data/local/drift/daos/sale_dao.dart
+@@ -4,7 +4,25 @@
+ @DriftAccessor(tables: [Sales, SaleItems])
+ class SaleDao extends DatabaseAccessor<AppDatabase>
+     with _$SaleDaoMixin
+-    implements SaleDraftProjectionStore {
++    implements SaleDraftProjectionStore, AppliedLocalEventReader {
++  @override
++  Future<SyncEvent?> appliedLocalEvent(String operationId) async {
++    final row = await db.eventDao.obtenerEventoPorId(operationId);
++    if (row == null || row.applicationStatus != 'applied') return null;
++    return SyncEvent(
++      eventId: row.eventId,
++      aggregateType: row.aggregateType,
++      aggregateId: row.aggregateId,
++      eventType: row.eventType,
++      deviceId: row.deviceId,
++      userId: row.userId,
++      baseVersion: row.baseVersion,
++      createdAtLocal: row.createdAtLocal,
++      deliveryStatus: row.deliveryStatus,
++      payload: Map<String, Object?>.from(jsonDecode(row.payload) as Map),
++    );
++  }
++
+   SaleDao(super.db);
+ 
+   /// Una sola consulta observa cabecera y líneas de forma consistente.
+--- a/lib/data/local/drift/drift_local_event_store.dart
++++ b/lib/data/local/drift/drift_local_event_store.dart
+@@ -12,6 +12,7 @@
+ import '../../../application/sync/payloads/venta_borrador_limpiada_payload.dart';
+ import '../../../application/sync/payloads/cotizacion_guardada_payload.dart';
+ import '../../../application/sync/payloads/cotizacion_recuperada_payload.dart';
++import '../../../application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import 'app_database.dart';
+ 
+ class DriftLocalEventStore
+@@ -82,7 +83,15 @@
+     await _db.transaction(() async {
+       for (final entry in entries) {
+         final localEvent = _localEventForCurrentMode(entry.event);
+-        await _eventDao.insertarEvento(_eventCompanionFrom(localEvent));
++        await _eventDao.insertarEvento(
++          _eventCompanionFrom(localEvent).copyWith(
++            applicationStatus:
++                localEvent.eventType ==
++                    TarifaVentaBorradorCambiadaPayload.eventType
++                ? const Value('failed')
++                : Value(localEvent.applicationStatus),
++          ),
++        );
+         if (_appConfigController?.mode != AppMode.standalone) {
+           await _eventRefDao.insertarReferencias(
+             entry.refs
+@@ -91,6 +100,14 @@
+           );
+         }
+         await _eventProcessor.apply(localEvent);
++        if (localEvent.eventType ==
++            TarifaVentaBorradorCambiadaPayload.eventType) {
++          await (_db.update(
++            _db.events,
++          )..where((t) => t.eventId.equals(localEvent.eventId))).write(
++            const EventsCompanion(applicationStatus: Value('applied')),
++          );
++        }
+       }
+     });
+   }
+@@ -106,6 +123,7 @@
+           ProductoActualizadoBorradorPayload.eventType,
+           ProductoEliminadoBorradorPayload.eventType,
+           VentaBorradorLimpiadaPayload.eventType,
++          TarifaVentaBorradorCambiadaPayload.eventType,
+         }.contains(event.eventType);
+     final localQuotation =
+         event.aggregateType == CotizacionGuardadaPayload.aggregateType &&
+--- a/lib/data/repositories/confirmed_sale_repository_impl.dart
++++ b/lib/data/repositories/confirmed_sale_repository_impl.dart
+@@ -21,6 +21,8 @@
+     final p = VentaConfirmadaPayload.fromJson(e.payload);
+     return ConfirmedSale(
+       id: e.aggregateId,
++      pricingContractVersion: p.pricingContractVersion,
++      pricingMode: p.pricingMode,
+       paymentMethod: p.paymentMethod,
+       paymentReference: p.paymentReference,
+       clienteId: p.clienteId,
+@@ -37,6 +39,12 @@
+           SaleDraftItem(
+             id: l.id,
+             variantId: l.snapshot.variantId,
++            priceSnapshotVersion: l.snapshot.priceSnapshotVersion,
++            normalPriceMinorSnapshot: l.snapshot.normalPriceMinorSnapshot,
++            offerPriceMinorSnapshot: l.snapshot.offerPriceMinorSnapshot,
++            effectivePriceSource: l.snapshot.effectivePriceSource,
++            priceSelection: l.snapshot.priceSelection,
++            priceConfigurationEventId: l.snapshot.priceConfigurationEventId,
+             consumptionConfigurationKey: l.snapshot.consumptionConfigurationKey,
+             productName: l.snapshot.productName,
+             variantName: l.snapshot.variantName,
+--- a/lib/data/repositories/producto_repository_impl.dart
++++ b/lib/data/repositories/producto_repository_impl.dart
+@@ -38,6 +38,21 @@
+     if (unit == null || !unit.active) return null;
+     return MeasuredSaleConditions(
+       variantId: variant.id,
++      priceSnapshotVersion:
++          (variant.lastEventId ?? variant.createdEventId) == null ? null : 2,
++      normalPriceMinorSnapshot:
++          (variant.lastEventId ?? variant.createdEventId) == null
++          ? null
++          : variant.salePriceMinor,
++      offerPriceMinorSnapshot:
++          (variant.lastEventId ?? variant.createdEventId) == null
++          ? null
++          : variant.offerPriceMinor,
++      effectivePriceSource:
++          (variant.lastEventId ?? variant.createdEventId) == null
++          ? null
++          : 'normal',
++      priceConfigurationEventId: variant.lastEventId ?? variant.createdEventId,
+       productName: product.name,
+       variantName: variant.name,
+       unit: _toUnit(unit),
+--- a/lib/data/repositories/sale_draft_repository_impl.dart
++++ b/lib/data/repositories/sale_draft_repository_impl.dart
+@@ -70,6 +70,8 @@
+     return SaleDraft(
+       id: sale.id,
+       lastEventId: sale.lastEventId,
++      version: sale.version,
++      pricingMode: sale.pricingMode ?? 'normal',
+       totalMinor: sale.totalMinor,
+       items: [
+         for (final row in rows)
+@@ -77,6 +79,12 @@
+             SaleDraftItem(
+               id: item.id,
+               variantId: item.variantId,
++              priceSnapshotVersion: item.priceSnapshotVersion,
++              normalPriceMinorSnapshot: item.normalPriceMinorSnapshot,
++              offerPriceMinorSnapshot: item.offerPriceMinorSnapshot,
++              effectivePriceSource: item.effectivePriceSource,
++              priceSelection: item.priceSelection,
++              priceConfigurationEventId: item.priceConfigurationEventId,
+               consumptionConfigurationKey: item.consumptionConfigurationKey,
+               productName: item.productNameSnapshot,
+               variantName: item.variantNameSnapshot,
+--- a/lib/domain/ventas/confirmed_sale.dart
++++ b/lib/domain/ventas/confirmed_sale.dart
+@@ -6,6 +6,8 @@
+ /// Recibo de negocio conservado aun cuando la entrega requiera atención.
+ class ConfirmedSale {
+   ConfirmedSale({
++    this.pricingContractVersion,
++    this.pricingMode,
+     required this.id,
+     this.paymentMethod = 'cash',
+     this.paymentReference,
+@@ -22,6 +24,9 @@
+     this.adjustmentStatus = SaleAdjustmentStatus.current,
+     required List<SaleDraftItem> items,
+   }) : items = List.unmodifiable(items);
++  final int? pricingContractVersion;
++  final String? pricingMode;
++  String get effectivePricingMode => pricingMode ?? 'unknown';
+   final String id, currency, deliveryStatus, paymentMethod;
+   final String? clienteId, clienteNombre, paymentReference;
+   bool get isCredit => paymentMethod == 'credit';
+@@ -38,6 +43,8 @@
+   );
+   ConfirmedSale withAdjustments(AdjustedSale sale) => ConfirmedSale(
+     id: id,
++    pricingContractVersion: pricingContractVersion,
++    pricingMode: pricingMode,
+     paymentMethod: paymentMethod,
+     paymentReference: paymentReference,
+     clienteId: clienteId,
+--- a/lib/domain/ventas/effective_sale_price.dart
++++ b/lib/domain/ventas/effective_sale_price.dart
+@@ -0,0 +1,18 @@
++/// Regla única para nuevas capturas y recálculo de snapshots acreditados.
++class EffectiveSalePrice {
++  static ({int amount, String source}) resolve({
++    required String mode,
++    required int normal,
++    required int? offer,
++  }) {
++    if (!['normal', 'offer'].contains(mode) ||
++        normal <= 0 ||
++        normal > 9007199254740991 ||
++        (offer != null && (offer <= 0 || offer > normal))) {
++      throw const FormatException('Alternativas de precio inválidas.');
++    }
++    return mode == 'offer' && offer != null
++        ? (amount: offer, source: 'offer')
++        : (amount: normal, source: 'normal');
++  }
++}
+--- a/lib/domain/ventas/measured_sale_conditions.dart
++++ b/lib/domain/ventas/measured_sale_conditions.dart
+@@ -3,6 +3,11 @@
+ /// Condiciones actuales del catálogo necesarias para anticipar una línea medida.
+ class MeasuredSaleConditions {
+   const MeasuredSaleConditions({
++    this.priceSnapshotVersion,
++    this.normalPriceMinorSnapshot,
++    this.offerPriceMinorSnapshot,
++    this.effectivePriceSource,
++    this.priceConfigurationEventId,
+     required this.variantId,
+     required this.productName,
+     required this.variantName,
+@@ -13,6 +18,10 @@
+     required this.consumptionConfigurationKey,
+   });
+ 
++  final int? priceSnapshotVersion,
++      normalPriceMinorSnapshot,
++      offerPriceMinorSnapshot;
++  final String? effectivePriceSource, priceConfigurationEventId;
+   final String variantId;
+   final String productName;
+   final String? variantName;
+--- a/lib/domain/ventas/sale_draft.dart
++++ b/lib/domain/ventas/sale_draft.dart
+@@ -5,10 +5,14 @@
+   SaleDraft({
+     required this.id,
+     this.lastEventId,
++    this.version = 0,
++    this.pricingMode = 'normal',
+     required this.totalMinor,
+     required List<SaleDraftItem> items,
+   }) : items = List.unmodifiable(items);
+ 
++  final int version;
++  final String pricingMode;
+   final String id;
+   final String? lastEventId;
+   final int totalMinor;
+--- a/lib/domain/ventas/sale_draft_item.dart
++++ b/lib/domain/ventas/sale_draft_item.dart
+@@ -1,6 +1,12 @@
+ /// Línea de lectura con las condiciones guardadas al capturar la venta.
+ class SaleDraftItem {
+   const SaleDraftItem({
++    this.priceSnapshotVersion,
++    this.normalPriceMinorSnapshot,
++    this.offerPriceMinorSnapshot,
++    this.effectivePriceSource,
++    this.priceSelection,
++    this.priceConfigurationEventId,
+     required this.id,
+     required this.variantId,
+     required this.productName,
+@@ -17,6 +23,11 @@
+     required this.totalMinor,
+   });
+ 
++  final int? priceSnapshotVersion,
++      normalPriceMinorSnapshot,
++      offerPriceMinorSnapshot;
++  final String? effectivePriceSource, priceSelection, priceConfigurationEventId;
++  String get effectivePriceOrigin => effectivePriceSource ?? 'unknown';
+   final String id;
+   final String variantId;
+ 
+--- a/lib/presentation/pages/articulos/article_search_screen.dart
++++ b/lib/presentation/pages/articulos/article_search_screen.dart
+@@ -107,6 +107,11 @@
+       // La selección manual también espera todas las lecturas ya aceptadas.
+       await reader?.finish(keepInputFocus: true);
+       if (!mounted) return;
++      final commands =
++          widget.ventaBorradorCommandService ??
++          getIt<VentaBorradorCommandService>();
++      final capture = await commands.prepararCaptura(item.variant.varianteId);
++      if (!mounted) return;
+       final unit = item.article.unidadVenta;
+       SaleQuantityFormResult? amount;
+       if (unit != null) {
+@@ -114,8 +119,7 @@
+           context: context,
+           builder: (_) => SaleMeasuredQuantityDialog(
+             allowWeighing: true,
+-            loadConditions: () => widget.productoRepository
+-                .obtenerCondicionesVentaMedida(item.variant.varianteId),
++            loadConditions: () async => capture.measured,
+             watchDraft:
+                 (widget.saleDraftRepository ?? getIt<SaleDraftRepository>())
+                     .watchCurrentDraft,
+@@ -128,14 +132,14 @@
+           return;
+         }
+       }
+-      await (widget.ventaBorradorCommandService ??
+-              getIt<VentaBorradorCommandService>())
+-          .agregar(
+-            amount?.toCommand(item.variant.varianteId) ??
+-                AgregarProductoBorradorCommand(
+-                  variantId: item.variant.varianteId,
+-                ),
+-          );
++      await commands.agregar(
++        capture.bind(
++          amount?.toCommand(item.variant.varianteId) ??
++              AgregarProductoBorradorCommand(
++                variantId: item.variant.varianteId,
++              ),
++        ),
++      );
+       if (mounted) {
+         if (unit?.dimension == DimensionUnidad.mass) {
+           if (widget.cajaBarcodeSearch) {
+--- a/lib/presentation/pages/articulos/measured_sale_preview.dart
++++ b/lib/presentation/pages/articulos/measured_sale_preview.dart
+@@ -9,6 +9,12 @@
+   SaleItemSnapshot capture(MeasuredSaleConditions conditions, int atomic) =>
+       SaleItemSnapshot(
+         variantId: conditions.variantId,
++        priceSnapshotVersion: conditions.priceSnapshotVersion,
++        normalPriceMinorSnapshot: conditions.normalPriceMinorSnapshot,
++        offerPriceMinorSnapshot: conditions.offerPriceMinorSnapshot,
++        effectivePriceSource: conditions.effectivePriceSource,
++        priceSelection: conditions.priceSnapshotVersion == 2 ? 'inherit' : null,
++        priceConfigurationEventId: conditions.priceConfigurationEventId,
+         productName: conditions.productName,
+         variantName: conditions.variantName,
+         saleMode: 'measured',
+@@ -27,6 +33,12 @@
+     for (final item in draft?.items ?? []) {
+       final existing = SaleItemSnapshot(
+         variantId: item.variantId,
++        priceSnapshotVersion: item.priceSnapshotVersion,
++        normalPriceMinorSnapshot: item.normalPriceMinorSnapshot,
++        offerPriceMinorSnapshot: item.offerPriceMinorSnapshot,
++        effectivePriceSource: item.effectivePriceSource,
++        priceSelection: item.priceSelection,
++        priceConfigurationEventId: item.priceConfigurationEventId,
+         consumptionConfigurationKey: item.consumptionConfigurationKey,
+         productName: item.productName,
+         variantName: item.variantName,
+--- a/lib/presentation/pages/caja/barcode/sale_barcode_read_coordinator.dart
++++ b/lib/presentation/pages/caja/barcode/sale_barcode_read_coordinator.dart
+@@ -23,7 +23,7 @@
+   final VentaBorradorCommandService _commands;
+ 
+   Future<MeasuredSaleConditions?> conditionsFor(String variantId) =>
+-      _products.obtenerCondicionesVentaMedida(variantId);
++      _commands.prepararCaptura(variantId).then((c) => c.measured);
+ 
+   Future<SaleBarcodeReadResult> read(
+     String code, {
+@@ -75,6 +75,8 @@
+         return result(SaleBarcodeReadOutcome.selectionCancelled);
+       }
+ 
++      final capture = await _commands.prepararCaptura(candidate.varianteId);
++      if (!canContinue()) return result(SaleBarcodeReadOutcome.interrupted);
+       SaleQuantityFormResult? quantity;
+       final unit = candidate.unidadVenta;
+       if (candidate.saleConfiguration is MeasuredSaleConfiguration) {
+@@ -103,8 +105,10 @@
+       if (!canContinue()) return result(SaleBarcodeReadOutcome.interrupted);
+       onCommandStarted?.call();
+       await _commands.agregar(
+-        quantity?.toCommand(candidate.varianteId) ??
+-            AgregarProductoBorradorCommand(variantId: candidate.varianteId),
++        capture.bind(
++          quantity?.toCommand(candidate.varianteId) ??
++              AgregarProductoBorradorCommand(variantId: candidate.varianteId),
++        ),
+       );
+       return result(
+         SaleBarcodeReadOutcome.added,
+--- a/test/application/commands/cotizaciones/quotation_selection_v2_test.dart
++++ b/test/application/commands/cotizaciones/quotation_selection_v2_test.dart
+@@ -58,6 +58,7 @@
+           .insert(
+             ProductVariantsCompanion.insert(
+               id: row['id'] as String,
++              createdEventId: const Value(QuotationHarness.configId),
+               productId: row['product_id'] as String,
+               name: Value(row['name'] as String?),
+               nameKey: Value((row['name'] as String?)?.toLowerCase()),
+@@ -285,9 +286,21 @@
+         final lines = await h.db.saleDao.items(sale.id);
+         for (var i = 0; i < lines.length; i++) {
+           final row = (expected['sale_items'] as List)[i] as Map;
+-          for (final entry in lines[i].snapshot.toJson().entries) {
+-            expect(row[entry.key], entry.value, reason: entry.key);
++          for (final entry in row.entries) {
++            if (lines[i].snapshot.toJson().containsKey(entry.key)) {
++              expect(
++                lines[i].snapshot.toJson()[entry.key],
++                entry.value,
++                reason: entry.key as String,
++              );
++            }
+           }
++          expect(lines[i].snapshot.priceSnapshotVersion, 2);
++          expect(lines[i].snapshot.effectivePriceSource, 'normal');
++          expect(
++            lines[i].snapshot.priceConfigurationEventId,
++            QuotationHarness.configId,
++          );
+           expect(lines[i].id, row['id']);
+           expect(lines[i].snapshot.totalMinor, row['total_minor']);
+         }
+--- a/test/application/commands/ventas/offer_draft_pricing_test.dart
++++ b/test/application/commands/ventas/offer_draft_pricing_test.dart
+@@ -0,0 +1,712 @@
++import 'package:pos_flutter/presentation/pages/caja/models/sale_receipt_display.dart';
++import 'package:pos_flutter/presentation/pages/informes/models/sales_reports_calculator.dart';
++import 'package:pos_flutter/presentation/pages/informes/models/report_period.dart';
++import 'package:pos_flutter/application/commands/ventas/prepare_sale_adjustment.dart';
++import 'package:pos_flutter/data/repositories/sale_adjustment_repository_impl.dart';
++import '../../../support/sale_adjustment_harness.dart';
++import 'dart:convert';
++import 'dart:io';
++import 'package:drift/drift.dart' hide isNull, isNotNull;
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/agregar_producto_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/actualizar_producto_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/limpiar_venta_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/confirmar_venta_command.dart';
++import 'package:pos_flutter/application/commands/ventas/venta_command_service.dart';
++import 'package:pos_flutter/application/commands/ventas/venta_borrador_command_service.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
++import 'package:pos_flutter/application/sync/payloads/venta_confirmada_payload.dart';
++import 'package:pos_flutter/application/sync/payloads/sale_item_snapshot.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/drift_inventory_projection_store.dart';
++import 'package:pos_flutter/data/repositories/confirmed_sale_repository_impl.dart';
++import 'package:pos_flutter/data/repositories/sale_draft_repository_impl.dart';
++import 'package:pos_flutter/data/repositories/unidad_inventario_repository_impl.dart';
++import '../../../support/quotation_harness.dart';
++
++const uuid = Uuid();
++const direct = QuotationHarness.directId;
++const measured = QuotationHarness.measuredId;
++
++void main() {
++  for (final mode in AppMode.values) {
++    group(mode.name, () {
++      late QuotationHarness h;
++      setUp(() async {
++        h = QuotationHarness(mode: mode);
++        await h.seed();
++        await (h.db.update(
++          h.db.productVariants,
++        )..where((t) => t.id.equals(direct))).write(
++          const ProductVariantsCompanion(offerPriceMinor: Value(2000)),
++        );
++        await (h.db.update(
++          h.db.productVariants,
++        )..where((t) => t.id.equals(measured))).write(
++          const ProductVariantsCompanion(
++            salePriceMinor: Value(5000),
++            offerPriceMinor: Value(4000),
++          ),
++        );
++      });
++      tearDown(() => h.dispose());
++      Future<SaleRow> sale() async =>
++          (await h.db.select(h.db.sales).get()).single;
++      Future<CambiarTarifaVentaBorradorCommand> intent([
++        String mode = 'offer',
++      ]) async {
++        final s = await sale();
++        return CambiarTarifaVentaBorradorCommand(
++          operationId: uuid.v4(),
++          saleId: s.id,
++          pricingMode: mode,
++          expectedVersion: s.version,
++          expectedDraftEventId: s.lastEventId,
++          expectedTotalMinor: s.totalMinor,
++        );
++      }
++
++      Future<void> toggle([String mode = 'offer']) async =>
++          h.drafts.cambiarTarifa(await intent(mode));
++      Future<void> capture(String id, {int? amount, String? quantity}) async {
++        final c = await h.drafts.prepararCaptura(id);
++        await h.drafts.agregar(
++          c.bind(
++            AgregarProductoBorradorCommand(
++              variantId: id,
++              targetAmountMinor: amount,
++              measuredQuantity: quantity,
++              expectedUnitId: c.measured?.unit.id,
++              expectedUnitPriceMinor: c.measured?.unitPriceMinor,
++              expectedPriceReferenceQuantityAtomic:
++                  c.measured?.priceReferenceQuantityAtomic,
++            ),
++          ),
++        );
++      }
++
++      test('vacía durable, agregado posterior y refs por modo', () async {
++        final id = uuid.v4();
++        final result = await h.drafts.cambiarTarifa(
++          CambiarTarifaVentaBorradorCommand(
++            operationId: uuid.v4(),
++            saleId: id,
++            pricingMode: 'offer',
++            expectedVersion: 0,
++            expectedDraftEventId: null,
++            expectedTotalMinor: 0,
++          ),
++        );
++        expect(result!.totalMinor, 0);
++        expect((await sale()).pricingMode, 'offer');
++        await h.add();
++        expect((await sale()).id, id);
++        expect((await sale()).totalMinor, 2000);
++        expect(
++          (await h.db.saleDao.items(id)).single.snapshot.effectivePriceSource,
++          'offer',
++        );
++        expect(await h.db.eventDao.obtenerEventosPendientes(), isEmpty);
++        final refs = await h.db.select(h.db.eventRefs).get();
++        expect(refs.isEmpty, mode == AppMode.standalone);
++      });
++      test(
++        'mezcla, preview sin escribir, activar/desactivar y costo intacto',
++        () async {
++          await h.add();
++          await h.add();
++          await h.add(QuotationHarness.recipeId);
++          final before = await h.contents();
++          final c = await intent();
++          final preview = await h.drafts.previewTarifa(c);
++          expect(await h.contents(), before);
++          expect(preview.previousTotalMinor, 9400);
++          expect(preview.totalMinor, 6400);
++          expect(preview.amountChangedLines, 1);
++          expect(preview.withoutOfferLines, 1);
++          await h.drafts.cambiarTarifa(c);
++          final lines = await h.db.saleDao.items((await sale()).id);
++          expect(lines.map((l) => l.snapshot.standardCostMinor), [900, 900]);
++          expect(lines.map((l) => l.snapshot.effectivePriceSource), [
++            'offer',
++            'normal',
++          ]);
++          expect(lines.map((l) => l.id), preview.lines.map((l) => l.id));
++          await toggle('normal');
++          expect((await sale()).totalMinor, 9400);
++          expect(await h.db.select(h.db.inventoryMovements).get(), isEmpty);
++        },
++      );
++      test('oferta igual conserva origen explícito y revisión', () async {
++        await (h.db.update(
++          h.db.productVariants,
++        )..where((t) => t.id.equals(direct))).write(
++          const ProductVariantsCompanion(offerPriceMinor: Value(3500)),
++        );
++        await h.add();
++        final b = await sale();
++        await toggle();
++        final a = await sale();
++        expect(a.totalMinor, b.totalMinor);
++        expect(a.version, b.version + 1);
++        expect(
++          (await h.db.saleDao.items(a.id)).single.snapshot.effectivePriceSource,
++          'offer',
++        );
++      });
++      test(
++        'catálogo posterior no refresca, nuevas capturas separan condiciones',
++        () async {
++          await h.add();
++          final id = (await sale()).id;
++          await h.db
++              .update(h.db.productVariants)
++              .write(
++                const ProductVariantsCompanion(
++                  salePriceMinor: Value(6000),
++                  offerPriceMinor: Value(null),
++                  lastEventId: Value('00000000-0000-4000-8000-000000000099'),
++                ),
++              );
++          await toggle();
++          expect((await sale()).totalMinor, 2000);
++          await h.add();
++          expect((await h.db.saleDao.items(id)), hasLength(2));
++          await toggle('normal');
++          expect((await sale()).totalMinor, 9500);
++          final lines = await h.db.saleDao.items(id);
++          await h.drafts.actualizarProducto(
++            ActualizarProductoBorradorCommand(
++              saleItemId: lines.first.id,
++              quantity: 3,
++            ),
++          );
++          expect((await sale()).totalMinor, 16500);
++          expect(
++            (await h.db.saleDao.items(
++              id,
++            )).first.snapshot.normalPriceMinorSnapshot,
++            3500,
++          );
++        },
++      );
++      test('peso e importe conservan cantidad física y redondeo', () async {
++        await capture(measured, quantity: '0.700');
++        expect((await sale()).totalMinor, 3500);
++        await toggle();
++        expect((await sale()).totalMinor, 2800);
++        await capture(measured, amount: 1000);
++        final line = (await h.db.saleDao.items((await sale()).id)).single;
++        expect(line.snapshot.measuredQuantityAtomic, 950);
++        expect(line.snapshot.totalMinor, 3800);
++        await toggle('normal');
++        expect((await sale()).totalMinor, 4750);
++        expect(
++          (await h.db.saleDao.items(
++            (await sale()).id,
++          )).single.snapshot.measuredQuantityAtomic,
++          950,
++        );
++      });
++      test('importe nuevo usa oferta: 250 g / desactivar 1250', () async {
++        await h.drafts.cambiarTarifa(
++          CambiarTarifaVentaBorradorCommand(
++            operationId: uuid.v4(),
++            saleId: uuid.v4(),
++            pricingMode: 'offer',
++            expectedVersion: 0,
++            expectedDraftEventId: null,
++            expectedTotalMinor: 0,
++          ),
++        );
++        await capture(measured, amount: 1000);
++        expect((await sale()).totalMinor, 1000);
++        expect(
++          (await h.db.saleDao.items(
++            (await sale()).id,
++          )).single.snapshot.measuredQuantityAtomic,
++          250,
++        );
++        await toggle('normal');
++        expect((await sale()).totalMinor, 1250);
++      });
++      for (final change in ['mode', 'revision', 'catalog', 'tab']) {
++        test(
++          'captura iniciada rechaza cambio $change antes de escribir',
++          () async {
++            await h.add();
++            final repo = SaleDraftRepositoryImpl(
++              saleDao: h.db.saleDao,
++              userId: h.context.userId,
++              deviceId: h.context.deviceId,
++            );
++            repo.selectDraft((await sale()).id);
++            final service = VentaBorradorCommandService(
++              store: h.db.saleDao,
++              products: h.products,
++              units: UnidadInventarioRepositoryImpl(unitDao: h.db.unitDao),
++              events: h.events,
++              context: h.context,
++              drafts: repo,
++            );
++            final c = await service.prepararCaptura(direct);
++            if (change == 'mode') await toggle();
++            if (change == 'revision') await h.add();
++            if (change == 'catalog') {
++              await h.db
++                  .update(h.db.productVariants)
++                  .write(
++                    ProductVariantsCompanion(lastEventId: Value(uuid.v4())),
++                  );
++            }
++            if (change == 'tab') repo.selectDraft(uuid.v4());
++            final before = await h.contents();
++            await expectLater(
++              service.agregar(
++                c.bind(const AgregarProductoBorradorCommand(variantId: direct)),
++              ),
++              throwsStateError,
++            );
++            expect(await h.contents(), before);
++          },
++        );
++      }
++      test(
++        'reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza',
++        () async {
++          await h.add();
++          final c = await intent();
++          final first = await h.drafts.cambiarTarifa(c);
++          await h.add();
++          expect((await h.drafts.cambiarTarifa(c))!.toJson(), first!.toJson());
++          await expectLater(
++            h.drafts.cambiarTarifa(
++              CambiarTarifaVentaBorradorCommand(
++                operationId: c.operationId,
++                saleId: c.saleId,
++                pricingMode: 'normal',
++                expectedVersion: c.expectedVersion,
++                expectedDraftEventId: c.expectedDraftEventId,
++                expectedTotalMinor: c.expectedTotalMinor,
++              ),
++            ),
++            throwsStateError,
++          );
++          final applied = await h.db.saleDao.appliedLocalEvent(c.operationId);
++          await h.drafts.limpiar(LimpiarVentaBorradorCommand(saleId: c.saleId));
++          await TarifaVentaBorradorCambiadaEventHandler(
++            h.db.saleDao,
++          ).apply(applied!);
++          expect((await h.drafts.cambiarTarifa(c))!.toJson(), first.toJson());
++          expect(await h.db.saleDao.findById(c.saleId), isNull);
++        },
++      );
++      for (final target in ['item', 'sale', 'event', 'refs']) {
++        test('fallo SQL $target rollback completo y reintento una vez', () async {
++          if (target == 'refs' && mode == AppMode.standalone) return;
++          await h.add();
++          await h.add(QuotationHarness.recipeId);
++          final c = await intent();
++          final before = await h.contents();
++          final sql = switch (target) {
++            'item' => "BEFORE UPDATE ON sale_items WHEN OLD.sort_order=1",
++            'sale' => "BEFORE UPDATE ON sales",
++            'event' =>
++              "BEFORE UPDATE ON events WHEN OLD.event_type='tarifa_venta_borrador_cambiada'",
++            _ => "BEFORE INSERT ON event_refs",
++          };
++          await h.db.customStatement(
++            "CREATE TRIGGER fail_pricing $sql BEGIN SELECT RAISE(ABORT,'injected pricing'); END",
++          );
++          await expectLater(h.drafts.cambiarTarifa(c), throwsA(anything));
++          expect(await h.contents(), before);
++          await h.db.customStatement('DROP TRIGGER fail_pricing');
++          await h.drafts.cambiarTarifa(c);
++          await h.drafts.cambiarTarifa(c);
++          expect((await sale()).version, c.expectedVersion + 1);
++          expect(
++            (await h.db.select(h.db.events).get()).where(
++              (e) => e.eventId == c.operationId,
++            ),
++            hasLength(1),
++          );
++        });
++      }
++      test(
++        'legado conserva importes, bloquea toggle y cobra venta mixta',
++        () async {
++          await h.add();
++          await h.db.customStatement(
++            'UPDATE sale_items SET price_snapshot_version=NULL, normal_price_minor_snapshot=NULL, offer_price_minor_snapshot=NULL, effective_price_source=NULL, price_selection=NULL, price_configuration_event_id=NULL',
++          );
++          final before = await h.contents();
++          await expectLater(toggle(), throwsStateError);
++          expect(await h.contents(), before);
++          await h.add(QuotationHarness.recipeId);
++          await h.confirm();
++          final e = (await h.db.select(h.db.events).get()).last;
++          final p = VentaConfirmadaPayload.fromJson(
++            Map<String, Object?>.from(jsonDecode(e.payload) as Map),
++          );
++          expect(p.lines.first.snapshot.priceSnapshotVersion, isNull);
++          expect(p.lines.last.snapshot.priceSnapshotVersion, 2);
++        },
++      );
++      for (final method in ['cash', 'transfer', 'credit']) {
++        test(
++          'cobro $method conserva precio y evento histórico separado de consumo',
++          () async {
++            final customer = method == 'credit' ? await h.customer() : null;
++            await h.add();
++            await toggle();
++            await h.db
++                .update(h.db.productVariants)
++                .write(
++                  ProductVariantsCompanion(
++                    lastEventId: Value(uuid.v4()),
++                    salePriceMinor: const Value(9000),
++                  ),
++                );
++            await h.confirm(method: method, clienteId: customer);
++            final e = (await h.db.select(h.db.events).get()).last;
++            final event = await h.db.saleDao.appliedLocalEvent(e.eventId);
++            final p = VentaConfirmadaPayload.fromJson(event!.payload);
++            expect(p.totalMinor, 2000);
++            expect(p.pricingMode, 'offer');
++            expect(
++              p.lines.single.configurationEventId,
++              isNot(p.lines.single.snapshot.priceConfigurationEventId),
++            );
++            expect(
++              p.dependencyEventIds,
++              contains(p.lines.single.snapshot.priceConfigurationEventId),
++            );
++            final read = ConfirmedSaleRepositoryImpl.fromEvent(event);
++            expect(read.items.single.unitPriceMinor, 2000);
++            expect(read.items.single.standardCostMinor, 900);
++            expect(read.items.single.effectivePriceOrigin, 'offer');
++            expect(read.effectivePricingMode, 'offer');
++            final period = ReportPeriod.day(read.createdAt);
++            expect(
++              SalesReportsCalculator.ventasTotales(period, [read]),
++              BigInt.from(2000),
++            );
++            expect(
++              SalesReportsCalculator.grossProfit(period, [read]).profitMinor,
++              BigInt.from(1100),
++            );
++            expect(
++              SaleReceiptDisplay(read).ticket.itemRows.single.last,
++              r'$20.00',
++            );
++            expect(
++              (await h.db.select(h.db.inventoryMovements).get())
++                  .single
++                  .quantityDeltaAtomic,
++              -1,
++            );
++          },
++        );
++      }
++      for (final first in ['pricing', 'payment']) {
++        test(
++          'carrera $first primero: solo un ganador usando la misma revisión',
++          () async {
++            await h.add();
++            final c = await intent();
++            final s = await sale();
++            final pay = VentaCommandService(
++              drafts: h.db.saleDao,
++              products: h.products,
++              events: h.events,
++              context: h.context,
++              inventory: DriftInventoryProjectionStore(
++                inventoryDao: h.db.inventoryDao,
++                unitDao: h.db.unitDao,
++              ),
++            );
++            Future<Object?> payment() => pay.confirmar(
++              ConfirmarVentaCommand(
++                saleId: s.id,
++                expectedDraftEventId: s.lastEventId!,
++                expectedVersion: s.version,
++                expectedTotalMinor: s.totalMinor,
++              ),
++            );
++            Future<Object?> pricing() => h.drafts.cambiarTarifa(c);
++            Future<bool> run(Future<Object?> Function() f) async {
++              try {
++                await f();
++                return true;
++              } on StateError {
++                return false;
++              }
++            }
++
++            final results = await Future.wait(
++              first == 'pricing'
++                  ? [run(pricing), run(payment)]
++                  : [run(payment), run(pricing)],
++            );
++            expect(results, [true, false]);
++            expect(
++              (await sale()).status,
++              first == 'payment' ? 'confirmada' : 'borrador',
++            );
++          },
++        );
++      }
++      for (final voidSale in [false, true]) {
++        test(
++          'ajuste histórico ${voidSale ? 'anulación' : 'devoluciones sucesivas'} usa cobro original',
++          () async {
++            await h.add();
++            await h.add();
++            await toggle();
++            await h.confirm();
++            final original = await sale();
++            final line = (await h.db.saleDao.items(original.id)).single;
++            await h.db
++                .update(h.db.productVariants)
++                .write(
++                  const ProductVariantsCompanion(
++                    salePriceMinor: Value(9000),
++                    offerPriceMinor: Value(100),
++                    standardCostMinor: Value(8000),
++                    active: Value(false),
++                  ),
++                );
++            final dir = await Directory.systemTemp.createTemp(
++              'pricing_adjustment_',
++            );
++            final adjustments = SaleAdjustmentHarness(h.db, dir);
++            try {
++              final prepare = PrepareSaleAdjustment(
++                adjustments.service(),
++                adjustments.cashStore,
++              );
++              var sum = 0;
++              for (var i = 0; i < (voidSale ? 1 : 2); i++) {
++                final payload = await prepare.call(
++                  saleId: original.id,
++                  expectedRevision: i,
++                  voidSale: voidSale,
++                  reason: 'Devolución de prueba',
++                  action: 'refund_completed',
++                  selections: {line.id: (quantity: 1, destination: 'restock')},
++                );
++                sum += payload.totalMinor;
++                await adjustments.execute(payload.toJson());
++              }
++              expect(sum, 4000);
++              final history = (await SaleAdjustmentRepositoryImpl(
++                h.db,
++              ).watchSales().first).single;
++              expect(history.original.totalMinor, 4000);
++              expect(
++                history.original.items.single.effectivePriceOrigin,
++                'offer',
++              );
++              expect(history.original.items.single.standardCostMinor, 900);
++              expect(
++                (await h.db.saleDao.findById(original.id))!.totalMinor,
++                4000,
++              );
++            } finally {
++              adjustments.config.dispose();
++              await dir.delete(recursive: true);
++            }
++          },
++        );
++      }
++      test(
++        'límite de línea al desactivar revierte toda la operación',
++        () async {
++          await (h.db.update(
++            h.db.productVariants,
++          )..where((t) => t.id.equals(direct))).write(
++            const ProductVariantsCompanion(
++              salePriceMinor: Value(SaleItemSnapshot.maxInteger),
++              offerPriceMinor: Value(1),
++            ),
++          );
++          await h.drafts.cambiarTarifa(
++            CambiarTarifaVentaBorradorCommand(
++              operationId: uuid.v4(),
++              saleId: uuid.v4(),
++              pricingMode: 'offer',
++              expectedVersion: 0,
++              expectedDraftEventId: null,
++              expectedTotalMinor: 0,
++            ),
++          );
++          await h.add();
++          await h.add();
++          final c = await intent('normal');
++          final before = await h.contents();
++          await expectLater(h.drafts.cambiarTarifa(c), throwsFormatException);
++          expect(await h.contents(), before);
++        },
++      );
++      test('importe ceil, half-up y cero medido usan enteros', () async {
++        await (h.db.update(
++          h.db.productVariants,
++        )..where((t) => t.id.equals(measured))).write(
++          const ProductVariantsCompanion(
++            salePriceMinor: Value(300),
++            offerPriceMinor: Value(null),
++          ),
++        );
++        await (h.db.update(
++          h.db.products,
++        )..where((t) => t.id.equals(QuotationHarness.measuredProductId))).write(
++          const ProductsCompanion(priceReferenceQuantityAtomic: Value(10)),
++        );
++        await capture(measured, amount: 100);
++        var line = (await h.db.saleDao.items((await sale()).id)).single;
++        expect(line.snapshot.measuredQuantityAtomic, 4);
++        expect(line.snapshot.totalMinor, 120);
++        await h.drafts.limpiar(
++          LimpiarVentaBorradorCommand(saleId: (await sale()).id),
++        );
++        await (h.db.update(
++          h.db.productVariants,
++        )..where((t) => t.id.equals(measured))).write(
++          const ProductVariantsCompanion(
++            salePriceMinor: Value(1),
++            offerPriceMinor: Value(null),
++          ),
++        );
++        await (h.db.update(
++          h.db.products,
++        )..where((t) => t.id.equals(QuotationHarness.measuredProductId))).write(
++          const ProductsCompanion(priceReferenceQuantityAtomic: Value(2)),
++        );
++        await capture(measured, quantity: '0.001');
++        expect((await sale()).totalMinor, 1);
++      });
++      test(
++        'retry y replay después del cobro no reabren ni cobran otra vez',
++        () async {
++          await h.add();
++          final c = await intent();
++          final result = await h.drafts.cambiarTarifa(c);
++          final event = await h.db.saleDao.appliedLocalEvent(c.operationId);
++          await h.confirm();
++          final before = await h.contents();
++          expect((await h.drafts.cambiarTarifa(c))!.toJson(), result!.toJson());
++          await TarifaVentaBorradorCambiadaEventHandler(
++            h.db.saleDao,
++          ).apply(event!);
++          expect(await h.contents(), before);
++        },
++      );
++      test(
++        'evento ajeno con versión antigua no se considera aplicado por versión',
++        () async {
++          await h.add();
++          final c = await intent();
++          await h.drafts.cambiarTarifa(c);
++          final e = (await h.db.saleDao.appliedLocalEvent(c.operationId))!;
++          await h.add();
++          final before = await h.contents();
++          await expectLater(
++            TarifaVentaBorradorCambiadaEventHandler(
++              h.db.saleDao,
++            ).apply(e.copyWith(eventId: uuid.v4())),
++            throwsStateError,
++          );
++          expect(await h.contents(), before);
++        },
++      );
++      test(
++        'no-op no genera evento y revisión obsoleta rechaza aunque total igual',
++        () async {
++          await h.add();
++          final c = await intent('normal');
++          final before = await h.contents();
++          expect(await h.drafts.cambiarTarifa(c), isNull);
++          expect(await h.contents(), before);
++          await toggle();
++          await toggle('normal');
++          await expectLater(h.drafts.cambiarTarifa(c), throwsStateError);
++        },
++      );
++      test(
++        'catálogo sin evento rechaza captura sin fabricar historia',
++        () async {
++          await h.db
++              .update(h.db.productVariants)
++              .write(
++                const ProductVariantsCompanion(
++                  createdEventId: Value(null),
++                  lastEventId: Value(null),
++                ),
++              );
++          final before = await h.contents();
++          await expectLater(h.add(), throwsStateError);
++          expect(await h.contents(), before);
++        },
++      );
++    });
++  }
++  test(
++    'reapertura real conserva tarifa, aislamiento y venta nueva normal',
++    () async {
++      final dir = await Directory.systemTemp.createTemp('offer_pricing_');
++      final file = File('${dir.path}/test.sqlite');
++      var h = QuotationHarness(
++        database: AppDatabase.forTesting(NativeDatabase(file)),
++      );
++      await h.seed();
++      await h.add();
++      final s = (await h.db.select(h.db.sales).get()).single;
++      await h.drafts.cambiarTarifa(
++        CambiarTarifaVentaBorradorCommand(
++          operationId: uuid.v4(),
++          saleId: s.id,
++          pricingMode: 'offer',
++          expectedVersion: s.version,
++          expectedDraftEventId: s.lastEventId,
++          expectedTotalMinor: s.totalMinor,
++        ),
++      );
++      await h.dispose();
++      h = QuotationHarness(
++        database: AppDatabase.forTesting(NativeDatabase(file)),
++      );
++      try {
++        expect((await h.db.saleDao.findById(s.id))!.pricingMode, 'offer');
++        final repo = SaleDraftRepositoryImpl(
++          saleDao: h.db.saleDao,
++          userId: h.context.userId,
++          deviceId: h.context.deviceId,
++        );
++        repo.selectDraft(uuid.v4());
++        final service = VentaBorradorCommandService(
++          store: h.db.saleDao,
++          products: h.products,
++          events: h.events,
++          context: h.context,
++          units: UnidadInventarioRepositoryImpl(unitDao: h.db.unitDao),
++          drafts: repo,
++        );
++        await service.agregar(
++          const AgregarProductoBorradorCommand(variantId: direct),
++        );
++        expect(
++          (await h.db.saleDao.findById(repo.selectedDraftId!))!.pricingMode,
++          'normal',
++        );
++        expect((await h.db.saleDao.findById(s.id))!.pricingMode, 'offer');
++      } finally {
++        await h.dispose();
++        await dir.delete(recursive: true);
++      }
++    },
++  );
++}
+--- a/test/application/commands/ventas/venta_borrador_command_service_test.dart
++++ b/test/application/commands/ventas/venta_borrador_command_service_test.dart
+@@ -78,6 +78,9 @@
+           .insert(
+             ProductVariantsCompanion.insert(
+               id: id,
++              createdEventId: const Value(
++                '00000000-0000-4000-8000-000000000006',
++              ),
+               productId: 'product',
+               name: Value(id),
+               nameKey: Value(id),
+@@ -959,9 +962,9 @@
+     },
+   );
+ 
+-  Future<SaleItemProjection> onlyLine() async =>
+-      (await db.saleDao.items((await db.select(db.sales).get()).single.id))
+-          .single;
++  Future<SaleItemProjection> onlyLine() async => (await db.saleDao.items(
++    (await db.select(db.sales).get()).single.id,
++  )).single;
+ 
+   test(
+     'actualizar cantidad por piezas recalcula línea, totales y conserva precio',
+@@ -969,13 +972,11 @@
+       await add(); // 1 × $35
+       await add('bread'); // 1 × $25
+       final sale = (await db.select(db.sales).get()).single;
+-      final coffee = (await db.saleDao.items(sale.id))
+-          .firstWhere((line) => line.sortOrder == 0);
++      final coffee = (await db.saleDao.items(
++        sale.id,
++      )).firstWhere((line) => line.sortOrder == 0);
+       await service().actualizarProducto(
+-        ActualizarProductoBorradorCommand(
+-          saleItemId: coffee.id,
+-          quantity: 3,
+-        ),
++        ActualizarProductoBorradorCommand(saleItemId: coffee.id, quantity: 3),
+       );
+       final after = (await db.select(db.sales).get()).single;
+       final lines = await db.saleDao.items(sale.id);
+@@ -987,7 +988,10 @@
+       expect(updated.snapshot.standardCostMinor, 1000);
+       expect(updated.sortOrder, 0);
+       expect(updated.version, 2);
+-      expect(lines.firstWhere((line) => line.id != coffee.id).snapshot.quantity, 1);
++      expect(
++        lines.firstWhere((line) => line.id != coffee.id).snapshot.quantity,
++        1,
++      );
+       final events = await db.select(db.events).get();
+       expect(events, hasLength(3));
+       final update = events.last;
+@@ -997,23 +1001,26 @@
+     },
+   );
+ 
+-  test('actualizar medida usa la unidad capturada y ajusta el importe', () async {
+-    await measured();
+-    await weigh('0.5'); // 500 g → $10000
+-    final item = await onlyLine();
+-    await service().actualizarProducto(
+-      ActualizarProductoBorradorCommand(
+-        saleItemId: item.id,
+-        measuredQuantity: '1,750',
+-      ),
+-    );
+-    final line = await onlyLine();
+-    expect(line.snapshot.measuredQuantityAtomic, 1750);
+-    expect(line.snapshot.unitPriceMinor, 20000);
+-    expect(line.snapshot.priceReferenceQuantityAtomic, 1000);
+-    expect(line.snapshot.unitCode, 'kg');
+-    expect((await db.select(db.sales).get()).single.totalMinor, 35000);
+-  });
++  test(
++    'actualizar medida usa la unidad capturada y ajusta el importe',
++    () async {
++      await measured();
++      await weigh('0.5'); // 500 g → $10000
++      final item = await onlyLine();
++      await service().actualizarProducto(
++        ActualizarProductoBorradorCommand(
++          saleItemId: item.id,
++          measuredQuantity: '1,750',
++        ),
++      );
++      final line = await onlyLine();
++      expect(line.snapshot.measuredQuantityAtomic, 1750);
++      expect(line.snapshot.unitPriceMinor, 20000);
++      expect(line.snapshot.priceReferenceQuantityAtomic, 1000);
++      expect(line.snapshot.unitCode, 'kg');
++      expect((await db.select(db.sales).get()).single.totalMinor, 35000);
++    },
++  );
+ 
+   test('rechaza cantidades inválidas sin cambiar el borrador', () async {
+     await add();
+@@ -1034,10 +1041,7 @@
+     }
+     await expectLater(
+       service().actualizarProducto(
+-        const ActualizarProductoBorradorCommand(
+-          saleItemId: '',
+-          quantity: 2,
+-        ),
++        const ActualizarProductoBorradorCommand(saleItemId: '', quantity: 2),
+       ),
+       throwsFormatException,
+     );
+@@ -1060,13 +1064,8 @@
+       throwsStateError,
+     );
+     await expectLater(
+-      service(
+-        user: 'second',
+-      ).actualizarProducto(
+-        ActualizarProductoBorradorCommand(
+-          saleItemId: coffee.id,
+-          quantity: 2,
+-        ),
++      service(user: 'second').actualizarProducto(
++        ActualizarProductoBorradorCommand(saleItemId: coffee.id, quantity: 2),
+       ),
+       throwsStateError,
+     );
+@@ -1091,10 +1090,7 @@
+     }
+     await expectLater(
+       service().actualizarProducto(
+-        ActualizarProductoBorradorCommand(
+-          saleItemId: item.id,
+-          quantity: 2,
+-        ),
++        ActualizarProductoBorradorCommand(saleItemId: item.id, quantity: 2),
+       ),
+       throwsStateError,
+     );
+@@ -1106,10 +1102,7 @@
+     await add();
+     final item = await onlyLine();
+     await service().actualizarProducto(
+-      ActualizarProductoBorradorCommand(
+-        saleItemId: item.id,
+-        quantity: 1,
+-      ),
++      ActualizarProductoBorradorCommand(saleItemId: item.id, quantity: 1),
+     );
+     expect((await db.select(db.sales).get()).single.version, 1);
+     expect(await db.select(db.events).get(), hasLength(1));
+@@ -1190,10 +1183,7 @@
+     final lines = await db.saleDao.items(sale.id);
+     final coffee = lines.firstWhere((line) => line.sortOrder == 0);
+     await service().actualizarProducto(
+-      ActualizarProductoBorradorCommand(
+-        saleItemId: coffee.id,
+-        quantity: 3,
+-      ),
++      ActualizarProductoBorradorCommand(saleItemId: coffee.id, quantity: 3),
+     );
+     await service().eliminarProducto(
+       EliminarProductoBorradorCommand(
+@@ -1203,7 +1193,8 @@
+     expect((await db.select(db.sales).get()).single.totalMinor, 10500);
+     final records = await db.select(db.events).get();
+     final update = records.firstWhere(
+-      (event) => event.eventType == ProductoActualizadoBorradorPayload.eventType,
++      (event) =>
++          event.eventType == ProductoActualizadoBorradorPayload.eventType,
+     );
+     final remove = records.firstWhere(
+       (event) => event.eventType == ProductoEliminadoBorradorPayload.eventType,
+--- a/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart
++++ b/test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart
+@@ -142,7 +142,12 @@
+         case 'price':
+           await h.db
+               .update(h.db.saleItems)
+-              .write(const SaleItemsCompanion(unitPriceMinor: Value(9999)));
++              .write(
++                const SaleItemsCompanion(
++                  unitPriceMinor: Value(9999),
++                  normalPriceMinorSnapshot: Value(9999),
++                ),
++              );
+         case 'lineVersion':
+           await h.db
+               .update(h.db.saleItems)
+--- a/test/core/di/quotation_dependencies_test.dart
++++ b/test/core/di/quotation_dependencies_test.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/sync/sync_capability_store.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
+ import 'package:pos_flutter/application/commands/cotizaciones/recuperar_cotizacion_command.dart';
+ import 'package:pos_flutter/application/commands/ventas/limpiar_venta_borrador_command.dart';
+ import 'dart:io';
+@@ -71,6 +73,10 @@
+           AppConfig.initial.copyWith(mode: mode),
+         );
+         await setupDependencyInjection();
++        await getIt<SyncCapabilityStore>().write(
++          getIt<SyncEndpointConfig>().baseUrl,
++          ['offer_pricing_v2'],
++        );
+         final db = getIt<AppDatabase>();
+         final harness = QuotationHarness(database: db, mode: mode);
+         try {
+--- a/test/integration/offer_catalog_server_test.dart
++++ b/test/integration/offer_catalog_server_test.dart
+@@ -1,3 +1,9 @@
++import 'package:pos_flutter/application/commands/ventas/agregar_producto_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart';
++import 'package:pos_flutter/application/commands/ventas/confirmar_venta_command.dart';
++import 'package:pos_flutter/application/sync/payloads/venta_confirmada_payload.dart';
++import 'package:pos_flutter/data/local/drift/drift_confirmed_sale_store.dart';
++import 'package:pos_flutter/data/repositories/confirmed_sale_repository_impl.dart';
+ import 'package:http/testing.dart';
+ import 'package:pos_flutter/application/sync/exceptions/sync_push_exception.dart';
+ import 'dart:convert';
+@@ -233,6 +239,90 @@
+     }
+   }
+ 
++  for (final method in ['cash', 'transfer']) {
++    test(
++      'S4 HTTP motor, cobro $method, precio histórico separado, duplicado y replay',
++      () async {
++        final a = terminal('S4-A-$method'), b = terminal('S4-B-$method');
++        a.tracking.config.update(
++          a.tracking.config.config.copyWith(cashEnabled: false),
++        );
++        final id = await create(a);
++        await sync(a);
++        final variant = (await state(a, id)).variantes.first.id;
++        await a.tracking.drafts.agregar(
++          AgregarProductoBorradorCommand(variantId: variant),
++        );
++        var sale = (await a.db.saleDao.findDraft(
++          a.tracking.context.userId,
++          a.tracking.context.deviceId,
++        ))!;
++        await a.tracking.drafts.cambiarTarifa(
++          CambiarTarifaVentaBorradorCommand(
++            operationId: const Uuid().v4(),
++            saleId: sale.id,
++            pricingMode: 'offer',
++            expectedVersion: sale.version,
++            expectedDraftEventId: sale.lastEventId,
++            expectedTotalMinor: sale.totalMinor,
++          ),
++        );
++        await save(a, id, minimum: const CambioExplicito.establecer('7'));
++        await sync(a);
++        await a.tracking.drafts.agregar(
++          AgregarProductoBorradorCommand(variantId: variant),
++        );
++        sale = (await a.db.saleDao.findById(sale.id))!;
++        expect(sale.totalMinor, 1200);
++        final eventId = await a.tracking.sales.confirmar(
++          ConfirmarVentaCommand(
++            saleId: sale.id,
++            expectedVersion: sale.version,
++            expectedDraftEventId: sale.lastEventId!,
++            expectedTotalMinor: 1200,
++            paymentMethod: method,
++          ),
++        );
++        final confirmation = (await a.tracking.storedEvents()).singleWhere(
++          (e) => e.eventId == eventId,
++        );
++        final payload = VentaConfirmadaPayload.fromJson(confirmation.payload);
++        expect(
++          payload.lines.first.configurationEventId,
++          isNot(payload.lines.first.snapshot.priceConfigurationEventId),
++        );
++        expect(payload.lines.map((l) => l.snapshot.unitPriceMinor), [500, 700]);
++        await sync(a);
++        expect((await send(confirmation))['status'], 'duplicate');
++        await b.tracking.pull(url!).pullAvailableEvents(limit: 2);
++        final remote = (await ConfirmedSaleRepositoryImpl(
++          DriftConfirmedSaleStore(b.db),
++        ).watchSales().first).singleWhere((s) => s.id == sale.id);
++        expect(remote.totalMinor, 1200);
++        expect(remote.pricingMode, 'offer');
++        expect(remote.items.map((l) => l.effectivePriceOrigin), [
++          'offer',
++          'offer',
++        ]);
++        final c = terminal('S4-C-$method');
++        await c.tracking.pull(url).pullAvailableEvents(limit: 2);
++        final replay = (await ConfirmedSaleRepositoryImpl(
++          DriftConfirmedSaleStore(c.db),
++        ).watchSales().first).singleWhere((s) => s.id == sale.id);
++        expect(replay.totalMinor, 1200);
++        expect(replay.items.map((l) => l.unitPriceMinor), [500, 700]);
++        expect(
++          await b.db.saleDao.findDraft(
++            a.tracking.context.userId,
++            a.tracking.context.deviceId,
++          ),
++          isNull,
++        );
++      },
++      skip: skip,
++    );
++  }
++
+   test(
+     'S3 HTTP dos terminales: alta, cambio, retirada, duplicado, reinicio y replay',
+     () async {
+--- a/test/presentation/pages/articulos/article_search_screen_test.dart
++++ b/test/presentation/pages/articulos/article_search_screen_test.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/commands/ventas/sale_capture_conditions.dart';
++import 'package:pos_flutter/application/sync/payloads/sale_item_snapshot.dart';
+ import 'package:pos_flutter/domain/ventas/measured_sale_conditions.dart';
+ import 'package:pos_flutter/domain/articulos/variante_por_codigo_barras.dart';
+ import 'dart:async';
+@@ -438,6 +440,7 @@
+   ProductoRepository repository, {
+   _Capture? capture,
+ }) async {
++  capture?.repository = repository;
+   await tester.pumpWidget(
+     MaterialApp(
+       home: ArticleSearchScreen(
+@@ -559,6 +562,32 @@
+ ];
+ 
+ class _Capture implements VentaBorradorCommandService {
++  ProductoRepository? repository;
++  @override
++  Future<SaleCaptureConditions> prepararCaptura(String id) async {
++    final c = await repository?.obtenerCondicionesVentaMedida(id);
++    return SaleCaptureConditions(
++      saleId: 'test-sale',
++      version: 0,
++      draftEventId: null,
++      pricingMode: 'normal',
++      measured: c,
++      snapshot: SaleItemSnapshot(
++        variantId: id,
++        productName: 'Test',
++        saleMode: c == null ? 'unit' : 'measured',
++        quantity: c == null ? 1 : null,
++        measuredQuantityAtomic: c == null ? null : 1,
++        unitPriceMinor: c?.unitPriceMinor ?? 100,
++        standardCostMinor: null,
++        priceReferenceQuantityAtomic: c?.priceReferenceQuantityAtomic,
++        unitCode: c?.unit.code,
++        unitSymbol: c?.unit.simbolo,
++        unitAtomicFactor: c?.unit.factorAtomico,
++      ),
++    );
++  }
++
+   final commands = <AgregarProductoBorradorCommand>[];
+   Future<void>? gate;
+   @override
+--- a/test/presentation/pages/caja/barcode/barcode_draft_flow_test.dart
++++ b/test/presentation/pages/caja/barcode/barcode_draft_flow_test.dart
+@@ -75,6 +75,9 @@
+           .into(db.productVariants)
+           .insert(
+             ProductVariantsCompanion.insert(
++              createdEventId: const Value(
++                '00000000-0000-4000-8000-000000000006',
++              ),
+               id: entry.key,
+               productId: entry.key,
+               barcode: Value(entry.value),
+--- a/test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart
++++ b/test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart
+@@ -1,3 +1,5 @@
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart';
+ import 'package:pos_flutter/presentation/pages/articulos/sale_quantity_form_result.dart';
+ import 'dart:async';
+ import 'dart:convert';
+@@ -40,6 +42,75 @@
+         quantity ?? (_) async => throw StateError('Cantidad inesperada'),
+     onSaving: onSaving,
+     assignUnknownCode: assign,
++  );
++
++  test(
++    'S4 lector comparte precio efectivo de piezas e importe medido',
++    () async {
++      await (fixture.db.update(fixture.db.productVariants)
++            ..where((t) => t.id.equals('A')))
++          .write(const ProductVariantsCompanion(offerPriceMinor: Value(80)));
++      await (fixture.db.update(fixture.db.productVariants)
++            ..where((t) => t.id.equals('M')))
++          .write(const ProductVariantsCompanion(offerPriceMinor: Value(10000)));
++      await fixture.commands.cambiarTarifa(
++        CambiarTarifaVentaBorradorCommand(
++          operationId: const Uuid().v4(),
++          saleId: const Uuid().v4(),
++          pricingMode: 'offer',
++          expectedVersion: 0,
++          expectedDraftEventId: null,
++          expectedTotalMinor: 0,
++        ),
++      );
++      await read('001');
++      final conditions = (await fixture.coordinator.conditionsFor('M'))!;
++      expect(conditions.unitPriceMinor, 10000);
++      await read(
++        '004',
++        quantity: (_) async => SaleQuantityFormResult(
++          measuredQuantity: null,
++          targetAmountMinor: 1000,
++          expectedUnitId: conditions.unit.id,
++          expectedUnitPriceMinor: conditions.unitPriceMinor,
++          expectedPriceReferenceQuantityAtomic:
++              conditions.priceReferenceQuantityAtomic,
++          displayQuantity: '0.1',
++          displayUnitSymbol: 'kg',
++        ),
++      );
++      expect((await fixture.draft)!.totalMinor, 1080);
++      expect((await fixture.draft)!.items.last.measuredQuantityAtomic, 100);
++    },
++  );
++  test(
++    'S4 cambio durante diálogo rechaza antes de guardar en la venta',
++    () async {
++      await read('001');
++      final before = (await fixture.draft)!;
++      await expectLater(
++        read(
++          '004',
++          quantity: (_) async {
++            final s = (await fixture.db.saleDao.findById(before.id))!;
++            await fixture.commands.cambiarTarifa(
++              CambiarTarifaVentaBorradorCommand(
++                operationId: const Uuid().v4(),
++                saleId: s.id,
++                pricingMode: 'offer',
++                expectedVersion: s.version,
++                expectedDraftEventId: s.lastEventId,
++                expectedTotalMinor: s.totalMinor,
++              ),
++            );
++            return measuredBarcodeResult('0.1');
++          },
++        ),
++        throwsStateError,
++      );
++      expect((await fixture.draft)!.items, hasLength(1));
++      expect((await fixture.draft)!.totalMinor, 100);
++    },
+   );
+ 
+   for (final mode in AppMode.values) {
+--- a/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart
++++ b/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart
+@@ -942,6 +942,9 @@
+               .into(fixture.db.productVariants)
+               .insert(
+                 ProductVariantsCompanion.insert(
++                  createdEventId: const Value(
++                    '00000000-0000-4000-8000-000000000006',
++                  ),
+                   id: 'bad-ref',
+                   productId: ' ',
+                   barcode: const Value('005'),
+@@ -1385,6 +1388,9 @@
+           .into(db.productVariants)
+           .insert(
+             ProductVariantsCompanion.insert(
++              createdEventId: const Value(
++                '00000000-0000-4000-8000-000000000006',
++              ),
+               id: data.$1,
+               productId: 'product-${data.$1}',
+               name: Value(data.$3),
+--- a/test/support/barcode_sale_fixture.dart
++++ b/test/support/barcode_sale_fixture.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
++import 'package:pos_flutter/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import 'package:pos_flutter/presentation/pages/articulos/sale_quantity_form_result.dart';
+ import 'dart:convert';
+ 
+@@ -52,6 +54,8 @@
+   );
+   late final processor = EventProcessor(
+     handlers: {
++      TarifaVentaBorradorCambiadaPayload.eventType:
++          TarifaVentaBorradorCambiadaEventHandler(db.saleDao).apply,
+       ProductoActualizadoBorradorPayload.eventType:
+           VentaBorradorActualizadoEventHandler(db.saleDao).apply,
+       ProductoEliminadoBorradorPayload.eventType:
+@@ -100,6 +104,9 @@
+           .into(db.productVariants)
+           .insert(
+             ProductVariantsCompanion.insert(
++              createdEventId: const Value(
++                '00000000-0000-4000-8000-000000000006',
++              ),
+               id: data.$1,
+               productId: 'product-${data.$1}',
+               barcode: Value(data.$2),
+--- a/test/support/quotation_harness.dart
++++ b/test/support/quotation_harness.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
++import 'package:pos_flutter/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import 'package:pos_flutter/application/commands/caja/caja_command_service.dart';
+ import 'package:pos_flutter/application/commands/clientes/cliente_command_service.dart';
+ import 'package:pos_flutter/application/commands/clientes/crear_cliente_command.dart';
+@@ -88,6 +90,8 @@
+     appConfigController: config,
+     eventProcessor: EventProcessor(
+       handlers: {
++        TarifaVentaBorradorCambiadaPayload.eventType:
++            TarifaVentaBorradorCambiadaEventHandler(db.saleDao).apply,
+         CajaAbiertaPayload.eventType: CashEventHandler(
+           DriftCashProjectionStore(db),
+         ).apply,
+--- a/test/support/variant_tracking_harness.dart
++++ b/test/support/variant_tracking_harness.dart
+@@ -1,3 +1,5 @@
++import 'package:pos_flutter/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
++import 'package:pos_flutter/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import 'package:pos_flutter/application/sync/sale_adjustment_availability.dart';
+ import 'package:http/http.dart' as http;
+ import 'package:pos_flutter/application/commands/ventas/sale_reconciliation_command_service.dart';
+@@ -110,6 +112,8 @@
+     );
+     processor = EventProcessor(
+       handlers: {
++        TarifaVentaBorradorCambiadaPayload.eventType:
++            TarifaVentaBorradorCambiadaEventHandler(db.saleDao).apply,
+         CajaAbiertaPayload.eventType: cashHandler.apply,
+         CajaCerradaPayload.eventType: cashHandler.apply,
+         OperacionVentaConciliadaPayload.eventType: reconciliationHandler.apply,

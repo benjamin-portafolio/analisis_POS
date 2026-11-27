@@ -1,0 +1,19 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:01 +2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:01 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:01 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart: S3 accesos públicos: Inventario, proveedor e informe abren el mismo módulo
+00:01 +5: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 320.0 serverSync: revisión, doble toque, historial y reapertura SQLite
+00:01 +6: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 1024.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:01 +7: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 1024.0 standalone: revisión, doble toque, historial y reapertura SQLite
+00:01 +8: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 1024.0 serverSync: revisión, doble toque, historial y reapertura SQLite
+00:02 +9: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 excepciones: errores, cero, exceso, precio, volver, parcial y cierre
+00:02 +10: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 cambio de base conserva captura; cancelar no recibe y salida informa descarte
+00:02 +11: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 exceso aceptado precio cero, respuesta interrumpida, reintento original y conflicto visible
+00:02 +12: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 remanente recibe otra vez y cancelación conserva historial sin inventario
+00:02 +13: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 320.0: kg/piezas, nombres largos, teclado y foco
+00:03 +14: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 1024.0: kg/piezas, nombres largos, teclado y foco
+00:03 +15: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 precio desconocido permanece vacío; corregir precio conserva cantidad
+00:03 +16: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: (tearDownAll)
+00:03 +16: All tests passed!

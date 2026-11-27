@@ -1,0 +1,23 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_local_test.dart
+00:00 +0: Captura tipada: cero omite movimiento; todo cero y partidas repetidas rechazan
+00:00 +1: Cambio de catálogo bloquea sin efectos: UPDATE products SET active=0
+00:00 +2: Cambio de catálogo bloquea sin efectos: UPDATE product_variants SET active=0
+00:00 +3: Cambio de catálogo bloquea sin efectos: UPDATE suppliers SET active=0
+00:00 +4: Cambio de catálogo bloquea sin efectos: UPDATE inventory_items SET active=0
+00:00 +5: Cambio de catálogo bloquea sin efectos: UPDATE units SET active=0
+00:00 +6: Cambio de catálogo bloquea sin efectos: UPDATE product_variants SET inventory_item_id=NULL
+00:00 +7: Cambio de catálogo bloquea sin efectos: UPDATE units SET atomic_factor=2 WHERE dimension='count'
+00:00 +8: Cambio de catálogo bloquea sin efectos: UPDATE units SET dimension='mass' WHERE dimension='count'
+00:00 +9: 50 partidas SQLite: rollback de segunda partida y doble ejecución simultánea
+00:00 +9 -1: 50 partidas SQLite: rollback de segunda partida y doble ejecución simultánea [E]
+  type 'Null' is not a subtype of type 'String' in type cast
+  package:drift/src/runtime/query_builder/statements/select/custom_select.dart 84:44  QueryRow.read
+  package:pos_flutter/data/local/drift/drift_supplier_order_store.dart 330:32         DriftSupplierOrderStore._restoreReceipt
+  
+00:00 +9 -1: Medidos: átomos y referencia conservados en parciales y precio real
+00:00 +10 -1: standalone: 3-2+4=5, reintento, reapertura y undo tardío conservan sucesores
+00:00 +11 -1: standalone: parcial 3/4, luego 1; cierre exacto libera pendiente sin stock
+00:00 +12 -1: serverSync: 3-2+4=5, reintento, reapertura y undo tardío conservan sucesores
+00:00 +13 -1: serverSync: parcial 3/4, luego 1; cierre exacto libera pendiente sin stock
+00:00 +14 -1: Exceso explícito, precio real solo documental; fallo intermedio revierte todo
+00:00 +15 -1: Some tests failed.

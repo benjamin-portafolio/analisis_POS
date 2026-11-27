@@ -1,0 +1,9 @@
+{
+  "flutter": [
+    "test/data/local/drift/offer_pricing_migration_test.dart",
+    "test/integration/offer_catalog_server_test.dart"
+  ],
+  "nest": [
+    "src/migrations/1793404800000-AddOfferPricing.postgres.spec.ts"
+  ]
+}

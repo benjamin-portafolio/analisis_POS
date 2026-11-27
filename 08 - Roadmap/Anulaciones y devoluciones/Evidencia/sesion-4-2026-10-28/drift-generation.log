@@ -1,0 +1,9 @@
+  0s drift_dev on 4064 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 4064 inputs: 214 skipped, 1 output; lib/application/sync/payloads/supplier_json.dart
+  3s drift_dev on 4064 inputs: 309 skipped, 1 output, 1 same; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  5s drift_dev on 4064 inputs: 626 skipped, 2 output, 107 same; spent 4s analyzing; test/application/commands/articulos/asignar_codigo_barras_variante_test.dart
+  6s drift_dev on 4064 inputs: 2104 skipped, 6 output, 554 same, 9 no-op; spent 4s analyzing; lib/data/local/drift/app_database.dart.types.temp.dart
+  7s drift_dev on 4064 inputs: 3225 skipped, 6 output, 554 same, 279 no-op; spent 5s analyzing, 1s building
+  0s source_gen:combining_builder on 2032 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 2032 inputs: 2031 skipped, 1 output
+  Built with build_runner/aot in 8s; wrote 561 outputs.

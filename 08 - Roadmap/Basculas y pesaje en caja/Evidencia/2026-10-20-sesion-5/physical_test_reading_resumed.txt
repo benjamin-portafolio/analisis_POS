@@ -1,0 +1,28 @@
+Window: "pos_flutter", App: pos_weighing_s5.exe.
+	0 ventana pos_flutter Secondary Actions: Raise
+		1 panel
+			2136 grupo
+				2137 grupo
+					2138 grupo
+						2139 grupo
+							2140 grupo
+								2141 botón Back
+								2142 grupo Prueba de lectura
+							2143 grupo
+								2144 grupo
+									2145 texto r
+									2146 texto Rhino BAR-8RS · COM3 · 9600 / 8N1
+									2147 texto Prueba detenida.
+									2148 texto La prueba solo muestra lecturas de la báscula.
+									2149 grupo
+										2150 botón Reanudar prueba
+									2151 grupo
+										2152 botón Cerrar prueba
+		19 barra de título (settable, string) Value: pos_flutter
+			20 barra de menús Sistema ID: MenuBar
+				21 elemento de menú Sistema
+			22 botón Minimizar
+			23 botón Maximizar
+			24 botón Cerrar
+
+The focused UI element is 0 ventana pos_flutter Secondary Actions: Raise.

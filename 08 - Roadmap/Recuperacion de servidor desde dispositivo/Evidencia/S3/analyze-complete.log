@@ -1,0 +1,15 @@
+Analyzing pos_flutter...
+
+  error - test/data/local/recovery/recovery_interruption_test.dart:35:7 - A try block must be followed by an 'on', 'catch', or 'finally' clause. Try adding either a catch or finally clause, or remove the try statement. - missing_catch_or_finally
+  error - test/data/local/recovery/recovery_interruption_test.dart:90:5 - Expected to find ';'. - expected_token
+  error - test/data/local/recovery/recovery_interruption_test.dart:90:6 - Expected an identifier. - missing_identifier
+  error - test/data/local/recovery/recovery_interruption_test.dart:90:6 - Unexpected text ';'. Try removing the text. - unexpected_token
+  error - test/data/local/recovery/recovery_interruption_test.dart:91:48 - Expected to find ';'. - expected_token
+  error - test/data/local/recovery/recovery_interruption_test.dart:91:49 - Expected an identifier. - missing_identifier
+  error - test/data/local/recovery/recovery_interruption_test.dart:91:49 - Unexpected text ';'. Try removing the text. - unexpected_token
+  error - test/data/local/recovery/recovery_interruption_test.dart:92:3 - Expected to find '}'. - expected_token
+warning - test/data/local/recovery/recovery_interruption_test.dart:9:8 - Unused import: 'package:pos_flutter/application/recovery/recovery_package_service.dart'. Try removing the import directive. - unused_import
+warning - test/data/local/recovery/recovery_interruption_test.dart:61:15 - The value of the local variable 'digest' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - test/data/local/recovery/recovery_interruption_test.dart:91:5 - The label 'timeout' isn't used. Try removing the label, or using it in either a 'break' or 'continue' statement. - unused_label
+
+11 issues found.

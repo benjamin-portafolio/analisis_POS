@@ -1,0 +1,14 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/integration/supplier_orders_public_server_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart
+test/integration/supplier_orders_public_server_test.dart:171:9: Error: The argument type 'Object' can't be assigned to the parameter type 'bool?'.
+ - 'Object' is from 'dart:core'.
+        ? 'Requires isolated POS_SUPPLIER_SYNC_URL, NestJS and PostgreSQL'
+        ^
+00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart: test/integration/supplier_orders_public_server_test.dart:171:9: Error: The argument type 'Object' can't be assigned to the parameter type 'bool?'.
+   - 'Object' is from 'dart:core'.
+          ? 'Requires isolated POS_SUPPLIER_SYNC_URL, NestJS and PostgreSQL'
+          ^
+  .
+00:00 +0 -1: Some tests failed.

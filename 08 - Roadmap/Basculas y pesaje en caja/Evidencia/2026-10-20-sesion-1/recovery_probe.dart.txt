@@ -1,0 +1,20 @@
+import 'dart:convert';
+import '../lib/application/weighing/scale_profile.dart';
+import '../lib/data/weighing/windows_scale_gateway.dart';
+Future<void> main(List<String> args) async {
+  final gateway = WindowsScaleGateway();
+  final devices = await gateway.listDevices();
+  print(jsonEncode({'devices': devices.map((d) => {'port':d.port,'name':d.name,'systemId':d.systemId}).toList()}));
+  if (args.isEmpty) return;
+  final device = devices.singleWhere((d) => d.port == args.single);
+  final profile = ScaleProfile(id:'physical-session1',alias:'Rhino BAR-8RS',port:device.port,systemId:device.systemId);
+  try {
+    await gateway.open(profile);
+    for(var i=0;i<8;i++) {
+      final timer = Stopwatch()..start();
+      final readings = await gateway.readWeight();
+      print(jsonEncode({'query':i,'responseMs':timer.elapsedMilliseconds,'grams':readings.map((r)=>r.weight?.grams).toList(),'failures':readings.map((r)=>r.failure?.name).toList()}));
+      await Future<void>.delayed(Duration(milliseconds:250));
+    }
+  } finally { await gateway.close(); print('CloseHandle acknowledged'); }
+}

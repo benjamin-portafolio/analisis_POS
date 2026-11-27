@@ -1,0 +1,93 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_order_rejection_test.dart: S3 rechazo HTTP real: undo inverso de cadena, reapertura y recuperación explícita con identidades nuevas
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_server_test.dart: S3 HTTP/PostgreSQL: dos clientes, dependencia, eco/replay, conflicto/rechazo, solapamiento y stock intacto
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.terminal (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_server_test.dart:25:31)
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_server_test.dart:34:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart: S4 HTTP/PG: venta intermedia, dos recepciones concurrentes, rechazo tardío, eco, reapertura y replay
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.terminal (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:27:28)
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:28:27)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_server_test.dart: S3 HTTP/PostgreSQL: dos clientes, dependencia, eco/replay, conflicto/rechazo, solapamiento y stock intacto
+00:01 +1 -1: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart: S4 HTTP/PG: venta intermedia, dos recepciones concurrentes, rechazo tardío, eco, reapertura y replay
+00:01 +1 -1: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_server_test.dart: S3 HTTP/PostgreSQL: dos clientes, dependencia, eco/replay, conflicto/rechazo, solapamiento y stock intacto [E]
+  Expected: '[[{"inventoryItemId":"bde9fe1c-9591-404b-809a-e94c3e1e4786","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":1,"lastEventId":"295ea7d2-11bb-44db-a7de-335bc7a5df54","lastServerSequence":20},{"inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":5,"lastEventId":"d3e10836-fdaf-4e12-905d-66d1dd173fb5","lastServerSequence":14},{"inventoryItemId":"c468ba0b-b820-494d-a831-95150e5c1329","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":1,"lastEventId":"6e2dbc54-5bc1-4e79-99e1-540583475d4c","lastServerSequence":17},{"inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":1,"lastEventId":"d29e49b9-9c72-4c5a-a7af-c0ca7da0feab","lastServerSequence":23}],[{"movementId":"cd608277-0380-46a9-9aec-d6ca6f9eaef3","inventoryItemId":"bde9fe1c-9591-404b-809a-e94c3e1e4786","saleItemId":null,"eventId":"295ea7d2-11bb-44db-a7de-335bc7a5df54","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":20},{"movementId":"be2b1a22-39de-481b-84e2-3ea7b110291a","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"d83a6c1b-da37-4edf-aa8a-a9526bf5c0bd","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":3},{"movementId":"689038a2-61b0-46a1-a06f-fa41c0eeb5e5","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":"b0c57f15-301c-40e1-9dd8-07863b142c68","eventId":"c67af83b-ff59-49c8-a882-0b531600d175","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"sale_consumption","quantityDeltaAtomic":-2,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":8},{"movementId":"ce6eaccd-f6ad-463c-bb6d-9b9f32d1b396","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"d7dea5a3-1103-497c-8328-41c5386a2dd2","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"stock_receipt","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":0,"serverSequence":9},{"movementId":"c32e9af1-50ea-4642-831e-b8a10b84ed2a","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"3c6b7f8e-dd7b-41cc-b6f7-5999609db32c","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"stock_receipt","quantityDeltaAtomic":1,"totalCostMinor":null,"reason":null,"createdAtLocal":0,"serverSequence":11},{"movementId":"16813bbd-35c1-45ea-9ac7-e5ae78ad9e1d","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":"60bb285f-55d5-420f-b052-6089192f6454","eventId":"d3e10836-fdaf-4e12-905d-66d1dd173fb5","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"sale_consumption","quantityDeltaAtomic":-2,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":14},{"movementId":"7d137abd-1bd3-4739-8e57-fc46d457f709","inventoryItemId":"c468ba0b-b820-494d-a831-95150e5c1329","saleItemId":null,"eventId":"6e2dbc54-5bc1-4e79-99e1-540583475d4c","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":17},{"movementId":"a64526c6-8886-4857-b860-d87564a28a17","inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","saleItemId":null,"eventId":"d29e49b9-9c72-4c5a-a7af-c0ca7da0feab","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":23}]]'
+    Actual: '[[{"inventoryItemId":"bde9fe1c-9591-404b-809a-e94c3e1e4786","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":1,"lastEventId":"295ea7d2-11bb-44db-a7de-335bc7a5df54","lastServerSequence":20},{"inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":5,"lastEventId":"d3e10836-fdaf-4e12-905d-66d1dd173fb5","lastServerSequence":14},{"inventoryItemId":"c468ba0b-b820-494d-a831-95150e5c1329","quantityOnHandAtomic":3,"quantityAvailableAtomic":3,"version":1,"lastEventId":"6e2dbc54-5bc1-4e79-99e1-540583475d4c","lastServerSequence":17},{"inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","quantityOnHandAtomic":4,"quantityAvailableAtomic":4,"version":3,"lastEventId":"48f10968-840a-465a-b35b-68f1e510fb4e","lastServerSequence":39}],[{"movementId":"cd608277-0380-46a9-9aec-d6ca6f9eaef3","inventoryItemId":"bde9fe1c-9591-404b-809a-e94c3e1e4786","saleItemId":null,"eventId":"295ea7d2-11bb-44db-a7de-335bc7a5df54","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":20},{"movementId":"be2b1a22-39de-481b-84e2-3ea7b110291a","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"d83a6c1b-da37-4edf-aa8a-a9526bf5c0bd","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":3},{"movementId":"689038a2-61b0-46a1-a06f-fa41c0eeb5e5","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":"b0c57f15-301c-40e1-9dd8-07863b142c68","eventId":"c67af83b-ff59-49c8-a882-0b531600d175","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"sale_consumption","quantityDeltaAtomic":-2,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":8},{"movementId":"ce6eaccd-f6ad-463c-bb6d-9b9f32d1b396","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"d7dea5a3-1103-497c-8328-41c5386a2dd2","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"stock_receipt","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":0,"serverSequence":9},{"movementId":"c32e9af1-50ea-4642-831e-b8a10b84ed2a","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":null,"eventId":"3c6b7f8e-dd7b-41cc-b6f7-5999609db32c","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"stock_receipt","quantityDeltaAtomic":1,"totalCostMinor":null,"reason":null,"createdAtLocal":0,"serverSequence":11},{"movementId":"16813bbd-35c1-45ea-9ac7-e5ae78ad9e1d","inventoryItemId":"a417e805-d373-4a8c-848e-fd25b5db26d7","saleItemId":"60bb285f-55d5-420f-b052-6089192f6454","eventId":"d3e10836-fdaf-4e12-905d-66d1dd173fb5","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"sale_consumption","quantityDeltaAtomic":-2,"totalCostMinor":null,"reason":null,"createdAtLocal":1795170810000,"serverSequence":14},{"movementId":"7d137abd-1bd3-4739-8e57-fc46d457f709","inventoryItemId":"c468ba0b-b820-494d-a831-95150e5c1329","saleItemId":null,"eventId":"6e2dbc54-5bc1-4e79-99e1-540583475d4c","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":17},{"movementId":"a64526c6-8886-4857-b860-d87564a28a17","inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","saleItemId":null,"eventId":"d29e49b9-9c72-4c5a-a7af-c0ca7da0feab","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"initial_balance","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171201000,"serverSequence":23},{"movementId":"34ba3bb4-df62-48f4-a7f7-ef9f6f6318f5","inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","saleItemId":"c15b26b3-1373-403c-8487-348846803462","eventId":"f27db03f-1998-4303-8ae0-e5985b914932","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"sale_consumption","quantityDeltaAtomic":-2,"totalCostMinor":null,"reason":null,"createdAtLocal":1795171202000,"serverSequence":36},{"movementId":"92e1bdcd-705b-4722-8194-771878b5a458","inventoryItemId":"82dbb2b3-ebe8-47b6-a2bb-9d0a33ce878b","saleItemId":null,"eventId":"48f10968-840a-465a-b35b-68f1e510fb4e","reversalOfMovementId":null,"saleAdjustmentId":null,"movementType":"stock_receipt","quantityDeltaAtomic":3,"totalCostMinor":null,"reason":null,"createdAtLocal":0,"serverSequence":39}]]'
+     Which: is different.
+            Expected: ... ndAtomic":3,"quantit ...
+              Actual: ... ndAtomic":4,"quantit ...
+                                    ^
+             Differ at offset 686
+  
+  package:matcher                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18       expect
+  test/integration/supplier_orders_server_test.dart 134:9  main.<fn>
+  
+00:01 +1 -1: /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart: S4 HTTP/PG: venta intermedia, dos recepciones concurrentes, rechazo tardío, eco, reapertura y replay
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.terminal (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:27:28)
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:95:27)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.terminal (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:27:28)
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_receipts_server_test.dart:98:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:01 +2 -1: Some tests failed.

@@ -1,0 +1,5 @@
+Test Suites: 1 passed, 1 total
+Tests:       24 skipped, 1 passed, 25 total
+Snapshots:   0 total
+Time:        4.196 s, estimated 20 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts with tests matching "S6 R05".

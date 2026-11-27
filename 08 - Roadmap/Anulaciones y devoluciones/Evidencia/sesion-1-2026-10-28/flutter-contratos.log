@@ -1,0 +1,129 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/payloads/sale_adjustment_contract_test.dart
+00:00 +0: shared fixture digest (Dart and TypeScript pin the same bytes)
+00:00 +1: cumulative 100 0→1
+00:00 +2: cumulative 100 1→2
+00:00 +3: cumulative 100 2→3
+00:00 +4: cumulative 1 0→1
+00:00 +5: cumulative 1 0→1
+00:00 +6: cumulative 9007199254740991 9007199254740990→9007199254740991
+00:00 +7: standalone void_cash_net_not_received_plus_change
+00:00 +8: server_sync void_cash_net_not_received_plus_change
+00:00 +9: standalone unreceived_after_closed_cut_current_session
+00:00 +10: server_sync unreceived_after_closed_cut_current_session
+00:00 +11: standalone cash_current_session_closed
+00:00 +12: server_sync cash_current_session_closed
+00:00 +13: standalone cash_disabled_no_drawer
+00:00 +14: server_sync cash_disabled_no_drawer
+00:00 +15: standalone measured_first_33
+00:00 +16: server_sync measured_first_33
+00:00 +17: standalone measured_second_34_not_33
+00:00 +18: server_sync measured_second_34_not_33
+00:00 +19: standalone measured_final_exact_100
+00:00 +20: server_sync measured_final_exact_100
+00:00 +21: standalone reject_per_capture_rounding
+00:00 +22: server_sync reject_per_capture_rounding
+00:00 +23: standalone stale_base_even_if_quantity_fits
+00:00 +24: server_sync stale_base_even_if_quantity_fits
+00:00 +25: standalone mixed_destinations_recover_cost_only_restock
+00:00 +26: server_sync mixed_destinations_recover_cost_only_restock
+00:00 +27: standalone zero_money_valid_stock_no_zero_cash
+00:00 +28: server_sync zero_money_valid_stock_no_zero_cash
+00:00 +29: standalone recipe_void_exact_components
+00:00 +30: server_sync recipe_void_exact_components
+00:00 +31: standalone recipe_return_no_component_recovery
+00:00 +32: server_sync recipe_return_no_component_recovery
+00:00 +33: standalone recipe_restock_forbidden
+00:00 +34: server_sync recipe_restock_forbidden
+00:00 +35: standalone credit_return_reduce_charge_no_refund
+00:00 +36: server_sync credit_return_reduce_charge_no_refund
+00:00 +37: standalone credit_void
+00:00 +38: server_sync credit_void
+00:00 +39: standalone transfer_reference_no_drawer
+00:00 +40: server_sync transfer_reference_no_drawer
+00:00 +41: standalone untracked_partial_unknown_cost
+00:00 +42: server_sync untracked_partial_unknown_cost
+00:00 +43: standalone quantity_zero
+00:00 +44: server_sync quantity_zero
+00:00 +45: standalone quantity_negative
+00:00 +46: server_sync quantity_negative
+00:00 +47: standalone quantity_excess
+00:00 +48: server_sync quantity_excess
+00:00 +49: standalone foreign_line
+00:00 +50: server_sync foreign_line
+00:00 +51: standalone missing_confirmation_dependency
+00:00 +52: server_sync missing_confirmation_dependency
+00:00 +53: standalone tampered_stock
+00:00 +54: server_sync tampered_stock
+00:00 +55: standalone tampered_resource
+00:00 +56: server_sync tampered_resource
+00:00 +57: standalone duplicate_line
+00:00 +58: server_sync duplicate_line
+00:00 +59: standalone unsafe_integer
+00:00 +60: server_sync unsafe_integer
+00:00 +61: standalone fractional_quantity
+00:00 +62: server_sync fractional_quantity
+00:00 +63: standalone unknown_version
+00:00 +64: server_sync unknown_version
+00:00 +65: standalone blank_reason
+00:00 +66: server_sync blank_reason
+00:00 +67: standalone wrong_business_day
+00:00 +68: server_sync wrong_business_day
+00:00 +69: standalone money_kept
+00:00 +70: server_sync money_kept
+00:00 +71: standalone wrong_method
+00:00 +72: server_sync wrong_method
+00:00 +73: standalone unknown_field
+00:00 +74: server_sync unknown_field
+00:00 +75: standalone reused_stock_identity
+00:00 +76: server_sync reused_stock_identity
+00:00 +77: standalone void_after_return
+00:00 +78: server_sync void_after_return
+00:00 +79: standalone return_after_void
+00:00 +80: server_sync return_after_void
+00:00 +81: standalone missing_cash_binding
+00:00 +82: server_sync missing_cash_binding
+00:00 +83: standalone reused_cash_stock_id
+00:00 +84: server_sync reused_cash_stock_id
+00:00 +85: standalone missing_stock
+00:00 +86: server_sync missing_stock
+00:00 +87: standalone wrong_payment_identity
+00:00 +88: server_sync wrong_payment_identity
+00:00 +89: standalone unsafe_negative_offset
+00:00 +90: server_sync unsafe_negative_offset
+00:00 +91: standalone bad_uuid
+00:00 +92: server_sync bad_uuid
+00:00 +93: standalone duplicate_dependency
+00:00 +94: server_sync duplicate_dependency
+00:00 +95: standalone null_quantity
+00:00 +96: server_sync null_quantity
+00:00 +97: standalone invented_cost
+00:00 +98: server_sync invented_cost
+00:00 +99: standalone self_event_dependency
+00:00 +100: server_sync self_event_dependency
+00:00 +101: standalone transfer_refund_requires_reference
+00:00 +102: server_sync transfer_refund_requires_reference
+00:00 +103: standalone zero_money_must_not_create_drawer_movement
+00:00 +104: server_sync zero_money_must_not_create_drawer_movement
+00:00 +105: standalone previous_adjustment_dependency_missing
+00:00 +106: server_sync previous_adjustment_dependency_missing
+00:00 +107: standalone fully_returned_cannot_return_again
+00:00 +108: server_sync fully_returned_cannot_return_again
+00:00 +109: standalone recipe_measured_round_historical_components
+00:00 +110: server_sync recipe_measured_round_historical_components
+00:00 +111: standalone recipe_zero_rounded_consumption_no_phantom_movement
+00:00 +112: server_sync recipe_zero_rounded_consumption_no_phantom_movement
+00:00 +113: standalone refund_after_closed_cut_current_session
+00:00 +114: server_sync refund_after_closed_cut_current_session
+00:00 +115: credit_reduction_500
+00:00 +116: credit_reduction_1000
+00:00 +117: excess_reduction
+00:00 +118: recognize_excess_once
+00:00 +119: recognize_and_explicit_recovery
+00:00 +120: stale_reconciliation
+00:00 +121: duplicate_preserved_effect
+00:00 +122: tampered_evidence
+00:00 +123: stable identity matches after transport metadata changes, rejects business change
+00:00 +124: normalization and event family are explicit
+00:00 +125: temporary gate, standalone is independent of server readiness
+00:00 +126: effective accepted base; pending dependencies; terminal incidence
+00:00 +127: All tests passed!

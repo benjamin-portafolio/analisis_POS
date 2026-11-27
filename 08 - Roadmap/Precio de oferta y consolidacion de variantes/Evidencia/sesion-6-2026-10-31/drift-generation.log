@@ -1,0 +1,25 @@
+  1s compiling builders/aot
+  2s compiling builders/aot
+  3s compiling builders/aot
+  4s compiling builders/aot
+  5s compiling builders/aot
+  6s compiling builders/aot
+  7s compiling builders/aot
+  8s compiling builders/aot
+  9s compiling builders/aot
+  10s compiling builders/aot
+  11s compiling builders/aot
+  12s compiling builders/aot
+  13s compiling builders/aot
+  15s compiling builders/aot
+  16s compiling builders/aot
+  0s drift_dev on 4292 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 4292 inputs: 1 output; lib/application/backup/backup_scheduler.dart
+  4s drift_dev on 4292 inputs: 320 output; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  5s drift_dev on 4292 inputs: 554 output; spent 4s analyzing; lib/presentation/app/app_restart_scope.dart
+  7s drift_dev on 4292 inputs: 1322 output, 82 no-op; spent 5s analyzing, 1s resolving; lib/data/local/drift/current_database_schema.dart
+  8s drift_dev on 4292 inputs: 330 skipped, 1982 output, 495 no-op; spent 6s analyzing, 1s resolving, 1s building; lib/data/local/drift/app_database.dart.types.temp.dart
+  9s drift_dev on 4292 inputs: 1072 skipped, 1982 output, 1238 no-op; spent 6s analyzing, 2s building, 1s resolving
+  0s source_gen:combining_builder on 2146 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 2146 inputs: 1072 skipped, 1 output, 1073 no-op
+  Built with build_runner/aot in 26s; wrote 1984 outputs.

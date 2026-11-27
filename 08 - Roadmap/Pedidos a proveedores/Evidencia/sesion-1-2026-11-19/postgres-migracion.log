@@ -1,0 +1,14 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand CreateSupplierOrders
+
+  console.log
+    Migration "CreateSupplierOrders1795046400000" failed, error: Recuperación activa; conservar esquema y reintentar al terminar
+
+      at PlatformTools.log (platform/PlatformTools.ts:269:17)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.214 s, estimated 2 s
+Ran all test suites matching CreateSupplierOrders.

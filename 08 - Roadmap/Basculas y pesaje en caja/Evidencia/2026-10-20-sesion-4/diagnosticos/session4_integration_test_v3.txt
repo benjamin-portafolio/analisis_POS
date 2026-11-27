@@ -1,0 +1,13 @@
+00:00 +0: loading C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart
+00:00 +0: standalone: HID suffix, deliberate Enter, one persisted event and replay
+00:02 +1: serverSync: HID suffix, deliberate Enter, one persisted event and replay
+00:03 +2: HID queue waits for native release; barcode burst cannot accept weight
+00:04 +3: cancel while connecting writes nothing and releases before returning
+00:04 +4: focus loss pauses reader and weighing; explicit resume needs fresh sample
+00:05 +5: precio rejects acceptance without automatic retry or reused weight
+00:06 +6: referencia rejects acceptance without automatic retry or reused weight
+00:07 +7: unidad rejects acceptance without automatic retry or reused weight
+00:07 +8: modo rejects acceptance without automatic retry or reused weight
+00:08 +9: guardado rejects acceptance without automatic retry or reused weight
+00:09 +10: ambiguous code selects variant before connecting
+00:10 +11: sin predeterminada preserves manual/unit flow without opening scale

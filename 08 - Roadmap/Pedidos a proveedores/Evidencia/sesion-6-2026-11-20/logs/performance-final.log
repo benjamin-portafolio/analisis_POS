@@ -1,0 +1,5 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/application/commands/proveedores/supplier_order_delivery_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_delivery_test.dart
+00:00 +0: S6: catálogo 1000, pedido/recepción 50, consultas y ticket largo reales
+{"suggestions_ms":64.001,"suggestion_selects":2,"payload_bytes":39856,"prepare_ms":137.946,"confirm_ms":105.259,"listing_ms":5.584,"listing_selects":1,"receive_ms":129.476,"detail_ms":43.652,"order_ticket_ms":1771.277,"order_ticket":{"bytes":5375283,"width":880,"height":32728,"rgba_bytes":115202560},"receipt_ticket_ms":2156.489,"receipt_ticket":{"bytes":5375018,"width":880,"height":33028,"rgba_bytes":116258560},"rss_bytes":471891968,"max_rss_bytes":614301696,"catalog_variants":1000,"document_lines":50}
+00:06 +1: All tests passed!

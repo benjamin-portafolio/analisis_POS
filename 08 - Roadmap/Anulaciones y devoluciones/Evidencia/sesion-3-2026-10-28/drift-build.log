@@ -1,0 +1,10 @@
+  0s drift_dev on 3968 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 3968 inputs: 1 skipped; lib/application/backup/backup_scheduler.dart
+  3s drift_dev on 3968 inputs: 288 skipped, 6 output, 10 same; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  5s drift_dev on 3968 inputs: 596 skipped, 10 output, 112 same; spent 4s analyzing; test/application/commands/articulos/asignar_codigo_barras_variante_test.dart
+  6s drift_dev on 3968 inputs: 1540 skipped, 21 output, 553 same, 1 no-op; spent 5s analyzing; lib/application/commands/ventas/sale_adjustment_command_service.dart.types.temp.dart
+  7s drift_dev on 3968 inputs: 3011 skipped, 22 output, 553 same, 247 no-op; spent 5s analyzing, 1s building; test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart.types.temp.dart
+  7s drift_dev on 3968 inputs: 3107 skipped, 22 output, 553 same, 286 no-op; spent 5s analyzing, 1s building
+  0s source_gen:combining_builder on 1984 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 1984 inputs: 1980 skipped, 1 output, 3 no-op
+  Built with build_runner/aot in 8s; wrote 576 outputs.

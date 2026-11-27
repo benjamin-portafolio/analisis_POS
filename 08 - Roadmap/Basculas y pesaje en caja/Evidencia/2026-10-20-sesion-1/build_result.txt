@@ -1,0 +1,11 @@
+Final command: flutter build windows --debug
+Exit: 0
+Build copy: C:\Users\Benjamin\AppData\Local\Temp\pos_scale_build_f0595367
+Base: 62204fb8b231c469a31eab46c5933d4529e55c47
+Final build duration: 35.1 seconds (first clean isolated build 94.5 seconds).
+Changed/new code, test and fixture files compared: 23
+All compared SHA-256 hashes match delivered working tree. See build_source_hashes.json.
+Binary SHA-256: 56E8061FFA704C89B4AF59CB035BBF7A73148A6FBD1D179799F6C19BE01D907C
+Log: windows_build_isolated_final.txt
+The running user app was not closed or relaunched. Original-directory attempts were blocked by loaded DLLs. Temporary builds succeeded, with MSBuild MSB8029 warnings about incremental compilation in a temp directory.
+No new scale DLL: kernel32.dll, setupapi.dll, advapi32.dll are Windows system libraries. Existing application/plugins retain their usual bundled dependencies.

@@ -1,0 +1,37 @@
+exit=2
+src/app.module.ts:1: trailing whitespace.
++import { CreateSupplierOrders1795046400000 } from './migrations/1795046400000-CreateSupplierOrders';
+src/app.module.ts:2: trailing whitespace.
++import { SupplierOrderEntity } from './entities/supplier-order.entity';
+src/app.module.ts:3: trailing whitespace.
++import { SupplierOrderItemEntity } from './entities/supplier-order-item.entity';
+src/app.module.ts:4: trailing whitespace.
++import { SupplierReceiptEntity } from './entities/supplier-receipt.entity';
+src/app.module.ts:5: trailing whitespace.
++import { SupplierReceiptItemEntity } from './entities/supplier-receipt-item.entity';
+src/app.module.ts:38: trailing whitespace.
++import { SupplierOrderEventHandler } from './sync/supplier-order-event.handler';
+src/app.module.ts:111: trailing whitespace.
++          CreateSupplierOrders1795046400000,
+src/app.module.ts:124: trailing whitespace.
++          SupplierOrderEntity,
+src/app.module.ts:125: trailing whitespace.
++          SupplierOrderItemEntity,
+src/app.module.ts:126: trailing whitespace.
++          SupplierReceiptEntity,
+src/app.module.ts:127: trailing whitespace.
++          SupplierReceiptItemEntity,
+src/app.module.ts:128: trailing whitespace.
++
+src/app.module.ts:197: trailing whitespace.
++    SupplierOrderEventHandler,
+src/recovery/recovery-schema.ts:31: trailing whitespace.
++  'supplier_orders',
+src/recovery/recovery-schema.ts:32: trailing whitespace.
++  'supplier_order_items',
+src/recovery/recovery-schema.ts:33: trailing whitespace.
++  'supplier_receipts',
+src/recovery/recovery-schema.ts:34: trailing whitespace.
++  'supplier_receipt_items',
+src/recovery/recovery-schema.ts:100: trailing whitespace.
++  'CreateSupplierOrders1795046400000',

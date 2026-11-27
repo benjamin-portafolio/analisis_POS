@@ -1,0 +1,98 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart
+00:00 +0: S6 A screen → isolated B → empty C, offline operations and convergence
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:26789:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      SqliteBaselineBootstrapInstaller.install (package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:55:28)
+<asynchronous suspension>
+#6      BaselineBootstrapService.installEmpty (package:pos_flutter/application/recovery/baseline_bootstrap_service.dart:37:18)
+<asynchronous suspension>
+#7      DriftRecoverySourceBinder.bind (package:pos_flutter/data/local/recovery/drift_recovery_source_binder.dart:101:16)
+<asynchronous suspension>
+#8      RecoveryReadinessService.bindSource (package:pos_flutter/application/recovery/recovery_readiness_service.dart:41:5)
+<asynchronous suspension>
+#9      _RecoveryReadinessScreenState._bind.<anonymous closure> (package:pos_flutter/presentation/pages/recovery/recovery_readiness_screen.dart:181:7)
+<asynchronous suspension>
+#10     _RecoveryReadinessScreenState._run (package:pos_flutter/presentation/pages/recovery/recovery_readiness_screen.dart:89:7)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:26789:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      SqliteBaselineBootstrapInstaller.install (package:pos_flutter/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:55:28)
+<asynchronous suspension>
+#6      BaselineBootstrapService.installEmpty (package:pos_flutter/application/recovery/baseline_bootstrap_service.dart:37:18)
+<asynchronous suspension>
+#7      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:245:25)
+<asynchronous suspension>
+#8      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:223:7)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#12     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:26789:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:263:33)
+<asynchronous suspension>
+#6      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:223:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#10     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown while running async test code:
+Expected: <1>
+  Actual: <0>
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect (package:matcher/src/expect/expect.dart:182:3)
+#2      expect (package:matcher/src/expect/expect.dart:65:3)
+#3      expect (package:flutter_test/src/widget_tester.dart:473:18)
+#4      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:373:11)
+<asynchronous suspension>
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:223:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: S6 A screen → isolated B → empty C, offline operations and convergence [E]
+  Test failed. See exception logs above.
+  The test description was: S6 A screen → isolated B → empty C, offline operations and convergence
+  
+00:02 +0 -1: Some tests failed.

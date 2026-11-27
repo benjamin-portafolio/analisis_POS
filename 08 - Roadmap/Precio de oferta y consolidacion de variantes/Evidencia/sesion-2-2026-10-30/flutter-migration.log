@@ -1,0 +1,10 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart
+00:00 +0: v8 físico completo -> v9: conserva todas las filas y segunda apertura
+00:01 +1: fallo tras ALTER revierte DDL, datos y versión; después reintenta
+00:01 +2: muerte del proceso tras ALTER revierte transacción al reabrir
+00:03 +3: esquema desconocido conserva archivo, WAL y SHM
+00:03 +4: restore de v8 migra staging sin cambiar original y abre dos veces
+00:03 +5: restore inválido o hash erróneo conserva destino utilizable
+00:03 +6: fallo y recuperación por diario conservan última base válida
+00:03 +7: esquema nuevo exige oferta <= normal y snapshot v2 completo
+00:03 +8: All tests passed!

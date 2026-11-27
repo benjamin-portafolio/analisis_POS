@@ -1,0 +1,49 @@
+00:00 +0: loading C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart
+00:00 +0: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: profile normalizes destination and rejects empty/invalid parameters
+00:00 +1: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +2: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +3: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +4: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +5: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +6: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +7: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +8: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +9: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +10: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +11: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +12: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +13: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +14: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +15: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +16: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +17: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +18: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +19: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +20: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: exclusive lease survives pending open and native close
+00:00 +21: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/rhino_bar8rs_protocol_test.dart: reset discards partial data between sessions
+00:00 +22: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: one pending query, close discards late sample before next owner
+00:00 +23: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: monotonic expiry invalidates without new data; paced requests
+00:00 +24: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: ScaleFailure.nonPositive immediately replaces a prior positive sample
+00:00 +25: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: ScaleFailure.invalidFrame immediately replaces a prior positive sample
+00:00 +26: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: ScaleFailure.unsupportedUnit immediately replaces a prior positive sample
+00:00 +27: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: ScaleFailure.overflow immediately replaces a prior positive sample
+00:00 +28: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: transport error auto-closes and never retries a weight request
+00:00 +29: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: failed native close retains lease and disposal until retry
+00:00 +30: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: a reading listener may close the lease without reentrant events
+00:00 +31: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/application/weighing/scale_session_service_test.dart: failed close keeps other owners busy until a successful retry
+00:00 +32: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: construction and unsupported platform never invoke Windows APIs
+00:00 +33: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: enumeration opens no serial destination; identity mismatch cannot retarget
+00:00 +34: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: close while native opening waits for handle and close acknowledgement
+00:00 +35: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: close during enumeration prevents subsequent CreateFile
+00:00 +36: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: pending native query cannot overlap or close its handle prematurely
+00:00 +37: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: configuration failure retains handle; failed close is retryable
+00:00 +38: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: refresh between queries cannot interrupt the active lease
+00:00 +39: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: native ScaleFailure.busy is preserved, no retry and no invented handle
+00:00 +40: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: native ScaleFailure.accessDenied is preserved, no retry and no invented handle
+00:00 +41: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: native ScaleFailure.deviceNotFound is preserved, no retry and no invented handle
+00:00 +42: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: native ScaleFailure.transportError is preserved, no retry and no invented handle
+00:00 +43: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/data/weighing/windows_scale_gateway_test.dart: partial response times out and parser is reset before a new session
+00:01 +44: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/core/di/weighing_dependencies_test.dart: shared lazy weighing in standalone; DI restart drains close
+00:01 +45: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/core/di/weighing_dependencies_test.dart: shared lazy weighing in serverSync; DI restart drains close
+00:01 +46: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/core/di/weighing_dependencies_test.dart: failed close blocks DI reset and keeps shared lease owned
+00:01 +47: All tests passed!

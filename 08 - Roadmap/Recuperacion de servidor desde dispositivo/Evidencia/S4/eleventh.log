@@ -1,0 +1,201 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts
+
+  console.error
+    { statusCode: 500, message: 'Internal server error' }
+
+      123 |         value = bytes;
+      124 |       }
+    > 125 |       if (r.status >= 500) console.error(value);
+          |                                    ^
+      126 |       return { status: r.status, body: value, bytes };
+      127 |     }
+      128 |     async function prepare(mutate?: (m: any, chunks: Buffer[]) => void) {
+
+      at request (recovery/recovery-import.postgres.spec.ts:125:36)
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:420:17)
+
+  console.error
+    [Nest] 12683  - 11/09/2026, 9:22:52 AM   ERROR [ExceptionsHandler] QueryFailedError: injected publication failure
+        at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+        at async flush (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-publication.service.ts:138:7)
+        at async RecoveryPublicationService.dataset (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-publication.service.ts:161:11)
+        at async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-session.service.ts:430:24
+        at async EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28) {
+      query: 'INSERT INTO recovery_dataset_chunks VALUES($1,$2,$3)',
+      parameters: [
+        'd3ac769e-de89-442a-8d9d-6b899cde0277',
+        0,
+        <Buffer 7b 22 65 6e 74 69 74 79 22 3a 22 65 76 65 6e 74 5f 70 72 6f 76 65 6e 61 6e 63 65 22 2c 22 72 6f 77 22 3a 7b 22 61 70 70 6c 69 63 61 74 69 6f 6e 5f 73 ... 201 more bytes>
+      ],
+      driverError: error: injected publication failure
+          at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at async PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+          at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+          at async flush (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-publication.service.ts:138:7)
+          at async RecoveryPublicationService.dataset (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-publication.service.ts:161:11)
+          at async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-session.service.ts:430:24
+          at async EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28) {
+        length: 148,
+        severity: 'ERROR',
+        code: 'P0001',
+        detail: undefined,
+        hint: undefined,
+        position: undefined,
+        internalPosition: undefined,
+        internalQuery: undefined,
+        where: 'PL/pgSQL function fail_dataset_fixture() line 1 at RAISE',
+        schema: undefined,
+        table: undefined,
+        column: undefined,
+        dataType: undefined,
+        constraint: undefined,
+        file: 'pl_exec.c',
+        line: '3923',
+        routine: 'exec_stmt_raise'
+      },
+      length: 148,
+      severity: 'ERROR',
+      code: 'P0001',
+      detail: undefined,
+      hint: undefined,
+      position: undefined,
+      internalPosition: undefined,
+      internalQuery: undefined,
+      where: 'PL/pgSQL function fail_dataset_fixture() line 1 at RAISE',
+      schema: undefined,
+      table: undefined,
+      column: undefined,
+      dataType: undefined,
+      constraint: undefined,
+      file: 'pl_exec.c',
+      line: '3923',
+      routine: 'exec_stmt_raise'
+    }
+
+      78 |         child.stderr!.on('data', (d) => {
+      79 |           log += d;
+    > 80 |           console.error(String(d));
+         |                   ^
+      81 |         });
+      82 |         child.once('exit', () => {
+      83 |           clearTimeout(t);
+
+      at Socket.<anonymous> (recovery/recovery-import.postgres.spec.ts:80:19)
+
+  console.error
+    { statusCode: 500, message: 'Internal server error' }
+
+      123 |         value = bytes;
+      124 |       }
+    > 125 |       if (r.status >= 500) console.error(value);
+          |                                    ^
+      126 |       return { status: r.status, body: value, bytes };
+      127 |     }
+      128 |     async function prepare(mutate?: (m: any, chunks: Buffer[]) => void) {
+
+      at request (recovery/recovery-import.postgres.spec.ts:125:36)
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:450:17)
+
+  console.error
+    [Nest] 12683  - 11/09/2026, 9:22:52 AM   ERROR [ExceptionsHandler] QueryFailedError: injected post-sequence failure
+        at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+        at async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-session.service.ts:463:7
+        at async EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28) {
+      query: 'INSERT INTO recovery_audit(recovery_id,action,details) VALUES($1,$2,$3)',
+      parameters: [
+        '13ad4c24-07a4-4954-b59f-dc26f7b52125',
+        'completed',
+        {
+          protocol_version: 1,
+          recovery_id: '13ad4c24-07a4-4954-b59f-dc26f7b52125',
+          package_id: '2041d47e-0297-4ec2-bb04-0f0417adcc66',
+          server_instance_id: '4a975931-8e63-4967-9049-f074120cbccd',
+          generation_id: 'b45e08af-9488-48ea-bf4d-152a6878d9f2',
+          dataset_id: '41b5127d-d69c-436a-a96d-cebaaa34f687',
+          baseline_high_watermark: '99',
+          bootstrap_digest: 'f614ea6673bd9aeb3e22ca99c4a2bbf76bbfb176a5c88fc35be469ba6b1252a2',
+          manifest_digest: '2d77f85167add85d266de07161fc4fdf6318f5818ef90878c72a31dab9c0190d',
+          validation_digest: '3a8c4215280e12a5e90229fa1945afd8094e750119c96604ca6c05bcc8336bc9',
+          summary: {
+            units: '5',
+            events: '1',
+            event_refs: '1',
+            suppliers: '1',
+            clientes: '0',
+            row_digests: {
+              units: '85d72c8d12bc345b351dff2bf9386c5b4c0cac084151191143d4fcd6e13b01fe',
+              events: 'ea59dc0242949814b61c52cb93b373a8c7f1c41115e6a94229cf40014ed7ad42',
+              event_refs: 'ca99b0aed118911b3d442a0e5431eb209a5c67b44ec990376655d8370b62a80f',
+              suppliers: 'aff3e57e02ae3f91f229bad33008c403634e6e0e275ae242198701ec596f8464',
+              clientes: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+            }
+          },
+          completed_at: '2026-11-09T15:22:52.532Z'
+        }
+      ],
+      driverError: error: injected post-sequence failure
+          at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at async PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+          at async DataSource.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/data-source/DataSource.ts:521:20)
+          at async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/recovery/recovery-session.service.ts:463:7
+          at async EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28) {
+        length: 154,
+        severity: 'ERROR',
+        code: 'P0001',
+        detail: undefined,
+        hint: undefined,
+        position: undefined,
+        internalPosition: undefined,
+        internalQuery: undefined,
+        where: 'PL/pgSQL function fail_complete_s4_fixture() line 1 at RAISE',
+        schema: undefined,
+        table: undefined,
+        column: undefined,
+        dataType: undefined,
+        constraint: undefined,
+        file: 'pl_exec.c',
+        line: '3923',
+        routine: 'exec_stmt_raise'
+      },
+      length: 154,
+      severity: 'ERROR',
+      code: 'P0001',
+      detail: undefined,
+      hint: undefined,
+      position: undefined,
+      internalPosition: undefined,
+      internalQuery: undefined,
+      where: 'PL/pgSQL function fail_complete_s4_fixture() line 1 at RAISE',
+      schema: undefined,
+      table: undefined,
+      column: undefined,
+      dataType: undefined,
+      constraint: undefined,
+      file: 'pl_exec.c',
+      line: '3923',
+      routine: 'exec_stmt_raise'
+    }
+
+      78 |         child.stderr!.on('data', (d) => {
+      79 |           log += d;
+    > 80 |           console.error(String(d));
+         |                   ^
+      81 |         });
+      82 |         child.once('exit', () => {
+      83 |           clearTimeout(t);
+
+      at Socket.<anonymous> (recovery/recovery-import.postgres.spec.ts:80:19)
+
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        13.009 s, estimated 16 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts.

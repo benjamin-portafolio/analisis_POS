@@ -1,0 +1,66 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:02 +2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 320.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:02 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 320.0 standalone: revisión, doble toque, historial y reapertura SQLite
+00:02 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 320.0 standalone: revisión, doble toque, historial y reapertura SQLite
+00:02 +5: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: S3 1024.0: preparar, editar, navegar, recuperar y confirmar sin acciones futuras
+00:02 +6: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 320.0 serverSync: revisión, doble toque, historial y reapertura SQLite
+00:02 +7: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 1024.0 standalone: revisión, doble toque, historial y reapertura SQLite
+00:03 +8: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 público conforme 1024.0 serverSync: revisión, doble toque, historial y reapertura SQLite
+00:03 +9: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 excepciones: errores, cero, exceso, precio, volver, parcial y cierre
+00:04 +10: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 cambio de base conserva captura; cancelar no recibe y salida informa descarte
+00:04 +11: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 exceso aceptado precio cero, respuesta interrumpida, reintento original y conflicto visible
+00:05 +12: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 remanente recibe otra vez y cancelación conserva historial sin inventario
+00:05 +13: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 320.0: kg/piezas, nombres largos, teclado y foco
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart:606:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart line 606
+The test description was:
+  S5 dimensiones separadas 320.0: kg/piezas, nombres largos, teclado y foco
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +13 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 320.0: kg/piezas, nombres largos, teclado y foco [E]
+  Test failed. See exception logs above.
+  The test description was: S5 dimensiones separadas 320.0: kg/piezas, nombres largos, teclado y foco
+  
+00:06 +13 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 1024.0: kg/piezas, nombres largos, teclado y foco
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart:606:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart line 606
+The test description was:
+  S5 dimensiones separadas 1024.0: kg/piezas, nombres largos, teclado y foco
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +13 -2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: S5 dimensiones separadas 1024.0: kg/piezas, nombres largos, teclado y foco [E]
+  Test failed. See exception logs above.
+  The test description was: S5 dimensiones separadas 1024.0: kg/piezas, nombres largos, teclado y foco
+  
+00:06 +13 -2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart: (tearDownAll)
+00:06 +13 -2: Some tests failed.

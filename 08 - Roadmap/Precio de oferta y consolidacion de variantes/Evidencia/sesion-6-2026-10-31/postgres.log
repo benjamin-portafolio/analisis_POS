@@ -1,0 +1,929 @@
+2026-10-31 01:40:05.571 CST [21880] LOG:  starting PostgreSQL 18.4 (Postgres.app) on aarch64-apple-darwin23.6.0, compiled by Apple clang version 15.0.0 (clang-1500.3.9.4), 64-bit
+2026-10-31 01:40:05.572 CST [21880] LOG:  listening on IPv4 address "127.0.0.1", port 55459
+2026-10-31 01:40:05.572 CST [21880] LOG:  listening on Unix socket "/var/folders/04/yg6cpm0s6ndgdwzkk756x3nm0000gn/T/pos-offer-s6-review-tlm9j5r_/.s.PGSQL.55459"
+2026-10-31 01:40:05.576 CST [21886] LOG:  database system was shut down at 2026-10-31 01:40:05 CST
+2026-10-31 01:40:05.577 CST [21880] LOG:  database system is ready to accept connections
+2026-10-31 01:40:36.362 CST [22309] ERROR:  function uuid_generate_v4() does not exist at character 106
+2026-10-31 01:40:36.362 CST [22309] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-10-31 01:40:36.362 CST [22309] STATEMENT:  CREATE TABLE "seg_phase3_http_22242_1793432436163"."sync_conflicts" ("conflict_id" uuid NOT NULL DEFAULT uuid_generate_v4(), "conflict_type" character varying(80) NOT NULL, "ref_type" character varying(80) NOT NULL, "ref_id" character varying(180) NOT NULL, "status" "seg_phase3_http_22242_1793432436163"."sync_conflict_status" NOT NULL DEFAULT 'open', "default_winner_event_id" uuid, "resolution_event_id" uuid, "reason" text, "created_at_server" TIMESTAMP(3) WITH TIME ZONE NOT NULL DEFAULT now(), "updated_at_server" TIMESTAMP(3) WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_1be8b81e3043e42ed5ca1b7d559" PRIMARY KEY ("conflict_id")); COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."conflict_id" IS 'UUID del caso de conflicto centralizado.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."conflict_type" IS 'Tipo de conflicto, por ejemplo ''unique_key_conflict''.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."ref_type" IS 'Espacio de identificacion usado para agrupar el conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."ref_id" IS 'Valor de referencia usado para agrupar el conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."status" IS 'Estado administrativo del caso de conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."default_winner_event_id" IS 'Evento que gano por defecto al ser aceptado primero.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."resolution_event_id" IS 'Evento posterior que resolvio o descarto el conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."reason" IS 'Motivo inicial con el que se abrio el conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."created_at_server" IS 'Fecha en que el servidor abrio el conflicto.'; COMMENT ON COLUMN "seg_phase3_http_22242_1793432436163"."sync_conflicts"."updated_at_server" IS 'Fecha de ultima actualizacion del conflicto.'
+2026-10-31 01:40:37.547 CST [22321] ERROR:  duplicate key value violates unique constraint "idx_events_device_local_sequence_unique"
+2026-10-31 01:40:37.547 CST [22321] DETAIL:  Key (device_id, local_sequence)=(tablet, 1) already exists.
+2026-10-31 01:40:37.547 CST [22321] STATEMENT:  INSERT INTO "suppliers_it_22182_1793432435791"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:40:41.962 CST [22368] ERROR:  injected
+2026-10-31 01:40:41.962 CST [22368] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:41.962 CST [22368] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:40:42.110 CST [22368] ERROR:  injected
+2026-10-31 01:40:42.110 CST [22368] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.110 CST [22368] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."sale_adjustments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "event_id", "sale_id", "revision", "kind", "reason", "total_minor", "occurred_at_ms", "utc_offset_minutes", "business_date", "currency", "method", "settlement_action", "reference", "payment_id", "cliente_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:40:42.195 CST [22368] ERROR:  injected
+2026-10-31 01:40:42.195 CST [22368] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.195 CST [22368] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."sale_adjustment_lines"("operation_id", "sale_item_id", "quantity_atomic", "amount_minor", "recovered_cost_minor", "destination", "reason") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:40:42.283 CST [22344] ERROR:  injected
+2026-10-31 01:40:42.283 CST [22344] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.283 CST [22344] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, DEFAULT, $9, $10)
+2026-10-31 01:40:42.373 CST [22364] ERROR:  injected
+2026-10-31 01:40:42.373 CST [22364] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.373 CST [22364] STATEMENT:  UPDATE "adjustments_22182_1793432440841"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "version" = $3, "last_event_id" = $4, "last_server_sequence" = $5 WHERE (("inventory_item_id" = $6))
+2026-10-31 01:40:42.475 CST [22364] ERROR:  injected
+2026-10-31 01:40:42.475 CST [22364] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.475 CST [22364] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."cash_movements"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "sale_adjustment_id", "id", "session_id", "direction", "amount_minor", "sale_payment_id", "customer_payment_id", "financial_entry_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:40:42.555 CST [22367] ERROR:  injected
+2026-10-31 01:40:42.555 CST [22367] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.555 CST [22367] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:40:42.649 CST [22367] ERROR:  injected
+2026-10-31 01:40:42.649 CST [22367] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.649 CST [22367] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."sale_credit_reductions"("operation_id", "credit_id", "amount_minor") VALUES ($1, $2, $3)
+2026-10-31 01:40:42.772 CST [22366] ERROR:  injected
+2026-10-31 01:40:42.772 CST [22366] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:40:42.772 CST [22366] STATEMENT:  DELETE FROM "adjustments_22182_1793432440841"."credit_allocations" WHERE "credit_id" IN ($1)
+2026-10-31 01:40:43.430 CST [22368] ERROR:  injected reconciliation failure
+2026-10-31 01:40:43.430 CST [22368] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:40:43.430 CST [22368] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."sale_reconciliation_effects"("effect_id", "event_id", "ledger", "target_id", "delta", "cash_session_id", "is_recovery", "payload") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+2026-10-31 01:40:43.549 CST [22368] ERROR:  injected reconciliation failure
+2026-10-31 01:40:43.549 CST [22368] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:40:43.549 CST [22368] STATEMENT:  UPDATE "adjustments_22182_1793432440841"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "last_event_id" = $3, "last_server_sequence" = $4 WHERE (("inventory_item_id" = $5))
+2026-10-31 01:40:43.683 CST [22368] ERROR:  injected reconciliation failure
+2026-10-31 01:40:43.683 CST [22368] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:40:43.683 CST [22368] STATEMENT:  INSERT INTO "adjustments_22182_1793432440841"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:40:47.055 CST [22447] ERROR:  duplicate key value violates unique constraint "PK_61883ae069a9a2c228e3ecb0b6d"
+2026-10-31 01:40:47.055 CST [22447] DETAIL:  Key (id)=(33333333-3333-4333-8333-333333333333) already exists.
+2026-10-31 01:40:47.055 CST [22447] STATEMENT:  INSERT INTO "financial_it_22182_1793432446848"."financial_entries"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "category_id", "category_name_snapshot", "direction", "nature", "amount_minor", "currency", "method", "occurred_at_ms", "notes", "reference") VALUES ($1, $2, $3, $4, DEFAULT, DEFAULT, DEFAULT, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:40:47.082 CST [22446] ERROR:  duplicate key value violates unique constraint "PK_61883ae069a9a2c228e3ecb0b6d"
+2026-10-31 01:40:47.082 CST [22446] DETAIL:  Key (id)=(33333333-3333-4333-8333-333333333333) already exists.
+2026-10-31 01:40:47.082 CST [22446] STATEMENT:  INSERT INTO "financial_it_22182_1793432446848"."financial_entries"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "category_id", "category_name_snapshot", "direction", "nature", "amount_minor", "currency", "method", "occurred_at_ms", "notes", "reference") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:40:49.949 CST [22478] ERROR:  forced inventory movement failure
+2026-10-31 01:40:49.949 CST [22478] CONTEXT:  PL/pgSQL function inventory_it_22182_1793432449539.fail_inventory_movement() line 3 at RAISE
+2026-10-31 01:40:49.949 CST [22478] STATEMENT:  INSERT INTO "inventory_it_22182_1793432449539"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+2026-10-31 01:40:50.242 CST [22503] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:40:50.242 CST [22503] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','bad','operating')
+2026-10-31 01:40:50.278 CST [22503] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:40:50.278 CST [22503] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','otra')
+2026-10-31 01:40:50.278 CST [22503] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:40:50.278 CST [22503] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','asset_purchase')
+2026-10-31 01:40:50.279 CST [22503] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:40:50.279 CST [22503] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a',repeat('x',101),'in','operating')
+2026-10-31 01:40:50.280 CST [22503] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:40:50.280 CST [22503] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',0,'MXN','cash',1)
+2026-10-31 01:40:50.281 CST [22503] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:40:50.281 CST [22503] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'USD','cash',1)
+2026-10-31 01:40:50.281 CST [22503] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:40:50.281 CST [22503] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','debito',1)
+2026-10-31 01:40:50.282 CST [22503] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:40:50.282 CST [22503] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','cash',0)
+2026-10-31 01:40:50.282 CST [22503] ERROR:  invalid input syntax for type uuid: "b" at character 155
+2026-10-31 01:40:50.282 CST [22503] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms,notes) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','in','operating',50000,'MXN','cash',1,repeat('x',501))
+2026-10-31 01:40:50.283 CST [22503] ERROR:  update or delete on table "financial_categories" violates RESTRICT setting of foreign key constraint "financial_entries_category_id_fkey" on table "financial_entries"
+2026-10-31 01:40:50.283 CST [22503] DETAIL:  Key (id)=(11111111-1111-4111-8111-111111111111) is referenced from table "financial_entries".
+2026-10-31 01:40:50.283 CST [22503] STATEMENT:  DELETE FROM financial_categories WHERE id = $1
+2026-10-31 01:40:50.727 CST [22518] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:40:50.727 CST [22518] DETAIL:  Failing row contains (t, 1, 79405c87-3cb1-4f34-945f-9d35747799f3, 79405c87-3cb1-4f34-945f-9d35747799f3, 42, 2026-10-31 01:40:50.636-06, 2026-10-31 01:40:50.636-06, 1a5c5a30-4634-4dfe-8734-a4e032d156db, 317ee283-7659-40d2-987e-eb37743e1d26, null, null, null, 2500, 0, null, null, 0, 0).
+2026-10-31 01:40:50.727 CST [22518] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:40:50.733 CST [22524] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:40:50.733 CST [22524] DETAIL:  Failing row contains (t, 1, 79405c87-3cb1-4f34-945f-9d35747799f3, 79405c87-3cb1-4f34-945f-9d35747799f3, 42, 2026-10-31 01:40:50.636-06, 2026-10-31 01:40:50.636-06, 1a5c5a30-4634-4dfe-8734-a4e032d156db, 317ee283-7659-40d2-987e-eb37743e1d26, null, null, null, 2500, 0, null, null, 0, -1).
+2026-10-31 01:40:50.733 CST [22524] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:40:50.739 CST [22524] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:40:50.739 CST [22524] DETAIL:  Failing row contains (t, 1, 79405c87-3cb1-4f34-945f-9d35747799f3, 79405c87-3cb1-4f34-945f-9d35747799f3, 42, 2026-10-31 01:40:50.636-06, 2026-10-31 01:40:50.636-06, 1a5c5a30-4634-4dfe-8734-a4e032d156db, 317ee283-7659-40d2-987e-eb37743e1d26, null, null, null, 2500, 0, null, null, 0, 2501).
+2026-10-31 01:40:50.739 CST [22524] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:40:50.743 CST [22518] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:40:50.743 CST [22518] DETAIL:  Failing row contains (t, 1, 79405c87-3cb1-4f34-945f-9d35747799f3, 79405c87-3cb1-4f34-945f-9d35747799f3, 42, 2026-10-31 01:40:50.636-06, 2026-10-31 01:40:50.636-06, 1a5c5a30-4634-4dfe-8734-a4e032d156db, 317ee283-7659-40d2-987e-eb37743e1d26, null, null, null, 2500, 0, null, null, 0, 9007199254740992).
+2026-10-31 01:40:50.743 CST [22518] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:40:50.748 CST [22517] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:40:50.748 CST [22517] DETAIL:  Failing row contains (t, 1, 79405c87-3cb1-4f34-945f-9d35747799f3, 79405c87-3cb1-4f34-945f-9d35747799f3, 42, 2026-10-31 01:40:50.636-06, 2026-10-31 01:40:50.636-06, 1a5c5a30-4634-4dfe-8734-a4e032d156db, 317ee283-7659-40d2-987e-eb37743e1d26, null, null, null, 1999, 0, null, null, 0, 2000).
+2026-10-31 01:40:50.748 CST [22517] STATEMENT:  UPDATE product_variants SET sale_price_minor=1999
+2026-10-31 01:40:51.924 CST [22536] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:40:51.924 CST [22536] DETAIL:  Failing row contains (t, 1, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, null, 2026-10-31 01:40:51.911-06, 2026-10-31 01:40:51.911-06, 10a72a3b-55ac-42c6-a69e-61a647a949e4, 9cdc90ce-9859-4536-bd3a-0d363a35ce46, null, null, null, 2500, null, null, -1, 172b09be-3567-462f-a890-4192e1b2977f, 0).
+2026-10-31 01:40:51.924 CST [22536] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = -1
+2026-10-31 01:40:51.963 CST [22538] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:40:51.963 CST [22538] DETAIL:  Failing row contains (t, 1, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, null, 2026-10-31 01:40:51.911-06, 2026-10-31 01:40:51.911-06, 10a72a3b-55ac-42c6-a69e-61a647a949e4, 9cdc90ce-9859-4536-bd3a-0d363a35ce46, null, null, null, 2500, null, null, 172b09be-3567-462f-a890-4192e1b2977f, 0, -1).
+2026-10-31 01:40:51.963 CST [22538] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:40:51.966 CST [22539] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:40:51.966 CST [22539] DETAIL:  Failing row contains (t, 1, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, 3dbc47cc-f6f4-4b0d-b2a5-51e3ecc66d9d, null, 2026-10-31 01:40:51.911-06, 2026-10-31 01:40:51.911-06, 10a72a3b-55ac-42c6-a69e-61a647a949e4, 9cdc90ce-9859-4536-bd3a-0d363a35ce46, null, null, null, 2500, null, null, 172b09be-3567-462f-a890-4192e1b2977f, 0, 9007199254740992).
+2026-10-31 01:40:51.966 CST [22539] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:40:51.971 CST [22537] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:40:51.971 CST [22537] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:40:51.971 CST [22537] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:40:51.973 CST [22540] ERROR:  invalid input syntax for type bigint: "texto"
+2026-10-31 01:40:51.973 CST [22540] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:40:51.973 CST [22540] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:40:52.203 CST [22545] ERROR:  update or delete on table "categories" violates RESTRICT setting of foreign key constraint "FK_9a5f6868c96e0069e699f33e124" on table "products"
+2026-10-31 01:40:52.203 CST [22545] DETAIL:  Key (category_id)=(b79bb300-38ed-4eac-9a8a-e9859c33e01e) is referenced from table "products".
+2026-10-31 01:40:52.203 CST [22545] STATEMENT:  DELETE FROM "categoria_delete_it_22182_1793432452116"."categories" WHERE "category_id" = $1
+2026-10-31 01:40:52.279 CST [22545] ERROR:  forced category compaction failure
+2026-10-31 01:40:52.279 CST [22545] CONTEXT:  PL/pgSQL function categoria_delete_it_22182_1793432452116.fail_category_compaction() line 3 at RAISE
+2026-10-31 01:40:52.279 CST [22545] STATEMENT:  UPDATE "categoria_delete_it_22182_1793432452116"."categories" SET "version" = $1, "last_event_id" = $2, "last_server_sequence" = $3, "sort_order" = $4, "updated_at_server" = CURRENT_TIMESTAMP WHERE "category_id" = $5 RETURNING "updated_at_server"
+2026-10-31 01:40:54.871 CST [22568] ERROR:  duplicate key value violates unique constraint "PK_77715616fea2205acad98cca425"
+2026-10-31 01:40:54.871 CST [22568] DETAIL:  Key (payment_id)=(0306726e-2859-4b4e-9d0e-10ac8bdd26a1) already exists.
+2026-10-31 01:40:54.871 CST [22568] STATEMENT:  INSERT INTO "cash_it_22182_1793432452834"."sale_payments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "payment_id", "sale_id", "method", "currency", "reference", "amount_minor", "received_minor", "change_minor") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "active", "version", "created_at_server", "updated_at_server", "method"
+2026-10-31 01:40:55.363 CST [22597] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_manual_reason"
+2026-10-31 01:40:55.363 CST [22597] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000003, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000003, null, manual_adjustment, -1, null, null, 2026-10-31 01:40:55.363-06, null).
+2026-10-31 01:40:55.363 CST [22597] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22182_1793432455339"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000003',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000003',
+	          'manual_adjustment', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:40:55.387 CST [22597] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_positive_entries"
+2026-10-31 01:40:55.387 CST [22597] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000004, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000004, null, stock_receipt, -1, null, null, 2026-10-31 01:40:55.387-06, null).
+2026-10-31 01:40:55.387 CST [22597] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22182_1793432455339"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000004',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000004',
+	          'stock_receipt', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:40:55.387 CST [22597] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_reason_shape"
+2026-10-31 01:40:55.387 CST [22597] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000005, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000005, null, stock_receipt, 1, null,  Compra , 2026-10-31 01:40:55.388-06, null).
+2026-10-31 01:40:55.387 CST [22597] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22182_1793432455339"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000005',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000005',
+	          'stock_receipt', 1, ' Compra ', now()
+	        )
+	      
+2026-10-31 01:40:55.533 CST [22602] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:40:55.533 CST [22602] DETAIL:  Failing row contains (565cebeb-dfaa-48d1-bff0-93cfc3542027, , null, null, t, 1, null, null, null, 2026-10-31 01:40:55.533-06, 2026-10-31 01:40:55.533-06).
+2026-10-31 01:40:55.533 CST [22602] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:40:55.533 CST [22602] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:40:55.533 CST [22602] DETAIL:  Failing row contains (a88362ab-379f-4075-853a-4054c8e24c53,  , null, null, t, 1, null, null, null, 2026-10-31 01:40:55.534-06, 2026-10-31 01:40:55.534-06).
+2026-10-31 01:40:55.533 CST [22602] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:40:55.534 CST [22602] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:40:55.534 CST [22602] DETAIL:  Failing row contains (2a9ef654-630a-4789-8a36-d5db09ec4494, 
+		, null, null, t, 1, null, null, null, 2026-10-31 01:40:55.534-06, 2026-10-31 01:40:55.534-06).
+2026-10-31 01:40:55.534 CST [22602] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:40:55.539 CST [22602] ERROR:  duplicate key value violates unique constraint "pk_variant_suppliers"
+2026-10-31 01:40:55.539 CST [22602] DETAIL:  Key (variant_id, supplier_id)=(aa6219a5-a446-49b1-a57b-f976b0be6dda, 6c4e7853-a6b5-42f0-afc8-8585a2e0144f) already exists.
+2026-10-31 01:40:55.539 CST [22602] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 42, 10)
+2026-10-31 01:40:55.540 CST [22602] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:40:55.540 CST [22602] DETAIL:  Failing row contains (aa6219a5-a446-49b1-a57b-f976b0be6dda, 6c4e7853-a6b5-42f0-afc8-8585a2e0144f, -1, 1).
+2026-10-31 01:40:55.540 CST [22602] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:40:55.540 CST [22602] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:40:55.540 CST [22602] DETAIL:  Failing row contains (aa6219a5-a446-49b1-a57b-f976b0be6dda, 6c4e7853-a6b5-42f0-afc8-8585a2e0144f, 9007199254740992, 1).
+2026-10-31 01:40:55.540 CST [22602] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:40:55.541 CST [22602] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:40:55.541 CST [22602] DETAIL:  Failing row contains (aa6219a5-a446-49b1-a57b-f976b0be6dda, 6c4e7853-a6b5-42f0-afc8-8585a2e0144f, 0, 0).
+2026-10-31 01:40:55.541 CST [22602] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:40:55.541 CST [22602] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:40:55.541 CST [22602] DETAIL:  Failing row contains (aa6219a5-a446-49b1-a57b-f976b0be6dda, 6c4e7853-a6b5-42f0-afc8-8585a2e0144f, 0, 9007199254740992).
+2026-10-31 01:40:55.541 CST [22602] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:40:55.542 CST [22602] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:40:55.542 CST [22602] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:40:55.542 CST [22602] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1
+2026-10-31 01:40:55.543 CST [22602] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_variant"
+2026-10-31 01:40:55.543 CST [22602] DETAIL:  Key (variant_id)=(946ea31a-71cd-473f-a6de-01a32e49ac10) is not present in table "product_variants".
+2026-10-31 01:40:55.543 CST [22602] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:40:55.543 CST [22602] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_supplier"
+2026-10-31 01:40:55.543 CST [22602] DETAIL:  Key (supplier_id)=(3c738787-c205-434e-9def-699b039edf75) is not present in table "suppliers".
+2026-10-31 01:40:55.543 CST [22602] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:40:55.544 CST [22602] ERROR:  update or delete on table "suppliers" violates RESTRICT setting of foreign key constraint "fk_variant_suppliers_supplier" on table "variant_suppliers"
+2026-10-31 01:40:55.544 CST [22602] DETAIL:  Key (supplier_id)=(6c4e7853-a6b5-42f0-afc8-8585a2e0144f) is referenced from table "variant_suppliers".
+2026-10-31 01:40:55.544 CST [22602] STATEMENT:  DELETE FROM suppliers WHERE supplier_id = $1
+2026-10-31 01:40:55.753 CST [22607] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:40:55.753 CST [22607] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:40:55.753 CST [22607] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:40:55.754 CST [22607] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:40:55.754 CST [22607] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:40:55.754 CST [22607] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:40:56.176 CST [22609] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:40:56.176 CST [22609] DETAIL:  Failing row contains (2, 2, transfer, MXN, 100, 200, 100, BANK).
+2026-10-31 01:40:56.176 CST [22609] STATEMENT:  UPDATE sale_payments SET received_minor=200,change_minor=100 WHERE payment_id=2
+2026-10-31 01:40:56.196 CST [22609] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:40:56.196 CST [22609] DETAIL:  Failing row contains (2, 2, credit, MXN, 100, 100, 0, BANK).
+2026-10-31 01:40:56.196 CST [22609] STATEMENT:  UPDATE sale_payments SET method='credit' WHERE payment_id=2
+2026-10-31 01:40:56.196 CST [22609] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:40:56.196 CST [22609] DETAIL:  Failing row contains (2, 2, transfer, USD, 100, 100, 0, BANK).
+2026-10-31 01:40:56.196 CST [22609] STATEMENT:  UPDATE sale_payments SET currency='USD' WHERE payment_id=2
+2026-10-31 01:40:56.197 CST [22609] ERROR:  value too long for type character varying(500)
+2026-10-31 01:40:56.197 CST [22609] STATEMENT:  UPDATE sale_payments SET reference=repeat('x',501) WHERE payment_id=2
+2026-10-31 01:40:56.198 CST [22609] ERROR:  duplicate key value violates unique constraint "sale_payments_sale_id_key"
+2026-10-31 01:40:56.198 CST [22609] DETAIL:  Key (sale_id)=(1) already exists.
+2026-10-31 01:40:56.198 CST [22609] STATEMENT:  UPDATE sale_payments SET sale_id=1 WHERE payment_id=2
+2026-10-31 01:40:56.264 CST [22611] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_barcode_digits"
+2026-10-31 01:40:56.264 CST [22611] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000003, 00000000-0000-4000-8000-000000000010, null, null, 1200, null, 2, 12-345).
+2026-10-31 01:40:56.264 CST [22611] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, barcode, sale_price_minor, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000003',
+	          '00000000-0000-4000-8000-000000000010', '12-345', 1200, 2
+	        )
+	      
+2026-10-31 01:40:56.455 CST [22615] ERROR:  duplicate key value violates unique constraint "pk_recipe_components"
+2026-10-31 01:40:56.455 CST [22615] DETAIL:  Key (variant_id, inventory_item_id)=(00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:40:56.455 CST [22615] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22182_1793432456433".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          1
+	        )
+	      
+2026-10-31 01:40:56.456 CST [22615] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:40:56.456 CST [22615] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 0).
+2026-10-31 01:40:56.456 CST [22615] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22182_1793432456433".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          0
+	        )
+	      
+2026-10-31 01:40:56.456 CST [22615] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:40:56.456 CST [22615] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 9007199254740992).
+2026-10-31 01:40:56.456 CST [22615] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22182_1793432456433".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          9007199254740992
+	        )
+	      
+2026-10-31 01:40:56.457 CST [22615] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_recipe_components_inventory_item" on table "recipe_components"
+2026-10-31 01:40:56.457 CST [22615] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "recipe_components".
+2026-10-31 01:40:56.457 CST [22615] STATEMENT:  
+	        DELETE FROM "recipe_components_it_22182_1793432456433".inventory_items
+	        WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	      
+2026-10-31 01:40:56.679 CST [22620] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_standard_cost_non_negative"
+2026-10-31 01:40:56.679 CST [22620] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000002, 00000000-0000-4000-8000-000000000010, 1200, f, 1, Grande, grande, -1).
+2026-10-31 01:40:56.679 CST [22620] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          standard_cost_minor, is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000002',
+	          '00000000-0000-4000-8000-000000000010', 'Grande', 'grande',
+	          1200, -1, false, 1
+	        )
+	      
+2026-10-31 01:40:56.680 CST [22620] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:40:56.680 CST [22620] DETAIL:  Key (product_id, name_key)=(00000000-0000-4000-8000-000000000010, grande) already exists.
+2026-10-31 01:40:56.680 CST [22620] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000004',
+	          '00000000-0000-4000-8000-000000000010', 'GRANDE', 'grande',
+	          1300, false, 2
+	        )
+	      
+2026-10-31 01:40:56.921 CST [22623] ERROR:  duplicate key value violates unique constraint "ux_product_variants_inventory_item"
+2026-10-31 01:40:56.921 CST [22623] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:40:56.921 CST [22623] STATEMENT:  
+	          UPDATE product_variants
+	          SET inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	          WHERE variant_id = '00000000-0000-4000-8000-000000000002'
+	        
+2026-10-31 01:40:56.921 CST [22623] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_product_variants_inventory_item" on table "product_variants"
+2026-10-31 01:40:56.921 CST [22623] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "product_variants".
+2026-10-31 01:40:56.921 CST [22623] STATEMENT:  
+	          DELETE FROM inventory_items
+	          WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	        
+2026-10-31 01:40:57.278 CST [22625] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:40:57.278 CST [22625] DETAIL:  Key (product_id, name_key)=(product, grande) already exists.
+2026-10-31 01:40:57.278 CST [22625] STATEMENT:  INSERT INTO product_variants VALUES ('duplicate', 'product', 'grande', 1, true)
+2026-10-31 01:41:23.689 CST [22982] ERROR:  duplicate key value violates unique constraint "idx_events_device_local_sequence_unique"
+2026-10-31 01:41:23.689 CST [22982] DETAIL:  Key (device_id, local_sequence)=(tablet, 1) already exists.
+2026-10-31 01:41:23.689 CST [22982] STATEMENT:  INSERT INTO "suppliers_it_22845_1793432482362"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:41:28.689 CST [23025] ERROR:  injected
+2026-10-31 01:41:28.689 CST [23025] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:28.689 CST [23025] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:41:28.821 CST [23023] ERROR:  injected
+2026-10-31 01:41:28.821 CST [23023] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:28.821 CST [23023] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."sale_adjustments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "event_id", "sale_id", "revision", "kind", "reason", "total_minor", "occurred_at_ms", "utc_offset_minutes", "business_date", "currency", "method", "settlement_action", "reference", "payment_id", "cliente_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:41:28.911 CST [23019] ERROR:  injected
+2026-10-31 01:41:28.911 CST [23019] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:28.911 CST [23019] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."sale_adjustment_lines"("operation_id", "sale_item_id", "quantity_atomic", "amount_minor", "recovered_cost_minor", "destination", "reason") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:41:28.997 CST [23022] ERROR:  injected
+2026-10-31 01:41:28.997 CST [23022] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:28.997 CST [23022] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, DEFAULT, $9, $10)
+2026-10-31 01:41:29.080 CST [23022] ERROR:  injected
+2026-10-31 01:41:29.080 CST [23022] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:29.080 CST [23022] STATEMENT:  UPDATE "adjustments_22845_1793432487589"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "version" = $3, "last_event_id" = $4, "last_server_sequence" = $5 WHERE (("inventory_item_id" = $6))
+2026-10-31 01:41:29.170 CST [23024] ERROR:  injected
+2026-10-31 01:41:29.170 CST [23024] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:29.170 CST [23024] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."cash_movements"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "sale_adjustment_id", "id", "session_id", "direction", "amount_minor", "sale_payment_id", "customer_payment_id", "financial_entry_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:41:29.292 CST [23018] ERROR:  injected
+2026-10-31 01:41:29.292 CST [23018] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:29.292 CST [23018] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:41:29.409 CST [23018] ERROR:  injected
+2026-10-31 01:41:29.409 CST [23018] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:29.409 CST [23018] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."sale_credit_reductions"("operation_id", "credit_id", "amount_minor") VALUES ($1, $2, $3)
+2026-10-31 01:41:29.506 CST [23022] ERROR:  injected
+2026-10-31 01:41:29.506 CST [23022] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:41:29.506 CST [23022] STATEMENT:  DELETE FROM "adjustments_22845_1793432487589"."credit_allocations" WHERE "credit_id" IN ($1)
+2026-10-31 01:41:30.181 CST [23025] ERROR:  injected reconciliation failure
+2026-10-31 01:41:30.181 CST [23025] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:41:30.181 CST [23025] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."sale_reconciliation_effects"("effect_id", "event_id", "ledger", "target_id", "delta", "cash_session_id", "is_recovery", "payload") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+2026-10-31 01:41:30.295 CST [23025] ERROR:  injected reconciliation failure
+2026-10-31 01:41:30.295 CST [23025] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:41:30.295 CST [23025] STATEMENT:  UPDATE "adjustments_22845_1793432487589"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "last_event_id" = $3, "last_server_sequence" = $4 WHERE (("inventory_item_id" = $5))
+2026-10-31 01:41:30.463 CST [23025] ERROR:  injected reconciliation failure
+2026-10-31 01:41:30.463 CST [23025] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:41:30.463 CST [23025] STATEMENT:  INSERT INTO "adjustments_22845_1793432487589"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:41:33.836 CST [23079] ERROR:  duplicate key value violates unique constraint "PK_77715616fea2205acad98cca425"
+2026-10-31 01:41:33.836 CST [23079] DETAIL:  Key (payment_id)=(63d0ce35-2e3a-4bb4-83fb-7357c6db6c15) already exists.
+2026-10-31 01:41:33.836 CST [23079] STATEMENT:  INSERT INTO "cash_it_22845_1793432491428"."sale_payments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "payment_id", "sale_id", "method", "currency", "reference", "amount_minor", "received_minor", "change_minor") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "active", "version", "created_at_server", "updated_at_server", "method"
+2026-10-31 01:41:37.370 CST [23179] ERROR:  duplicate key value violates unique constraint "PK_61883ae069a9a2c228e3ecb0b6d"
+2026-10-31 01:41:37.370 CST [23179] DETAIL:  Key (id)=(33333333-3333-4333-8333-333333333333) already exists.
+2026-10-31 01:41:37.370 CST [23179] STATEMENT:  INSERT INTO "financial_it_22845_1793432497160"."financial_entries"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "category_id", "category_name_snapshot", "direction", "nature", "amount_minor", "currency", "method", "occurred_at_ms", "notes", "reference") VALUES ($1, $2, $3, $4, DEFAULT, DEFAULT, DEFAULT, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:41:37.399 CST [23179] ERROR:  duplicate key value violates unique constraint "PK_61883ae069a9a2c228e3ecb0b6d"
+2026-10-31 01:41:37.399 CST [23179] DETAIL:  Key (id)=(33333333-3333-4333-8333-333333333333) already exists.
+2026-10-31 01:41:37.399 CST [23179] STATEMENT:  INSERT INTO "financial_it_22845_1793432497160"."financial_entries"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "category_id", "category_name_snapshot", "direction", "nature", "amount_minor", "currency", "method", "occurred_at_ms", "notes", "reference") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:41:38.863 CST [23211] ERROR:  forced inventory movement failure
+2026-10-31 01:41:38.863 CST [23211] CONTEXT:  PL/pgSQL function inventory_it_22845_1793432498327.fail_inventory_movement() line 3 at RAISE
+2026-10-31 01:41:38.863 CST [23211] STATEMENT:  INSERT INTO "inventory_it_22845_1793432498327"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+2026-10-31 01:41:39.836 CST [23237] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:41:39.836 CST [23237] DETAIL:  Failing row contains (t, 1, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 42, 2026-10-31 01:41:39.78-06, 2026-10-31 01:41:39.78-06, 7c2ba440-f78f-4118-9fb4-9894fbcfedb9, f292dc5a-6f96-47f0-8ab4-138db6c27c78, null, null, null, 2500, 0, null, null, 0, 0).
+2026-10-31 01:41:39.836 CST [23237] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:41:39.843 CST [23237] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:41:39.843 CST [23237] DETAIL:  Failing row contains (t, 1, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 42, 2026-10-31 01:41:39.78-06, 2026-10-31 01:41:39.78-06, 7c2ba440-f78f-4118-9fb4-9894fbcfedb9, f292dc5a-6f96-47f0-8ab4-138db6c27c78, null, null, null, 2500, 0, null, null, 0, -1).
+2026-10-31 01:41:39.843 CST [23237] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:41:39.848 CST [23231] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:41:39.848 CST [23231] DETAIL:  Failing row contains (t, 1, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 42, 2026-10-31 01:41:39.78-06, 2026-10-31 01:41:39.78-06, 7c2ba440-f78f-4118-9fb4-9894fbcfedb9, f292dc5a-6f96-47f0-8ab4-138db6c27c78, null, null, null, 2500, 0, null, null, 0, 2501).
+2026-10-31 01:41:39.848 CST [23231] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:41:39.852 CST [23238] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:41:39.852 CST [23238] DETAIL:  Failing row contains (t, 1, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 42, 2026-10-31 01:41:39.78-06, 2026-10-31 01:41:39.78-06, 7c2ba440-f78f-4118-9fb4-9894fbcfedb9, f292dc5a-6f96-47f0-8ab4-138db6c27c78, null, null, null, 2500, 0, null, null, 0, 9007199254740992).
+2026-10-31 01:41:39.852 CST [23238] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:41:39.855 CST [23238] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:41:39.855 CST [23238] DETAIL:  Failing row contains (t, 1, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 7e5291c9-660c-4491-aa9a-0f00af2bff8f, 42, 2026-10-31 01:41:39.78-06, 2026-10-31 01:41:39.78-06, 7c2ba440-f78f-4118-9fb4-9894fbcfedb9, f292dc5a-6f96-47f0-8ab4-138db6c27c78, null, null, null, 1999, 0, null, null, 0, 2000).
+2026-10-31 01:41:39.855 CST [23238] STATEMENT:  UPDATE product_variants SET sale_price_minor=1999
+2026-10-31 01:41:40.178 CST [23244] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:41:40.178 CST [23244] DETAIL:  Failing row contains (t, 1, 4ba7eb4c-c081-43e6-a350-2e183412b124, 4ba7eb4c-c081-43e6-a350-2e183412b124, null, 2026-10-31 01:41:40.171-06, 2026-10-31 01:41:40.171-06, 65dcc3f5-9557-4861-9781-541e6d25f4b8, ae3a82eb-eac8-475c-9407-ddc18f42b0c8, null, null, null, 2500, null, null, -1, c70ac88a-5d62-44fa-b19f-3f9e425a03a4, 0).
+2026-10-31 01:41:40.178 CST [23244] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = -1
+2026-10-31 01:41:40.207 CST [23245] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:41:40.207 CST [23245] DETAIL:  Failing row contains (t, 1, 4ba7eb4c-c081-43e6-a350-2e183412b124, 4ba7eb4c-c081-43e6-a350-2e183412b124, null, 2026-10-31 01:41:40.171-06, 2026-10-31 01:41:40.171-06, 65dcc3f5-9557-4861-9781-541e6d25f4b8, ae3a82eb-eac8-475c-9407-ddc18f42b0c8, null, null, null, 2500, null, null, c70ac88a-5d62-44fa-b19f-3f9e425a03a4, 0, -1).
+2026-10-31 01:41:40.207 CST [23245] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:41:40.210 CST [23246] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:41:40.210 CST [23246] DETAIL:  Failing row contains (t, 1, 4ba7eb4c-c081-43e6-a350-2e183412b124, 4ba7eb4c-c081-43e6-a350-2e183412b124, null, 2026-10-31 01:41:40.171-06, 2026-10-31 01:41:40.171-06, 65dcc3f5-9557-4861-9781-541e6d25f4b8, ae3a82eb-eac8-475c-9407-ddc18f42b0c8, null, null, null, 2500, null, null, c70ac88a-5d62-44fa-b19f-3f9e425a03a4, 0, 9007199254740992).
+2026-10-31 01:41:40.210 CST [23246] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:41:40.212 CST [23248] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:41:40.212 CST [23248] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:41:40.212 CST [23248] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:41:40.215 CST [23247] ERROR:  invalid input syntax for type bigint: "texto"
+2026-10-31 01:41:40.215 CST [23247] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:41:40.215 CST [23247] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:41:40.400 CST [23251] ERROR:  update or delete on table "categories" violates RESTRICT setting of foreign key constraint "FK_9a5f6868c96e0069e699f33e124" on table "products"
+2026-10-31 01:41:40.400 CST [23251] DETAIL:  Key (category_id)=(3d309e6e-357b-4d0e-97d1-bc194c65b2d2) is referenced from table "products".
+2026-10-31 01:41:40.400 CST [23251] STATEMENT:  DELETE FROM "categoria_delete_it_22845_1793432500342"."categories" WHERE "category_id" = $1
+2026-10-31 01:41:40.471 CST [23251] ERROR:  forced category compaction failure
+2026-10-31 01:41:40.471 CST [23251] CONTEXT:  PL/pgSQL function categoria_delete_it_22845_1793432500342.fail_category_compaction() line 3 at RAISE
+2026-10-31 01:41:40.471 CST [23251] STATEMENT:  UPDATE "categoria_delete_it_22845_1793432500342"."categories" SET "version" = $1, "last_event_id" = $2, "last_server_sequence" = $3, "sort_order" = $4, "updated_at_server" = CURRENT_TIMESTAMP WHERE "category_id" = $5 RETURNING "updated_at_server"
+2026-10-31 01:41:40.922 CST [23269] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:41:40.922 CST [23269] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','bad','operating')
+2026-10-31 01:41:40.943 CST [23269] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:41:40.943 CST [23269] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','otra')
+2026-10-31 01:41:40.943 CST [23269] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:41:40.943 CST [23269] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','asset_purchase')
+2026-10-31 01:41:40.944 CST [23269] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:41:40.944 CST [23269] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a',repeat('x',101),'in','operating')
+2026-10-31 01:41:40.944 CST [23269] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:41:40.944 CST [23269] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',0,'MXN','cash',1)
+2026-10-31 01:41:40.945 CST [23269] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:41:40.945 CST [23269] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'USD','cash',1)
+2026-10-31 01:41:40.946 CST [23269] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:41:40.946 CST [23269] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','debito',1)
+2026-10-31 01:41:40.946 CST [23269] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:41:40.946 CST [23269] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','cash',0)
+2026-10-31 01:41:40.946 CST [23269] ERROR:  invalid input syntax for type uuid: "b" at character 155
+2026-10-31 01:41:40.946 CST [23269] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms,notes) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','in','operating',50000,'MXN','cash',1,repeat('x',501))
+2026-10-31 01:41:40.947 CST [23269] ERROR:  update or delete on table "financial_categories" violates RESTRICT setting of foreign key constraint "financial_entries_category_id_fkey" on table "financial_entries"
+2026-10-31 01:41:40.947 CST [23269] DETAIL:  Key (id)=(11111111-1111-4111-8111-111111111111) is referenced from table "financial_entries".
+2026-10-31 01:41:40.947 CST [23269] STATEMENT:  DELETE FROM financial_categories WHERE id = $1
+2026-10-31 01:41:41.305 CST [23280] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:41:41.305 CST [23280] DETAIL:  Failing row contains (15c21e97-23d8-455a-b6ca-4492d724a4cb, , null, null, t, 1, null, null, null, 2026-10-31 01:41:41.305-06, 2026-10-31 01:41:41.305-06).
+2026-10-31 01:41:41.305 CST [23280] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:41:41.305 CST [23280] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:41:41.305 CST [23280] DETAIL:  Failing row contains (f1848a7c-7e51-41fa-93cc-155789e2d512,  , null, null, t, 1, null, null, null, 2026-10-31 01:41:41.306-06, 2026-10-31 01:41:41.306-06).
+2026-10-31 01:41:41.305 CST [23280] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:41:41.306 CST [23280] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:41:41.306 CST [23280] DETAIL:  Failing row contains (74008d47-1b82-4d01-b3fc-3e70c7906140, 
+		, null, null, t, 1, null, null, null, 2026-10-31 01:41:41.307-06, 2026-10-31 01:41:41.307-06).
+2026-10-31 01:41:41.306 CST [23280] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:41:41.313 CST [23280] ERROR:  duplicate key value violates unique constraint "pk_variant_suppliers"
+2026-10-31 01:41:41.313 CST [23280] DETAIL:  Key (variant_id, supplier_id)=(69727021-d279-43a9-a80c-5f259aa786ab, c60d2358-39dc-4c64-8984-aa90ac6fc4af) already exists.
+2026-10-31 01:41:41.313 CST [23280] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 42, 10)
+2026-10-31 01:41:41.314 CST [23280] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:41:41.314 CST [23280] DETAIL:  Failing row contains (69727021-d279-43a9-a80c-5f259aa786ab, c60d2358-39dc-4c64-8984-aa90ac6fc4af, -1, 1).
+2026-10-31 01:41:41.314 CST [23280] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:41:41.315 CST [23280] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:41:41.315 CST [23280] DETAIL:  Failing row contains (69727021-d279-43a9-a80c-5f259aa786ab, c60d2358-39dc-4c64-8984-aa90ac6fc4af, 9007199254740992, 1).
+2026-10-31 01:41:41.315 CST [23280] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:41:41.316 CST [23280] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:41:41.316 CST [23280] DETAIL:  Failing row contains (69727021-d279-43a9-a80c-5f259aa786ab, c60d2358-39dc-4c64-8984-aa90ac6fc4af, 0, 0).
+2026-10-31 01:41:41.316 CST [23280] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:41:41.316 CST [23280] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:41:41.316 CST [23280] DETAIL:  Failing row contains (69727021-d279-43a9-a80c-5f259aa786ab, c60d2358-39dc-4c64-8984-aa90ac6fc4af, 0, 9007199254740992).
+2026-10-31 01:41:41.316 CST [23280] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:41:41.317 CST [23280] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:41:41.317 CST [23280] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:41:41.317 CST [23280] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1
+2026-10-31 01:41:41.318 CST [23280] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_variant"
+2026-10-31 01:41:41.318 CST [23280] DETAIL:  Key (variant_id)=(d955a0a1-660a-4816-8cdb-3b29633833bb) is not present in table "product_variants".
+2026-10-31 01:41:41.318 CST [23280] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:41:41.318 CST [23280] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_supplier"
+2026-10-31 01:41:41.318 CST [23280] DETAIL:  Key (supplier_id)=(10a204b7-17d3-48b1-8ae1-fb20d7940298) is not present in table "suppliers".
+2026-10-31 01:41:41.318 CST [23280] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:41:41.319 CST [23280] ERROR:  update or delete on table "suppliers" violates RESTRICT setting of foreign key constraint "fk_variant_suppliers_supplier" on table "variant_suppliers"
+2026-10-31 01:41:41.319 CST [23280] DETAIL:  Key (supplier_id)=(c60d2358-39dc-4c64-8984-aa90ac6fc4af) is referenced from table "variant_suppliers".
+2026-10-31 01:41:41.319 CST [23280] STATEMENT:  DELETE FROM suppliers WHERE supplier_id = $1
+2026-10-31 01:41:41.421 CST [23285] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:41:41.421 CST [23285] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:41:41.421 CST [23285] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:41:41.421 CST [23285] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:41:41.421 CST [23285] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:41:41.421 CST [23285] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:41:41.566 CST [23287] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_manual_reason"
+2026-10-31 01:41:41.566 CST [23287] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000003, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000003, null, manual_adjustment, -1, null, null, 2026-10-31 01:41:41.567-06, null).
+2026-10-31 01:41:41.566 CST [23287] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22845_1793432501546"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000003',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000003',
+	          'manual_adjustment', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:41:41.588 CST [23287] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_positive_entries"
+2026-10-31 01:41:41.588 CST [23287] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000004, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000004, null, stock_receipt, -1, null, null, 2026-10-31 01:41:41.588-06, null).
+2026-10-31 01:41:41.588 CST [23287] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22845_1793432501546"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000004',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000004',
+	          'stock_receipt', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:41:41.588 CST [23287] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_reason_shape"
+2026-10-31 01:41:41.588 CST [23287] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000005, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000005, null, stock_receipt, 1, null,  Compra , 2026-10-31 01:41:41.589-06, null).
+2026-10-31 01:41:41.588 CST [23287] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_22845_1793432501546"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000005',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000005',
+	          'stock_receipt', 1, ' Compra ', now()
+	        )
+	      
+2026-10-31 01:41:41.846 CST [23291] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:41:41.846 CST [23291] DETAIL:  Failing row contains (2, 2, transfer, MXN, 100, 200, 100, BANK).
+2026-10-31 01:41:41.846 CST [23291] STATEMENT:  UPDATE sale_payments SET received_minor=200,change_minor=100 WHERE payment_id=2
+2026-10-31 01:41:41.865 CST [23291] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:41:41.865 CST [23291] DETAIL:  Failing row contains (2, 2, credit, MXN, 100, 100, 0, BANK).
+2026-10-31 01:41:41.865 CST [23291] STATEMENT:  UPDATE sale_payments SET method='credit' WHERE payment_id=2
+2026-10-31 01:41:41.865 CST [23291] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:41:41.865 CST [23291] DETAIL:  Failing row contains (2, 2, transfer, USD, 100, 100, 0, BANK).
+2026-10-31 01:41:41.865 CST [23291] STATEMENT:  UPDATE sale_payments SET currency='USD' WHERE payment_id=2
+2026-10-31 01:41:41.866 CST [23291] ERROR:  value too long for type character varying(500)
+2026-10-31 01:41:41.866 CST [23291] STATEMENT:  UPDATE sale_payments SET reference=repeat('x',501) WHERE payment_id=2
+2026-10-31 01:41:41.867 CST [23291] ERROR:  duplicate key value violates unique constraint "sale_payments_sale_id_key"
+2026-10-31 01:41:41.867 CST [23291] DETAIL:  Key (sale_id)=(1) already exists.
+2026-10-31 01:41:41.867 CST [23291] STATEMENT:  UPDATE sale_payments SET sale_id=1 WHERE payment_id=2
+2026-10-31 01:41:42.033 CST [23294] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_barcode_digits"
+2026-10-31 01:41:42.033 CST [23294] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000003, 00000000-0000-4000-8000-000000000010, null, null, 1200, null, 2, 12-345).
+2026-10-31 01:41:42.033 CST [23294] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, barcode, sale_price_minor, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000003',
+	          '00000000-0000-4000-8000-000000000010', '12-345', 1200, 2
+	        )
+	      
+2026-10-31 01:41:42.089 CST [23296] ERROR:  duplicate key value violates unique constraint "pk_recipe_components"
+2026-10-31 01:41:42.089 CST [23296] DETAIL:  Key (variant_id, inventory_item_id)=(00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:41:42.089 CST [23296] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22845_1793432502068".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          1
+	        )
+	      
+2026-10-31 01:41:42.090 CST [23296] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:41:42.090 CST [23296] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 0).
+2026-10-31 01:41:42.090 CST [23296] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22845_1793432502068".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          0
+	        )
+	      
+2026-10-31 01:41:42.091 CST [23296] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:41:42.091 CST [23296] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 9007199254740992).
+2026-10-31 01:41:42.091 CST [23296] STATEMENT:  
+	        INSERT INTO "recipe_components_it_22845_1793432502068".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          9007199254740992
+	        )
+	      
+2026-10-31 01:41:42.092 CST [23296] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_recipe_components_inventory_item" on table "recipe_components"
+2026-10-31 01:41:42.092 CST [23296] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "recipe_components".
+2026-10-31 01:41:42.092 CST [23296] STATEMENT:  
+	        DELETE FROM "recipe_components_it_22845_1793432502068".inventory_items
+	        WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	      
+2026-10-31 01:41:42.170 CST [23300] ERROR:  duplicate key value violates unique constraint "ux_product_variants_inventory_item"
+2026-10-31 01:41:42.170 CST [23300] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:41:42.170 CST [23300] STATEMENT:  
+	          UPDATE product_variants
+	          SET inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	          WHERE variant_id = '00000000-0000-4000-8000-000000000002'
+	        
+2026-10-31 01:41:42.172 CST [23300] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_product_variants_inventory_item" on table "product_variants"
+2026-10-31 01:41:42.172 CST [23300] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "product_variants".
+2026-10-31 01:41:42.172 CST [23300] STATEMENT:  
+	          DELETE FROM inventory_items
+	          WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	        
+2026-10-31 01:41:42.553 CST [23309] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_standard_cost_non_negative"
+2026-10-31 01:41:42.553 CST [23309] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000002, 00000000-0000-4000-8000-000000000010, 1200, f, 1, Grande, grande, -1).
+2026-10-31 01:41:42.553 CST [23309] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          standard_cost_minor, is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000002',
+	          '00000000-0000-4000-8000-000000000010', 'Grande', 'grande',
+	          1200, -1, false, 1
+	        )
+	      
+2026-10-31 01:41:42.554 CST [23309] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:41:42.554 CST [23309] DETAIL:  Key (product_id, name_key)=(00000000-0000-4000-8000-000000000010, grande) already exists.
+2026-10-31 01:41:42.554 CST [23309] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000004',
+	          '00000000-0000-4000-8000-000000000010', 'GRANDE', 'grande',
+	          1300, false, 2
+	        )
+	      
+2026-10-31 01:41:42.692 CST [23310] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:41:42.692 CST [23310] DETAIL:  Key (product_id, name_key)=(product, grande) already exists.
+2026-10-31 01:41:42.692 CST [23310] STATEMENT:  INSERT INTO product_variants VALUES ('duplicate', 'product', 'grande', 1, true)
+2026-10-31 01:44:15.524 CST [25081] ERROR:  duplicate key value violates unique constraint "idx_events_device_local_sequence_unique"
+2026-10-31 01:44:15.524 CST [25081] DETAIL:  Key (device_id, local_sequence)=(tablet, 1) already exists.
+2026-10-31 01:44:15.524 CST [25081] STATEMENT:  INSERT INTO "suppliers_it_24985_1793432653909"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:44:19.923 CST [25139] ERROR:  injected
+2026-10-31 01:44:19.923 CST [25139] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:19.923 CST [25139] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:44:20.085 CST [25131] ERROR:  injected
+2026-10-31 01:44:20.085 CST [25131] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.085 CST [25131] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."sale_adjustments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "event_id", "sale_id", "revision", "kind", "reason", "total_minor", "occurred_at_ms", "utc_offset_minutes", "business_date", "currency", "method", "settlement_action", "reference", "payment_id", "cliente_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:44:20.254 CST [25131] ERROR:  injected
+2026-10-31 01:44:20.254 CST [25131] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.254 CST [25131] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."sale_adjustment_lines"("operation_id", "sale_item_id", "quantity_atomic", "amount_minor", "recovered_cost_minor", "destination", "reason") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:44:20.314 CST [25131] ERROR:  injected
+2026-10-31 01:44:20.314 CST [25131] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.314 CST [25131] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, DEFAULT, $9, $10)
+2026-10-31 01:44:20.391 CST [25134] ERROR:  injected
+2026-10-31 01:44:20.391 CST [25134] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.391 CST [25134] STATEMENT:  UPDATE "adjustments_24985_1793432658889"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "version" = $3, "last_event_id" = $4, "last_server_sequence" = $5 WHERE (("inventory_item_id" = $6))
+2026-10-31 01:44:20.499 CST [25134] ERROR:  injected
+2026-10-31 01:44:20.499 CST [25134] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.499 CST [25134] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."cash_movements"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "sale_adjustment_id", "id", "session_id", "direction", "amount_minor", "sale_payment_id", "customer_payment_id", "financial_entry_id") VALUES (DEFAULT, DEFAULT, $1, $2, $3, DEFAULT, DEFAULT, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:44:20.603 CST [25136] ERROR:  injected
+2026-10-31 01:44:20.603 CST [25136] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.603 CST [25136] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:44:20.717 CST [25136] ERROR:  injected
+2026-10-31 01:44:20.717 CST [25136] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.717 CST [25136] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."sale_credit_reductions"("operation_id", "credit_id", "amount_minor") VALUES ($1, $2, $3)
+2026-10-31 01:44:20.798 CST [25136] ERROR:  injected
+2026-10-31 01:44:20.798 CST [25136] CONTEXT:  PL/pgSQL function fail_write() line 1 at RAISE
+2026-10-31 01:44:20.798 CST [25136] STATEMENT:  DELETE FROM "adjustments_24985_1793432658889"."credit_allocations" WHERE "credit_id" IN ($1)
+2026-10-31 01:44:21.512 CST [25133] ERROR:  injected reconciliation failure
+2026-10-31 01:44:21.512 CST [25133] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:44:21.512 CST [25133] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."sale_reconciliation_effects"("effect_id", "event_id", "ledger", "target_id", "delta", "cash_session_id", "is_recovery", "payload") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+2026-10-31 01:44:21.668 CST [25133] ERROR:  injected reconciliation failure
+2026-10-31 01:44:21.668 CST [25133] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:44:21.668 CST [25133] STATEMENT:  UPDATE "adjustments_24985_1793432658889"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "last_event_id" = $3, "last_server_sequence" = $4 WHERE (("inventory_item_id" = $5))
+2026-10-31 01:44:21.832 CST [25133] ERROR:  injected reconciliation failure
+2026-10-31 01:44:21.832 CST [25133] CONTEXT:  PL/pgSQL function reject_reconciliation_write() line 1 at RAISE
+2026-10-31 01:44:21.832 CST [25133] STATEMENT:  INSERT INTO "adjustments_24985_1793432658889"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-10-31 01:44:25.239 CST [25192] ERROR:  duplicate key value violates unique constraint "PK_77715616fea2205acad98cca425"
+2026-10-31 01:44:25.239 CST [25192] DETAIL:  Key (payment_id)=(46e77afb-a0b0-4ed9-a4bf-935604e8a8e8) already exists.
+2026-10-31 01:44:25.239 CST [25192] STATEMENT:  INSERT INTO "cash_it_24985_1793432663121"."sale_payments"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "payment_id", "sale_id", "method", "currency", "reference", "amount_minor", "received_minor", "change_minor") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "active", "version", "created_at_server", "updated_at_server", "method"
+2026-10-31 01:44:29.391 CST [25241] ERROR:  forced inventory movement failure
+2026-10-31 01:44:29.391 CST [25241] CONTEXT:  PL/pgSQL function inventory_it_24985_1793432669088.fail_inventory_movement() line 3 at RAISE
+2026-10-31 01:44:29.391 CST [25241] STATEMENT:  INSERT INTO "inventory_it_24985_1793432669088"."inventory_movements"("sale_adjustment_id", "movement_id", "inventory_item_id", "sale_item_id", "event_id", "reversal_of_movement_id", "movement_type", "quantity_delta_atomic", "total_cost_minor", "reason", "created_at_local", "server_sequence") VALUES (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+2026-10-31 01:44:29.799 CST [25245] ERROR:  duplicate key value violates unique constraint "PK_1b77463a4487f09e798dffcb43a"
+2026-10-31 01:44:29.799 CST [25245] DETAIL:  Key (event_id)=(44444444-4444-4444-8444-444444444444) already exists.
+2026-10-31 01:44:29.799 CST [25245] STATEMENT:  INSERT INTO "financial_it_24985_1793432669594"."events"("event_id", "aggregate_type", "aggregate_id", "event_type", "device_id", "user_id", "local_sequence", "base_server_sequence", "base_version", "created_at_local", "created_at_server", "payload", "sync_status", "rejection_reason", "updated_at_server") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, DEFAULT, $11, $12, $13, DEFAULT) RETURNING "server_sequence", "created_at_server", "sync_status", "updated_at_server"
+2026-10-31 01:44:29.837 CST [25243] ERROR:  duplicate key value violates unique constraint "PK_61883ae069a9a2c228e3ecb0b6d"
+2026-10-31 01:44:29.837 CST [25243] DETAIL:  Key (id)=(33333333-3333-4333-8333-333333333333) already exists.
+2026-10-31 01:44:29.837 CST [25243] STATEMENT:  INSERT INTO "financial_it_24985_1793432669594"."financial_entries"("active", "version", "created_event_id", "last_event_id", "last_server_sequence", "created_at_server", "updated_at_server", "id", "category_id", "category_name_snapshot", "direction", "nature", "amount_minor", "currency", "method", "occurred_at_ms", "notes", "reference") VALUES ($1, $2, $3, $4, $5, DEFAULT, DEFAULT, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING "active", "version", "created_at_server", "updated_at_server"
+2026-10-31 01:44:31.729 CST [25278] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:44:31.729 CST [25278] DETAIL:  Failing row contains (t, 1, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, 42, 2026-10-31 01:44:31.675-06, 2026-10-31 01:44:31.675-06, a3f49b61-133b-4adf-992f-ed2d6f0f4233, 1ce92a74-a8f5-485b-9109-d2a16e631fea, null, null, null, 2500, 0, null, null, 0, 0).
+2026-10-31 01:44:31.729 CST [25278] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:44:31.733 CST [25272] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:44:31.733 CST [25272] DETAIL:  Failing row contains (t, 1, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, 42, 2026-10-31 01:44:31.675-06, 2026-10-31 01:44:31.675-06, a3f49b61-133b-4adf-992f-ed2d6f0f4233, 1ce92a74-a8f5-485b-9109-d2a16e631fea, null, null, null, 2500, 0, null, null, 0, -1).
+2026-10-31 01:44:31.733 CST [25272] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:44:31.735 CST [25272] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:44:31.735 CST [25272] DETAIL:  Failing row contains (t, 1, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, 42, 2026-10-31 01:44:31.675-06, 2026-10-31 01:44:31.675-06, a3f49b61-133b-4adf-992f-ed2d6f0f4233, 1ce92a74-a8f5-485b-9109-d2a16e631fea, null, null, null, 2500, 0, null, null, 0, 2501).
+2026-10-31 01:44:31.735 CST [25272] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:44:31.738 CST [25273] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:44:31.738 CST [25273] DETAIL:  Failing row contains (t, 1, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, 42, 2026-10-31 01:44:31.675-06, 2026-10-31 01:44:31.675-06, a3f49b61-133b-4adf-992f-ed2d6f0f4233, 1ce92a74-a8f5-485b-9109-d2a16e631fea, null, null, null, 2500, 0, null, null, 0, 9007199254740992).
+2026-10-31 01:44:31.738 CST [25273] STATEMENT:  UPDATE product_variants SET offer_price_minor=$1
+2026-10-31 01:44:31.741 CST [25272] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_offer_price"
+2026-10-31 01:44:31.741 CST [25272] DETAIL:  Failing row contains (t, 1, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, dfc2ed05-3e7b-4f93-8d42-16f35dd9fe5b, 42, 2026-10-31 01:44:31.675-06, 2026-10-31 01:44:31.675-06, a3f49b61-133b-4adf-992f-ed2d6f0f4233, 1ce92a74-a8f5-485b-9109-d2a16e631fea, null, null, null, 1999, 0, null, null, 0, 2000).
+2026-10-31 01:44:31.741 CST [25272] STATEMENT:  UPDATE product_variants SET sale_price_minor=1999
+2026-10-31 01:44:32.014 CST [25282] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:44:32.014 CST [25282] DETAIL:  Failing row contains (t, 1, 619b9e71-e27e-4b67-8215-363061a8ef39, 619b9e71-e27e-4b67-8215-363061a8ef39, null, 2026-10-31 01:44:32.008-06, 2026-10-31 01:44:32.008-06, 739f1d57-080d-4062-ad09-f887e608633a, aab3715a-8358-4180-ae27-ac07817a651c, null, null, null, 2500, null, null, -1, 6a4f9912-cf0b-4bbe-85f4-011bf4499bed, 0).
+2026-10-31 01:44:32.014 CST [25282] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = -1
+2026-10-31 01:44:32.037 CST [25284] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:44:32.037 CST [25284] DETAIL:  Failing row contains (t, 1, 619b9e71-e27e-4b67-8215-363061a8ef39, 619b9e71-e27e-4b67-8215-363061a8ef39, null, 2026-10-31 01:44:32.008-06, 2026-10-31 01:44:32.008-06, 739f1d57-080d-4062-ad09-f887e608633a, aab3715a-8358-4180-ae27-ac07817a651c, null, null, null, 2500, null, null, 6a4f9912-cf0b-4bbe-85f4-011bf4499bed, 0, -1).
+2026-10-31 01:44:32.037 CST [25284] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:44:32.039 CST [25285] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_minimum_stock_range"
+2026-10-31 01:44:32.039 CST [25285] DETAIL:  Failing row contains (t, 1, 619b9e71-e27e-4b67-8215-363061a8ef39, 619b9e71-e27e-4b67-8215-363061a8ef39, null, 2026-10-31 01:44:32.008-06, 2026-10-31 01:44:32.008-06, 739f1d57-080d-4062-ad09-f887e608633a, aab3715a-8358-4180-ae27-ac07817a651c, null, null, null, 2500, null, null, 6a4f9912-cf0b-4bbe-85f4-011bf4499bed, 0, 9007199254740992).
+2026-10-31 01:44:32.039 CST [25285] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:44:32.041 CST [25283] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:44:32.041 CST [25283] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:44:32.041 CST [25283] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:44:32.043 CST [25285] ERROR:  invalid input syntax for type bigint: "texto"
+2026-10-31 01:44:32.043 CST [25285] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:44:32.043 CST [25285] STATEMENT:  UPDATE product_variants SET minimum_stock_atomic = $1
+2026-10-31 01:44:32.204 CST [25289] ERROR:  update or delete on table "categories" violates RESTRICT setting of foreign key constraint "FK_9a5f6868c96e0069e699f33e124" on table "products"
+2026-10-31 01:44:32.204 CST [25289] DETAIL:  Key (category_id)=(7fefabaf-f570-48e7-8bf5-748e040404ac) is referenced from table "products".
+2026-10-31 01:44:32.204 CST [25289] STATEMENT:  DELETE FROM "categoria_delete_it_24985_1793432672148"."categories" WHERE "category_id" = $1
+2026-10-31 01:44:32.257 CST [25289] ERROR:  forced category compaction failure
+2026-10-31 01:44:32.257 CST [25289] CONTEXT:  PL/pgSQL function categoria_delete_it_24985_1793432672148.fail_category_compaction() line 3 at RAISE
+2026-10-31 01:44:32.257 CST [25289] STATEMENT:  UPDATE "categoria_delete_it_24985_1793432672148"."categories" SET "version" = $1, "last_event_id" = $2, "last_server_sequence" = $3, "sort_order" = $4, "updated_at_server" = CURRENT_TIMESTAMP WHERE "category_id" = $5 RETURNING "updated_at_server"
+2026-10-31 01:44:32.647 CST [25296] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:44:32.647 CST [25296] DETAIL:  Failing row contains (8a271bc1-e244-4e3f-a2b1-9413665c1a25, , null, null, t, 1, null, null, null, 2026-10-31 01:44:32.648-06, 2026-10-31 01:44:32.648-06).
+2026-10-31 01:44:32.647 CST [25296] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:44:32.648 CST [25296] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:44:32.648 CST [25296] DETAIL:  Failing row contains (fa522c04-63c8-4f52-a8b0-9c7ca340ec13,  , null, null, t, 1, null, null, null, 2026-10-31 01:44:32.648-06, 2026-10-31 01:44:32.648-06).
+2026-10-31 01:44:32.648 CST [25296] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:44:32.648 CST [25296] ERROR:  new row for relation "suppliers" violates check constraint "ck_suppliers_name"
+2026-10-31 01:44:32.648 CST [25296] DETAIL:  Failing row contains (c93a1b5f-1111-4f10-a08b-389dee0b9f5d, 
+		, null, null, t, 1, null, null, null, 2026-10-31 01:44:32.649-06, 2026-10-31 01:44:32.649-06).
+2026-10-31 01:44:32.648 CST [25296] STATEMENT:  INSERT INTO suppliers (supplier_id, name) VALUES ($1, $2)
+2026-10-31 01:44:32.655 CST [25296] ERROR:  duplicate key value violates unique constraint "pk_variant_suppliers"
+2026-10-31 01:44:32.655 CST [25296] DETAIL:  Key (variant_id, supplier_id)=(dfb000b1-205f-4375-93ce-ec6f63ee06bf, bb4da7c9-4c89-4918-8a3e-3f8d474f76ad) already exists.
+2026-10-31 01:44:32.655 CST [25296] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 42, 10)
+2026-10-31 01:44:32.656 CST [25296] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:44:32.656 CST [25296] DETAIL:  Failing row contains (dfb000b1-205f-4375-93ce-ec6f63ee06bf, bb4da7c9-4c89-4918-8a3e-3f8d474f76ad, -1, 1).
+2026-10-31 01:44:32.656 CST [25296] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:44:32.656 CST [25296] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_price"
+2026-10-31 01:44:32.656 CST [25296] DETAIL:  Failing row contains (dfb000b1-205f-4375-93ce-ec6f63ee06bf, bb4da7c9-4c89-4918-8a3e-3f8d474f76ad, 9007199254740992, 1).
+2026-10-31 01:44:32.656 CST [25296] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:44:32.657 CST [25296] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:44:32.657 CST [25296] DETAIL:  Failing row contains (dfb000b1-205f-4375-93ce-ec6f63ee06bf, bb4da7c9-4c89-4918-8a3e-3f8d474f76ad, 0, 0).
+2026-10-31 01:44:32.657 CST [25296] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:44:32.657 CST [25296] ERROR:  new row for relation "variant_suppliers" violates check constraint "ck_variant_suppliers_date"
+2026-10-31 01:44:32.657 CST [25296] DETAIL:  Failing row contains (dfb000b1-205f-4375-93ce-ec6f63ee06bf, bb4da7c9-4c89-4918-8a3e-3f8d474f76ad, 0, 9007199254740992).
+2026-10-31 01:44:32.657 CST [25296] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1, quoted_at_ms = $2 WHERE variant_id = $3
+2026-10-31 01:44:32.658 CST [25296] ERROR:  invalid input syntax for type bigint: "1.5"
+2026-10-31 01:44:32.658 CST [25296] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-10-31 01:44:32.658 CST [25296] STATEMENT:  UPDATE variant_suppliers SET quoted_price_minor = $1
+2026-10-31 01:44:32.659 CST [25296] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_variant"
+2026-10-31 01:44:32.659 CST [25296] DETAIL:  Key (variant_id)=(27aa6194-023a-4c59-b1f7-821d3290a72c) is not present in table "product_variants".
+2026-10-31 01:44:32.659 CST [25296] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:44:32.660 CST [25296] ERROR:  insert or update on table "variant_suppliers" violates foreign key constraint "fk_variant_suppliers_supplier"
+2026-10-31 01:44:32.660 CST [25296] DETAIL:  Key (supplier_id)=(2a042864-6d17-4f45-9e32-7c171d7b08ca) is not present in table "suppliers".
+2026-10-31 01:44:32.660 CST [25296] STATEMENT:  INSERT INTO variant_suppliers VALUES ($1, $2, 0, 1)
+2026-10-31 01:44:32.660 CST [25296] ERROR:  update or delete on table "suppliers" violates RESTRICT setting of foreign key constraint "fk_variant_suppliers_supplier" on table "variant_suppliers"
+2026-10-31 01:44:32.660 CST [25296] DETAIL:  Key (supplier_id)=(bb4da7c9-4c89-4918-8a3e-3f8d474f76ad) is referenced from table "variant_suppliers".
+2026-10-31 01:44:32.660 CST [25296] STATEMENT:  DELETE FROM suppliers WHERE supplier_id = $1
+2026-10-31 01:44:33.028 CST [25306] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:44:33.028 CST [25306] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:44:33.028 CST [25306] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:44:33.029 CST [25306] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "product_variants_inventory_item_id_fkey" on table "product_variants"
+2026-10-31 01:44:33.029 CST [25306] DETAIL:  Key (inventory_item_id)=(a3000000-0000-4000-8000-000000000001) is referenced from table "product_variants".
+2026-10-31 01:44:33.029 CST [25306] STATEMENT:  DELETE FROM inventory_items WHERE inventory_item_id = 'a3000000-0000-4000-8000-000000000001'
+2026-10-31 01:44:33.101 CST [25308] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:44:33.101 CST [25308] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','bad','operating')
+2026-10-31 01:44:33.128 CST [25308] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:44:33.128 CST [25308] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','otra')
+2026-10-31 01:44:33.129 CST [25308] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:44:33.129 CST [25308] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a','x','in','asset_purchase')
+2026-10-31 01:44:33.130 CST [25308] ERROR:  invalid input syntax for type uuid: "a" at character 67
+2026-10-31 01:44:33.130 CST [25308] STATEMENT:  INSERT INTO financial_categories(id,name,direction,nature) VALUES('a',repeat('x',101),'in','operating')
+2026-10-31 01:44:33.130 CST [25308] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:44:33.130 CST [25308] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',0,'MXN','cash',1)
+2026-10-31 01:44:33.131 CST [25308] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:44:33.131 CST [25308] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'USD','cash',1)
+2026-10-31 01:44:33.131 CST [25308] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:44:33.131 CST [25308] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','debito',1)
+2026-10-31 01:44:33.132 CST [25308] ERROR:  invalid input syntax for type uuid: "b" at character 149
+2026-10-31 01:44:33.132 CST [25308] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','out','operating',50000,'MXN','cash',0)
+2026-10-31 01:44:33.132 CST [25308] ERROR:  invalid input syntax for type uuid: "b" at character 155
+2026-10-31 01:44:33.132 CST [25308] STATEMENT:  INSERT INTO financial_entries(id,category_id,category_name_snapshot,direction,nature,
+	          amount_minor,currency,method,occurred_at_ms,notes) VALUES('b','11111111-1111-4111-8111-111111111111','Renta','in','operating',50000,'MXN','cash',1,repeat('x',501))
+2026-10-31 01:44:33.133 CST [25308] ERROR:  update or delete on table "financial_categories" violates RESTRICT setting of foreign key constraint "financial_entries_category_id_fkey" on table "financial_entries"
+2026-10-31 01:44:33.133 CST [25308] DETAIL:  Key (id)=(11111111-1111-4111-8111-111111111111) is referenced from table "financial_entries".
+2026-10-31 01:44:33.133 CST [25308] STATEMENT:  DELETE FROM financial_categories WHERE id = $1
+2026-10-31 01:44:33.306 CST [25310] ERROR:  duplicate key value violates unique constraint "ux_product_variants_inventory_item"
+2026-10-31 01:44:33.306 CST [25310] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:44:33.306 CST [25310] STATEMENT:  
+	          UPDATE product_variants
+	          SET inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	          WHERE variant_id = '00000000-0000-4000-8000-000000000002'
+	        
+2026-10-31 01:44:33.307 CST [25310] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_product_variants_inventory_item" on table "product_variants"
+2026-10-31 01:44:33.307 CST [25310] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "product_variants".
+2026-10-31 01:44:33.307 CST [25310] STATEMENT:  
+	          DELETE FROM inventory_items
+	          WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	        
+2026-10-31 01:44:33.361 CST [25312] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_manual_reason"
+2026-10-31 01:44:33.361 CST [25312] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000003, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000003, null, manual_adjustment, -1, null, null, 2026-10-31 01:44:33.361-06, null).
+2026-10-31 01:44:33.361 CST [25312] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_24985_1793432673341"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000003',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000003',
+	          'manual_adjustment', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:44:33.385 CST [25312] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_positive_entries"
+2026-10-31 01:44:33.385 CST [25312] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000004, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000004, null, stock_receipt, -1, null, null, 2026-10-31 01:44:33.386-06, null).
+2026-10-31 01:44:33.385 CST [25312] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_24985_1793432673341"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000004',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000004',
+	          'stock_receipt', -1, NULL, now()
+	        )
+	      
+2026-10-31 01:44:33.388 CST [25312] ERROR:  new row for relation "inventory_movements" violates check constraint "ck_inventory_movements_reason_shape"
+2026-10-31 01:44:33.388 CST [25312] DETAIL:  Failing row contains (30000000-0000-4000-8000-000000000005, 20000000-0000-4000-8000-000000000001, null, 40000000-0000-4000-8000-000000000005, null, stock_receipt, 1, null,  Compra , 2026-10-31 01:44:33.389-06, null).
+2026-10-31 01:44:33.388 CST [25312] STATEMENT:  
+	        INSERT INTO "inventory_flow_migration_it_24985_1793432673341"."inventory_movements" (
+	          "movement_id", "inventory_item_id", "event_id", "movement_type",
+	          "quantity_delta_atomic", "reason", "created_at_local"
+	        ) VALUES (
+	          '30000000-0000-4000-8000-000000000005',
+	          '20000000-0000-4000-8000-000000000001',
+	          '40000000-0000-4000-8000-000000000005',
+	          'stock_receipt', 1, ' Compra ', now()
+	        )
+	      
+2026-10-31 01:44:33.634 CST [25319] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:44:33.634 CST [25319] DETAIL:  Failing row contains (2, 2, transfer, MXN, 100, 200, 100, BANK).
+2026-10-31 01:44:33.634 CST [25319] STATEMENT:  UPDATE sale_payments SET received_minor=200,change_minor=100 WHERE payment_id=2
+2026-10-31 01:44:33.664 CST [25319] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:44:33.664 CST [25319] DETAIL:  Failing row contains (2, 2, credit, MXN, 100, 100, 0, BANK).
+2026-10-31 01:44:33.664 CST [25319] STATEMENT:  UPDATE sale_payments SET method='credit' WHERE payment_id=2
+2026-10-31 01:44:33.665 CST [25319] ERROR:  new row for relation "sale_payments" violates check constraint "ck_direct_payment_method"
+2026-10-31 01:44:33.665 CST [25319] DETAIL:  Failing row contains (2, 2, transfer, USD, 100, 100, 0, BANK).
+2026-10-31 01:44:33.665 CST [25319] STATEMENT:  UPDATE sale_payments SET currency='USD' WHERE payment_id=2
+2026-10-31 01:44:33.667 CST [25319] ERROR:  value too long for type character varying(500)
+2026-10-31 01:44:33.667 CST [25319] STATEMENT:  UPDATE sale_payments SET reference=repeat('x',501) WHERE payment_id=2
+2026-10-31 01:44:33.668 CST [25319] ERROR:  duplicate key value violates unique constraint "sale_payments_sale_id_key"
+2026-10-31 01:44:33.668 CST [25319] DETAIL:  Key (sale_id)=(1) already exists.
+2026-10-31 01:44:33.668 CST [25319] STATEMENT:  UPDATE sale_payments SET sale_id=1 WHERE payment_id=2
+2026-10-31 01:44:34.428 CST [25328] ERROR:  duplicate key value violates unique constraint "pk_recipe_components"
+2026-10-31 01:44:34.428 CST [25328] DETAIL:  Key (variant_id, inventory_item_id)=(00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010) already exists.
+2026-10-31 01:44:34.428 CST [25328] STATEMENT:  
+	        INSERT INTO "recipe_components_it_24985_1793432674305".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          1
+	        )
+	      
+2026-10-31 01:44:34.429 CST [25328] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:44:34.429 CST [25328] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 0).
+2026-10-31 01:44:34.429 CST [25328] STATEMENT:  
+	        INSERT INTO "recipe_components_it_24985_1793432674305".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          0
+	        )
+	      
+2026-10-31 01:44:34.429 CST [25328] ERROR:  new row for relation "recipe_components" violates check constraint "ck_recipe_components_quantity_atomic"
+2026-10-31 01:44:34.429 CST [25328] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000010, 9007199254740992).
+2026-10-31 01:44:34.429 CST [25328] STATEMENT:  
+	        INSERT INTO "recipe_components_it_24985_1793432674305".recipe_components (
+	          variant_id,
+	          inventory_item_id,
+	          quantity_atomic
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000001',
+	          '00000000-0000-4000-8000-000000000010',
+	          9007199254740992
+	        )
+	      
+2026-10-31 01:44:34.430 CST [25328] ERROR:  update or delete on table "inventory_items" violates RESTRICT setting of foreign key constraint "fk_recipe_components_inventory_item" on table "recipe_components"
+2026-10-31 01:44:34.430 CST [25328] DETAIL:  Key (inventory_item_id)=(00000000-0000-4000-8000-000000000010) is referenced from table "recipe_components".
+2026-10-31 01:44:34.430 CST [25328] STATEMENT:  
+	        DELETE FROM "recipe_components_it_24985_1793432674305".inventory_items
+	        WHERE inventory_item_id = '00000000-0000-4000-8000-000000000010'
+	      
+2026-10-31 01:44:34.658 CST [25331] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_standard_cost_non_negative"
+2026-10-31 01:44:34.658 CST [25331] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000002, 00000000-0000-4000-8000-000000000010, 1200, f, 1, Grande, grande, -1).
+2026-10-31 01:44:34.658 CST [25331] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          standard_cost_minor, is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000002',
+	          '00000000-0000-4000-8000-000000000010', 'Grande', 'grande',
+	          1200, -1, false, 1
+	        )
+	      
+2026-10-31 01:44:34.659 CST [25331] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:44:34.659 CST [25331] DETAIL:  Key (product_id, name_key)=(00000000-0000-4000-8000-000000000010, grande) already exists.
+2026-10-31 01:44:34.659 CST [25331] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, name, name_key, sale_price_minor,
+	          is_default, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000004',
+	          '00000000-0000-4000-8000-000000000010', 'GRANDE', 'grande',
+	          1300, false, 2
+	        )
+	      
+2026-10-31 01:44:34.711 CST [25333] ERROR:  new row for relation "product_variants" violates check constraint "ck_product_variants_barcode_digits"
+2026-10-31 01:44:34.711 CST [25333] DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000003, 00000000-0000-4000-8000-000000000010, null, null, 1200, null, 2, 12-345).
+2026-10-31 01:44:34.711 CST [25333] STATEMENT:  
+	        INSERT INTO product_variants (
+	          variant_id, product_id, barcode, sale_price_minor, sort_order
+	        ) VALUES (
+	          '00000000-0000-4000-8000-000000000003',
+	          '00000000-0000-4000-8000-000000000010', '12-345', 1200, 2
+	        )
+	      
+2026-10-31 01:44:34.770 CST [25344] ERROR:  duplicate key value violates unique constraint "ux_product_variants_product_name_key"
+2026-10-31 01:44:34.770 CST [25344] DETAIL:  Key (product_id, name_key)=(product, grande) already exists.
+2026-10-31 01:44:34.770 CST [25344] STATEMENT:  INSERT INTO product_variants VALUES ('duplicate', 'product', 'grande', 1, true)
+2026-10-31 01:45:05.941 CST [21884] LOG:  checkpoint starting: time
+2026-10-31 01:49:39.381 CST [21884] LOG:  checkpoint complete: wrote 4085 buffers (24.9%), wrote 7 SLRU buffers; 0 WAL file(s) added, 0 removed, 7 recycled; write=269.130 s, sync=2.306 s, total=273.440 s; sync files=69751, longest=0.003 s, average=0.001 s; distance=119467 kB, estimate=119467 kB; lsn=0/8FD3DC0, redo lsn=0/8C31D58
+2026-10-31 01:49:49.772 CST [21880] LOG:  received fast shutdown request
+2026-10-31 01:49:49.772 CST [21880] LOG:  aborting any active transactions
+2026-10-31 01:49:49.773 CST [21880] LOG:  background worker "logical replication launcher" (PID 21889) exited with exit code 1
+2026-10-31 01:49:49.773 CST [21884] LOG:  shutting down
+2026-10-31 01:49:49.773 CST [21884] LOG:  checkpoint starting: shutdown immediate
+2026-10-31 01:49:49.789 CST [21884] LOG:  checkpoint complete: wrote 189 buffers (1.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.010 s, sync=0.002 s, total=0.017 s; sync files=60, longest=0.001 s, average=0.001 s; distance=4580 kB, estimate=107978 kB; lsn=0/90AAD60, redo lsn=0/90AAD60
+2026-10-31 01:49:49.794 CST [21880] LOG:  database system is shut down

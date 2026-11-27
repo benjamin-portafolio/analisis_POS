@@ -4,6 +4,10 @@ Vault de Obsidian para documentar el analisis incremental de un sistema de punto
 
 Entrada recomendada: [[00 - Inicio/Mapa del vault|Mapa del vault]]
 
+Consulta del esquema fisico: [[05 - Datos/Diagrama ER actual|Diagrama ER actual]]
+(SQLite y PostgreSQL). Se actualiza junto con cada cambio de estructura;
+procedimiento: [tools/er/README.md](tools/er/README.md).
+
 Objetivo del vault:
 
 - Mantener decisiones tomadas y pendientes.

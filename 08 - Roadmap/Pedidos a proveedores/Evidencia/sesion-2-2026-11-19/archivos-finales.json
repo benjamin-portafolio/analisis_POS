@@ -1,0 +1,572 @@
+{
+  "flutter": {
+    "root": "/Users/benjamin/Projects/POS/pos_flutter",
+    "head": "4328a5fb19ff29590ed75f96bb1d2e09ed945ded",
+    "scope": "Estado acumulado S1+S2, no delta exclusivo",
+    "files": [
+      {
+        "path": "docs/architecture/offline_feature_flow.md",
+        "sha256": "b79e35f473109c57e461dd41984eda48ced4619c8fee63e956b5ddf341160684"
+      },
+      {
+        "path": "lib/application/commands/articulos/actualizar_articulo_variante_csv_command.dart",
+        "sha256": "15cb1c2c3c49cfc21d8222eed8a1d8a876fc8a3d561842ac29d95bffdb4af417"
+      },
+      {
+        "path": "lib/application/commands/articulos/crear_articulo_variante_command.dart",
+        "sha256": "41960e04feb3640a1f2ec69177c3c0e921a35c13cad67cdcd6c014c4f65eab1f"
+      },
+      {
+        "path": "lib/application/commands/articulos/producto_command_service.dart",
+        "sha256": "f2c3e6361d6d4989ad93935840df5865e67b4c6e5487110adb68c18d8aa3e11c"
+      },
+      {
+        "path": "lib/application/edicion_masiva/cambio_variante_masiva.dart",
+        "sha256": "f5e1fb6d93fa8fbe934e5a295f49c622c6f0e479765ba8704687ab318d57a224"
+      },
+      {
+        "path": "lib/application/edicion_masiva/fila_catalogo_masivo.dart",
+        "sha256": "1a15c1665c1b778c7ab7fce55ff2e083e5ea6d4b3a19b0b257b0bc969212a2a7"
+      },
+      {
+        "path": "lib/application/edicion_masiva/operacion_edicion_masiva.dart",
+        "sha256": "0a1c3744e833814e9e1f76574a85fabd4750c11e71837354dfcd324b4fcb5fc8"
+      },
+      {
+        "path": "lib/application/import/articulo_csv_contract.dart",
+        "sha256": "bda7da0f04f840ad1a27b3450561e293395521d9734ccab23ea3e59bf449da58"
+      },
+      {
+        "path": "lib/application/import/articulo_import_batch_service.dart",
+        "sha256": "1019d7fff0ec9a18e28f178ded5979294624051c0e71eb5a276cb72b8c43067b"
+      },
+      {
+        "path": "lib/application/import/articulo_import_variante_cambio.dart",
+        "sha256": "42673352a3a5720af74f78f08916ab49775cbdfe01ab8b5162fb05c25de466f1"
+      },
+      {
+        "path": "lib/application/import/articulo_import_variante_local.dart",
+        "sha256": "e09af9be7bcb9003ba3c4a31379dae105752151526d98c00ace1c0519a0dc27a"
+      },
+      {
+        "path": "lib/application/recovery/recovery_diagnostic.dart",
+        "sha256": "773ddaac5208f691dca3828680031b088246d1b64863e3f99bf249d08511e11b"
+      },
+      {
+        "path": "lib/application/recovery/recovery_product_shape.dart",
+        "sha256": "79c4c3724c7cbc0f8f42dfd91a91c80ebe489fe257eb56c41e29cd905adbe2b6"
+      },
+      {
+        "path": "lib/application/sync/handlers/producto_event_handler.dart",
+        "sha256": "d2390c234b171f9fe74da3f375ebedfe2305e82dafd5bacbc7f1870caa896d25"
+      },
+      {
+        "path": "lib/application/sync/payloads/producto_actualizado_payload.dart",
+        "sha256": "9f9a91f996f423869f2fe22ab16d99456367040b106a6e20d2dc81eb478f59dc"
+      },
+      {
+        "path": "lib/application/sync/payloads/producto_creado_payload.dart",
+        "sha256": "9346a788d523f15fae9ee66a8f30ca055a4f485232335367f547796b3abfee24"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_closed_line.dart",
+        "sha256": "d611636204297bdb8b1b591ed119ebd4669220ea0922bbaa902272d31d7fb36f"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_cancelled_payload.dart",
+        "sha256": "4a814a68e7fb33d3c3a5f029ade1ee3f3f3c89d73f98eb4972f57d7699c0297f"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_closed_payload.dart",
+        "sha256": "599972f1807cb15a98c760ef47dd8295f5d931f6aea80eb09093d253b0870461"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_confirmed_payload.dart",
+        "sha256": "25482df8629aeda1b40f72a65f4cd0fe78a2bddef5d02f7d4e0b538591f83457"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_draft_saved_payload.dart",
+        "sha256": "f0cd0c33df76f184b15653671acbe11796f7668a0e37605f93d5105a046821f9"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_json.dart",
+        "sha256": "9b020204826a5136d946cfcd7dcd134a4f68f5548df44649cbf839d26f16ea59"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_line.dart",
+        "sha256": "1d9cb022228a79fb0188fb39ebad230f46be71aae07a6ef6ec7e1edbfe25ab4c"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_receipt_confirmed_payload.dart",
+        "sha256": "d1cb58e709030a6bb3e21d621c85f338a60249c0857b83548ff8c2cb8d9f15e4"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_receipt_line.dart",
+        "sha256": "05ad304ae9ddea715e2df01ba8e327094550f1eb4569bc55446db488cc0e62f6"
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_replenishment_patch.dart",
+        "sha256": "1685cb8aee8dd68263e6f5a0ea3126e04eac7c8d18736eac0113a2b0386bed47"
+      },
+      {
+        "path": "lib/application/sync/projections/producto_projection_store.dart",
+        "sha256": "e6f3f46776c359ed896d595a89713c87d4bd6cae45ab8d8770ebcd8975175e86"
+      },
+      {
+        "path": "lib/application/sync/projections/replenishment_projection_store.dart",
+        "sha256": "fb2fb0048329fdff2fa27d0adedef7128636bc3cdf3a3d07ded83eda3147e32c"
+      },
+      {
+        "path": "lib/application/sync/supplier_replenishment_availability.dart",
+        "sha256": "bec0db7bc6d49bd67d618640579d100f7a0b0306751cd2ecaad988eb72c1c925"
+      },
+      {
+        "path": "lib/application/sync/sync_preflight_service.dart",
+        "sha256": "414bb49b15e4d61295bae1887cc10509f85fae76d92e3ea33ff8f500e3550694"
+      },
+      {
+        "path": "lib/application/sync/sync_push_service.dart",
+        "sha256": "825d128bb94ba6d1d088d5602f27721ac9cc15a497c40b7e707a79eeab305e2e"
+      },
+      {
+        "path": "lib/core/di/application_dependencies.dart",
+        "sha256": "807c4d62e689a16b24579c3221462727c4d876b1f2163a37e1ca04288768b21a"
+      },
+      {
+        "path": "lib/data/local/drift/app_database.dart",
+        "sha256": "2a1534acf719d320cb33f2f968b2e35c84fd4555b35c7da3a50a9242cb692e29"
+      },
+      {
+        "path": "lib/data/local/drift/app_database.g.dart",
+        "sha256": "4712cff12c040987bc73def4650c37232dc1c11143a61f292e534d117bd44ebd"
+      },
+      {
+        "path": "lib/data/local/drift/current_database_schema.dart",
+        "sha256": "6b2000da6f1788014769c042024ae392a422476407abe1ddc7c2fb21224a865a"
+      },
+      {
+        "path": "lib/data/local/drift/daos/producto_dao.dart",
+        "sha256": "e25495f91bee52e3d0099f9181f5d287ef3b38c73b1aaa2b34183908db5ba9ba"
+      },
+      {
+        "path": "lib/data/local/drift/drift_diario_edicion_masiva.dart",
+        "sha256": "e04ca8c517614b6cd4e6eb846e2761ed3dd444a36e9db2933bac2456a3edaddd"
+      },
+      {
+        "path": "lib/data/local/drift/drift_producto_projection_store.dart",
+        "sha256": "ab1c422600967916fa6dd7da7f7aa1f7b13c0157f9fb3fc96230c83d0c713222"
+      },
+      {
+        "path": "lib/data/local/drift/offer_pricing_schema.dart",
+        "sha256": "449ba3cf1e5ba7e297398ac2edbe43d34c362b38a37463aab5958fdf26357601"
+      },
+      {
+        "path": "lib/data/local/drift/recognized_schema_v10.dart",
+        "sha256": "bdcc04f7a0c9da1d93900444671a6885befee7a100417b750d512f3f4b55514b"
+      },
+      {
+        "path": "lib/data/local/drift/recognized_schema_v11.dart",
+        "sha256": "6dbf043ddc1b576685ef95c79b02a47bfc384ee320c10c621932735e9cd07c5c"
+      },
+      {
+        "path": "lib/data/local/drift/supplier_order_schema.dart",
+        "sha256": "38845076fb990c71f5b09014d8189a73fd5152e11a248160cc8cfbcae2ebc758"
+      },
+      {
+        "path": "lib/data/local/drift/tables/product_variants.dart",
+        "sha256": "91f22aa720975c18770a0d1d28c2c5f40fe88e1714c146d6359a7022d1793411"
+      },
+      {
+        "path": "lib/data/local/drift/tables/supplier_order_items.dart",
+        "sha256": "e84676ef97c7353f2b438a87ced9dc45f0d85b8484804bb831987ede99db9a67"
+      },
+      {
+        "path": "lib/data/local/drift/tables/supplier_orders.dart",
+        "sha256": "40b00967ca46422f567e2d44261838401f1c41fc0e6ff0786dcc91f1e75f44bd"
+      },
+      {
+        "path": "lib/data/local/drift/tables/supplier_receipt_items.dart",
+        "sha256": "455e4948f9ab5638715a4045bf89c2ce7ba4dbb048806b7ae65500a19aba31b6"
+      },
+      {
+        "path": "lib/data/local/drift/tables/supplier_receipts.dart",
+        "sha256": "944dd997cb39908d8d22ff543d2c7927d4989cbb84ec37963e7694de56006425"
+      },
+      {
+        "path": "lib/data/local/export/articulo_catalog_csv.dart",
+        "sha256": "e75350e22822e3fa636c13ab3f842550d728bef12ca0fbd525ee22f671e5dd7d"
+      },
+      {
+        "path": "lib/data/local/import/articulo_import_csv.dart",
+        "sha256": "1cd380bc7f88f912b0b7764c777bfdb9102c49ba4dea11b91c32ac3cb7115fd6"
+      },
+      {
+        "path": "lib/data/local/import/drift_articulo_import_catalog_reader.dart",
+        "sha256": "478faf0388f293a24c1c3038184d4156c57c188db3e13deee9d5627d19cb0c6f"
+      },
+      {
+        "path": "lib/data/local/recovery/drift_recovery_snapshot_source.dart",
+        "sha256": "dc44011dc3b634c6fec86cf3b8b5f9f16edbf9e9bf8ed1265be2d0ed7d4ecf52"
+      },
+      {
+        "path": "lib/data/local/recovery/drift_recovery_source_binder.dart",
+        "sha256": "ce8c55949244e09c0960d66de0e31450fb8ce6dc59469e5c89d763a357e9700e"
+      },
+      {
+        "path": "lib/data/local/recovery/recovery_bootstrap_row_mapper.dart",
+        "sha256": "bae160fb8b1688e2551408df64d9d408c6520339f0cd6adbd1e4ae7c541a42b1"
+      },
+      {
+        "path": "lib/data/local/recovery/recovery_columns.dart",
+        "sha256": "539c90de6a2d5133f8c011aa43ec5c97e6bd289a538717b3fffced1b753bc28a"
+      },
+      {
+        "path": "lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart",
+        "sha256": "6d23b3934f31beb3547f2fa74f28e37086c65fc903410acf4aa83e909b497c9b"
+      },
+      {
+        "path": "lib/data/local/recovery/sqlite_recovery_snapshot.dart",
+        "sha256": "3131df5020fde92d960dfacaed3ddb5f70b438e9e1e64d93bfb07d11f201d6d3"
+      },
+      {
+        "path": "lib/data/repositories/drift_catalogo_edicion_masiva.dart",
+        "sha256": "5971c75b144874e0716d71c3eee0cd44c4f78e37f8ed745030c1687364b7261b"
+      },
+      {
+        "path": "lib/data/repositories/producto_repository_impl.dart",
+        "sha256": "db0110d9184b78ee46539d557d7b3018b41604617ccb6a56e9fedf9dcdc2ec26"
+      },
+      {
+        "path": "lib/domain/articulos/variante_detalle.dart",
+        "sha256": "ea1f819135a7c1e152c5b9c49d8df6d0d0ba01e0e9b20a362e1e537fe94274f6"
+      },
+      {
+        "path": "lib/domain/proveedores/supplier_order_status.dart",
+        "sha256": "022b60cfb6386a50e8d5c0619245933c9c438cd3f348b219844d53faa7da6e43"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/article_form_screen.dart",
+        "sha256": "27b2465ed4d24c9ff5957c71df0e169005028e9ec1328589633e52ff50aa209f"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart",
+        "sha256": "b05f09f33017deaad72c89c8e936530418ed13c6ba6831af4dbbb78fb6451a8b"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart",
+        "sha256": "02e64b17e4d057553975ecee09cf5678739d34eb631bd83b26ebf993af597691"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_preview_form.dart",
+        "sha256": "12f9dea4e51e033e4925dfe584fba5aaa71b951380a999b86f7aa693f5d5ac90"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/widgets/current_supplier_selector.dart",
+        "sha256": "c96cfac86c1e500fe127977a9a1055e942d823bf0ac612a4f9b82b5ef3b50167"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart",
+        "sha256": "579009ddf49ff66a28dddac0f924f45bf5dd9102e4270026e7dede4bd943fc96"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/carga_masiva/bulk_import_review.dart",
+        "sha256": "db3c0e7b2604fb207f5f8aa95fcdbaa724294926dc0c61d67f53c88555daf42b"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart",
+        "sha256": "e3e687a64d397a2c9fd99fca1f69bced610cbfba3397a89c724160ec327a348f"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/capturar_reposicion_masiva.dart",
+        "sha256": "a6979684df1b10c08fb0cece431c1a930d214cd868fec4319b1fc98dfd9cd830"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/controlador_edicion_masiva.dart",
+        "sha256": "1b38db2b2a3b5c7e7815416dfc58bc77eb1dd7d34c30d5510dd451ce1ae60416"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_form.dart",
+        "sha256": "11926cbbab1354b6d0bcc1a2fea887da3c3dbbfc00d3e978f755c248f6fd6aa3"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_masiva.dart",
+        "sha256": "59da43f885cc353c0736c65583f537f6eff86a3a0ae784483fe9dd74d9c204eb"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_edicion_masiva.dart",
+        "sha256": "7e07c7859a8f8c59929576ee24b2f24e3035f285e82092a7312ba4e4e4d0cd65"
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/pantalla_edicion_masiva_por_tarea.dart",
+        "sha256": "8aaf4baf07ee869d3526087a6460c8eede39d81abbd86aef7b2f575531ede0ea"
+      },
+      {
+        "path": "test/application/commands/articulos/actualizar_articulo_csv_test.dart",
+        "sha256": "7dc337a7f6654478e97d6fc6a117b839ccf19e2ec557ee1778a94bf53df85096"
+      },
+      {
+        "path": "test/application/commands/articulos/offer_catalog_test.dart",
+        "sha256": "c73c77fa9898392e4131693b761e58763746712e3399dc649af2bb80f6220dd2"
+      },
+      {
+        "path": "test/application/commands/articulos/supplier_replenishment_bulk_test.dart",
+        "sha256": "67ab7bae46fbbf329480e27aceb4a77c9489e003eef24a02aab09bed9ca4b315"
+      },
+      {
+        "path": "test/application/commands/articulos/supplier_replenishment_local_test.dart",
+        "sha256": "965d0d40a6c36cc6253b0da2973733c0828d907bf48fb676d8c20791bf13f6d3"
+      },
+      {
+        "path": "test/application/commands/edicion_masiva/recepcion_reapertura_test.dart",
+        "sha256": "696a87e7b759002f57eacb66a8bebf2d69c6e0dbeabbfc8d80a0aab2c6d930c6"
+      },
+      {
+        "path": "test/application/sync/supplier_order_contract_test.dart",
+        "sha256": "86a311fbca4c4a6f369ca6176f0d41a3b7ef21cd32822ad82278d153f48bffd8"
+      },
+      {
+        "path": "test/application/sync/supplier_replenishment_availability_test.dart",
+        "sha256": "31621ddc0e93fa653268c2d7d86e1d3b24b4fc978853400c94e53760b66bf3ae"
+      },
+      {
+        "path": "test/data/local/drift/minimum_stock_schema_test.dart",
+        "sha256": "a4d77198c47c384d7eace619703e0dd6290c907aaf000385359a3783aecf56f2"
+      },
+      {
+        "path": "test/data/local/drift/offer_pricing_migration_test.dart",
+        "sha256": "36933b7346f1fdcae8425e33e2d89b2fb4f9736a1e5330f19e6e032f810da601"
+      },
+      {
+        "path": "test/data/local/drift/producto_local_event_store_test.dart",
+        "sha256": "3e65eac3430decf3bf260bbe3fbddd15a891373c862ef0845be1b511e7032f97"
+      },
+      {
+        "path": "test/data/local/drift/quotation_backup_test.dart",
+        "sha256": "b6e4e4f257220bd09503dfac6b7222de845b761621d36d59a3ebfc43910c7456"
+      },
+      {
+        "path": "test/data/local/drift/supplier_backup_test.dart",
+        "sha256": "612ea9716c732ef5bf2a61022e8b486360f976cb66494dbc14d21c7278c7fcfb"
+      },
+      {
+        "path": "test/data/local/drift/supplier_local_acceptance_test.dart",
+        "sha256": "743625634807f6850bb6857227bce20b990150196f6ddc6e72ec33b8231eb45a"
+      },
+      {
+        "path": "test/data/local/drift/supplier_order_restore_test.dart",
+        "sha256": "5b57644f99960f7fef6931c55017c692201e750a58d2f2fb8a7ee57e61f83e65"
+      },
+      {
+        "path": "test/data/local/drift/supplier_order_schema_test.dart",
+        "sha256": "b30d8827879b341c36ceb9017603088fe01fe53a022222e6f34f8615cad203a5"
+      },
+      {
+        "path": "test/data/local/drift/supplier_schema_test.dart",
+        "sha256": "97351c1b149fba8cc649c93fe05b003252e623f86821d8170f41bd51b2f6e301"
+      },
+      {
+        "path": "test/data/local/drift/variant_inventory_memory_schema_test.dart",
+        "sha256": "8a99e881ab3f6e1471ec22e4a2c11d6e96b7869b6d0452841808ea332648bd03"
+      },
+      {
+        "path": "test/data/local/export/drift_articulo_catalog_export_service_test.dart",
+        "sha256": "212098d35df1187aaecd4e4f4630d67e47ae95e69bf4bbbfc42368b8ba54c9e8"
+      },
+      {
+        "path": "test/data/local/import/drift_articulo_import_preparation_test.dart",
+        "sha256": "9b297a90ee1a2fd48dbe0c972112e65c65b7064de22a536405d438caca13e3bf"
+      },
+      {
+        "path": "test/data/local/recovery/recovery_migration_test.dart",
+        "sha256": "6d178bdb8db9e33577fca9a5de0483ffc619ed30fd85c2d8c839eda2f6f41f5e"
+      },
+      {
+        "path": "test/fixtures/supplier_orders_v1/contracts.json",
+        "sha256": "c6bde378ffe9094455a41d3296f7ac429bd74955dde62f19c4666c0068dddd37"
+      },
+      {
+        "path": "test/integration/minimum_stock_server_test.dart",
+        "sha256": "3434fa1c16f0d5b7b8b3809d368791a8b08c7d22c242fdfdfe581d2d3279c7dd"
+      },
+      {
+        "path": "test/presentation/pages/gestion_inventario/articulos/supplier_replenishment_ui_test.dart",
+        "sha256": "47ad3189216611dc08b2712624ea36104d16ae30977085c154c6f32be6a1c27d"
+      },
+      {
+        "path": "test/presentation/pages/gestion_inventario/edicion_masiva/supplier_replenishment_task_test.dart",
+        "sha256": "aa57775f2cf743a9e8f727d4127663e58f22b5daecb2cc3ccecdbac763052a18"
+      },
+      {
+        "path": "test/support/recovery_commercial_http_worker.dart",
+        "sha256": "68a125927578c067d478961e8b0e6b7392532ccb6dfeaa4d4c120826e1a2f749"
+      },
+      {
+        "path": "test/tools/export_er_schema_test.dart",
+        "sha256": "32a8d143319fddca85b2595c3ab56d2e803250ad48f4a97bbf71b7802af43e2c"
+      }
+    ]
+  },
+  "nest": {
+    "root": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+    "head": "a1e05f32fb0d73ab69c7abee387316a1d8b9a6d3",
+    "scope": "Estado acumulado S1+S2, no delta exclusivo",
+    "files": [
+      {
+        "path": "src/app.module.ts",
+        "sha256": "cf8d5155e165b7618e564ac0942c87e9d246c57486642a56d7b1595e352f172e"
+      },
+      {
+        "path": "src/entities/product-variant.entity.ts",
+        "sha256": "71b991773742a4524f9e5edbb8c331ef56819a991e000d4d927b8dbf35386a15"
+      },
+      {
+        "path": "src/entities/supplier-order-item.entity.ts",
+        "sha256": "f21f1f00628dd63db05fdbf97c64764f940533ecfc0996054f3bba244b4e0432"
+      },
+      {
+        "path": "src/entities/supplier-order.entity.ts",
+        "sha256": "15b1c4c7d90363e0fb3bd09f1a8006bf72c0758ba44bc235782308cb72837985"
+      },
+      {
+        "path": "src/entities/supplier-receipt-item.entity.ts",
+        "sha256": "b8a5336793612d7a73b0d48bf0072e12e0bc4e973bae736055ebf062552e7672"
+      },
+      {
+        "path": "src/entities/supplier-receipt.entity.ts",
+        "sha256": "a0cfd25a4bb8f1f3ce237e1fd0b7998dc1444e8fcc457c80c52e8a162057e2f3"
+      },
+      {
+        "path": "src/migrations/1794096000000-CreateRecoveryProtocol.ts",
+        "sha256": "03fa99f896b596887df0634ecc828281a4034fb1870eec45706a1a3803b2148b"
+      },
+      {
+        "path": "src/migrations/1795046400000-CreateSupplierOrders.postgres.spec.ts",
+        "sha256": "10ff6a4d961a42b63014413de60162da6eadf74cd6f28ba4ca0b4f6a362c6b76"
+      },
+      {
+        "path": "src/migrations/1795046400000-CreateSupplierOrders.ts",
+        "sha256": "80e614fd3abf1bac128da988f2edb61f572464d394412e0d49213d019287135e"
+      },
+      {
+        "path": "src/recovery/recovery-catalog-validation.ts",
+        "sha256": "2378904c5d808939c8a20ba504f86a455dfb1fd075dacc340e11052954f111b8"
+      },
+      {
+        "path": "src/recovery/recovery-import.postgres.spec.ts",
+        "sha256": "542b0d6a9333cb40a64542ad9c0f552ae4cea25c401c2731a8a44130d24fbb15"
+      },
+      {
+        "path": "src/recovery/recovery-logical-schema.ts",
+        "sha256": "3cb2bb88cee0ae67eb284838615dc20beff2862b396c8996783b3fbe000cfc69"
+      },
+      {
+        "path": "src/recovery/recovery-product-shape.ts",
+        "sha256": "975385512ad0434eea80f7a35c6750b55a9d360faf92f5436eb8baea977c6ff2"
+      },
+      {
+        "path": "src/recovery/recovery-publication.service.ts",
+        "sha256": "b86f91b1fc5b5c338df9174ba5ef5b00c4002d17412c28cfe992bd199075545b"
+      },
+      {
+        "path": "src/recovery/recovery-schema.ts",
+        "sha256": "1af0ff52a9c54a248ed9a9189b5e67dca20343999f9e18c96d81f7442571fd6b"
+      },
+      {
+        "path": "src/recovery/recovery-staging.service.ts",
+        "sha256": "c6dbd6dedc2b8b2fc82a9c17e0651cede1a5f88846be9eb457be59b1c360e375"
+      },
+      {
+        "path": "src/recovery/recovery-validation.service.ts",
+        "sha256": "4728a04ede77c2af7c38809f025730a29c3020224af54cb1ac40bf32464e68d5"
+      },
+      {
+        "path": "src/sync/payloads/producto-actualizado.payload.ts",
+        "sha256": "2946a602593d8beba5b0bda58c2e20d1c4fef34f3f2d8ef8ec2ff865693623c6"
+      },
+      {
+        "path": "src/sync/payloads/producto-creado.payload.ts",
+        "sha256": "e0ebe43e2e76efbf4a0c956fc8e7b5809ed22b6fddd18a23a5e1fc83e3c5ea0c"
+      },
+      {
+        "path": "src/sync/payloads/producto-replenishment.spec.ts",
+        "sha256": "8cd5518706b00a93163696e072d86420abb2c6656f83ddd9d2d7a79914c0a924"
+      },
+      {
+        "path": "src/sync/payloads/supplier-closed-line.ts",
+        "sha256": "3e89c40945b2f4f023f1fad3eac9489b56e675c1cdddfb02bb8c267b6fef58b2"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-cancelled-payload.ts",
+        "sha256": "46a47c7e937c1730f6a6dd7684b9b0b178c4a1fbf2852a15cc3f458ac53fd96a"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-closed-payload.ts",
+        "sha256": "10e41b54108b1bc1e7622d5420ecfba182a5affced4d1473d419c81109c0e3d9"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-confirmed-payload.ts",
+        "sha256": "74cf2885ff7248f2b1dabada0dd631ac3dc7d8e531aae9a2ad0dd1877d87afc5"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-contract.spec.ts",
+        "sha256": "d41c1a7e7631a1c191b222e34ca4dac8df925b296fff2d56e1065e210216b2c8"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-draft-saved-payload.ts",
+        "sha256": "fffd0604abc175c8ae24de2af203b340aa5aed1ba66acdf17aa42cae3cd08f66"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-json.ts",
+        "sha256": "4552132685b26ec79b6e96ccb8a379de61bfd0a32c7e4fd9a9adc8859e8c5fa2"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-line.ts",
+        "sha256": "8572fc68dec64a4e23112ce841b3a75354058426b2f4adbaabcc86645b3100b6"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-status.ts",
+        "sha256": "9659bb1c975e7204b9105718a10c6237096b112733f821638a8208ccc0fb2765"
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-transport.spec.ts",
+        "sha256": "f750d51f2af17c99ea388e9f6b4a84e0a01ed4e38743b965da0bc5ce2d57e457"
+      },
+      {
+        "path": "src/sync/payloads/supplier-receipt-confirmed-payload.ts",
+        "sha256": "9da9c417dd5652f9bb2f1bff4fb6354f799ac77e1a7403d71866343338d859bc"
+      },
+      {
+        "path": "src/sync/payloads/supplier-receipt-line.ts",
+        "sha256": "c2680271ff9e6d154622d0bfb3c3657deb3044c2b5152e4fa673acce8fc0f8e7"
+      },
+      {
+        "path": "src/sync/payloads/supplier-replenishment-patch.ts",
+        "sha256": "81703f3457ca6b19f94915efef85794568d0fbcd38801d34026ed2a7358884ce"
+      },
+      {
+        "path": "src/sync/producto-event.handler.ts",
+        "sha256": "de87b85e1ad1f9e9eb455ec059f85bff8aa48e5371172310b473bedac177f99c"
+      },
+      {
+        "path": "src/sync/sync.service.spec.ts",
+        "sha256": "2d3f24ef061930ed5045ba433cd203fad5aea15bd01702bfc8ccc14e2cd4318b"
+      },
+      {
+        "path": "src/sync/sync.service.ts",
+        "sha256": "5a1feeb7a2774c62de655cd765bf438ca6e4c9ad2cbc8fa05cab989a3a9a80c8"
+      },
+      {
+        "path": "test/fixtures/supplier_orders_v1/contracts.json",
+        "sha256": "c6bde378ffe9094455a41d3296f7ac429bd74955dde62f19c4666c0068dddd37"
+      },
+      {
+        "path": "test/support/recovery-commercial-fixture.ts",
+        "sha256": "947bae46630b5de6da37fb119de2e7ec9ecfd2db4536ecb21b8ff653e9aa9e5d"
+      },
+      {
+        "path": "test/support/supplier-replenishment-server.ts",
+        "sha256": "be7f8ad4c01d24c1d7f7381f20b25220e4ca37e711cd99bcbfd1c8f41c0f9c7d"
+      }
+    ]
+  }
+}

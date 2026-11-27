@@ -1,0 +1,12 @@
+[
+  {
+    "port": 55484,
+    "data_directory": "/tmp/pos-recovery-s4-pg",
+    "host": "127.0.0.1"
+  },
+  {
+    "port": 55482,
+    "data_directory": "/tmp/pos-recovery-s2-pg",
+    "host": "127.0.0.1"
+  }
+]

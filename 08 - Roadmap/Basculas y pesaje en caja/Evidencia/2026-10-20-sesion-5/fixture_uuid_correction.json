@@ -1,0 +1,150 @@
+{
+  "reason": "Invalid fixture identifiers rejected by existing confirmation contract; test data only. No production fix. Original backed up before correction.",
+  "mapping": {
+    "s5-product": "55000000-0000-4000-8000-000000000001",
+    "s5-variant": "55000000-0000-4000-8000-000000000002",
+    "s5-piece-product": "55000000-0000-4000-8000-000000000003",
+    "s5-piece": "55000000-0000-4000-8000-000000000004",
+    "s5-seed": "55000000-0000-4000-8000-000000000005"
+  },
+  "changed_fields": [
+    [
+      "products",
+      1,
+      "id"
+    ],
+    [
+      "products",
+      1,
+      "created_event_id"
+    ],
+    [
+      "products",
+      1,
+      "last_event_id"
+    ],
+    [
+      "products",
+      2,
+      "id"
+    ],
+    [
+      "products",
+      2,
+      "created_event_id"
+    ],
+    [
+      "products",
+      2,
+      "last_event_id"
+    ],
+    [
+      "product_variants",
+      1,
+      "id"
+    ],
+    [
+      "product_variants",
+      1,
+      "created_event_id"
+    ],
+    [
+      "product_variants",
+      1,
+      "last_event_id"
+    ],
+    [
+      "product_variants",
+      1,
+      "product_id"
+    ],
+    [
+      "product_variants",
+      2,
+      "id"
+    ],
+    [
+      "product_variants",
+      2,
+      "created_event_id"
+    ],
+    [
+      "product_variants",
+      2,
+      "last_event_id"
+    ],
+    [
+      "product_variants",
+      2,
+      "product_id"
+    ],
+    [
+      "sale_items",
+      1,
+      "variant_id"
+    ],
+    [
+      "events",
+      1,
+      "payload"
+    ],
+    [
+      "events",
+      2,
+      "payload"
+    ]
+  ],
+  "before_items": [
+    {
+      "id": "a2fbddc2-82ad-4d4c-a452-aae01f7a18d4",
+      "active": 1,
+      "version": 2,
+      "created_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_event_id": "011b8a5b-9166-4a79-ac94-c3ee72a594bb",
+      "last_server_sequence": null,
+      "sale_id": "6e368230-d103-4089-9e90-8734d92b7190",
+      "variant_id": "s5-variant",
+      "consumption_configuration_key": "[null]",
+      "product_name_snapshot": "Croquetas de prueba",
+      "variant_name_snapshot": null,
+      "sale_mode_snapshot": "measured",
+      "quantity": null,
+      "measured_quantity_atomic": 700,
+      "unit_price_minor": 5000,
+      "standard_cost_minor_snapshot": null,
+      "price_reference_quantity_atomic_snapshot": 1000,
+      "sale_unit_code_snapshot": "kg",
+      "sale_unit_symbol_snapshot": "kg",
+      "sale_unit_atomic_factor_snapshot": 1000,
+      "total_minor": 3500,
+      "sort_order": 0
+    }
+  ],
+  "after_items": [
+    {
+      "id": "a2fbddc2-82ad-4d4c-a452-aae01f7a18d4",
+      "active": 1,
+      "version": 2,
+      "created_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_event_id": "011b8a5b-9166-4a79-ac94-c3ee72a594bb",
+      "last_server_sequence": null,
+      "sale_id": "6e368230-d103-4089-9e90-8734d92b7190",
+      "variant_id": "55000000-0000-4000-8000-000000000002",
+      "consumption_configuration_key": "[null]",
+      "product_name_snapshot": "Croquetas de prueba",
+      "variant_name_snapshot": null,
+      "sale_mode_snapshot": "measured",
+      "quantity": null,
+      "measured_quantity_atomic": 700,
+      "unit_price_minor": 5000,
+      "standard_cost_minor_snapshot": null,
+      "price_reference_quantity_atomic_snapshot": 1000,
+      "sale_unit_code_snapshot": "kg",
+      "sale_unit_symbol_snapshot": "kg",
+      "sale_unit_atomic_factor_snapshot": 1000,
+      "total_minor": 3500,
+      "sort_order": 0
+    }
+  ],
+  "events_count": 2
+}

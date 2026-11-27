@@ -1,0 +1,63 @@
+{
+  "session": 6,
+  "date": "2026-11-10",
+  "implementation_core": "verified_with_fixtures",
+  "operational_feature": "incomplete",
+  "isolated_ABC": "passed_with_explicit_matrix_gaps",
+  "real_data": "pending_no_authorized_copy_provided",
+  "cases": {
+    "R01": "Aprobado",
+    "R02": "Aprobado",
+    "R03": "Aprobado",
+    "R04": "Aprobado",
+    "R05": "Pendiente parcial",
+    "R06": "Aprobado",
+    "R07": "Aprobado",
+    "R08": "Aprobado",
+    "R09": "Aprobado",
+    "R10": "Aprobado",
+    "R11": "Aprobado",
+    "R12": "Aprobado",
+    "R13": "Aprobado",
+    "R14": "Aprobado",
+    "R15": "Aprobado",
+    "R16": "Aprobado",
+    "R17": "Aprobado",
+    "R18": "Aprobado",
+    "R19": "Aprobado",
+    "R20": "Aprobado",
+    "R21": "Aprobado",
+    "R22": "Aprobado",
+    "R23": "Aprobado",
+    "R24": "Aprobado",
+    "R25": "Aprobado",
+    "R26": "Aprobado",
+    "R27": "Aprobado",
+    "R28": "Aprobado",
+    "R29": "Aprobado",
+    "R30": "Aprobado",
+    "R31": "Aprobado",
+    "R32": "Aprobado",
+    "R33": "Aprobado",
+    "R34": "Aprobado",
+    "R35": "Pendiente parcial",
+    "R36": "Aprobado acotado",
+    "R37": "Pendiente"
+  },
+  "case_counts": {
+    "approved_scoped": 34,
+    "pending": 3,
+    "failed_final": 0
+  },
+  "omitted_subcases": [
+    "R05 valid HTTP push already in flight wins before reservation",
+    "R35 SIGKILL during C SQLite installation transaction"
+  ],
+  "essential_open": [
+    "O01 empty C enrollment/install entry in app",
+    "O03 prior business schema provisioning not rehearsed from blank PostgreSQL"
+  ],
+  "runtime_sources_changed": false,
+  "production_data_modified": false,
+  "deployed": false
+}

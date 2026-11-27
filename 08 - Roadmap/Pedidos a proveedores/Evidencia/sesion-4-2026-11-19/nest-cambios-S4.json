@@ -1,0 +1,66 @@
+{
+  "head": "a1e05f32fb0d73ab69c7abee387316a1d8b9a6d3",
+  "archivos": {
+    "src/sync/supplier-receipt-effects.ts": {
+      "sha256_inicial": null,
+      "sha256_final": "75d54abdb4a7bff0af4e6a714d9567aa0e638549a3ae8e948b03bccced4af4be",
+      "nuevo_en_S4": true
+    },
+    "src/sync/sync.service.ts": {
+      "sha256_inicial": "ea5e5da5a72357b341fd72418c2ae8e6b9beedf04c51e5f48135e09338f7bc80",
+      "sha256_final": "39b6940e37bf4e73539c8ed59b8705c17f7a3e5c0421cdd566698d828092b9af",
+      "nuevo_en_S4": false
+    },
+    "src/sync/supplier-receipt.postgres.spec.ts": {
+      "sha256_inicial": null,
+      "sha256_final": "762798ce60dec268d013d80084acabcfc65090d4001ab16a571e346aa894baa2",
+      "nuevo_en_S4": true
+    },
+    "src/sync/supplier-order-event.handler.ts": {
+      "sha256_inicial": "02bc665e123c9800ba58b1787d4fb43dcac6813df4d201342b702b9f7d4dfa41",
+      "sha256_final": "6aaf8126396e22929d473b3b2c33c602543c3789f914ca1ba3eda02993d905ce",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-validation.service.ts": {
+      "sha256_inicial": "3081dc33fea5c3218f5ceedb00b709ae06c3c38791a8161566f4ab5d64c97c39",
+      "sha256_final": "4794573747cd3fb3c8be920036a7eb9d35aab9de9f6b150dc89df3cd12728334",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-event-references.ts": {
+      "sha256_inicial": "73051936a20be93b495b394f5e936180b11183cb03b24424071bb902a8aad966",
+      "sha256_final": "98921bf51722f31808320b781aab1f26a3ed110fcd395f9af8c08c0a29720385",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-logical-schema.ts": {
+      "sha256_inicial": "a3a1cf03d5e19103ff2fb7aecf2a85a8b622d734eefa85d03c4c29beeec9688a",
+      "sha256_final": "4a5daf5f45a23dfa556a72e5194a284b301e31a2219d9c16cbda715aed8e32c1",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-supplier-order-validation.ts": {
+      "sha256_inicial": "64b922a19463d1b8762753ae92f182c4c5547c54392975888da586b4f66ddbe0",
+      "sha256_final": "82f233547768e345f7df90090c6a4b99becdd4bab9609c484d9ba73b820435b7",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-inventory-validation.ts": {
+      "sha256_inicial": "c4de814874c31da4de21007a8b490909d48b48a89ffd6e0702d0ca4acec40461",
+      "sha256_final": "361f0870594e9fc4324036fbeb46a39c17741930ef55770b70ca1f4b7e3f2ba3",
+      "nuevo_en_S4": false
+    },
+    "src/recovery/recovery-publication.service.ts": {
+      "sha256_inicial": "847059abeb49dc899745001354eeb438c24fd5661c9f22ff0c18b7037b825f66",
+      "sha256_final": "c7c3dd1938f7b7a2f5613e0919a2225eb8a5fa389c9392197ac1d479696f3004",
+      "nuevo_en_S4": false
+    },
+    "test/support/supplier-orders-server.ts": {
+      "sha256_inicial": "ec400e0a99dbba644d488f4c92a9cfea833783d6e609b4e8cea9cda7f96558a2",
+      "sha256_final": "f94c4d6bf26c0a8457ec18510faf50130d8e26d200894fcce7ce50527ef7364c",
+      "nuevo_en_S4": false
+    },
+    "test/support/recovery-commercial-fixture.ts": {
+      "sha256_inicial": "e9b69339c429d87238505bce4c1ab0cf34152dffaa31992eafa754a44388a03f",
+      "sha256_final": "bef4969d9bf271724a6eac1c89b20306d6589901ff04a7b2ad7fabdaf6dd9341",
+      "nuevo_en_S4": false
+    }
+  },
+  "archivos_iniciales_ausentes": []
+}

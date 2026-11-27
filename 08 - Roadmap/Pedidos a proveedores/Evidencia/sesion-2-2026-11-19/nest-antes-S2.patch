@@ -1,0 +1,238 @@
+diff --git a/src/app.module.ts b/src/app.module.ts
+index 5598701..6306788 100644
+--- a/src/app.module.ts
++++ b/src/app.module.ts
+@@ -1,3 +1,8 @@
++import { CreateSupplierOrders1795046400000 } from './migrations/1795046400000-CreateSupplierOrders';
++import { SupplierOrderEntity } from './entities/supplier-order.entity';
++import { SupplierOrderItemEntity } from './entities/supplier-order-item.entity';
++import { SupplierReceiptEntity } from './entities/supplier-receipt.entity';
++import { SupplierReceiptItemEntity } from './entities/supplier-receipt-item.entity';
+ import { AlignOfferPricingComment1794268800000 } from './migrations/1794268800000-AlignOfferPricingComment';
+ import { CreateConnectionAttempts1794355200000 } from './migrations/1794355200000-CreateConnectionAttempts';
+ import { ConnectionAttemptController } from './recovery/connection-attempt.controller';
+@@ -102,6 +107,7 @@ import { FinancialReportController } from './reports/financial-report.controller
+         synchronize: false,
+         // Registro para ejecución explícita; nunca ejecutar migraciones al arrancar.
+         migrations: [
++          CreateSupplierOrders1795046400000,
+           CreateRecoveryProtocol1794096000000,
+           CreateRecoveryDataset1794182400000,
+           CreateConnectionAttempts1794355200000,
+@@ -114,6 +120,11 @@ import { FinancialReportController } from './reports/financial-report.controller
+         ],
+         migrationsRun: false,
+         entities: [
++          SupplierOrderEntity,
++          SupplierOrderItemEntity,
++          SupplierReceiptEntity,
++          SupplierReceiptItemEntity,
++
+           SaleReconciliationCreditAllocationEntity,
+           SaleReconciliationEffectEntity,
+           SaleAdjustmentEntity,
+diff --git a/src/entities/product-variant.entity.ts b/src/entities/product-variant.entity.ts
+index a09d9d7..a3ead77 100644
+--- a/src/entities/product-variant.entity.ts
++++ b/src/entities/product-variant.entity.ts
+@@ -1,5 +1,7 @@
++import { VariantSupplierEntity } from './variant-supplier.entity';
+ import {
+   Check,
++  ForeignKey,
+   Column,
+   Entity,
+   Index,
+@@ -51,6 +53,16 @@ import { SyncProjectionEntity } from './sync-projection.entity';
+   'ck_product_variants_offer_price',
+   '"offer_price_minor" IS NULL OR ("offer_price_minor" BETWEEN 1 AND 9007199254740991 AND "offer_price_minor" <= "sale_price_minor")',
+ )
++@Check(
++  'ck_product_variants_target_stock',
++  'target_stock_atomic IS NULL OR target_stock_atomic BETWEEN 0 AND 9007199254740991',
++)
++@ForeignKey(
++  () => VariantSupplierEntity,
++  ['id', 'currentSupplierId'],
++  ['variantId', 'supplierId'],
++  { name: 'fk_current_supplier_pair', deferrable: 'INITIALLY DEFERRED' },
++)
+ export class ProductVariantEntity extends SyncProjectionEntity {
+   @PrimaryColumn('uuid', {
+     name: 'variant_id',
+@@ -145,6 +157,13 @@ export class ProductVariantEntity extends SyncProjectionEntity {
+   @JoinColumn({ name: 'inventory_item_id' })
+   inventoryItem: InventoryItemEntity | null;
+ 
++  /** Reposición; pertenencia acreditada por triggers simétricos de la migración. */
++  @Column('uuid', { name: 'current_supplier_id', nullable: true })
++  currentSupplierId: string | null;
++
++  @Column('bigint', { name: 'target_stock_atomic', nullable: true })
++  targetStockAtomic: string | null;
++
+   @Column({
+     name: 'sort_order',
+     type: 'integer',
+diff --git a/src/migrations/1794096000000-CreateRecoveryProtocol.ts b/src/migrations/1794096000000-CreateRecoveryProtocol.ts
+index ee1edee..e42867f 100644
+--- a/src/migrations/1794096000000-CreateRecoveryProtocol.ts
++++ b/src/migrations/1794096000000-CreateRecoveryProtocol.ts
+@@ -1,9 +1,43 @@
+ import { randomUUID } from 'node:crypto';
+ import { MigrationInterface, QueryRunner } from 'typeorm';
+-import {
+-  BUSINESS_TABLES,
+-  SCHEMA_FINGERPRINT_SQL,
+-} from '../recovery/recovery-schema';
++import { SCHEMA_FINGERPRINT_SQL } from '../recovery/recovery-schema';
++
++// Inventario histórico congelado: migraciones posteriores agregan sus propias protecciones.
++const BUSINESS_TABLES = [
++  'account_balance_baselines',
++  'cash_movements',
++  'cash_sessions',
++  'categories',
++  'clientes',
++  'credit_allocations',
++  'credit_sales',
++  'customer_payments',
++  'espacios',
++  'event_refs',
++  'events',
++  'financial_categories',
++  'financial_entries',
++  'inventory_balances',
++  'inventory_items',
++  'inventory_movements',
++  'product_variants',
++  'products',
++  'recipe_components',
++  'sale_adjustment_lines',
++  'sale_adjustments',
++  'sale_credit_reductions',
++  'sale_items',
++  'sale_payments',
++  'sale_reconciliation_credit_allocations',
++  'sale_reconciliation_effects',
++  'sales',
++  'suppliers',
++  'sync_conflict_participants',
++  'sync_conflicts',
++  'units',
++  'variant_inventory_memory',
++  'variant_suppliers',
++] as const;
+ 
+ export class CreateRecoveryProtocol1794096000000 implements MigrationInterface {
+   async up(q: QueryRunner): Promise<void> {
+diff --git a/src/recovery/recovery-schema.ts b/src/recovery/recovery-schema.ts
+index a25a0e7..1f7f14d 100644
+--- a/src/recovery/recovery-schema.ts
++++ b/src/recovery/recovery-schema.ts
+@@ -28,6 +28,10 @@ export const BUSINESS_TABLES = [
+   'sale_reconciliation_effects',
+   'sales',
+   'suppliers',
++  'supplier_orders',
++  'supplier_order_items',
++  'supplier_receipts',
++  'supplier_receipt_items',
+   'sync_conflict_participants',
+   'sync_conflicts',
+   'units',
+@@ -93,6 +97,7 @@ export const ADMITTED_MIGRATIONS = [
+   'CreateRecoveryDataset1794182400000',
+   'AlignOfferPricingComment1794268800000',
+   'CreateConnectionAttempts1794355200000',
++  'CreateSupplierOrders1795046400000',
+ ];
+ 
+ /** Transport only: unavailable remote conflict history cannot be recreated from local rows.
+diff --git a/src/recovery/recovery-staging.service.ts b/src/recovery/recovery-staging.service.ts
+index ea75f56..11c2889 100644
+--- a/src/recovery/recovery-staging.service.ts
++++ b/src/recovery/recovery-staging.service.ts
+@@ -18,6 +18,13 @@ const recognizedSourceV10Fingerprints = new Set([
+   'ef3bd9c5f9c5388a4d620126231bf49dffa81f86967923df312d001196b911c9',
+ ]);
+ 
++// S1 pedidos: firmas completas acreditadas por supplier_order_schema_test.dart.
++const recognizedSourceV11Fingerprints = new Set([
++  '22b3497e2ff19dd0cc02e2dc928bb03d4a0ea755a0cb76ab18dffc3fc15a1c26',
++  'e0f1a917e9a921777dc3026d6e200fc32238376ddcc2f95f26ac3801dd289ca8',
++  'ff1119d4d3c32ceb53f0ac5914e4fcce5bd528e20e528bf23d7aa025f3d92ebd',
++]);
++
+ /** Reads one transport chunk at a time; typed rows stay private and durable in PG. */
+ @Injectable()
+ export class RecoveryStagingService {
+@@ -31,8 +38,8 @@ export class RecoveryStagingService {
+       recoveryError(422, 'sequence_exhausted');
+     // Exact physical signature produced and verified by S3, rather than accepting any version integer.
+     if (
+-      manifest.source.schema_version !== 10 ||
+-      !recognizedSourceV10Fingerprints.has(manifest.source.schema_fingerprint)
++      !((manifest.source.schema_version === 10 && recognizedSourceV10Fingerprints.has(manifest.source.schema_fingerprint)) ||
++        (manifest.source.schema_version === 11 && recognizedSourceV11Fingerprints.has(manifest.source.schema_fingerprint)))
+     )
+       recoveryError(412, 'incompatible_source_schema');
+     const [count] = await m.query(
+diff --git a/src/recovery/recovery-validation.service.ts b/src/recovery/recovery-validation.service.ts
+index 135c933..cc06876 100644
+--- a/src/recovery/recovery-validation.service.ts
++++ b/src/recovery/recovery-validation.service.ts
+@@ -66,6 +66,10 @@ export class RecoveryValidationService {
+       recoveryError(412, 'unsupported_business_validation', {
+         entities: [...new Set(unsupported)],
+       });
++    const [supplierMetadata] = await m.query(`SELECT entity FROM recovery_rows WHERE recovery_id=$1 AND
++      (entity IN ('supplier_orders','supplier_order_items','supplier_receipts','supplier_receipt_items') OR
++       (entity='product_variants' AND ((row_data ? 'current_supplier_id' AND row_data->'current_supplier_id'<>'null'::jsonb) OR (row_data ? 'target_stock_atomic' AND row_data->'target_stock_atomic'<>'null'::jsonb)))) LIMIT 1`, [manifest.recovery_id]);
++    if (supplierMetadata) recoveryError(412, 'supplier_orders_recovery_requires_business_validators');
+     const [wireUnits] = await m.query(
+       "SELECT count(*)::int AS n FROM recovery_rows WHERE recovery_id=$1 AND entity='units'",
+       [manifest.recovery_id],
+diff --git a/src/sync/producto-event.handler.ts b/src/sync/producto-event.handler.ts
+index 0fe3acc..0c5fed6 100644
+--- a/src/sync/producto-event.handler.ts
++++ b/src/sync/producto-event.handler.ts
+@@ -786,6 +786,24 @@ export class ProductoEventHandler {
+     // Solo conjuntos explícitos reemplazan relaciones. La omisión legada nunca retira.
+     for (const variant of payload.variants) {
+       if (variant.suppliers == null) continue;
++      const selected = await manager.findOneByOrFail(ProductVariantEntity, {
++        id: variant.id,
++      });
++      if (
++        selected.currentSupplierId !== null &&
++        !variant.suppliers.some(
++          (s) => s.supplierId === selected.currentSupplierId,
++        )
++      ) {
++        throw new Error('Retire o sustituya primero el proveedor actual');
++      }
++      if (selected.currentSupplierId !== null) {
++        await manager.update(
++          ProductVariantEntity,
++          { id: variant.id },
++          { currentSupplierId: null },
++        );
++      }
+       await manager.delete(VariantSupplierEntity, { variantId: variant.id });
+       if (variant.suppliers.length > 0)
+         await manager.insert(
+@@ -797,6 +815,13 @@ export class ProductoEventHandler {
+             quotedAtMs: String(supplier.quotedAtMs),
+           })),
+         );
++      if (selected.currentSupplierId !== null) {
++        await manager.update(
++          ProductVariantEntity,
++          { id: variant.id },
++          { currentSupplierId: selected.currentSupplierId },
++        );
++      }
+     }
+ 
+     await this.maintainVariantInventoryMemory(

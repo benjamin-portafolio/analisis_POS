@@ -1,0 +1,14 @@
+Formatted lib/application/recovery/recovery_diagnostic.dart
+Formatted lib/application/recovery/recovery_event_contract.dart
+Formatted lib/application/recovery/recovery_json.dart
+Formatted lib/application/recovery/recovery_package_service.dart
+Formatted lib/application/recovery/recovery_snapshot.dart
+Formatted lib/data/local/recovery/drift_recovery_snapshot_source.dart
+Formatted lib/data/local/recovery/recovery_columns.dart
+Formatted lib/data/local/recovery/recovery_row_mapper.dart
+Formatted lib/data/local/drift/tables/recovery_local_state.dart
+Formatted lib/data/local/drift/recovery_revision_schema.dart
+Formatted lib/data/local/drift/offer_pricing_schema.dart
+Formatted lib/data/local/drift/app_database.dart
+Formatted test/data/local/recovery/schema_probe_test.dart
+Formatted 15 files (13 changed) in 0.03 seconds.

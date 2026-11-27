@@ -27,3 +27,17 @@ La carpeta actual contiene el analisis y documentacion de sincronizacion offline
 - Una futura importacion de historial standalone debe reconstruir referencias
   explicitamente; no debe convertir silenciosamente eventos locales en
   pendientes de sincronizacion.
+
+## Diagrama ER obligatorio con cambios de base de datos
+
+- El archivo de consulta del esquema fisico es `05 - Datos/Diagrama ER actual.md`.
+- En cada tarea que cambie tablas, columnas, tipos, nulabilidad, PK/FK, relaciones,
+  restricciones, indices, triggers relevantes o migraciones de SQLite o PostgreSQL,
+  actualizar ese archivo como parte de la misma tarea; no dejarlo para despues.
+- Seguir `tools/er/README.md`: renovar las capturas de estructura del motor
+  afectado, actualizar `tools/er/notas.md`, regenerar el ER y ejecutar `--check`.
+- Validar contra Flutter y NestJS reales. Distinguir esquema definido en codigo,
+  esquema instalado y cambios pendientes; no ejecutar migraciones solo para
+  documentarlas. Conservar la ultima captura acreditada si no hay conexion.
+- Documentar diferencias entre motores y respetar las reglas por modo anteriores.
+- Los cambios de filas de negocio sin cambios de estructura no requieren ER nuevo.

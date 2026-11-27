@@ -1,0 +1,10 @@
+{
+  "s2": {
+    "port": 55482,
+    "data_directory": "/tmp/pos-recovery-s2-pg"
+  },
+  "s4": {
+    "port": 55484,
+    "data_directory": "/tmp/pos-recovery-s4-pg"
+  }
+}

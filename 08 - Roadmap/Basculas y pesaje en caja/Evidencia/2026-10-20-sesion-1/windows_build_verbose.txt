@@ -1,0 +1,458 @@
+[ +548 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[   +1 ms] executing: [C:\Users\Benjamin\flutter/] git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[ +141 ms] Exit code 0 from: git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[        ] 2026-06-24 11:07:06 -0700
+[  +26 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +5 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[ +196 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[   +7 ms] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +35 ms] Skipping pub get: version match.
+[ +372 ms] Found plugin workmanager_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\workmanager_android-0.9.0+2\
+[  +16 ms] Found plugin sqlite3_flutter_libs at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\sqlite3_flutter_libs-0.5.42\
+[  +12 ms] Found plugin share_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\share_plus-11.1.0\
+[  +12 ms] Found plugin url_launcher_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +7 ms] Found plugin url_launcher_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +6 ms] Found plugin url_launcher_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +8 ms] Found plugin path_provider at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +6 ms] Found plugin path_provider_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[  +12 ms] Found plugin path_provider_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.1\
+[  +10 ms] Found plugin path_provider_foundation at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.4.2\
+[   +5 ms] Found plugin path_provider_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +7 ms] Found plugin jni_flutter at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.1\
+[   +5 ms] Found plugin jni at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.0.0\
+[   +7 ms] Found plugin pos_bluetooth_printer at C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\packages\pos_bluetooth_printer\
+[  +31 ms] Found plugin mobile_scanner at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\mobile_scanner-7.4.2\
+[  +13 ms] Found plugin google_sign_in at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in-7.2.0\
+[   +8 ms] Found plugin google_sign_in_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_web-1.1.3\
+[  +14 ms] Found plugin google_sign_in_ios at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_ios-6.3.0\
+[   +5 ms] Found plugin google_sign_in_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_android-7.2.11\
+[  +13 ms] Found plugin file_picker at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-11.0.3\
+[   +6 ms] Found plugin flutter_plugin_android_lifecycle at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_plugin_android_lifecycle-2.0.35\
+[  +15 ms] Found plugin connectivity_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\connectivity_plus-7.2.0\
+[ +409 ms] Found plugin workmanager_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\workmanager_android-0.9.0+2\
+[   +9 ms] Found plugin sqlite3_flutter_libs at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\sqlite3_flutter_libs-0.5.42\
+[  +11 ms] Found plugin share_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\share_plus-11.1.0\
+[  +15 ms] Found plugin url_launcher_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +7 ms] Found plugin url_launcher_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +8 ms] Found plugin url_launcher_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +5 ms] Found plugin path_provider at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +3 ms] Found plugin path_provider_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[   +9 ms] Found plugin path_provider_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.1\
+[   +5 ms] Found plugin path_provider_foundation at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.4.2\
+[   +4 ms] Found plugin path_provider_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +4 ms] Found plugin jni_flutter at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.1\
+[   +4 ms] Found plugin jni at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.0.0\
+[   +7 ms] Found plugin pos_bluetooth_printer at C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\packages\pos_bluetooth_printer\
+[  +22 ms] Found plugin mobile_scanner at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\mobile_scanner-7.4.2\
+[   +6 ms] Found plugin google_sign_in at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in-7.2.0\
+[   +4 ms] Found plugin google_sign_in_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_web-1.1.3\
+[   +8 ms] Found plugin google_sign_in_ios at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_ios-6.3.0\
+[   +3 ms] Found plugin google_sign_in_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_android-7.2.11\
+[   +6 ms] Found plugin file_picker at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-11.0.3\
+[   +3 ms] Found plugin flutter_plugin_android_lifecycle at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_plugin_android_lifecycle-2.0.35\
+[   +6 ms] Found plugin connectivity_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\connectivity_plus-7.2.0\
+[  +30 ms] Skipping generating web_plugin_registrant.dart because it is up-to-date.
+[ +314 ms] Found plugin workmanager_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\workmanager_android-0.9.0+2\
+[   +8 ms] Found plugin sqlite3_flutter_libs at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\sqlite3_flutter_libs-0.5.42\
+[   +8 ms] Found plugin share_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\share_plus-11.1.0\
+[   +9 ms] Found plugin url_launcher_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +5 ms] Found plugin url_launcher_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +4 ms] Found plugin url_launcher_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +7 ms] Found plugin path_provider at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +3 ms] Found plugin path_provider_windows at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[  +12 ms] Found plugin path_provider_linux at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.1\
+[   +5 ms] Found plugin path_provider_foundation at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.4.2\
+[   +4 ms] Found plugin path_provider_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +5 ms] Found plugin jni_flutter at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.1\
+[   +5 ms] Found plugin jni at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.0.0\
+[  +10 ms] Found plugin pos_bluetooth_printer at C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\packages\pos_bluetooth_printer\
+[  +22 ms] Found plugin mobile_scanner at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\mobile_scanner-7.4.2\
+[   +8 ms] Found plugin google_sign_in at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in-7.2.0\
+[   +8 ms] Found plugin google_sign_in_web at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_web-1.1.3\
+[   +9 ms] Found plugin google_sign_in_ios at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_ios-6.3.0\
+[   +3 ms] Found plugin google_sign_in_android at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\google_sign_in_android-7.2.11\
+[   +8 ms] Found plugin file_picker at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-11.0.3\
+[   +6 ms] Found plugin flutter_plugin_android_lifecycle at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_plugin_android_lifecycle-2.0.35\
+[   +7 ms] Found plugin connectivity_plus at C:\Users\Benjamin\AppData\Local\Pub\Cache\hosted\pub.dev\connectivity_plus-7.2.0\
+[  +41 ms] Generating C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\android\app\src\main\java\io\flutter\plugins\GeneratedPluginRegistrant.java
+[   +3 ms] Skipping generating GeneratedPluginRegistrant.java because it is up-to-date.
+[  +13 ms] Skipping generating generated_plugin_registrant.h because it is up-to-date.
+[   +4 ms] Skipping generating generated_plugin_registrant.cc because it is up-to-date.
+[   +4 ms] Skipping generating generated_plugins.cmake because it is up-to-date.
+[   +6 ms] Skipping generating GeneratedPluginRegistrant.h because it is up-to-date.
+[   +3 ms] Skipping generating GeneratedPluginRegistrant.m because it is up-to-date.
+[   +6 ms] Skipping generating GeneratedPluginRegistrant.swift because it is up-to-date.
+[ +216 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[ +111 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] []
+[        ] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[ +126 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] [
+             {
+               "instanceId": "1e2dd955",
+               "installDate": "2026-09-26T15:22:49Z",
+               "installationName": "VisualStudio/17.14.41+37710.0.-september.2026-",
+               "installationPath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools",
+               "installationVersion": "17.14.37710.0",
+               "productId": "Microsoft.VisualStudio.Product.BuildTools",
+               "productPath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\LaunchDevCmd.bat",
+               "state": 4294967295,
+               "isComplete": true,
+               "isLaunchable": true,
+               "isPrerelease": false,
+               "isRebootRequired": false,
+               "displayName": "Visual Studio Build Tools 2022",
+               "description": "Visual Studio Build Tools permite compilar aplicaciones nativas y administradas basadas en MSBuild sin el IDE de Visual Studio. Hay opciones para instalar los compiladores y las bibliotecas de Visual C++, MFC, ATL y la compatibilidad con C++/CLI.",
+               "channelId": "VisualStudio.17.Release",
+               "channelUri": "https://aka.ms/vs/17/release/channel",
+               "enginePath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\resources\\app\\ServiceHub\\Services\\Microsoft.VisualStudio.Setup.Service",
+               "installChannelUri": "https://aka.ms/vs/17/release/525981922_-560036080/channel",
+               "installedChannelId": "VisualStudio.17.Release",
+               "installedChannelUri": "https://aka.ms/vs/17/release/channel",
+               "releaseNotes": "https://docs.microsoft.com/en-us/visualstudio/releases/2022/release-notes-v17.14#17.14.41",
+               "resolvedInstallationPath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools",
+               "thirdPartyNotices": "https://go.microsoft.com/fwlink/?LinkId=661288",
+               "updateDate": "2026-09-26T15:22:49.0576469Z",
+               "catalog": {
+                 "buildBranch": "d17.14",
+                 "buildVersion": "17.14.37710.0",
+                 "id": "VisualStudio/17.14.41+37710.0.-september.2026-",
+                 "localBuild": "build-lab",
+                 "manifestName": "VisualStudio",
+                 "manifestType": "installer",
+                 "productDisplayVersion": "17.14.41 (September 2026)",
+                 "productLine": "Dev17",
+                 "productLineVersion": "2022",
+                 "productMilestone": "RTW",
+                 "productMilestoneIsPreRelease": "False",
+                 "productName": "Visual Studio",
+                 "productPatchVersion": "41",
+                 "productPreReleaseMilestoneSuffix": "1.0",
+                 "productReleaseNameSuffix": "(September 2026)",
+                 "productSemanticVersion": "17.14.41+37710.0.-september.2026-",
+                 "requiredEngineVersion": "3.14.2094.42856"
+               },
+               "properties": {
+                 "campaignId": "",
+                 "channelManifestId": "VisualStudio.17.Release/17.14.41+37710.0.-september.2026-",
+                 "includeRecommended": "0",
+                 "nickname": "",
+                 "setupEngineFilePath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\setup.exe"
+               }
+             }
+           ]
+[   +8 ms] Building Windows application...
+[  +13 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe -S C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\windows -B C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64 -G Visual Studio 17 2022 -A x64 -DFLUTTER_TARGET_PLATFORM=windows-x64
+[ +199 ms] -- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26200.
+[+2896 ms] -- Configuring done (2.9s)
+[+2711 ms] -- Generating done (2.7s)
+[  +29 ms] -- Build files have been written to: C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/build/windows/x64
+[  +44 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe --build C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64 --config Debug --target INSTALL --verbose
+[ +371 ms] Change Dir: 'C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/build/windows/x64'
+[   +1 ms] Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" INSTALL.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+[ +167 ms] Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+[ +146 ms] Compilación iniciada a las 20/10/2026 10:29:06.
+[ +526 ms] Proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\INSTALL.vcxproj" en nodo 1 (destinos predeterminados).
+[        ] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\INSTALL.vcxproj" (1) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ZERO_CHECK.vcxproj" (2) en el nodo 1 (destinos predeterminados).
+[        ] PrepareForBuild:
+[        ]   La salida estructurada está habilitada. El formato del diagnóstico del compilador reflejará la jerarquía de errores. Consulte https://aka.ms/cpp/structured-output para obtener más detalles.
+[  +28 ms] InitializeBuildStatus:
+[        ]   Se creará "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\unsuccessfulbuild" porque se especificó "AlwaysCreate".
+[        ]   Aplicando tarea Touch a "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\unsuccessfulbuild".
+[  +41 ms] CustomBuild:
+[   +1 ms]   Todas las salidas están actualizadas.
+[  +85 ms] FinalizeBuildStatus:
+[   +3 ms]   Se eliminará el archivo "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\unsuccessfulbuild".
+[   +1 ms]   Aplicando tarea Touch a "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\ZERO_CHECK.lastbuildstate".
+[   +5 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ZERO_CHECK.vcxproj" (destinos predeterminados).
+[ +279 ms] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\INSTALL.vcxproj" (1) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (3) en el nodo 1 (destinos predeterminados).
+[        ] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (3) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\connectivity_plus\connectivity_plus_plugin.vcxproj" (4) en el nodo 1 (destinos predeterminados).
+[        ] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\connectivity_plus\connectivity_plus_plugin.vcxproj" (4) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj" (5) en el nodo 1 (destinos predeterminados).
+[        ] PrepareForBuild:
+[        ]   La salida estructurada está habilitada. El formato del diagnóstico del compilador reflejará la jerarquía de errores. Consulte https://aka.ms/cpp/structured-output para obtener más detalles.
+[   +4 ms] InitializeBuildStatus:
+[        ]   Aplicando tarea Touch a "x64\Debug\flutter_assemble\flutter_assemble.tlog\unsuccessfulbuild".
+[  +21 ms] CustomBuild:
+[        ]   'La compilación de "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\759b57142936e8125187284e36d4c481\flutter_assemble.rule" depende de "C:\USERS\BENJAMIN\DOCUMENTS\PROYECTS\POS\POS_FLUTTER\WINDOWS\FLUTTER\EPHEMERAL\FLUTTER_WINDOWS.DLL", que se genera por la compilación de "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\6226d138e4fda96cd9f27f6dbfd3f54c\flutter_windows.dll.rule". Los elementos no se pueden compilar en paralelo.'
+[ +200 ms]   Generating C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_windows.dll, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_export.h, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_windows.h, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_messenger.h, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_plugin_registrar.h, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/flutter_texture_registrar.h, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/cpp_client_wrapper/core_implementations.cc, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/cpp_client_wrapper/standard_codec.cc, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/cpp_client_wrapper/plugin_registrar.cc, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/cpp_client_wrapper/flutter_engine.cc, C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/windows/flutter/ephemeral/cpp_client_wrapper/flutter_view_controller.cc, _phony_
+[+3227 ms]   [ +406 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ]   [   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ]   [   +2 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [   +9 ms] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +16 ms]   [  +19 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +3 ms]   [   +5 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[ +146 ms]   [ +144 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms]   [   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[   +4 ms]   [   +5 ms] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ]   [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +95 ms]   [  +95 ms] Initializing file store
+[  +53 ms]   [  +53 ms] Done initializing file store
+[ +263 ms]   [ +263 ms] Skipping target: dart_build
+[  +11 ms]   [   +8 ms] Skipping target: gen_dart_plugin_registrant
+[+5586 ms]   [+5589 ms] Skipping target: unpack_windows
+[        ]   [   +1 ms] Skipping target: gen_localizations
+[   +5 ms]   [   +4 ms] install_code_assets: Starting due to {}
+[+7943 ms]   [+7942 ms] Skipping target: kernel_snapshot_program
+[+1643 ms]   [+1642 ms] Persisting file store
+[  +45 ms]   [  +45 ms] Done persisting file store
+[  +97 ms] [  +54 ms] Target install_code_assets failed : error : Flutter failed to delete file at "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\native_assets\windows\sqlite3.dll". The flutter tool cannot access the file or directory. [C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj]
+[   +1 ms]   [   +7 ms] "flutter assemble" took 15.883ms.
+[        ]              Please ensure that the SDK and/or project is installed in a location that has read/write permissions for the current user.
+[        ]              #0      throwToolExit (package:flutter_tools/src/base/common.dart:34:3)
+[        ]              #1      _throwFileSystemException (package:flutter_tools/src/base/error_handling_io.dart:1451:3)
+[        ]              #2      _handleWindowsException (package:flutter_tools/src/base/error_handling_io.dart:1441:3)
+[        ]              #3      _onFileSystemException (package:flutter_tools/src/base/error_handling_io.dart:1293:5)
+[        ]              #4      _run (package:flutter_tools/src/base/error_handling_io.dart:1072:7)
+[        ]              <asynchronous suspension>
+[        ]              #5      _copyNativeCodeAssetsForOS (package:flutter_tools/src/isolated/native_assets/native_assets.dart:468:5)
+[        ]              <asynchronous suspension>
+[        ]              #6      installCodeAssets (package:flutter_tools/src/isolated/native_assets/native_assets.dart:135:37)
+[        ]              <asynchronous suspension>
+[        ]              #7      InstallCodeAssets.build (package:flutter_tools/src/build_system/targets/native_assets.dart:161:39)
+[        ]              <asynchronous suspension>
+[        ]              #8      _BuildInstance._invokeInternal (package:flutter_tools/src/build_system/build_system.dart:937:9)
+[        ]              <asynchronous suspension>
+[        ]              #9      Future.wait.<anonymous closure> (dart:async/future.dart:546:21)
+[        ]              <asynchronous suspension>
+[        ]              #10     _BuildInstance.invokeTarget (package:flutter_tools/src/build_system/build_system.dart:875:32)
+[        ]              <asynchronous suspension>
+[        ]              #11     FlutterBuildSystem.build (package:flutter_tools/src/build_system/build_system.dart:684:16)
+[        ]              <asynchronous suspension>
+[        ]              #12     AssembleCommand.runCommand (package:flutter_tools/src/commands/assemble.dart:369:32)
+[        ]              <asynchronous suspension>
+[        ]              #13     FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1630:27)
+[        ]              <asynchronous suspension>
+[        ]              #14     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #15     CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+[        ]              <asynchronous suspension>
+[        ]              #16     FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:496:9)
+[        ]              <asynchronous suspension>
+[        ]              #17     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #18     FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:431:5)
+[        ]              <asynchronous suspension>
+[        ]              #19     FlutterCommandRunner.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:307:33)
+[        ]              <asynchronous suspension>
+[        ]              #20     run.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:104:11)
+[        ]              <asynchronous suspension>
+[        ]              #21     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #22     main (package:flutter_tools/executable.dart:103:3)
+[        ]              <asynchronous suspension>
+[ +208 ms]   [ +252 ms] 
+[   +1 ms]              #0      throwToolExit (package:flutter_tools/src/base/common.dart:34:3)
+[        ]              #1      AssembleCommand.runCommand (package:flutter_tools/src/commands/assemble.dart:387:7)
+[        ]              <asynchronous suspension>
+[        ]              #2      FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1630:27)
+[        ]   [        ] Running 1 shutdown hook
+[        ]              <asynchronous suspension>
+[        ]              #3      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #4      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+[        ]              <asynchronous suspension>
+[        ]              #5      FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:496:9)
+[        ]              <asynchronous suspension>
+[        ]              #6      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #7      FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:431:5)
+[        ]              <asynchronous suspension>
+[        ]              #8      FlutterCommandRunner.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:307:33)
+[        ]              <asynchronous suspension>
+[        ]              #9      run.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:104:11)
+[        ]              <asynchronous suspension>
+[        ]              #10     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+[        ]              <asynchronous suspension>
+[        ]              #11     main (package:flutter_tools/executable.dart:103:3)
+[        ]              <asynchronous suspension>
+[        ]   [   +2 ms] Shutdown hooks complete
+[ +216 ms]   [ +220 ms] exiting with code 1
+[ +157 ms] C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppCommon.targets(254,5): error MSB8066: Compilación personalizada de "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\6226d138e4fda96cd9f27f6dbfd3f54c\flutter_windows.dll.rule;C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\759b57142936e8125187284e36d4c481\flutter_assemble.rule" terminada con el código 1. [C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj]
+[  +56 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj" (destinos predeterminados) -- ERROR.
+[   +2 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\connectivity_plus\connectivity_plus_plugin.vcxproj" (destinos predeterminados) -- ERROR.
+[ +180 ms] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (3) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\jni\shared\jni.vcxproj" (8) en el nodo 1 (destinos predeterminados).
+[        ] PrepareForBuild:
+[        ]   La salida estructurada está habilitada. El formato del diagnóstico del compilador reflejará la jerarquía de errores. Consulte https://aka.ms/cpp/structured-output para obtener más detalles.
+[   +4 ms] InitializeBuildStatus:
+[        ]   Se creará "jni.dir\Debug\jni.tlog\unsuccessfulbuild" porque se especificó "AlwaysCreate".
+[        ]   Aplicando tarea Touch a "jni.dir\Debug\jni.tlog\unsuccessfulbuild".
+[  +10 ms] CustomBuild:
+[   +1 ms]   Todas las salidas están actualizadas.
+[ +181 ms] ClCompile:
+[        ]   Todas las salidas están actualizadas.
+[ +191 ms] Link:
+[        ]   Todas las salidas están actualizadas.
+[  +14 ms]   jni.vcxproj -> C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\jni\shared\Debug\dartjni.dll
+[  +54 ms] FinalizeBuildStatus:
+[        ]   Se eliminará el archivo "jni.dir\Debug\jni.tlog\unsuccessfulbuild".
+[        ]   Aplicando tarea Touch a "jni.dir\Debug\jni.tlog\jni.lastbuildstate".
+[   +1 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\jni\shared\jni.vcxproj" (destinos predeterminados).
+[ +290 ms] El proyecto "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (3) está compilando "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3.vcxproj" (11) en el nodo 1 (destinos predeterminados).
+[        ] PrepareForBuild:
+[        ]   La salida estructurada está habilitada. El formato del diagnóstico del compilador reflejará la jerarquía de errores. Consulte https://aka.ms/cpp/structured-output para obtener más detalles.
+[   +4 ms] InitializeBuildStatus:
+[        ]   Se creará "sqlite3.dir\Debug\sqlite3.tlog\unsuccessfulbuild" porque se especificó "AlwaysCreate".
+[        ]   Aplicando tarea Touch a "sqlite3.dir\Debug\sqlite3.tlog\unsuccessfulbuild".
+[  +21 ms] CustomBuild:
+[        ]   Todas las salidas están actualizadas.
+[  +34 ms] ClCompile:
+[        ]   Todas las salidas están actualizadas.
+[  +29 ms] Link:
+[   +1 ms]   Todas las salidas están actualizadas.
+[   +1 ms]   sqlite3.vcxproj -> C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\sqlite3_flutter_libs\Debug\sqlite3.dll
+[  +17 ms] FinalizeBuildStatus:
+[        ]   Se eliminará el archivo "sqlite3.dir\Debug\sqlite3.tlog\unsuccessfulbuild".
+[        ]   Aplicando tarea Touch a "sqlite3.dir\Debug\sqlite3.tlog\sqlite3.lastbuildstate".
+[   +3 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3.vcxproj" (destinos predeterminados).
+[ +163 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (destinos predeterminados) -- ERROR.
+[   +3 ms] Compilación del proyecto terminada "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\INSTALL.vcxproj" (destinos predeterminados) -- ERROR.
+[  +10 ms] ERROR al compilar.
+[   +2 ms] "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\INSTALL.vcxproj" (destino predeterminado) (1) ->
+[        ] "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\ALL_BUILD.vcxproj" (destino predeterminado) (3) ->
+[        ] "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\plugins\connectivity_plus\connectivity_plus_plugin.vcxproj" (destino predeterminado) (4) ->
+[        ] "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj" (destino predeterminado) (5) ->
+[        ] (CustomBuild destino) -> 
+[        ]   [  +54 ms] Target install_code_assets failed : error : Flutter failed to delete file at "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\native_assets\windows\sqlite3.dll". The flutter tool cannot access the file or directory. [C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj]
+[   +1 ms]   C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppCommon.targets(254,5): error MSB8066: Compilación personalizada de "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\6226d138e4fda96cd9f27f6dbfd3f54c\flutter_windows.dll.rule;C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\759b57142936e8125187284e36d4c481\flutter_assemble.rule" terminada con el código 1. [C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj]
+[        ]     0 Advertencia(s)
+[        ]     2 Errores
+[        ] Tiempo transcurrido 00:00:22.28
+[  +59 ms] Building Windows application... (completed in 28,9s)
+[   +1 ms] "flutter windows" took 31.413ms.
+[ +133 ms] Build process failed.
+[        ] 
+           #0      throwToolExit (package:flutter_tools/src/base/common.dart:34:3)
+           #1      _runBuild (package:flutter_tools/src/windows/build_windows.dart:262:5)
+           <asynchronous suspension>
+           #2      buildWindows (package:flutter_tools/src/windows/build_windows.dart:118:5)
+           <asynchronous suspension>
+           #3      BuildWindowsCommand.runCommand (package:flutter_tools/src/commands/build_windows.dart:72:5)
+           <asynchronous suspension>
+           #4      FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1630:27)
+           <asynchronous suspension>
+           #5      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #6      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+           <asynchronous suspension>
+           #7      FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:496:9)
+           <asynchronous suspension>
+           #8      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #9      FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:431:5)
+           <asynchronous suspension>
+           #10     FlutterCommandRunner.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:307:33)
+           <asynchronous suspension>
+           #11     run.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:104:11)
+           <asynchronous suspension>
+           #12     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #13     main (package:flutter_tools/executable.dart:103:3)
+           <asynchronous suspension>
+
+
+[        ] Running 1 shutdown hook
+[   +2 ms] Shutdown hooks complete
+[ +155 ms] exiting with code 1

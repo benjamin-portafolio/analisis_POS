@@ -1,0 +1,140 @@
+00:00 +0: loading /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/caja_screen_test.dart
+00:00 +0: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/caja_screen_test.dart: caja muestra líneas, cantidades e importes y deja acciones pendientes deshabilitadas
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly 2 matching candidates
+  Actual: _TextWidgetFinder:<Found 1 widget with text "$109.00": [
+            Text("$109.00", inherit: true, weight: 700, textAlign: end, dependencies:
+[DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+          ]>
+   Which: is not enough
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/caja_screen_test.dart:33:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/caja_screen_test.dart line 33
+The test description was:
+  caja muestra líneas, cantidades e importes y deja acciones pendientes deshabilitadas
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:00 +0 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/caja_screen_test.dart: caja muestra líneas, cantidades e importes y deja acciones pendientes deshabilitadas [E]
+  Test failed. See exception logs above.
+  The test description was: caja muestra líneas, cantidades e importes y deja acciones pendientes deshabilitadas
+  
+00:00 +1 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +2 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +3 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +4 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +5 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +6 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+00:01 +7 -1: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 5 widgets with type "Card": [
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#950a7]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#950a7]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#950a7]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#950a7]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#950a7]]),
+]" (used in a call to "tap()") ambiguously found multiple matching widgets. The "tap()" method needs
+a single target.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:186:26)
+<asynchronous suspension>
+#4      main.integrationTest.<anonymous closure> (file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:133:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  search weighs and accumulates in persisted draft, grams=false
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +7 -2: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=false [E]
+  Test failed. See exception logs above.
+  The test description was: search weighs and accumulates in persisted draft, grams=false
+  
+00:01 +7 -2: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 5 widgets with type "Card": [
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#8012f]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#8012f]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#8012f]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#8012f]]),
+  Card(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#8012f]]),
+]" (used in a call to "tap()") ambiguously found multiple matching widgets. The "tap()" method needs
+a single target.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:186:26)
+<asynchronous suspension>
+#4      main.integrationTest.<anonymous closure> (file:///private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:133:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  search weighs and accumulates in persisted draft, grams=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +7 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search weighs and accumulates in persisted draft, grams=true [E]
+  Test failed. See exception logs above.
+  The test description was: search weighs and accumulates in persisted draft, grams=true
+  
+00:02 +7 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search cancels weighing without writing
+00:02 +8 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search uses manual quantity: no default
+00:03 +9 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search uses manual quantity: volume
+00:03 +10 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: search uses manual quantity: non Windows
+00:04 +11 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: standalone: HID suffix, deliberate Enter, one persisted event and replay
+00:04 +12 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: serverSync: HID suffix, deliberate Enter, one persisted event and replay
+00:05 +13 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: HID queue waits for native release; barcode burst cannot accept weight
+00:06 +14 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: cancel while connecting writes nothing and releases before returning
+00:06 +15 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: focus loss pauses reader and weighing; explicit resume needs fresh sample
+00:07 +16 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: precio rejects acceptance without automatic retry or reused weight
+00:07 +17 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: referencia rejects acceptance without automatic retry or reused weight
+00:08 +18 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: unidad rejects acceptance without automatic retry or reused weight
+00:08 +19 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: modo rejects acceptance without automatic retry or reused weight
+00:09 +20 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: guardado rejects acceptance without automatic retry or reused weight
+00:09 +21 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: ambiguous code selects variant before connecting
+00:09 +22 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: sin predeterminada preserves manual/unit flow without opening scale
+00:10 +23 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: sin transporte preserves manual/unit flow without opening scale
+00:10 +24 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: camara preserves manual/unit flow without opening scale
+00:10 +25 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: volumen preserves manual/unit flow without opening scale
+00:11 +26 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: piezas preserves manual/unit flow without opening scale
+00:11 +27 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: two fresh captures accumulate in same draft, grams=false
+00:12 +28 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: two fresh captures accumulate in same draft, grams=true
+00:13 +29 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: focus lost during catalog load requires explicit resume
+00:13 +30 -3: /private/tmp/pos_session1/flutter-baseline/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart: connection error offers retry, manual and cancel; manual starts empty after release
+00:13 +31 -3: Some tests failed.

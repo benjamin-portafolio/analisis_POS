@@ -1,0 +1,19 @@
+ M src/app.module.ts
+ M src/entities/product-variant.entity.ts
+ M src/entities/sale-item.entity.ts
+ M src/entities/sale.entity.ts
+ M src/sync/inventory-event.handler.postgres.spec.ts
+ M src/sync/payloads/producto-actualizado.payload.ts
+ M src/sync/payloads/producto-creado.payload.ts
+ M src/sync/payloads/venta-confirmada.payload.ts
+ M src/sync/product-suppliers.postgres.spec.ts
+ M src/sync/producto-event.handler.postgres.spec.ts
+ M src/sync/producto-event.handler.ts
+ M src/sync/sync.service.spec.ts
+ M src/sync/sync.service.ts
+ M src/sync/venta-event.handler.postgres.spec.ts
+ M src/sync/venta-event.handler.ts
+?? contracts/offer_pricing/
+?? src/migrations/1793404800000-AddOfferPricing.postgres.spec.ts
+?? src/migrations/1793404800000-AddOfferPricing.ts
+?? src/sync/payloads/offer-pricing-contract.spec.ts

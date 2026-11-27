@@ -1,0 +1,11 @@
+{
+  "command": [
+    "dart",
+    "run",
+    "build_runner",
+    "build"
+  ],
+  "cwd": "/Users/benjamin/Projects/POS/pos_flutter",
+  "exit_code": 0,
+  "seconds": 27.51
+}

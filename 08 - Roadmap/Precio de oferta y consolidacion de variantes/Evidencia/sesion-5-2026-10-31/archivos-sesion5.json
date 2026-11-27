@@ -1,0 +1,38 @@
+{
+  "lib/application/commands/ventas/sale_draft_changed_exception.dart": {
+    "before": null,
+    "after": "a4306bf51ce77e1e25d28f3a3f3285291d85c146eea1854247bd60aa695a52b9"
+  },
+  "lib/application/commands/ventas/venta_command_service.dart": {
+    "before": "0f6f99ea167345f98210f9cb18d7bf2ffdee9b8f9d151285f37fe9de36b00d1d",
+    "after": "71de0ffacd1f22506185957203f1b83d190928a2f25d218708e6e2f2b4d9d8e6"
+  },
+  "lib/application/sync/offer_pricing_availability.dart": {
+    "before": "cc4d67bdde9a67a43ffa64d8ad7b4d9c62dd6007cef3e49c6436f713eb5ab8a3",
+    "after": "2fc0bad7209da621f7aae95f67d25b50514f3f6eeef8ef5d8f44b3e98b8ea79c"
+  },
+  "lib/presentation/pages/caja/caja_screen.dart": {
+    "before": "0af6ec92c8633a5b99c235f40ec07c3897c51863933d59be3e9f67ffa4543cd2",
+    "after": "fbcf43ca7623a61e96c35dde42b3f3fe6b28beab8bd98f14b17e6edc7e1e82e1"
+  },
+  "lib/presentation/pages/caja/payment_method_screen.dart": {
+    "before": "563d6a62d69bf8b984c4342dfbf4122a13450f0996d2f407b7de8c8648fbd3f3",
+    "after": "aa7096ae4c32430b839673a90d1768aa19a2a2e9f8c9f5a95fb9f2362977ea7d"
+  },
+  "lib/presentation/pages/caja/sale_pricing_review_dialog.dart": {
+    "before": null,
+    "after": "4cf3cdc624f1ce525f2aa0244bace8f9d779b22edba4bbe99b4b1ae2745edd08"
+  },
+  "test/presentation/pages/caja/offer_pricing_ui_test.dart": {
+    "before": null,
+    "after": "bb49e81298fd51bbff36e9d2fc7bfb341abd1f164562243ecdea22b72fd95815"
+  },
+  "test/presentation/pages/caja/physical_barcode_assignment_test.dart": {
+    "before": "ead208e0dc666ac4284bf9d377fd7ba07ff2f2b673d6d7ab9d7e9b2eb92fd483",
+    "after": "bc65a305da3b67790af8e65932bad4d905718f4f17ea8a190b41361a4a61bf41"
+  },
+  "docs/offer_pricing_drafts.md": {
+    "before": "24a15f780e4bd8d43fa4ec51338fc68580c7091acc2ce47896285fcd8ca1c511",
+    "after": "ce38e1dbe63f6eb9bccc093834ade5bbd5b9c7b97d4beb85ab289ad7bc66a631"
+  }
+}

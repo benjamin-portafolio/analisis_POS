@@ -1,0 +1,194 @@
+--- a/Estado y continuidad.md
++++ b/Estado y continuidad.md
+@@ -1,6 +1,6 @@
+ ---
+ tipo: continuidad
+-estado: sesion_4_motor_cobro_verificados_en_ensayo_produccion_pendiente
++estado: sesion_5_implementada_verificada_automatizada_hardware_pendiente
+ actualizado: 2026-10-31
+ ---
+ 
+@@ -8,17 +8,23 @@
+ 
+ ## Punto de reanudación
+ 
+-**Sesión 4 cerrada en fixtures y entorno HTTP/PostgreSQL aislado.** Motor de
+-precio efectivo v2, cambio global local atómico e idempotente, capturas con guardas,
+-cobro/historial y devoluciones verificados. El botón y su confirmación visual son S5.
+-
+-Leer [[Evidencia/sesion-4-2026-10-31/Verificacion sesion 4]] y Flutter
+-`docs/offer_pricing_drafts.md`. Resultado final: Drift generado sin cambio físico,
+-dart analyze limpio, **3218 Flutter aprobadas/27 omitidas**, 8 HTTP de oferta
+-realmente ejecutadas, 527 unitarias NestJS y **132 pertinentes PostgreSQL/NestJS**.
+-No hubo commit, despliegue, consolidación ni acceso a producción. N1–N4 y contrato
+-siguen cerrados. S5 puede empezar; respaldo/versiones instaladas, hardware real y
+-piloto conservan sus verificaciones posteriores.
++**Sesión 5 implementada y verificada automáticamente; validación física pendiente.**
++Caja ya tiene botón global, estado persistido por venta, revisión/confirmación N2,
++etiquetas de origen efectivo y errores accionables. Pago lleva revisión completa y
++vuelve a Caja si cambió. No se declara cierre integral S5 en dispositivos ni piloto.
++
++Leer [[Evidencia/sesion-5-2026-10-31/Verificacion sesion 5]] y Flutter
++`docs/offer_pricing_drafts.md`. Resultado final: **3238 aprobadas / 35 omitidas, sin fallos** en la suite
++completa sin variables HTTP; analyze limpio, 20 casos de UI y 35 de asignación/alta/
++pesaje focalizados, 23 PNG. Pruebas con SQLite real y hardware simulado.
++Las 8 HTTP de oferta de S4 no se reejecutaron ni se contaron como aprobadas S5.
++No cambió NestJS ni esquema Drift; no hubo commits, despliegue o producción.
++
++**Inicio S6:** revisar el delta S5 y matriz, ejecutar regresión integral y resolver
++los pendientes físicos de S5 con los dispositivos usados: HID/cámara/báscula,
++foco, revisión, cobro y ticket físico. Ensayar respaldo/versiones instaladas reales,
++receptor/terminales y recuperación antes de decidir piloto. N1–N4 siguen cerradas.
++No repetir implementación del motor, ni consolidar variantes o desplegar.
+ 
+ ## Decisiones confirmadas por el usuario
+ 
+@@ -85,8 +91,8 @@
+ | 2. Esquemas y servidor | Implementada y verificada en fixtures; producción sin certificar | Evidencia S2; 41 casos Flutter específicos, 93 NestJS/PostgreSQL; defecto financiero previo separado |
+ | 3. Catálogo Flutter | Cerrada en ensayo aislado; sin despliegue | Evidencia S3: catálogo, UI, CSV/masiva, auditoría y 6 HTTP reales |
+ | 4. Borrador y cobro | Cerrada en ensayo aislado; sin despliegue | Evidencia S4: motor, capturas, rollback/retry/carrera, cobro/historial, 8 HTTP y 132 PostgreSQL |
+-| 5. Interfaz Caja | Lista para iniciar; no iniciada | Reutilizar comandos/preview/guardas de S4; integrar botón y avisos |
+-| 6. Verificación integral | No iniciada | Depende de 2–5 y evidencia |
++| 5. Interfaz Caja | Implementada y verificada automáticamente; validación física pendiente, sin cierre integral | Evidencia S5: botón/preview, errores, capturas, persistencia y ticket; 23 PNG |
++| 6. Verificación integral | No iniciada; siguiente paso con pendientes físicos S5 | Regresión integral, respaldo/versiones instaladas, hardware y decisión de piloto |
+ 
+ ## Registro de sesión 1 — 2026-10-30
+ 
+@@ -284,3 +290,44 @@
+ confirmación del preview N2 con misma intención durable, avisos de legado/capacidad,
+ rechazo visible de guardas y revisión completa a cobro; reutilizar el motor probado.
+ No añadir selección individual, consolidación, sincronización de borradores ni despliegue.
++
++
++## Registro de sesión 5 — 2026-10-31
++
++Botón conectado al command/preview S4, con UUID estable al reintentar, estado
++persistido, confirmación solo con líneas, cancelación sin escritura, revisión
++anterior/nueva, fallback normal y origen acreditado por línea. Comparte barrera
++de acciones/HID y recupera lectura persistida ante error. Desactivar conserva
++normal capturado. No incorpora selector por producto ni refresco de catálogo.
++
++Pago lleva `expectedVersion` además de evento y total. Un rechazo de revisión
++señalado por `SaleDraftChangedException` vuelve a Caja con mensaje y estado actual;
++no amplía lógica financiera. Mensaje de receptor incompatible usa texto de negocio.
++Rutas de captura existentes ya usaban el resolver S4; se amplían pruebas reales de
++UI/SQLite para búsqueda, HID/cámara simulados, piezas, peso/importe, cantidades,
++asignación/alta desde Caja y báscula fake. Ticket usa lo efectivamente cobrado.
++
++Archivos Flutter de esta sesión (9):
++
++- `lib/presentation/pages/caja/caja_screen.dart`
++- `lib/presentation/pages/caja/sale_pricing_review_dialog.dart` (nuevo)
++- `lib/presentation/pages/caja/payment_method_screen.dart`
++- `lib/application/commands/ventas/sale_draft_changed_exception.dart` (nuevo)
++- `lib/application/commands/ventas/venta_command_service.dart` (clasifica rechazo existente)
++- `lib/application/sync/offer_pricing_availability.dart` (mensaje)
++- `test/presentation/pages/caja/offer_pricing_ui_test.dart` (nuevo, 20 casos)
++- `test/presentation/pages/caja/physical_barcode_assignment_test.dart` (8 casos adicionales)
++- `docs/offer_pricing_drafts.md`
++
++Resultados: **3238 aprobadas / 35 omitidas, sin fallos**, analyze limpio, 20 UI focalizadas y 35 de
++asignación/alta/pesaje aprobadas; 71 de motor/Caja/pestañas al inicio. Los conjuntos
++se solapan. Se revisaron 23 PNG a 360×740, 800×1280, 1280×800, errores 420×950 y
++texto 160 %. Cambios de texto y ajustes de tests durante desarrollo se documentan
++sin ocultar pasadas fallidas/interrumpidas. Sin cambios de esquema: no se genera Drift.
++No se modificó NestJS ni se ejecutaron nuevas pruebas PostgreSQL/HTTP. Sin commits.
++
++No se abrió instalación/base real ni se conectó una identidad copiada al servidor.
++Hardware de entrada/impresión y actualización sobre respaldo real siguen pendientes;
++no se declara compatibilidad física ni cierre integral S5 por fakes. S6 inicia con
++esta validación física y regresión/ensayo de actualización. La evidencia contiene
++logs, PNG, inventario con hashes y patch incremental contra el inicio de S5.
+--- a/Guia de sesiones.md
++++ b/Guia de sesiones.md
+@@ -1,18 +1,19 @@
+ ---
+ tipo: guia_ejecucion
+-estado: sesion_4_cerrada_en_ensayo_sesion_5_lista
++estado: sesion_5_implementada_verificada_automatizada_hardware_pendiente
+ actualizado: 2026-10-31
+ ---
+ 
+ # Guía de sesiones para precio de oferta
+ 
+-## Estado al 2026-10-30
+-
+-Sesión 1 cerrada; S2 y S3 implementadas/verificadas en ensayo aislado. S3 incorpora
+-catálogo, CSV/masiva, conservación y 6 pruebas HTTP reales. S4 lista para iniciar,
+-sin motor/botón de tarifa aún. Producción sigue sin certificar por falta de
+-respaldo/versiones instaladas y ensayo real. Véanse [[Estado y continuidad]] y
+-[[Evidencia/sesion-3-2026-10-30/Verificacion sesion 3]]. N1–N4 siguen cerradas.
++## Estado al 2026-10-31
++
++S1–S4 cerradas en su alcance de ensayo. S5 implementada y verificada automáticamente:
++botón, preview, origen por línea, capturas, persistencia, cobro y ticket. La validación
++física sigue pendiente y no hay cierre integral en dispositivos ni producción.
++Leer [[Estado y continuidad]] y [[Evidencia/sesion-5-2026-10-31/Verificacion sesion 5]].
++S6 continúa regresión, pendientes físicos S5 y ensayo de respaldo/versiones reales.
++N1–N4 siguen cerradas.
+ 
+ ## Forma de trabajo
+ 
+@@ -244,3 +245,11 @@
+ 3218 Flutter aprobadas/27 omitidas, 8 HTTP de oferta ejecutadas, analyze/Drift
+ correctos y 132 PostgreSQL/NestJS pertinentes aprobadas. Sin despliegue ni
+ certificación de producción. La UI del botón y confirmación de preview sigue en S5.
++
++
++## Evidencia de ejecución S5 — 2026-10-31
++
++Interfaz conectada y verificada automáticamente. **3238 aprobadas / 35 omitidas, sin fallos**, analyze limpio,
++20 casos UI y 35 asignación/alta/pesaje focalizados, 23 PNG legibles. Sin cambios
++Drift/NestJS ni nuevo ensayo HTTP. Hardware real pendiente: no declarar cierre
++integral S5 o preparación de producción. Inicio de S6 en continuidad y evidencia.
+--- a/Plan de precio de oferta.md
++++ b/Plan de precio de oferta.md
+@@ -6,14 +6,15 @@
+ 
+ # Precio de oferta por variante
+ 
+-## Estado de implementación — 2026-10-30
+-
+-S3 cerrada para catálogo en ensayo aislado, sin despliegue. Continuidad y pruebas:
+-[[Estado y continuidad]] y [[Evidencia/sesion-3-2026-10-30/Verificacion sesion 3]].
+-S4 inicia motor de borrador/cobro; Caja todavía conserva su comportamiento.
+-La certificación de producción y consolidación mantienen sus requisitos propios.
+-Los apartados de diseño siguientes conservan su contexto histórico; prevalece
+-[[Contrato funcional y de eventos]].
++## Estado de implementación — 2026-10-31
++
++Catálogo y motor S2–S4 conservados. S5 conecta botón, revisión y estado persistido
++de Caja, captura, cobro y ticket. Implementada y verificada automáticamente;
++validación física pendiente. No se declara cierre integral ni producción lista.
++Véanse [[Estado y continuidad]] y
++[[Evidencia/sesion-5-2026-10-31/Verificacion sesion 5]]. S6 retoma pendientes físicos,
++regresión y ensayo real de actualización. Prevalece el contrato cerrado sobre
++las propuestas históricas de diseño siguientes.
+ 
+ ## Resultado de sesión 1
+ 
+--- a/Matriz de aceptacion.md
++++ b/Matriz de aceptacion.md
+@@ -133,3 +133,22 @@
+ Resultados finales: 3218 Flutter aprobadas/27 omitidas (8 HTTP de oferta ejecutadas),
+ 132 pertinentes PostgreSQL/NestJS y 527 unitarias NestJS. Esto no marca la matriz
+ completa como aceptada para producción ni sustituye S5/S6.
++
++
++## Evidencia de sesión 5 — 2026-10-31
++
++A06–A07/A09/A12/A17–A18/A22/A27–A29 y UX de A53 reciben cobertura adicional
++mediante botón/preview/etiquetas/capturas/pago reales sobre SQLite aislada. A10/A11
++se revisan también en UI; los snapshots, cálculos y guardas se reutilizan de S4.
++Se ejecutan búsqueda, HID/cámara simulados, edición, peso/importe, asignación/alta
++desde Caja y pesaje con gateway fake; ticket visual con total efectivo $64.00.
++
++**3238 aprobadas / 35 omitidas, sin fallos**, analyze limpio, 20 pruebas nuevas de UI y 35 del conjunto
++ampliado de asignación/alta/pesaje. No sumar conjuntos solapados. 23 PNG en tres
++tamaños, errores y texto 160 %. Las integraciones HTTP omitidas no se declaran
++aprobadas de nuevo. Ver [[Evidencia/sesion-5-2026-10-31/Verificacion sesion 5]].
++
++Esto acredita ensayo automatizado y revisión visual, no compatibilidad física ni
++aceptación para producción. Siguen pendientes dispositivos, impresión física,
++respaldo/esquema/versiones instaladas y piloto. S5 no tiene cierre integral físico;
++S6 debe integrar esos pendientes. A54 permanece fuera del alcance.

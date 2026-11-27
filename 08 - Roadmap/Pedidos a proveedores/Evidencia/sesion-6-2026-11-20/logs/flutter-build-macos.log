@@ -1,0 +1,3 @@
+COMMAND ['flutter', 'build', 'macos', '--debug']
+Building macOS application...                                   
+✓ Built build/macos/Build/Products/Debug/pos_flutter.app

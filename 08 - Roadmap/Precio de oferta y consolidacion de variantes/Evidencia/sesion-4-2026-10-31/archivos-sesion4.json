@@ -1,0 +1,242 @@
+{
+  "flutter": {
+    "root": "/Users/benjamin/Projects/POS/pos_flutter",
+    "files": [
+      {
+        "path": "lib/application/commands/cotizaciones/cotizacion_command_service.dart",
+        "before_sha256": "8923cd04618500ef9de85303d86c7224f31f6c86650e285211a05085f2af66aa",
+        "after_sha256": "1951a28476977296caf1ca93d9442c4a9a1a6804ec9a4501d0381c01e75c4fd7"
+      },
+      {
+        "path": "lib/application/commands/ventas/agregar_producto_borrador_command.dart",
+        "before_sha256": "d2bc5ec95c9157b6488d7cdab17f8e386252969dc017e7c882fc9ddcd60fc13b",
+        "after_sha256": "061a619cfc5050a4daf5c52242db105e7dfb10f1e6c1631e4b713d5ca318cf42"
+      },
+      {
+        "path": "lib/application/commands/ventas/cambiar_tarifa_venta_borrador_command.dart",
+        "before_sha256": null,
+        "after_sha256": "958e70bc54f19dee2f13bb1fac8bb2e27f4c0a00d6d6fd31a8fc836f3ef7eefc"
+      },
+      {
+        "path": "lib/application/commands/ventas/confirmar_venta_command.dart",
+        "before_sha256": "45558e2974789c34833ca17af9c3873d5c363302771f9f1b73574a106d26f9cd",
+        "after_sha256": "4db72a8be3cbd7f6afa3296da4b39a837215829e29fe133a88d756e2ce16bb57"
+      },
+      {
+        "path": "lib/application/commands/ventas/sale_capture_conditions.dart",
+        "before_sha256": null,
+        "after_sha256": "92f829ae96a3a1221d747a5737b81f818f8c3aaabc47bba47b6d7de9ecfa2a70"
+      },
+      {
+        "path": "lib/application/commands/ventas/venta_borrador_command_service.dart",
+        "before_sha256": "61a880e56af60f207bfbbc814d47198fc9a09e438edd541ac007bf060b381225",
+        "after_sha256": "b1a28e3a23b9363422b9303c1f286dbc8426f2c337594632df27910861a54431"
+      },
+      {
+        "path": "lib/application/commands/ventas/venta_command_service.dart",
+        "before_sha256": "f1de434b602f22284ed019395dc84895d3e33f5e316319744fe342469feb1e47",
+        "after_sha256": "0f6f99ea167345f98210f9cb18d7bf2ffdee9b8f9d151285f37fe9de36b00d1d"
+      },
+      {
+        "path": "lib/application/sync/applied_local_event_reader.dart",
+        "before_sha256": null,
+        "after_sha256": "703a2823700db3db9cd052ffba20c5b32bec5620165cd7638f59d6fcdba72090"
+      },
+      {
+        "path": "lib/application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart",
+        "before_sha256": null,
+        "after_sha256": "bdeef85a6adb451d8d54263fa87bf9153319a2d9353cdfd365f0f068abb90437"
+      },
+      {
+        "path": "lib/application/sync/handlers/venta_borrador_actualizado_event_handler.dart",
+        "before_sha256": "52f423d191e6959aca7f1e869ccee21becab32ab1849c6375cd5e12da5a7edb7",
+        "after_sha256": "dc2076006e06e8236a723012aa36afd35f1001bd506ad5d07a5b10d3be8dfcdb"
+      },
+      {
+        "path": "lib/application/sync/handlers/venta_borrador_eliminado_event_handler.dart",
+        "before_sha256": "5b94208261d0d92faa4efd0796d65568984c1eefda7c4aa66da4734fa24b0292",
+        "after_sha256": "9fa97fe54745ccc176a1324615b6a4c5b1e41579248b95e9aff7ec48798e620a"
+      },
+      {
+        "path": "lib/application/sync/handlers/venta_borrador_event_handler.dart",
+        "before_sha256": "ea1892b151377b263e6c26cf263cd223eac0a0f649c0bd8b97cb779f5b1d2bc1",
+        "after_sha256": "d267794923b4106b09d08e1fededaa9270ee811720dc41beee25565824f8e406"
+      },
+      {
+        "path": "lib/application/sync/payloads/sale_item_snapshot.dart",
+        "before_sha256": "189ab53e1d6a2943c5c2cbcfe59cc3b29a314587b48970de1a6c479fa45488dc",
+        "after_sha256": "4a1977675d9db247be559c6120b479857974b604f4fdb4017870c65aba7bf4e6"
+      },
+      {
+        "path": "lib/application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart",
+        "before_sha256": null,
+        "after_sha256": "e8c83430f0e732814708561c703cdcb38385d7dc951c87ab432ab6670c4cb4ed"
+      },
+      {
+        "path": "lib/application/sync/quotation_recovery_validator.dart",
+        "before_sha256": "d05fbe903b3aa06ba4857a758dff513adc6af0cbe541ffe0a07a6564a26494c1",
+        "after_sha256": "bf95c58fe42df8e167c7e3bdd1f2ad692b65e9978796c1aca32e262dfd56df42"
+      },
+      {
+        "path": "lib/core/di/application_dependencies.dart",
+        "before_sha256": "4e89e284336c4637465c3974aa45329ae545755f510e6f1490a481a9ce0df189",
+        "after_sha256": "a73c27fbd3cbe3a0b618fb8edc6e97bd76d1c8fa11becaaf00a7bd89a75a5706"
+      },
+      {
+        "path": "lib/data/local/drift/app_database.dart",
+        "before_sha256": "f8d9c324dfb126b6a33676e42b7186544a3577b6af655453f7040b9d00812b97",
+        "after_sha256": "9f8435d9a4ef20915bc4d3a11a4cf4581bf72ed848c2ebe8419ef670110b6bfb"
+      },
+      {
+        "path": "lib/data/local/drift/daos/sale_dao.dart",
+        "before_sha256": "73cd2985babfc01462906fa568d251b53e6a4eb6e77e57242a85751817003fa2",
+        "after_sha256": "3d07b02018939c4bb0b635342dd5d0b39f5ffdb5d58495b085ffebb7f159742d"
+      },
+      {
+        "path": "lib/data/local/drift/drift_local_event_store.dart",
+        "before_sha256": "67ea2089d993ac42fc6e868a364a823217989a7e62f326157fd2d596a81b7e5e",
+        "after_sha256": "15ebd9c584fcddeb84ee50d6e68d82402e3c80f64d2e257edf9b351ee2d1129b"
+      },
+      {
+        "path": "lib/data/repositories/confirmed_sale_repository_impl.dart",
+        "before_sha256": "75665fdde1f8a0cf3f68c3b56e187860d23310000fd7418d6d03a816b687f873",
+        "after_sha256": "c92f3cbf9eb7db243fc8581fe5e7be489c688d1c85cac9d9e3e0135de54f14de"
+      },
+      {
+        "path": "lib/data/repositories/producto_repository_impl.dart",
+        "before_sha256": "0f58dfe6e0a803e76633f7b99a743537e9727537d2a5d3d8fdaf1660047e5cfe",
+        "after_sha256": "941bd9c93e81f60ae021a955b65c6be7095fa751c1d813b259d53d0af7c1992f"
+      },
+      {
+        "path": "lib/data/repositories/sale_draft_repository_impl.dart",
+        "before_sha256": "6659e259199ffdee0fe30fc96c86638e01892f140063ed3c86e94c2749fc32fd",
+        "after_sha256": "b4a7265a8c813e1c853f0ba0ddb14a5ec9cf897fde908f4a07709ddf29a4ed37"
+      },
+      {
+        "path": "lib/domain/ventas/confirmed_sale.dart",
+        "before_sha256": "e6243277a42fbb65fc11a590b65c3ab56ccae0a7473206c573dd68bbe2923371",
+        "after_sha256": "ca4c2c51decc565d22cfa1aed4cbe05d2af1a4d38b4068e1d9ff7f26a58a4c20"
+      },
+      {
+        "path": "lib/domain/ventas/effective_sale_price.dart",
+        "before_sha256": null,
+        "after_sha256": "5290d4f8dea2868f9838fe9a55a9d120effc906535d7863d53ee3959c542de98"
+      },
+      {
+        "path": "lib/domain/ventas/measured_sale_conditions.dart",
+        "before_sha256": "f65da65f5eb9ec4c838b037e107ce45602fae5ff9577ec3fa89b0b320388df6e",
+        "after_sha256": "8a869f5c2d303793b6821f6a9d5f7067d5986ac58fa4e94c4980b36496c382d6"
+      },
+      {
+        "path": "lib/domain/ventas/sale_draft.dart",
+        "before_sha256": "720ffdae1bcc0eefb9d7ac2ce79b36693b690ed5df02d61f50c4c09689263676",
+        "after_sha256": "b1e8bbc3f66c040777234c322693acefe9da32eb8c04e85f9a50d4434626069c"
+      },
+      {
+        "path": "lib/domain/ventas/sale_draft_item.dart",
+        "before_sha256": "bca3dc4bd3e3c1f1c19f3ab3acc9cb3990cfb064d999867011735106e4f88653",
+        "after_sha256": "e469d2ae3f3c89745a97601d36431b2d10697511d2499a06d619b2511fdd571e"
+      },
+      {
+        "path": "lib/presentation/pages/articulos/article_search_screen.dart",
+        "before_sha256": "e853e070411f24e9fb6377f0d502acabe468ea06ad8b75d486c81eb2d0e44642",
+        "after_sha256": "4ce139fc5ec4f8bb477639d51914b8f5864cc022af7b1c94ae0363e5a9101f84"
+      },
+      {
+        "path": "lib/presentation/pages/articulos/measured_sale_preview.dart",
+        "before_sha256": "edf71cb090426bf9835aad8c3c2a4b7d9e63b9e14bc697457ea1cdb2430efb7f",
+        "after_sha256": "d5db31bf17bd3555346f2d99a0b18f268e347cd18eb8231f9ef5a340ac345f96"
+      },
+      {
+        "path": "lib/presentation/pages/caja/barcode/sale_barcode_read_coordinator.dart",
+        "before_sha256": "746f11cb1205626fa8582409c1b825712a1cff5e48a097280fa646fb9d161d55",
+        "after_sha256": "3deeeab781e9aa948193194beaa5d9a29a7911cc0dff8fb5590609d85068f0ac"
+      },
+      {
+        "path": "test/application/commands/cotizaciones/quotation_selection_v2_test.dart",
+        "before_sha256": "d89e3ea713e1677f2e5adadc3de96e3cb2ee5f44c14fb90ae1cea6d363283fce",
+        "after_sha256": "6f61621cfc129573ebac5186aa56d5686c111327a3e9b00df9c3307876d44f56"
+      },
+      {
+        "path": "test/application/commands/ventas/offer_draft_pricing_test.dart",
+        "before_sha256": null,
+        "after_sha256": "0b3efac62e6df8fded18fcf0a243b1dbc5ebbf4bdaa7f7ec5771b4469cb39787"
+      },
+      {
+        "path": "test/application/commands/ventas/venta_borrador_command_service_test.dart",
+        "before_sha256": "7625202285c7450aae2b54aa6880f56bf8d18ea82f89edfe26c71282d6602621",
+        "after_sha256": "ceb8092c9957c993d494287503563a8105cb8a9bff71040d11f64041279cb2d0"
+      },
+      {
+        "path": "test/application/sync/handlers/cotizacion_recuperada_event_handler_test.dart",
+        "before_sha256": "0607b153e59227c5944c1c1ab8616e4ae9cc54134888b15ba580a8b515298e8e",
+        "after_sha256": "6f4410cddc488be005bf0f13b4d5c12453f3bb1132da3a113b739a57cb680b01"
+      },
+      {
+        "path": "test/core/di/quotation_dependencies_test.dart",
+        "before_sha256": "fe420c0f17a5b14572d958d3ec261214814bc82d67507523ae566d81b40f236e",
+        "after_sha256": "b9df8b520379779476374f2674da7b2b7419434a34b39d9b4bc9182f981aaa99"
+      },
+      {
+        "path": "test/integration/offer_catalog_server_test.dart",
+        "before_sha256": "a175b7283930750d77871597b5025fa8003eb8ef2046f929b65f170d36212a33",
+        "after_sha256": "4832c80e7d1dc51c156a336f4df3a95b4d0061b350d957ff18a4a1447cdf2ded"
+      },
+      {
+        "path": "test/presentation/pages/articulos/article_search_screen_test.dart",
+        "before_sha256": "b18605c044ef24d48e48f19cca491258947060a13613db3c6ab21ee8428714de",
+        "after_sha256": "2c28bba26dbf537a13a7f0a960267f94fc9fe7533c189b3d8f80d8c80c419dd4"
+      },
+      {
+        "path": "test/presentation/pages/caja/barcode/barcode_draft_flow_test.dart",
+        "before_sha256": "60be051c22efe25221afa609384c7b89fa18a763da185d4bc2b2245aed65b05b",
+        "after_sha256": "6f3b4cc508410a8a8b45a0cfff5597a1a9e1086c5ba505a4cd092754953e7bf8"
+      },
+      {
+        "path": "test/presentation/pages/caja/barcode/sale_barcode_read_coordinator_test.dart",
+        "before_sha256": "21cb3aa3ba74e6ffa090d2401229b5a85f8569702875878210579dc77b36ef80",
+        "after_sha256": "a6bea628d1422e760b9c76e464313fba483624617864a4f526f39b57908c4c6c"
+      },
+      {
+        "path": "test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart",
+        "before_sha256": "a040f2d6db7ca0d28b97fa32dfdac65b6d68e2124d8b74e626242bdd9f23097b",
+        "after_sha256": "ac2cfde6d573e4224b975dade1a03e84324e6c73fd3a3a6b42e0e23d4b17c1d8"
+      },
+      {
+        "path": "test/support/barcode_sale_fixture.dart",
+        "before_sha256": "e75711f6a8f7f00dfbbe3d45854507adcde932be51b1728ec2ce5c3f83aa69bc",
+        "after_sha256": "cb28403f4c0b3459b745773f50ee1667ae74b3d77d359a2a450558f1168eaea8"
+      },
+      {
+        "path": "test/support/quotation_harness.dart",
+        "before_sha256": "4ec9896059120e547e7229ee47d11df05826ee0190f9d9770ddd894c4060bfd3",
+        "after_sha256": "1d8665269b89deb1b852dc91e4f4f7fd673a09d687c0f3c75f9132d58aea0eb3"
+      },
+      {
+        "path": "test/support/variant_tracking_harness.dart",
+        "before_sha256": "3dd0d742432dcecfdf3944c335075519163f21ebabc828bfa3e7625ab735a0b3",
+        "after_sha256": "004c78787081a8bd550a5b3665749476078e3eedc521f9bd059cb06814386896"
+      },
+      {
+        "path": "docs/offer_pricing_drafts.md",
+        "before_sha256": null,
+        "after_sha256": "24a15f780e4bd8d43fa4ec51338fc68580c7091acc2ce47896285fcd8ca1c511"
+      }
+    ]
+  },
+  "nest": {
+    "root": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+    "files": [
+      {
+        "path": "src/sync/sale-adjustments.postgres.spec.ts",
+        "before_sha256": "572aa44fd483fb8cd3968a210d9c1adace2e4e7cf70037f5585443f9c7a6d1ba",
+        "after_sha256": "e3f6c8e6f9a62d9b1a4a497a288f143a30dddf157d156848ad911b59dfb2d5e5"
+      },
+      {
+        "path": "src/sync/venta-event.handler.postgres.spec.ts",
+        "before_sha256": "968fb5cfa833811d4b31a2e392e60a278e2bdb16b4524089757e2e8430021215",
+        "after_sha256": "6f03c7971fc4829eb486dad1f02a517883de019ca63ecebf5eda1f5a7d11652d"
+      }
+    ]
+  }
+}

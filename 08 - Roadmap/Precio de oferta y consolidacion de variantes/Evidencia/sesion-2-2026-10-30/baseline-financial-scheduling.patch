@@ -1,0 +1,31 @@
+--- a/src/sync/financial-events.postgres.spec.ts
++++ b/src/sync/financial-events.postgres.spec.ts
+@@ -1,3 +1,4 @@
++import { EntityManager } from 'typeorm';
+ import { randomUUID } from 'crypto';
+ import { DataSource } from 'typeorm';
+ import { EventEntity } from '../entities/event.entity';
+@@ -382,7 +383,22 @@
+   it('push concurrente del mismo event_id produce accepted + duplicate', async () => {
+     await seedRenta();
+     const e = sobre('registro/sobre-entry-cash-valid.json');
+-    const results = await Promise.all([push(e), push(e)]);
++    // Interleaving controlado sobre HEAD inicial, sin alterar código productivo:
++    // ambas lecturas de event_id observan ausencia; la segunda continúa tras commit.
++    const originalFind = EntityManager.prototype.findOneBy;
++    let reads = 0;
++    let release!: () => void;
++    const committed = new Promise<void>(resolve => { release = resolve; });
++    const spy = jest.spyOn(EntityManager.prototype, 'findOneBy').mockImplementation(async function(target, where) {
++      const result = await originalFind.call(this, target, where);
++      if (this.queryRunner?.isTransactionActive && target === EventEntity && (where as any).eventId === e.event_id && !result && ++reads === 2) await committed;
++      return result;
++    });
++    let results;
++    try {
++      const first = push(e).finally(() => release());
++      results = await Promise.all([first, push(e)]);
++    } finally {spy.mockRestore();}
+     expect(results.map((r) => r.status).sort()).toEqual([
+       'accepted',
+       'duplicate',

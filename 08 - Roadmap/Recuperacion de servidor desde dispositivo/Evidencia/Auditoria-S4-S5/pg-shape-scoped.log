@@ -1,0 +1,10 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts src/recovery/recovery-contract.spec.ts src/recovery/recovery-payload-shape.spec.ts --testNamePattern=inventory|financial|provenance|Recovery preserves|omitting
+
+
+Test Suites: 1 skipped, 2 passed, 2 of 3 total
+Tests:       37 skipped, 24 passed, 61 total
+Snapshots:   0 total
+Time:        10.948 s, estimated 25 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts|src/recovery/recovery-contract.spec.ts|src/recovery/recovery-payload-shape.spec.ts with tests matching "inventory|financial|provenance|Recovery preserves|omitting".

@@ -1,0 +1,32 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart
+00:00 +0: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _TypeError was thrown while running async test code:
+Null check operator used on a null value
+
+When the exception was thrown, this was the stack:
+#0      verifyPublicHttpUi.capture (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:72:39)
+<asynchronous suspension>
+#1      verifyPublicHttpUi.returnFromToday (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:169:7)
+<asynchronous suspension>
+#2      verifyPublicHttpUi (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:257:5)
+<asynchronous suspension>
+#3      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:666:9)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:42:7)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -1: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio [E]
+  Test failed. See exception logs above.
+  The test description was: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+  
+00:01 +0 -1: Some tests failed.

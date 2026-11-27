@@ -1,0 +1,203 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts src/recovery/recovery-contract.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R04: unknown table or physical schema change fails closed
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: simultaneous starts in distinct Node processes reserve only one session; retry stable
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: two distinct authorized packages race across separate processes; only one reserves
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R02: standalone references and resolved conflict participants still make health-0 destination nonempty
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › runtime SQL role cannot disable gate, bypass triggers or create unclassified tables
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: in-flight products writer wins; reservation waits and sees committed row
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: in-flight sync_conflicts writer wins; reservation waits and sees committed row
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R09/R19: incompatible protocol/format, noncanonical manifest and invalid limits rejected
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › S4 not installed: validate/finalize return explicit 501 and preserve receiving state
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20: PostgreSQL restart preserves acknowledged staging and durable maintenance mode
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20: rollback before chunk commit leaves no acknowledged or orphan chunk
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R23: completed session cannot abort or downgrade even with unrevoked scope
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R33/R34: legacy, wrong identity, no bootstrap/binding on every business route
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › no partial projection or notifications, WS generic channel cannot subscribe during recovery
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL
+
+    QueryFailedError: operator is not unique: text || "char"
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at CreateRecoveryProtocol1794096000000.up (migrations/1794096000000-CreateRecoveryProtocol.ts:77:18)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:220:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       24 failed, 15 passed, 39 total
+Snapshots:   0 total
+Time:        0.663 s, estimated 8 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts|src/recovery/recovery-contract.spec.ts.

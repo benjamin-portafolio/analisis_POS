@@ -1,0 +1,1074 @@
+00:00 +0: loading C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart
+00:00 +0: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=false)
+00:00 +0 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=false)
+00:00 +0 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Caja/Fixtures/open-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                   _File.readAsStringSync
+  test\application\commands\caja\cash_flow_test.dart 25:40  main.<fn>.read
+  test\application\commands\caja\cash_flow_test.dart 27:40  main.<fn>
+  
+00:01 +1 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=false)
+00:01 +2 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: ingreso/gasto explícitos, transfer y cash fuera del cajón excluidos
+00:01 +3 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=true)
+00:01 +4 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone edición parcial conserva datos exactos (medido=true)
+00:01 +5 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:01 +6 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:01 +7 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:01 +8 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:01 +9 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:01 +10 -1: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:02 +10 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:02 +10 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\Benjamin\AppData\Local\Temp\csv-reopen-aca3d68d' (OS Error: El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso, errno = 32)
+  dart:io                                                                       FileSystemEntity.delete
+  test\application\commands\articulos\actualizar_articulo_csv_test.dart 205:37  main.<fn>.<fn>.<fn>
+  
+00:03 +11 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +12 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +13 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +14 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +15 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +16 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +17 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +18 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +19 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +20 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +21 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +22 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +23 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +24 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +25 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:03 +26 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +27 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +28 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +29 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +30 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +31 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +32 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:03 +33 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reintento compara el payload completo (contrato §6.2)
+00:04 +34 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M32 reapertura bajo otro modo conserva captura y bloquea continuación
+00:04 +35 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M32 reapertura bajo otro modo conserva captura y bloquea continuación
+00:04 +36 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone futuro rechazado y categoría inexistente rechazada
+00:04 +37 -2: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco
+00:05 +37 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +37 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\Benjamin\AppData\Local\Temp\csv-reopen-665e273c' (OS Error: El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso, errno = 32)
+  dart:io                                                                       FileSystemEntity.delete
+  test\application\commands\articulos\actualizar_articulo_csv_test.dart 205:37  main.<fn>.<fn>.<fn>
+  
+00:05 +38 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +39 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +40 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +41 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +42 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +43 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +44 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +45 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:05 +46 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +47 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +48 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +49 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +50 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +51 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +52 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +53 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +54 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +55 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone reinicio desde archivo conserva eventos, proyecciones y reporte
+00:05 +56 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:05 +57 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:05 +58 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:05 +59 -3: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:05 +59 -4: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: standalone incidencia de entrega conserva el registro visible en el reporte
+00:05 +59 -4: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto before commit y reapertura conserva cero o una aplicación [E]
+  ProcessException: El sistema no puede encontrar el archivo especificado (at ../../../flutter/third_party/dart/runtime/bin/process_win.cc:577)
+    Command: flutter test test/support/recepcion_masiva_crash_worker.dart --reporter expanded
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                      _CustomZone.registerUnaryCallback
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 209:24  main.<fn>.<fn>
+  
+00:06 +60 -4: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:06 +60 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync categoría + 2 registros offline: delivery, refs y versión intacta
+00:06 +60 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: standalone M30 cierre abrupto after commit y reapertura conserva cero o una aplicación [E]
+  ProcessException: El sistema no puede encontrar el archivo especificado (at ../../../flutter/third_party/dart/runtime/bin/process_win.cc:577)
+    Command: flutter test test/support/recepcion_masiva_crash_worker.dart --reporter expanded
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                      _CustomZone.registerUnaryCallback
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 209:24  main.<fn>.<fn>
+  
+00:06 +61 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:07 +62 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30/M31/M34 misma base reabre reservas y aplicadas sin ejecutar al arrancar
+00:07 +63 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reintento compara el payload completo (contrato §6.2)
+00:07 +64 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M32 reapertura bajo otro modo conserva captura y bloquea continuación
+00:08 +65 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync futuro rechazado y categoría inexistente rechazada
+00:08 +66 -5: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -6: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -6: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-renta-valid.json se parsea y serializa canónicamente [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-renta-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                            _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                  readFinancialFixture
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 17:9  main.<fn>
+  
+00:08 +66 -7: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -7: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-aportacion-valid.json se parsea y serializa canónicamente [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-aportacion-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                            _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                  readFinancialFixture
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 17:9  main.<fn>
+  
+00:08 +66 -8: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -8: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-100-valid.json se parsea y serializa canónicamente [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nombre-100-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                            _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                  readFinancialFixture
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 17:9  main.<fn>
+  
+00:08 +66 -9: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -9: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: normaliza NFKC+trim antes de validar longitud [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-renta-nfkc-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 32:18  main.<fn>
+  
+00:08 +66 -10: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +66 -10: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-101-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'name debe tener entre 1 y 100 caracteres.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nombre-101-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:08 +67 -10: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +67 -11: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +67 -11: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-vacio-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'El nombre de la categoría financiera es obligatorio.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nombre-vacio-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:08 +67 -12: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +67 -12: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nombre-no-string-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'El nombre de la categoría financiera es obligatorio.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nombre-no-string-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:08 +67 -13: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +67 -13: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-direction-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'direction debe ser in u out.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-direction-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:08 +67 -14: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:08 +67 -14: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-direction-ausente-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'direction debe ser in u out.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-direction-ausente-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:09 +67 -15: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M33 snapshot/restore vigente conserva diario, catálogo, eventos y saldos
+00:09 +67 -15: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nature-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'nature no está permitida.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nature-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:09 +68 -15: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: push: dependencia causal y dos registros sin conflicto de versión categoría → cash → transfer en orden y sin reenviar pendientes
+00:09 +68 -16: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: push: dependencia causal y dos registros sin conflicto de versión categoría → cash → transfer en orden y sin reenviar pendientes
+00:09 +68 -16: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: payload-nature-incompatible-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'nature no es compatible con la dirección.'
+    Actual: <Closure: () => CategoriaFinancieraCreadaPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/payload-nature-incompatible-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                             _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 66:11  main.<fn>.<fn>
+                  package:matcher                                                                     expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                  expect
+                  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                    expect
+  package:flutter_test/src/widget_tester.dart 473:18                                 expect
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 64:7  main.<fn>
+  
+00:09 +68 -17: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: push: dependencia causal y dos registros sin conflicto de versión categoría → cash → transfer en orden y sin reenviar pendientes
+00:09 +68 -17: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/categoria_financiera_creada_payload_test.dart: sobre con aggregate_type ajeno no engaña al payload (contrato §6.1) [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/categoria_financiera/sobre-aggregate-type-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                   readFinancialFixture
+  test\application\sync\payloads\categoria_financiera_creada_payload_test.dart 80:19  main.<fn>
+  
+00:09 +68 -18: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +68 -18: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: push: dependencia causal y dos registros sin conflicto de versión categoría → cash → transfer en orden y sin reenviar pendientes [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26      readFinancialFixture
+  test\application\sync\financial_sync_test.dart 209:7   main.appendEntry
+  test\application\sync\financial_sync_test.dart 236:13  main.<fn>.<fn>
+  
+00:09 +68 -19: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +68 -19: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: parsea un registro cash canónico [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                                  _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                        readFinancialFixture
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 12:18  main.<fn>
+  
+00:09 +68 -20: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +68 -20: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: parsea transfer con referencia y registro de ingreso [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-transfer-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                                 _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                       readFinancialFixture
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 31:7  main.<fn>
+  
+00:09 +68 -21: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +68 -21: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: normaliza notas/referencia vacías o de solo espacios a null [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-null-notes-reference-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                                 _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                       readFinancialFixture
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 52:7  main.<fn>
+  
+00:09 +68 -22: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +68 -22: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: acepta 500 code points en notas y el mayor importe seguro [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-notas-500-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                                 _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                                       readFinancialFixture
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 71:7  main.<fn>
+  
+00:09 +69 -22: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +69 -23: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +69 -23: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-notas-501-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'notes debe tener entre 1 y 500 caracteres.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-notas-501-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +69 -24: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +69 -24: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-cero-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'amount_minor debe ser un entero positivo en centavos.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-monto-cero-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +70 -24: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +70 -25: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +70 -25: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-negativo-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'amount_minor debe ser un entero positivo en centavos.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-monto-negativo-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +70 -26: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +70 -26: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-fraccionario-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'amount_minor debe ser un entero positivo en centavos.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-monto-fraccionario-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +70 -27: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +70 -27: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-monto-superior-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'amount_minor debe ser un entero positivo en centavos.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-monto-superior-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +71 -27: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +71 -28: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +71 -28: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-moneda-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'Moneda inválida.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-moneda-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +71 -29: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +71 -29: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-metodo-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'method debe ser cash o transfer.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-metodo-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +72 -29: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +72 -30: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +72 -30: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-occurred-cero-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'occurred_at_ms debe ser un instante válido.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-occurred-cero-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +72 -31: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +72 -31: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: entry-category-id-invalid.json se rechaza con error canónico [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: 'category_id debe ser un UUID v4.'
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-category-id-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                                   _File.readAsStringSync
+                  test\fixtures\financial_fixture_loader.dart 19:26                                         readFinancialFixture
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 113:11  main.<fn>.<fn>
+                  package:matcher                                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                                        expect
+                  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7   main.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 111:7  main.<fn>
+  
+00:09 +73 -31: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +73 -32: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +73 -32: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart: acepta dirección/naturaleza que solo difieren de la categoría (decisiones del handler) [E]
+  Expected: return normally
+    Actual: <Closure: () => MovimientoFinancieroRegistradoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-direction-snapshot-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+  
+  package:matcher                                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                                       expect
+  test\application\sync\payloads\movimiento_financiero_registrado_payload_test.dart 135:9  main.<fn>
+  
+00:09 +74 -32: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync reinicio desde archivo conserva eventos, proyecciones y reporte
+00:09 +75 -32: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:09 +76 -32: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:09 +76 -33: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:09 +76 -33: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: propaga conflicto de categoría al registro sin borrar el dinero [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26      readFinancialFixture
+  test\application\sync\financial_sync_test.dart 209:7   main.appendEntry
+  test\application\sync\financial_sync_test.dart 399:24  main.<fn>
+  
+00:09 +76 -34: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:09 +76 -34: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: revalidación conserva registros referenciados por categoría en colisión [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26      readFinancialFixture
+  test\application\sync\financial_sync_test.dart 209:7   main.appendEntry
+  test\application\sync\financial_sync_test.dart 457:24  main.<fn>
+  
+00:09 +76 -35: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación
+00:09 +76 -35: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: eco vía pull solo avanza last_server_sequence [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26      readFinancialFixture
+  test\application\sync\financial_sync_test.dart 209:7   main.appendEntry
+  test\application\sync\financial_sync_test.dart 517:24  main.<fn>
+  
+00:09 +76 -36: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: interpreta manual_adjustment histórico sin reescribirlo
+00:09 +76 -36: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto before commit y reapertura conserva cero o una aplicación [E]
+  ProcessException: El sistema no puede encontrar el archivo especificado (at ../../../flutter/third_party/dart/runtime/bin/process_win.cc:577)
+    Command: flutter test test/support/recepcion_masiva_crash_worker.dart --reporter expanded
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                      _CustomZone.registerUnaryCallback
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 209:24  main.<fn>.<fn>
+  
+00:09 +76 -36: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico base vacía recibe categoría + cash + transfer desde since=0
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:21514:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart:583:34)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:09 +76 -37: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: interpreta manual_adjustment histórico sin reescribirlo
+00:09 +76 -37: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico base vacía recibe categoría + cash + transfer desde since=0 [E]
+  Error descargando eventos: PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  package:pos_flutter/application/sync/sync_pull_service.dart 98:7  SyncPullService._fetchPage
+  
+00:09 +76 -37: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico fallo a mitad de página revierte página y checkpoint; retry aplica
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:21514:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart:659:34)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:09 +76 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: interpreta manual_adjustment histórico sin reescribirlo
+00:09 +76 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/financial_sync_test.dart: pull a un segundo cliente vacío con checkpoint atómico fallo a mitad de página revierte página y checkpoint; retry aplica [E]
+  Expected: throws <Instance of 'StateError'>
+    Actual: <Instance of 'Future<SyncPullReport>'>
+     Which: threw SyncPullException:<Error descargando eventos: PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack package:pos_flutter/application/sync/sync_pull_service.dart 98:7  SyncPullService._fetchPage
+                  ===== asynchronous gap ===========================
+                  package:matcher                                                   expectLater
+                  package:flutter_test/src/widget_tester.dart 507:8                 expectLater
+                  test\application\sync\financial_sync_test.dart 692:13             main.<fn>.<fn>
+                  
+            which is not an instance of 'StateError'
+  
+  package:matcher                                        expectLater
+  package:flutter_test/src/widget_tester.dart 507:8      expectLater
+  test\application\sync\financial_sync_test.dart 692:13  main.<fn>.<fn>
+  
+00:09 +77 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +78 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +79 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +80 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +81 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +82 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -38: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -39: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -39: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id lee y reemite la procedencia del recurso autogenerado [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/alta-autogenerada-origen-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                  _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                 readVariantTrackingFixture
+  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5  fixturePayload
+  test\application\sync\recurso_inventario_creado_payload_test.dart 164:9  main.<fn>.<fn>
+  
+00:09 +83 -40: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -40: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id omite la clave en recursos independientes [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/alta-independiente.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                  _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                 readVariantTrackingFixture
+  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5  fixturePayload
+  test\application\sync\recurso_inventario_creado_payload_test.dart 185:9  main.<fn>.<fn>
+  
+00:09 +83 -41: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -41: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id lee como desconocido el alta legada sin procedencia [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/alta-legada-sin-origen.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                  _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                 readVariantTrackingFixture
+  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5  fixturePayload
+  test\application\sync\recurso_inventario_creado_payload_test.dart 198:9  main.<fn>.<fn>
+  
+00:09 +83 -42: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:09 +83 -42: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id acepta el sobre del alta autogenerada con la misma procedencia [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/sobre-alta-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                  _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                 readVariantTrackingFixture
+  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5  fixturePayload
+  test\application\sync\recurso_inventario_creado_payload_test.dart 210:9  main.<fn>.<fn>
+  
+00:09 +84 -42: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:10 +84 -43: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:10 +84 -43: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id rechaza procedencia que no es texto ni UUID v4 [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'UUID v4'
+    Actual: <Closure: () => RecursoInventarioCreadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/alta-autogenerada-origen-no-string.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                   _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                  readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5   fixturePayload
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 252:55  main.<fn>.<fn>.<fn>
+                  package:matcher                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                        expect
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 250:9   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  alta/alta-autogenerada-origen-no-string.json
+  
+  package:matcher                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                       expect
+  test\application\sync\recurso_inventario_creado_payload_test.dart 250:9  main.<fn>.<fn>
+  
+00:10 +84 -44: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:10 +84 -44: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id no degrada a desconocido el alta legada con UUID no v4 [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'UUID v4'
+    Actual: <Closure: () => RecursoInventarioCreadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/alta/alta-legada-uuid-incorrecto.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                   _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                  readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5   fixturePayload
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 270:11  main.<fn>.<fn>.<fn>
+                  package:matcher                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                        expect
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 268:7   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                       expect
+  test\application\sync\recurso_inventario_creado_payload_test.dart 268:7  main.<fn>.<fn>
+  
+00:10 +84 -45: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:10 +84 -45: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_creado_payload_test.dart: origin_variant_id solo el alta establece procedencia [E]
+  Expected: throws <Instance of 'FormatException'>
+    Actual: <Closure: () => RecursoInventarioActualizadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/escenarios/actualizacion-intenta-mutar-origen.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                   _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                  readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 296:5   fixturePayload
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 287:11  main.<fn>.<fn>.<fn>
+                  package:matcher                                                           expect
+                  package:flutter_test/src/widget_tester.dart 473:18                        expect
+                  test\application\sync\recurso_inventario_creado_payload_test.dart 285:7   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18                       expect
+  test\application\sync\recurso_inventario_creado_payload_test.dart 285:7  main.<fn>.<fn>
+  
+00:10 +85 -45: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: serverSync incidencia de entrega conserva el registro visible en el reporte
+00:10 +86 -45: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -46: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -46: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload lee y reemite el descarte válido [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                      _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 24:23  main.<fn>.<fn>
+  
+00:10 +86 -47: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -47: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload acepta el sobre completo con el agregado siendo el recurso [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/sobre-descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                      _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 39:21  main.<fn>.<fn>
+  
+00:10 +86 -48: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -48: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload no incluye inventory_item_id en el payload [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                      _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 56:14  main.<fn>.<fn>
+  
+00:10 +86 -49: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -49: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza campos desconocidos [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'campos no permitidos: force'
+    Actual: <Closure: () => RecursoInventarioDescartadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-campo-desconocido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                      _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 68:11  main.<fn>.<fn>.<fn>
+                  package:matcher                                                              expect
+                  package:flutter_test/src/widget_tester.dart 473:18                           expect
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 66:7   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18                          expect
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 66:7  main.<fn>.<fn>
+  
+00:10 +86 -50: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -50: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza policy_version distinta de 1 en descarte/descarte-policy-version-cero.json [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'policy_version solo admite 1'
+    Actual: <Closure: () => RecursoInventarioDescartadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-policy-version-cero.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                      _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 87:13  main.<fn>.<fn>.<fn>
+                  package:matcher                                                              expect
+                  package:flutter_test/src/widget_tester.dart 473:18                           expect
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 85:9   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18                          expect
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 85:9  main.<fn>.<fn>
+  
+00:10 +86 -51: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -51: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza policy_version distinta de 1 en descarte/descarte-policy-version-invalida.json [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'policy_version solo admite 1'
+    Actual: <Closure: () => RecursoInventarioDescartadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-policy-version-invalida.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                      _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 87:13  main.<fn>.<fn>.<fn>
+                  package:matcher                                                              expect
+                  package:flutter_test/src/widget_tester.dart 473:18                           expect
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 85:9   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18                          expect
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 85:9  main.<fn>.<fn>
+  
+00:10 +86 -52: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -52: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige policy_version [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 108:25  main.<fn>.<fn>
+  
+00:10 +86 -53: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -53: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige base_event_id [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 108:25  main.<fn>.<fn>
+  
+00:10 +86 -54: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -54: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige trigger_product_id [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 108:25  main.<fn>.<fn>
+  
+00:10 +86 -55: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -55: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige trigger_product_event_id [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 108:25  main.<fn>.<fn>
+  
+00:10 +86 -56: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -56: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload exige origin_variant_id [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 108:25  main.<fn>.<fn>
+  
+00:10 +86 -57: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -57: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza que el disparador sea el alta del recurso [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'no puede ser el alta del recurso'
+    Actual: <Closure: () => RecursoInventarioDescartadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-trigger-igual-base.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                       _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 120:11  main.<fn>.<fn>.<fn>
+                  package:matcher                                                               expect
+                  package:flutter_test/src/widget_tester.dart 473:18                            expect
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 118:7   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                              expect
+  package:flutter_test/src/widget_tester.dart 473:18                           expect
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 118:7  main.<fn>.<fn>
+  
+00:10 +86 -58: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -58: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza procedencia no v4 [E]
+  Expected: throws <Instance of 'FormatException'> with `message`: contains 'UUID v4'
+    Actual: <Closure: () => RecursoInventarioDescartadoPayload>
+     Which: threw PathNotFoundException:<PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-origen-no-uuid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)>
+            stack dart:io                                                                       _File.readAsStringSync
+                  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 135:11  main.<fn>.<fn>.<fn>
+                  package:matcher                                                               expect
+                  package:flutter_test/src/widget_tester.dart 473:18                            expect
+                  test\application\sync\recurso_inventario_descartado_payload_test.dart 133:7   main.<fn>.<fn>
+                  
+            which is not an instance of 'FormatException'
+  
+  package:matcher                                                              expect
+  package:flutter_test/src/widget_tester.dart 473:18                           expect
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 133:7  main.<fn>.<fn>
+  
+00:10 +86 -59: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+00:10 +86 -59: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload declara referencias de entrega por variante y producto [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                      _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 149:9  main.<fn>.<fn>
+  
+00:10 +86 -60: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes ecos no duplican ni cambian versión/importe
+00:10 +86 -60: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación [E]
+  ProcessException: El sistema no puede encontrar el archivo especificado (at ../../../flutter/third_party/dart/runtime/bin/process_win.cc:577)
+    Command: flutter test test/support/recepcion_masiva_crash_worker.dart --reporter expanded
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                                                         Process.start
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 218:43  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                      _CustomZone.registerUnaryCallback
+  test\application\commands\edicion_masiva\recepcion_reapertura_test.dart 209:24  main.<fn>.<fn>
+  
+00:10 +86 -61: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes ecos no duplican ni cambian versión/importe
+00:10 +86 -61: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload rechaza un recurso no identificable al declarar referencias [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                      _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                     readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5  fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 167:9  main.<fn>.<fn>
+  
+00:10 +86 -62: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes ecos no duplican ni cambian versión/importe
+00:10 +86 -62: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/sync/recurso_inventario_descartado_payload_test.dart: RecursoInventarioDescartadoPayload el origen del descarte usa la clave compartida con el alta [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Seguimiento de existencias/Fixtures/descarte/descarte-valido.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                                       _File.readAsStringSync
+  test\fixtures\variant_tracking_fixture_loader.dart 20:26                      readVariantTrackingFixture
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 189:5   fixturePayload
+  test\application\sync\recurso_inventario_descartado_payload_test.dart 180:11  main.<fn>.<fn>
+  
+00:10 +86 -63: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin tabla, protegido=false
+00:10 +86 -63: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes ecos no duplican ni cambian versión/importe [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                   readFinancialFixture
+  test\application\commands\finanzas\financial_flow_test.dart 630:15  main.<fn>.entryEvent
+  test\application\commands\finanzas\financial_flow_test.dart 637:9   main.<fn>.<fn>
+  
+00:11 +86 -64: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin tabla, protegido=false
+00:11 +86 -64: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes colisión de identidad no sobrescribe [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                   readFinancialFixture
+  test\application\commands\finanzas\financial_flow_test.dart 630:15  main.<fn>.entryEvent
+  test\application\commands\finanzas\financial_flow_test.dart 666:9   main.<fn>.<fn>
+  
+00:11 +87 -64: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes desajuste de clasificación y dependencia inexistente
+00:11 +87 -65: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin tabla, protegido=true
+00:11 +87 -65: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes desajuste de clasificación y dependencia inexistente [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-direction-snapshot-invalid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                   readFinancialFixture
+  test\application\commands\finanzas\financial_flow_test.dart 713:22  main.<fn>.<fn>
+  
+00:11 +87 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin tabla, protegido=true
+00:11 +87 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes sobres inválidos rechazados (pares del contrato §6.1) [E]
+  PathNotFoundException: Cannot open file, path = '/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Ingresos y gastos por sesiones/Fixtures/registro/entry-renta-cash-valid.json' (OS Error: El sistema no puede encontrar la ruta especificada, errno = 3)
+  dart:io                                                             _File.readAsStringSync
+  test\fixtures\financial_fixture_loader.dart 19:26                   readFinancialFixture
+  test\application\commands\finanzas\financial_flow_test.dart 630:15  main.<fn>.entryEvent
+  test\application\commands\finanzas\financial_flow_test.dart 756:9   main.<fn>.<fn>
+  
+00:11 +88 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: handlers idempotentes el oficial reemplaza la alta local por upsert sin borrar
+00:12 +89 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin columna, protegido=false
+00:12 +90 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin columna, protegido=false
+00:13 +91 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: informe financiero (§8.1) filtros method, direction y categoryId
+00:13 +92 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin columna, protegido=true
+00:13 +93 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/finanzas/financial_flow_test.dart: informe financiero (§8.1) límites [from, to): inclusivo en from, exclusivo en to
+00:13 +94 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin indice, protegido=false
+00:14 +95 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 esquema sin indice, protegido=true
+00:15 +96 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: M33 restore rechaza respaldo sin diario antes de reemplazar base
+00:15 +97 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+00:16 +98 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+00:16 +99 -66: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+00:17 +99 -67: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+00:17 +99 -67: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/printing/esc_pos_ticket_encoder_test.dart: 100 rows mm58: identical raster at different band boundaries; all methods retain order [E]
+  Expected: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...]
+    Actual: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...]
+     Which: at location [241875] is <1> instead of <0>
+  
+  package:matcher                                            expect
+  package:flutter_test/src/widget_tester.dart 473:18         expect
+  test\data\printing\esc_pos_ticket_encoder_test.dart 300:9  main.<fn>
+  
+00:17 +100 -67: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      main.click (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart:149:18)
+#4      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart:312:19)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +100 -68: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/printing/esc_pos_ticket_encoder_test.dart: 100 rows mm80: identical raster at different band boundaries; all methods retain order
+00:19 +100 -68: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz [E]
+  Test failed. See exception logs above.
+  The test description was: F5 respaldo real entre directorios y reinicios: catálogo con proveedores, repositorios e interfaz
+  
+00:21 +100 -68: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      main.click (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart:149:18)
+#4      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart:312:19)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:21 +100 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/printing/esc_pos_ticket_encoder_test.dart: 100 rows mm80: identical raster at different band boundaries; all methods retain order
+00:21 +100 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz [E]
+  Test failed. See exception logs above.
+  The test description was: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz
+  
+00:22 +101 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/printing/esc_pos_ticket_encoder_test.dart: 100 rows mm80: identical raster at different band boundaries; all methods retain order
+00:22 +102 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: dos pestañas, +, búsqueda, limpieza y cobro conservan cada compra
+00:22 +103 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: dos pestañas, +, búsqueda, limpieza y cobro conservan cada compra
+00:22 +104 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: dos pestañas, +, búsqueda, limpieza y cobro conservan cada compra
+00:23 +105 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: dos pestañas, +, búsqueda, limpieza y cobro conservan cada compra
+00:23 +106 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: dos pestañas, +, búsqueda, limpieza y cobro conservan cada compra
+00:23 +107 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo other-schema rechazado conserva base abierta y reinicio
+00:23 +108 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:24 +109 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:24 +110 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:25 +111 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:25 +112 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:26 +113 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: volver a Caja conserva orden, selección y pestañas vacías de la sesión
+00:26 +114 -69: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar artículo conserva relaciones y eventos SQLite
+00:28 +114 -70: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar artículo conserva relaciones y eventos SQLite
+00:28 +114 -70: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/caja/caja_tabs_test.dart: reinicio recupera todas las compras pendientes sin mezclarlas [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\Benjamin\AppData\Local\Temp\pos-sale-tabs-2e436483' (OS Error: El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso, errno = 32)
+  dart:io                                                  FileSystemEntity.delete
+  test\presentation\pages\caja\caja_tabs_test.dart 258:33  main.<fn>.<fn>
+  
+00:28 +115 -70: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      main.click (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:88:5)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:220:9)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:37 +115 -71: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI [E]
+  Test failed. See exception logs above.
+  The test description was: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+  
+00:37 +115 -71: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: fallo atómico al guardar conserva borrador y reintento persiste una vez
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      main.click (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:88:5)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:355:9)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  fallo atómico al guardar conserva borrador y reintento persiste una vez
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:46 +115 -72: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: fallo atómico al guardar conserva borrador y reintento persiste una vez [E]
+  Test failed. See exception logs above.
+  The test description was: fallo atómico al guardar conserva borrador y reintento persiste una vez
+  
+00:46 +115 -72: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: alta de artículo desde menú guarda proveedores solo al finalizar
+00:50 +116 -72: C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: edición medida muestra y conserva referencia original al guardar precios
+00:53 +117 -72: Some tests failed.
+
+Failing tests:
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: serverSync C43 exportar, editar, reabrir, repetir y revertir en disco
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/articulos/actualizar_articulo_csv_test.dart: standalone C43 exportar, editar, reabrir, repetir y revertir en disco
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/caja/cash_flow_test.dart: fixtures compartidos: contrato, acumulación y total corrupto
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart: serverSync M30 cierre abrupto after commit y reapertura conserva cero o una aplicación
+  ... and 68 more

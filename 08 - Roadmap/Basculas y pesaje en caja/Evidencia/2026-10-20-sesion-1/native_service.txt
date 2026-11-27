@@ -1,0 +1,36 @@
+{"native":"list","ms":39,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"list","ms":1,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"open","ms":18,"result":{"handle":704,"configured":true}}
+{"native":"list","ms":1,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"open","ms":2,"error":"ScaleException(accessDenied, 5)"}
+OCCUPIED_EXPECTED: ScaleException(accessDenied, 5)
+{"native":"query","ms":68,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":80,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"close","ms":3,"result":true}
+CLOSE_DURING_READ_ACK_MS=84
+{"native":"list","ms":1,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"open","ms":12,"result":{"handle":712,"configured":true}}
+{"native":"close","ms":3,"result":true}
+CLOSE_DURING_CONNECT_ACK
+EXCLUSIVE_EXPECTED: ScaleException(busy, null)
+{"native":"list","ms":3,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"open","ms":12,"result":{"handle":708,"configured":true}}
+{"native":"query","ms":52,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":39,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":72,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":56,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":43,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":40,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":75,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":73,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":59,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":42,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":75,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"query","ms":73,"result":[32,32,49,46,48,55,54,32,107,103,13]}
+{"native":"close","ms":3,"result":true}
+{"service_samples":[{"sequence":1,"receivedMs":76,"grams":1076,"failure":null},{"sequence":2,"receivedMs":326,"grams":1076,"failure":null},{"sequence":3,"receivedMs":625,"grams":1076,"failure":null},{"sequence":4,"receivedMs":874,"grams":1076,"failure":null},{"sequence":5,"receivedMs":1123,"grams":1076,"failure":null},{"sequence":6,"receivedMs":1373,"grams":1076,"failure":null},{"sequence":7,"receivedMs":1672,"grams":1076,"failure":null},{"sequence":8,"receivedMs":1921,"grams":1076,"failure":null},{"sequence":9,"receivedMs":2170,"grams":1076,"failure":null},{"sequence":10,"receivedMs":2419,"grams":1076,"failure":null},{"sequence":11,"receivedMs":2718,"grams":1076,"failure":null},{"sequence":12,"receivedMs":2967,"grams":1076,"failure":null}],"leaseReleased":true}
+NEW_OWNER_SESSION=2;initialWeight=null
+{"native":"list","ms":3,"result":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"native":"open","ms":13,"result":{"handle":708,"configured":true}}
+{"native":"close","ms":2,"result":true}
+ALL_NATIVE_CLOSES_ACKNOWLEDGED

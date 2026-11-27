@@ -1,0 +1,10 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts src/recovery/recovery-contract.spec.ts
+
+
+Test Suites: 2 passed, 2 total
+Tests:       43 passed, 43 total
+Snapshots:   0 total
+Time:        13.371 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts|src/recovery/recovery-contract.spec.ts.

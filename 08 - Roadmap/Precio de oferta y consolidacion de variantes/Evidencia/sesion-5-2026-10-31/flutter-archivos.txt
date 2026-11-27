@@ -1,0 +1,9 @@
+lib/application/commands/ventas/sale_draft_changed_exception.dart
+lib/application/commands/ventas/venta_command_service.dart
+lib/application/sync/offer_pricing_availability.dart
+lib/presentation/pages/caja/caja_screen.dart
+lib/presentation/pages/caja/payment_method_screen.dart
+lib/presentation/pages/caja/sale_pricing_review_dialog.dart
+test/presentation/pages/caja/offer_pricing_ui_test.dart
+test/presentation/pages/caja/physical_barcode_assignment_test.dart
+docs/offer_pricing_drafts.md

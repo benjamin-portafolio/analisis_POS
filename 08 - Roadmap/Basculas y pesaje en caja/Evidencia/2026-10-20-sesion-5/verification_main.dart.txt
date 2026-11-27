@@ -1,0 +1,50 @@
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:flutter/material.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:pos_flutter/main.dart' as production;
+import 'package:pos_flutter/application/config/app_config.dart';
+import 'package:pos_flutter/data/local/config/app_config_file_store.dart';
+import 'package:pos_flutter/data/local/drift/app_database.dart';
+import 'package:pos_flutter/core/di/injection.dart';
+import 'package:pos_flutter/domain/inventario/inventory_unit_ids.dart';
+
+const root = r'C:\Users\Benjamin\Documents\Proyects\POS\.codex-verification\weighing-s5-data';
+class VerificationPaths extends PathProviderPlatform {
+  @override Future<String?> getApplicationDocumentsPath() async => root;
+  @override Future<String?> getApplicationSupportPath() async => root;
+  @override Future<String?> getTemporaryPath() async => '$root/tmp';
+}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  PathProviderPlatform.instance = VerificationPaths();
+  await Directory(root).create(recursive:true);
+  final configFile = File('$root/app_config.json');
+  if (!await configFile.exists()) {
+    await AppConfigFileStore().saveConfig(AppConfig.initial.copyWith(
+      setupCompleted:true, businessName:'PRUEBA BASCULAS S5',
+      userId:'weighing-test-user', userName:'Prueba aislada',
+      authProvider:'local', backupProvider:BackupProvider.none,
+      cashEnabled:false, bankEnabled:false,
+    ));
+  }
+  final bootstrap = await setupDependencyInjection();
+  final db = getIt<AppDatabase>();
+  if ((await db.select(db.products).get()).isEmpty) {
+    final barcodeFile = File('$root/barcode.txt');
+    final code = await barcodeFile.exists() ? (await barcodeFile.readAsString()).trim() : '004';
+    await db.into(db.products).insert(ProductsCompanion.insert(
+      id:'s5-product',name:'Croquetas de prueba',saleMode:const Value('measured'),
+      saleUnitId:const Value(InventoryUnitIds.kilogram),
+      priceReferenceQuantityAtomic:const Value(1000),
+      createdEventId:const Value('s5-seed'),lastEventId:const Value('s5-seed'),
+    ));
+    await db.into(db.productVariants).insert(ProductVariantsCompanion.insert(
+      id:'s5-variant',productId:'s5-product',barcode:Value(code),salePriceMinor:5000,
+      sortOrder:0, createdEventId:const Value('s5-seed'),lastEventId:const Value('s5-seed'),
+    ));
+    await db.into(db.products).insert(ProductsCompanion.insert(id:'s5-piece-product',name:'Pieza de prueba',createdEventId:const Value('s5-seed'),lastEventId:const Value('s5-seed')));
+    await db.into(db.productVariants).insert(ProductVariantsCompanion.insert(id:'s5-piece',productId:'s5-piece-product',barcode:const Value('005'),salePriceMinor:100,sortOrder:0,createdEventId:const Value('s5-seed'),lastEventId:const Value('s5-seed')));
+  }
+  runApp(production.MainApp(initialConfig:bootstrap.appConfig));
+}

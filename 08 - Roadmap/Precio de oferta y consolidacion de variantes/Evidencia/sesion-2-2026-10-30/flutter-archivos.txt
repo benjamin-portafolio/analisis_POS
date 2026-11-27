@@ -1,0 +1,46 @@
+HEAD 084b10cd5a7d31a068ae0215472d12ef4114478c
+ M AGENTS.md
+ M docs/architecture/offline_feature_flow.md
+ M docs/templates/new_offline_feature_checklist.md
+ M lib/application/sync/handlers/producto_event_handler.dart
+ M lib/application/sync/payloads/producto_actualizado_payload.dart
+ M lib/application/sync/payloads/producto_creado_payload.dart
+ M lib/application/sync/payloads/sale_item_snapshot.dart
+ M lib/application/sync/payloads/venta_confirmada_payload.dart
+ M lib/application/sync/projections/producto_projection_store.dart
+ M lib/application/sync/projections/sale_projection.dart
+ M lib/data/local/backup/database_restore_service.dart
+ M lib/data/local/drift/app_database.dart
+ M lib/data/local/drift/app_database.g.dart
+ M lib/data/local/drift/current_database_schema.dart
+ M lib/data/local/drift/daos/sale_dao.dart
+ M lib/data/local/drift/development_database_reset.dart
+ M lib/data/local/drift/drift_confirmed_sale_store.dart
+ M lib/data/local/drift/drift_producto_projection_store.dart
+ M lib/data/local/drift/tables/product_variants.dart
+ M lib/data/local/drift/tables/sale_items.dart
+ M lib/data/local/drift/tables/sales.dart
+ M test/application/commands/cotizaciones/quotation_verification_test.dart
+ M test/application/commands/cotizaciones/recuperar_cotizacion_test.dart
+ M test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
+ M test/data/local/drift/account_balance_schema_test.dart
+ M test/data/local/drift/cash_backup_test.dart
+ M test/data/local/drift/financial_schema_reset_test.dart
+ M test/data/local/drift/inventory_schema_migration_test.dart
+ M test/data/local/drift/minimum_stock_schema_test.dart
+ M test/data/local/drift/product_deletion_schema_reset_test.dart
+ M test/data/local/drift/quotation_backup_test.dart
+ M test/data/local/drift/sale_adjustment_schema_test.dart
+ M test/data/local/drift/sale_draft_tabs_schema_test.dart
+ M test/data/local/drift/supplier_backup_test.dart
+ M test/data/local/drift/supplier_local_acceptance_test.dart
+ M test/data/local/drift/supplier_schema_test.dart
+ M test/data/local/drift/variant_inventory_memory_schema_test.dart
+ M test/data/local/drift/variant_memory_schema_reset_test.dart
+?? contracts/offer_pricing/v2.json
+?? lib/data/local/backup/safe_database_replacement.dart
+?? lib/data/local/drift/offer_pricing_schema.dart
+?? lib/data/local/drift/recognized_schema_v8.dart
+?? test/application/sync/offer_pricing_contract_test.dart
+?? test/data/local/drift/offer_pricing_migration_test.dart
+?? test/support/offer_migration_crash.dart

@@ -1,0 +1,27 @@
+FAIL src/sync/financial-events.postgres.spec.ts
+  ● Ingresos y gastos PostgreSQL aislado › push concurrente del mismo event_id produce accepted + duplicate
+
+    TypeError: Cannot read properties of undefined (reading 'toISOString')
+
+      238 |       status,
+      239 |       server_sequence: Number(e.serverSequence),
+    > 240 |       created_at_server: e.createdAtServer.toISOString(),
+          |                                            ^
+      241 |       ...(e.rejectionReason ? { reason: e.rejectionReason } : {}),
+      242 |       ...(status === 'duplicate' ? { original_sync_status: e.syncStatus } : {}),
+      243 |     };
+
+      at FinancialEntryEventHandler.result (sync/financial-entry-event.handler.ts:240:44)
+      at FinancialEntryEventHandler.saveConflict (sync/financial-entry-event.handler.ts:174:15)
+      at EntityManager.transaction (../../../../../Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (sync/sync.service.ts:163:22)
+      at push (sync/financial-events.postgres.spec.ts:104:6)
+          at async Promise.all (index 1)
+      at Object.<anonymous> (sync/financial-events.postgres.spec.ts:400:17)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 13 skipped, 14 total
+Snapshots:   0 total
+Time:        0.703 s, estimated 31 s
+Ran all test suites matching src/sync/financial-events.postgres.spec.ts with tests matching "push concurrente del mismo event_id".

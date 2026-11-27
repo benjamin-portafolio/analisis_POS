@@ -1,0 +1,598 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R04: unknown table or physical schema change fails closed
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: simultaneous starts in distinct Node processes reserve only one session; retry stable
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: two distinct authorized packages race across separate processes; only one reserves
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R02: standalone references and resolved conflict participants still make health-0 destination nonempty
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › runtime SQL role cannot disable gate, bypass triggers or create unclassified tables
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05: business writer in-flight wins before reservation; reservation waits and sees committed row
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R09/R19: incompatible protocol/format, noncanonical manifest and invalid limits rejected
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › S4 not installed: validate/finalize return explicit 501 and preserve receiving state
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R23: completed session cannot abort or downgrade even with unrevoked scope
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R33/R34: legacy, wrong identity, no bootstrap/binding on every business route
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › no partial projection or notifications, WS generic channel cannot subscribe during recovery
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL
+
+    Server exit 1 /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/ts-node/src/index.ts:859
+        return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+               ^
+    TSError: ⨯ Unable to compile TypeScript:
+    src/recovery/recovery-eligibility.service.ts(34,55): error TS2345: Argument of type '{ type: string; "@instanceof": symbol; target: Function | string; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata; ... 51 more ...; srid?: number; }' is not assignable to parameter of type 'TableColumn'.
+      Type '{ type: string; "@instanceof": symbol; target: string | Function; entityMetadata: EntityMetadata; embeddedMetadata?: EmbeddedMetadata | undefined; ... 51 more ...; srid?: number | undefined; }' is missing the following properties from type 'TableColumn': name, isUnique, clone
+
+      25 |       child.stdout!.on('data',data=> { logs+=data; const m=/RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs); if(m){clearTimeout(timer);resolve({process:child,url:m[1]});} });
+      26 |       child.stderr!.on('data',data=>logs+=data);
+    > 27 |       child.once('exit',code=>{clearTimeout(timer);reject(new Error('Server exit '+code+' '+logs));});
+         |                                                           ^
+      28 |     });
+      29 |   }
+      30 |   async function stop(child: ChildProcess) { if(child.exitCode!==null || child.signalCode) return; const exited=once(child,'exit');child.kill('SIGTERM');await exited; }
+
+      at createTSError (../node_modules/ts-node/src/index.ts:859:12)
+      at reportTSError (../node_modules/ts-node/src/index.ts:863:19)
+      at getOutput (../node_modules/ts-node/src/index.ts:1077:36)
+      at Object.compile (../node_modules/ts-node/src/index.ts:1433:41)
+      at Module.m._compile (../node_modules/ts-node/src/index.ts:1617:30)
+      at Object.require.extensions.<computed> [as .ts] (../node_modules/ts-node/src/index.ts:1621:12)
+      at wrapModuleLoad (../node:internal/modules/cjs/loader:255:19) {
+        diagnosticCodes: [ 2345 ]
+      }
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+Test Suites: 1 failed, 1 total
+Tests:       21 failed, 21 total
+Snapshots:   0 total
+Time:        1.514 s, estimated 8 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts.

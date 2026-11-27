@@ -1,0 +1,92 @@
+[
+  {
+    "path": "connectivity_plus_plugin.dll",
+    "bytes": 1079296,
+    "sha256": "508B98A83BF8D822B3CB347F7253E42ECC6C7F247C1FE542405EAED20239738C"
+  },
+  {
+    "path": "dartjni.dll",
+    "bytes": 195584,
+    "sha256": "DBD172C0B7E417CF336B3E9257F69AE65FC955EF84A7A4FA9E3A48216D9980E3"
+  },
+  {
+    "path": "flutter_windows.dll",
+    "bytes": 45550592,
+    "sha256": "9A9B638AC057DB6FCBF33C4B75B4D36FD99077E77E8AEE71D2E3020741492425"
+  },
+  {
+    "path": "pos_flutter.exe",
+    "bytes": 1029632,
+    "sha256": "E776B39BD501A6192E68EFA2FAFD5052EDF852C36EBA9FCF94725C78F3287BDA"
+  },
+  {
+    "path": "pos_flutter.pdb",
+    "bytes": 7811072,
+    "sha256": "A83E3CE33E0EF810CE7747A937B6BC07F918407E9342ABC67FBD1044449E0474"
+  },
+  {
+    "path": "share_plus_plugin.dll",
+    "bytes": 1997824,
+    "sha256": "147DE1E507A71981D2383486961684AE1A8DCE411EAEF34C3B579154041132A5"
+  },
+  {
+    "path": "sqlite3_flutter_libs_plugin.dll",
+    "bytes": 52224,
+    "sha256": "2206A83A523804663DC75EAE9E24A5489253EAEF66DDA07CD835DBF2AAEED849"
+  },
+  {
+    "path": "sqlite3.dll",
+    "bytes": 1684480,
+    "sha256": "563A01A5FBB929844DF1A9F6A84F73F7A53B9B183EBDA8CB8399D69567ADFF09"
+  },
+  {
+    "path": "url_launcher_windows_plugin.dll",
+    "bytes": 1047040,
+    "sha256": "2CE17E12C34A3C275A65B7950056229CD7C6AEB3F67B30156A17F3DAB2305B9E"
+  },
+  {
+    "path": "data\\icudtl.dat",
+    "bytes": 862304,
+    "sha256": "998367809A821D595928089C197B3F7959F0420F81F79D4D0DAEE53378492ED5"
+  },
+  {
+    "path": "data\\flutter_assets\\AssetManifest.bin",
+    "bytes": 2,
+    "sha256": "F566CC6FCCC657365C0197ACCF3A7D6F80F85209FF666FF774F4DCBC524AA842"
+  },
+  {
+    "path": "data\\flutter_assets\\FontManifest.json",
+    "bytes": 82,
+    "sha256": "28B1EB2B3D2E1AD60B8C8B0F9100B1CCBF492F7FA97F5BEBB51EA97E73926E7D"
+  },
+  {
+    "path": "data\\flutter_assets\\kernel_blob.bin",
+    "bytes": 88333552,
+    "sha256": "66D75D2EBC365CAE841576AC06B6B4C068DAFF20495F2135A8D1FAEDFBAE3325"
+  },
+  {
+    "path": "data\\flutter_assets\\NativeAssetsManifest.json",
+    "bytes": 131,
+    "sha256": "4AC70F7D67ABB2FFC105D2CABFDEE68C9AA138D132107E5BE4949C539F7CE379"
+  },
+  {
+    "path": "data\\flutter_assets\\NOTICES.Z",
+    "bytes": 112267,
+    "sha256": "552416E6280DCF061BBC8A8F9F98916B1739FAB5DDEF26867F3AD0527F53731A"
+  },
+  {
+    "path": "data\\flutter_assets\\fonts\\MaterialIcons-Regular.otf",
+    "bytes": 1645184,
+    "sha256": "D9865B671A09D683D13A863089D8825E0F61A37696CE5D7D448BC8023AA62453"
+  },
+  {
+    "path": "data\\flutter_assets\\shaders\\ink_sparkle.frag",
+    "bytes": 21856,
+    "sha256": "1FE8436A743884CB65078FE8C7B38E18F5365F2A2961270916F426FD13C604AF"
+  },
+  {
+    "path": "data\\flutter_assets\\shaders\\stretch_effect.frag",
+    "bytes": 17624,
+    "sha256": "62A899FF4E168AC6CA888CE7C2F40E5D3FBF8CA20A1C3DED781A116A6D7907E2"
+  }
+]

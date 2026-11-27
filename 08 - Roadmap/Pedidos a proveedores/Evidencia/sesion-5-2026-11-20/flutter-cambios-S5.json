@@ -1,0 +1,65 @@
+{
+  "changed": {
+    "lib/application/commands/proveedores/confirm_supplier_receipt_command.dart": {
+      "before": "1a08e8320b04ff59b3c1e8f360960d0265db423eb159d187f88dca9101d929b6",
+      "after": "ee8988b911a2b4683b3b3f849ab3b6fae9b3491fdf0bbe9aa535d4f857cf306b"
+    },
+    "lib/application/commands/proveedores/supplier_order_command_service.dart": {
+      "before": "2d785ac4ab2692cc600a00342a968b8df65fbb9fc2e69a17a55ab846bc5ecaf8",
+      "after": "0b61b2dd36eb6f8eda491fe2dbfc6522f209eb4edfeebe654e222e0a729ba6e4"
+    },
+    "lib/application/proveedores/supplier_order_detail.dart": {
+      "before": null,
+      "after": "dc6e095b5e58296925e0a417c575e2425ac39f4adb65ae549378afecd2fbf5ff"
+    },
+    "lib/application/proveedores/supplier_order_reader.dart": {
+      "before": null,
+      "after": "03a9aa6eb74a0e5f2a7f071ec3bad9c4177102c51c594d1f7bf188bb16c81101"
+    },
+    "lib/application/tickets/supplier_document_ticket.dart": {
+      "before": null,
+      "after": "0b544f56cf290c2ec01a694f653efa666987c7fb06252575c40e9863b0ab64f3"
+    },
+    "lib/data/repositories/drift_supplier_order_repository.dart": {
+      "before": "eb85fa2ca7cca122f86ca0cfc535257f88595272dbb629d90f33b80217b30cfe",
+      "after": "fb1060a634726b27cac9648ca11cdc2d2b7b638588afe73597ac7802f28f15a9"
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_document_screen.dart": {
+      "before": null,
+      "after": "d7ae79c88836b3b9dbee53876055d7831fcdf606fbbfdbc0f159eb1c944d449f"
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_order_detail_screen.dart": {
+      "before": null,
+      "after": "3547f3a439ba6e1a3c7929c7acdc28e55689bac5d488701c99c0380bcb751099"
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_order_editor_screen.dart": {
+      "before": "954ca6ed0aa714a6c7e671f22deac4cfbc0422f4a6bc0984c5727b6b38826054",
+      "after": "c5c078c5329f9dbe0539238999c1a353cd00244a4d07fa622e7064f5f9ba6adb"
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_orders_screen.dart": {
+      "before": "0186f86b32e51ffa5cddde69070d8a6e0f4b93fb3d147c72bd873e6e777122bb",
+      "after": "1f52ac059a8634f9ad68f4643918d2fbfc53bbf7300cfc64c72ddfebd1d891b4"
+    },
+    "lib/presentation/pages/gestion_inventario/pedidos/supplier_receipt_screen.dart": {
+      "before": null,
+      "after": "3e41ab06e64bffaa31d0fbba89003eb723fb50f448ecfd2c73750c52028b6980"
+    },
+    "test/application/commands/proveedores/supplier_receipt_review_test.dart": {
+      "before": null,
+      "after": "d475ba17104df89ee4f9fcb6f54c2293e3d4b43daaeec951b2cfb8fae2e193b7"
+    },
+    "test/presentation/pages/gestion_inventario/pedidos/supplier_documents_test.dart": {
+      "before": null,
+      "after": "d613384024e981943201c6d99d87594792f098b34160f90db0c1af084904f37a"
+    },
+    "test/presentation/pages/gestion_inventario/pedidos/supplier_receipts_ui_test.dart": {
+      "before": null,
+      "after": "20890f3cc4e68bdc3d62d0cfad33607ce54c4fcb7e008ebcaa931665e5fb1cce"
+    },
+    "lib/core/di/data_dependencies.dart": {
+      "before": "0a29b5c597b52404a17893b6b00efb9a3c52a50e53e5ec43f3269f56be91585c",
+      "after": "06c0c4247aac1d76f196487558526450c5cc4fa5a52a86e6c8a9ab0e4af4d56d"
+    }
+  },
+  "missing": []
+}

@@ -1,0 +1,832 @@
+{
+  "flutter": {
+    "root": "/Users/benjamin/Projects/POS/pos_flutter",
+    "head": "7065ec89dd7d2851db18ea4a3db3647f95ad44f7",
+    "status_before": " M lib/application/commands/inventario/inventory_command_service.dart\n M lib/application/sync/handlers/inventory_event_handler.dart\n M lib/application/sync/handlers/inventory_event_registry.dart\n M lib/application/sync/pending_event_revalidator.dart\n M lib/application/sync/projections/variant_inventory_tracking_store.dart\n M lib/application/sync/remote_event_preparer.dart\n M lib/application/sync/revalidation/inventory_pending_event_validator.dart\n M lib/application/sync/server_echo_acknowledger.dart\n M lib/application/sync/sync_conflict_projection_cleaner.dart\n M lib/application/sync/sync_push_service.dart\n M lib/core/di/application_dependencies.dart\n M lib/data/local/drift/daos/inventory_dao.dart\n M lib/data/local/drift/drift_inventory_projection_store.dart\n M lib/data/local/drift/drift_synced_event_store.dart\n M lib/data/local/drift/drift_variant_inventory_tracking_store.dart\n M lib/presentation/pages/gestion_inventario/inventory_management_screen.dart\n M lib/presentation/pages/gestion_inventario/recursos/inventory_resource_form_screen.dart\n M test/presentation/pages/gestion_inventario/recursos/inventory_resource_form_screen_test.dart\n?? docs/architecture/inventory_resource_deletion.md\n?? lib/application/commands/inventario/eliminar_recurso_inventario_command.dart\n?? lib/application/sync/inventory_deletion_conflict_restorer.dart\n?? lib/application/sync/inventory_deletion_policy.dart\n?? lib/application/sync/payloads/recurso_inventario_eliminado_payload.dart\n?? test/data/local/drift/inventory_deletion_test.dart\n",
+    "files": [
+      {
+        "path": "lib/data/local/drift/tables/account_balance_baselines.dart",
+        "sha256": "6dbcfc3a4f3144ba9a343da38d4af5a9777b20a175a34d8216e73c72ccc1bd1c",
+        "fields_dart": [
+          "deviceId",
+          "declaredByUserId",
+          "amountMinor",
+          "asOfMs"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/bulk_edit_operations.dart",
+        "sha256": "c39fba81af996a7b9d435e20d7cf8731176eb306361b49332079ac16eccb1fe6",
+        "fields_dart": [
+          "operationId",
+          "batchId",
+          "productId",
+          "mode",
+          "intentJson",
+          "localState",
+          "resultJson",
+          "confirmedAt",
+          "finishedAt"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/cash_movements.dart",
+        "sha256": "7e804215fe072c5c412aadfb5f9a144e1aac9697bda3f543eaaca64cca237f3e",
+        "fields_dart": [
+          "sessionId",
+          "direction",
+          "amountMinor",
+          "salePaymentId",
+          "customerPaymentId",
+          "financialEntryId",
+          "saleAdjustmentId"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/cash_sessions.dart",
+        "sha256": "dafbf2130bb7509820e8ca2c5f65bcbafcdbe10c1572c715ffba4e4f28fcd4cd",
+        "fields_dart": [
+          "deviceId",
+          "openedByUserId",
+          "closedByUserId",
+          "status",
+          "openedAtMs",
+          "closedAtMs",
+          "openingMinor",
+          "countedMinor",
+          "incomeMinor",
+          "expenseMinor",
+          "expectedMinor",
+          "differenceMinor",
+          "closeSnapshot",
+          "previousCloseEventId",
+          "notes"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/categories.dart",
+        "sha256": "7580f457f28e9f01a57ced3b09231fe72c03b487e29fce84ee56d8ebf7fc489d",
+        "fields_dart": [
+          "name",
+          "colorKey",
+          "sortOrder"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/clientes.dart",
+        "sha256": "28838de6e3e590b7ee69e8ee06739a77e6e284d06b0ceeabed4f7d35029e26c4",
+        "fields_dart": [
+          "nombre",
+          "telefono"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/common_fields.dart",
+        "sha256": "8747c6b6f30e1cb865abac43e3d937bc339801ed87c45ad23a51fd7b2f90de57",
+        "fields_dart": [
+          "id",
+          "active",
+          "version",
+          "createdEventId",
+          "lastEventId",
+          "lastServerSequence"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/credit_allocations.dart",
+        "sha256": "3fc28590d0e98feeb084b706dbdc311fbea95639640b965b26df6377a17c1d85",
+        "fields_dart": [
+          "paymentId",
+          "creditId",
+          "amountMinor"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/credit_sales.dart",
+        "sha256": "419e2341d26a42c768e706b920636a4fdd3d1757e990934073840a1084ad51ec",
+        "fields_dart": [
+          "saleId",
+          "clienteId",
+          "amountMinor",
+          "occurredAtMs"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/customer_payments.dart",
+        "sha256": "2979811c886e98ae369642cdcf6f454d8890d62314789c1544d8f261dba082f2",
+        "fields_dart": [
+          "clienteId",
+          "amountMinor",
+          "method",
+          "reference",
+          "occurredAtMs"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/espacios.dart",
+        "sha256": "f9f39ea5944d5a7e638b07871e954495010530056c164c60b194011b5782967d",
+        "fields_dart": [
+          "nombre",
+          "identificacion",
+          "visibilidad"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/event_refs.dart",
+        "sha256": "9820e365548b1362c58caadd2ccbcda553d73220431c39830e41c7b434de5cd8",
+        "fields_dart": [
+          "eventRefId",
+          "eventId",
+          "refType",
+          "refId",
+          "relationship",
+          "serverSequence",
+          "source"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/events.dart",
+        "sha256": "3bfcd3474da92bf1083bdbe90954ca1634688da41a4292ce2d608088c3227695",
+        "fields_dart": [
+          "eventId",
+          "aggregateType",
+          "aggregateId",
+          "eventType",
+          "deviceId",
+          "userId",
+          "localSequence",
+          "serverSequence",
+          "baseServerSequence",
+          "baseVersion",
+          "createdAtLocal",
+          "createdAtServer",
+          "payload",
+          "applicationStatus",
+          "deliveryStatus",
+          "rejectionReason"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/financial_categories.dart",
+        "sha256": "ad3e553c34119e79a4044f9121eaa8aad64db1d87a947a7520a02c3c03704048",
+        "fields_dart": [
+          "name",
+          "direction",
+          "nature"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/financial_entries.dart",
+        "sha256": "9974dbd42c0d39e9e43886f14f985b91cd30f889cab582f06625b77bef72b557",
+        "fields_dart": [
+          "categoryId",
+          "categoryNameSnapshot",
+          "direction",
+          "nature",
+          "amountMinor",
+          "currency",
+          "method",
+          "occurredAtMs",
+          "notes",
+          "reference"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/inventory_balances.dart",
+        "sha256": "d5cc2f6351fc33775e3ad261ea1d7d0f76410fcd0d307c5c283ce77315afcdb8",
+        "fields_dart": [
+          "inventoryItemId",
+          "quantityOnHandAtomic",
+          "quantityAvailableAtomic",
+          "version",
+          "lastEventId",
+          "lastServerSequence"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/inventory_item_discards.dart",
+        "sha256": "aa9ebb1b416c984ba91193f81c184e9058aff04a8dc030c78e3326ea49803d39",
+        "fields_dart": [
+          "inventoryItemId",
+          "discardEventId",
+          "triggerProductEventId"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/inventory_items.dart",
+        "sha256": "f6b77c54e617689408aef33d657a8b7eaa9792df219c2a64197692ebd3dbb2d6",
+        "fields_dart": [
+          "defaultUnitId",
+          "name",
+          "originVariantId"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/inventory_movements.dart",
+        "sha256": "a2da67218b971c3cc86d3c77fac878433c8d6757809f854261acf782b44306f3",
+        "fields_dart": [
+          "movementId",
+          "inventoryItemId",
+          "saleItemId",
+          "eventId",
+          "reversalOfMovementId",
+          "saleAdjustmentId",
+          "movementType",
+          "quantityDeltaAtomic",
+          "totalCostMinor",
+          "reason",
+          "createdAtLocal",
+          "serverSequence"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/product_update_undo.dart",
+        "sha256": "2829357c176ba52d0c216027c1368c6d8c31da0f01db0e00f0c074649a350c3d",
+        "fields_dart": [
+          "eventId",
+          "productId",
+          "snapshotJson",
+          "memoryJson"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/product_variants.dart",
+        "sha256": "9b7d71bf13b62c250f030307ed4fa9c889ab706c2c252934c8975aa1af7048ab",
+        "fields_dart": [
+          "productId",
+          "name",
+          "nameKey",
+          "barcode",
+          "salePriceMinor",
+          "offerPriceMinor",
+          "standardCostMinor",
+          "inventoryItemId",
+          "minimumStockAtomic",
+          "sortOrder"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/products.dart",
+        "sha256": "b52c97970adb9a9156efd7d6bb9ccc8ba518a0f8449ee0ee3f75de6441121059",
+        "fields_dart": [
+          "name",
+          "categoryId",
+          "saleMode",
+          "saleUnitId",
+          "priceReferenceQuantityAtomic"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/quotation_items.dart",
+        "sha256": "c02d0e2943458b8a64c6583192abd34021d1617de0bd9afba51b0715fbbb7408",
+        "fields_dart": [
+          "quotationId",
+          "variantId",
+          "productNameSnapshot",
+          "variantNameSnapshot",
+          "saleModeSnapshot",
+          "quantity",
+          "measuredQuantityAtomic",
+          "saleUnitCodeSnapshot",
+          "saleUnitSymbolSnapshot",
+          "saleUnitAtomicFactorSnapshot",
+          "sortOrder"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/quotations.dart",
+        "sha256": "a1454418393cc5b5ce698d3b790992078255d0586b510b69eb8f2fd684678110",
+        "fields_dart": [
+          "userId",
+          "deviceId",
+          "issuedAtLocal",
+          "sourceSaleId",
+          "sourceDraftEventId",
+          "currentSaleId"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/recipe_components.dart",
+        "sha256": "d8416986243b44e5fa102c7f8178714b067311b4e7c2a7a8dc00839e7a72ba4b",
+        "fields_dart": [
+          "variantId",
+          "inventoryItemId",
+          "quantityAtomic"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_adjustment_intents.dart",
+        "sha256": "59f7c865a62eddb699e784a6544ad41dc9752d4193f9bab3b9e466f94b427465",
+        "fields_dart": [
+          "operationId",
+          "eventId",
+          "eventJson"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_adjustment_lines.dart",
+        "sha256": "bd7fdc222b25c584edcd14f7e294e83b2ddbe34b5c7a33d08494125fdd7c806b",
+        "fields_dart": [
+          "operationId",
+          "saleItemId",
+          "quantityAtomic",
+          "amountMinor",
+          "recoveredCostMinor",
+          "destination",
+          "reason"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_adjustments.dart",
+        "sha256": "55e082e14aa88be7ad00d3801813cb7393c454ba1bfc15e52c34054a259a2d22",
+        "fields_dart": [
+          "commercialActive",
+          "saleId",
+          "confirmationEventId",
+          "baseEventId",
+          "eventId",
+          "kind",
+          "revision",
+          "businessDate",
+          "occurredAtMs",
+          "utcOffsetMinutes",
+          "reason",
+          "userId",
+          "deviceId",
+          "amountMinor",
+          "method",
+          "salePaymentId",
+          "clienteId",
+          "currency",
+          "settlementReference",
+          "cashEnabled",
+          "settlementAction",
+          "payloadJson"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_credit_reductions.dart",
+        "sha256": "9b5d24926724c3aa2fac3570a4d2dcefadc3c07298398b9e0fc20abb15a3b3c4",
+        "fields_dart": [
+          "operationId",
+          "creditId",
+          "amountMinor"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_delivery_incidents.dart",
+        "sha256": "fba8c99f4573ec2e96cdcc35a569f5b5ab5014f39ae9bcc9e8cd1b03bbea051b",
+        "fields_dart": [
+          "saleId",
+          "loserEventId",
+          "winnerEventId",
+          "blockedByEventId",
+          "reason",
+          "preservedPayloadJson",
+          "resolutionEventId"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_items.dart",
+        "sha256": "a69bd88acd117d69883fa41e4094e2760e48e7c0168dd4231d4848edb32160ac",
+        "fields_dart": [
+          "saleId",
+          "variantId",
+          "consumptionConfigurationKey",
+          "productNameSnapshot",
+          "variantNameSnapshot",
+          "saleModeSnapshot",
+          "quantity",
+          "measuredQuantityAtomic",
+          "unitPriceMinor",
+          "priceSnapshotVersion",
+          "normalPriceMinorSnapshot",
+          "offerPriceMinorSnapshot",
+          "effectivePriceSource",
+          "priceSelection",
+          "priceConfigurationEventId",
+          "standardCostMinorSnapshot",
+          "priceReferenceQuantityAtomicSnapshot",
+          "saleUnitCodeSnapshot",
+          "saleUnitSymbolSnapshot",
+          "saleUnitAtomicFactorSnapshot",
+          "totalMinor",
+          "sortOrder"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_payments.dart",
+        "sha256": "d48fff4e0923e415ee7f463a58e3543635156b499c82c6a03cfe2dce1cc3f380",
+        "fields_dart": [
+          "saleId",
+          "amountMinor",
+          "method",
+          "reference",
+          "receivedMinor",
+          "changeMinor",
+          "currency"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sale_reconciliation_effects.dart",
+        "sha256": "d45280758323aea61808d4a75dab2417b67b88aeee1d9104cf355a23bf676971",
+        "fields_dart": [
+          "effectId",
+          "eventId",
+          "ledger",
+          "targetId",
+          "delta",
+          "cashSessionId",
+          "payloadJson",
+          "isRecovery",
+          "appliedLocally"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sales.dart",
+        "sha256": "c8dfba82c31cfe0f455bb964605e5886121f823a3c2416e1c4164005aef68a42",
+        "fields_dart": [
+          "pricingContractVersion",
+          "pricingMode",
+          "clienteId",
+          "userId",
+          "deviceId",
+          "status",
+          "totalMinor",
+          "createdAtLocal",
+          "updatedAtLocal"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/suppliers.dart",
+        "sha256": "cfc8f862e617b40234a4bde96e5110f996ede87f9cd7fdc7154692b16383c9fe",
+        "fields_dart": [
+          "name",
+          "phone",
+          "notes"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/sync_checkpoints.dart",
+        "sha256": "c4768f8d52fcbd16847a302e8bc14c2762999423a9cbe0706eefb7505b2979a1",
+        "fields_dart": [
+          "checkpointId",
+          "lastFullPullServerSequence",
+          "lastPreflightServerSequence",
+          "lastFullPullAt",
+          "lastPreflightAt"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/units.dart",
+        "sha256": "6b7fd35a774f6875aaf2355efcef43c26f5e62e4220292f8422f4733c70fbae5",
+        "fields_dart": [
+          "unitId",
+          "code",
+          "name",
+          "symbol",
+          "dimension",
+          "atomicFactor",
+          "maxFractionDigits",
+          "active"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/variant_inventory_memory.dart",
+        "sha256": "5a900c48c6934938946b8742d2591850018b4e662236240ae3f35c9dc1ea764a",
+        "fields_dart": [
+          "variantId",
+          "inventoryItemId",
+          "sourceEventId",
+          "sourceServerSequence"
+        ],
+        "sql_table": []
+      },
+      {
+        "path": "lib/data/local/drift/tables/variant_suppliers.dart",
+        "sha256": "d80e564b23ca6c08497426c25e6e6ee6fcdc8f529443c1905c5eadf1fc95c81a",
+        "fields_dart": [
+          "variantId",
+          "supplierId",
+          "quotedPriceMinor",
+          "quotedAtMs"
+        ],
+        "sql_table": []
+      }
+    ]
+  },
+  "nest": {
+    "root": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+    "head": "b63f8087c749beed9fcbf71498335aba0e02a12b",
+    "status_before": " M src/sync/inventory-event.handler.postgres.spec.ts\n M src/sync/inventory-event.handler.ts\n?? docs/inventory-resource-deletion.md\n?? src/sync/payloads/recurso-inventario-eliminado.payload.spec.ts\n?? src/sync/payloads/recurso-inventario-eliminado.payload.ts\n",
+    "files": [
+      {
+        "path": "src/entities/account-balance-baseline.entity.ts",
+        "sha256": "84df4083cc516cbce622b08cc24ee55948cd8007131482ec4daa27e11e057174",
+        "fields_dart": [],
+        "sql_table": [
+          "account_balance_baselines"
+        ]
+      },
+      {
+        "path": "src/entities/cash-movement.entity.ts",
+        "sha256": "f4a64890aecb4444ba58b238dcd13c4cb87b55c6bc667b330a908dab42e3fd39",
+        "fields_dart": [],
+        "sql_table": [
+          "cash_movements"
+        ]
+      },
+      {
+        "path": "src/entities/cash-session.entity.ts",
+        "sha256": "30790fe2266e593909428211995f60d1cb8dd7648fc94e2b0ea266e7f147f918",
+        "fields_dart": [],
+        "sql_table": [
+          "cash_sessions"
+        ]
+      },
+      {
+        "path": "src/entities/category.entity.ts",
+        "sha256": "61ce3e4900dc81c044d485d0f88b541d2b8369436eaf8afee194ef67192daad4",
+        "fields_dart": [],
+        "sql_table": [
+          "categories"
+        ]
+      },
+      {
+        "path": "src/entities/cliente.entity.ts",
+        "sha256": "b1bb56c48e1c91df0db24f2decf3bd402b02b4bde2f9681cd56439001d5ce712",
+        "fields_dart": [],
+        "sql_table": [
+          "clientes"
+        ]
+      },
+      {
+        "path": "src/entities/credit-allocation.entity.ts",
+        "sha256": "4129aa2b34bc3ab661ea61f6f90d61f9fd1518f5758bd13e051ae3e44f9f756c",
+        "fields_dart": [],
+        "sql_table": [
+          "credit_allocations"
+        ]
+      },
+      {
+        "path": "src/entities/credit-sale.entity.ts",
+        "sha256": "317e41c51305d60b976743a24466fd5c6d802bb5b79500df7628e5eda7e55866",
+        "fields_dart": [],
+        "sql_table": [
+          "credit_sales"
+        ]
+      },
+      {
+        "path": "src/entities/customer-payment.entity.ts",
+        "sha256": "62893c2f174c54f2f12f85ad1caebcabb49e87548eafee1fe9b2b5fd719b8528",
+        "fields_dart": [],
+        "sql_table": [
+          "customer_payments"
+        ]
+      },
+      {
+        "path": "src/entities/espacio.entity.ts",
+        "sha256": "0c5c13e19ca0bdce6a51f544307f6bd32dddd89476d01b62f21e5c2ed34dfc86",
+        "fields_dart": [],
+        "sql_table": [
+          "espacios"
+        ]
+      },
+      {
+        "path": "src/entities/event-ref.entity.ts",
+        "sha256": "a513e280ecdc8df1f22bdc440e428078ec88a53aa77dd6a9a2fdf00bf8763999",
+        "fields_dart": [],
+        "sql_table": [
+          "event_refs"
+        ]
+      },
+      {
+        "path": "src/entities/event.entity.ts",
+        "sha256": "eaee446266d54bdc874680a244003f91a18146bbf76bc8219a57274689634918",
+        "fields_dart": [],
+        "sql_table": [
+          "events"
+        ]
+      },
+      {
+        "path": "src/entities/financial-category.entity.ts",
+        "sha256": "7f931c549ead04f9fc3a1e5cd6030a69a62abdccdeee23a1f0edb3f874807d14",
+        "fields_dart": [],
+        "sql_table": [
+          "financial_categories"
+        ]
+      },
+      {
+        "path": "src/entities/financial-entry.entity.ts",
+        "sha256": "8380bb5f95f2d773dd64250110f453fb478cc51525c09a9caea3d69593ce2b62",
+        "fields_dart": [],
+        "sql_table": [
+          "financial_entries"
+        ]
+      },
+      {
+        "path": "src/entities/inventory-balance.entity.ts",
+        "sha256": "1623de7ada53e1bdfe0da9950bd3fccd93cecdaedf3b7819c38d8b10ecf5a1be",
+        "fields_dart": [],
+        "sql_table": [
+          "inventory_balances"
+        ]
+      },
+      {
+        "path": "src/entities/inventory-item.entity.ts",
+        "sha256": "633609f4c6c38e93aeaa982e2fc2955a1d48c894c895cb6a286c9ac3230d8ffc",
+        "fields_dart": [],
+        "sql_table": [
+          "inventory_items"
+        ]
+      },
+      {
+        "path": "src/entities/inventory-movement.entity.ts",
+        "sha256": "9bf5aaeb201236567fc7b8099c74f15454850ec14d4f557523c8c6b0f7eb83e7",
+        "fields_dart": [],
+        "sql_table": [
+          "inventory_movements"
+        ]
+      },
+      {
+        "path": "src/entities/product-variant.entity.ts",
+        "sha256": "03cf24ca6b8b1a0e3146fcf92dcf4de04a7301c39bf689dfeb87f90e672c389b",
+        "fields_dart": [],
+        "sql_table": [
+          "product_variants"
+        ]
+      },
+      {
+        "path": "src/entities/product.entity.ts",
+        "sha256": "779b0c3bebdf1e71751d0967666e0f02d83c6431ed9809f9acb477c8348abdd5",
+        "fields_dart": [],
+        "sql_table": [
+          "products"
+        ]
+      },
+      {
+        "path": "src/entities/recipe-component.entity.ts",
+        "sha256": "c526577243f90a46f5131c2797936a70be552eeb1cf110adbfaf6453dcac28d9",
+        "fields_dart": [],
+        "sql_table": [
+          "recipe_components"
+        ]
+      },
+      {
+        "path": "src/entities/sale-adjustment-line.entity.ts",
+        "sha256": "fec396f428095dcb9af1d187f22182079f2679b93f2ba59eeb239da6dd37d37a",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_adjustment_lines"
+        ]
+      },
+      {
+        "path": "src/entities/sale-adjustment.entity.ts",
+        "sha256": "54c22c47fbd52a8b2aabe5da8135f05ff16d6ffe0d48628482d627cb43ff9dac",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_adjustments"
+        ]
+      },
+      {
+        "path": "src/entities/sale-credit-reduction.entity.ts",
+        "sha256": "3ee92caf1a834b2d9d03e35bc657c9a66f5be42c040d8678ce13e1777a48c2cf",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_credit_reductions"
+        ]
+      },
+      {
+        "path": "src/entities/sale-item.entity.ts",
+        "sha256": "34301f451e11a5d88787639366f21d1f7f03ed84f5383705fa3d55a5e466f428",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_items"
+        ]
+      },
+      {
+        "path": "src/entities/sale-payment.entity.ts",
+        "sha256": "17a950d850cfb86fcc7dd987922b82f5d9831343891a6868ac0c6ccae841aceb",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_payments"
+        ]
+      },
+      {
+        "path": "src/entities/sale-reconciliation-credit-allocation.entity.ts",
+        "sha256": "d36f35585f5da980c89aaf2116c34640b17751f6f318d8d5b8cfeb8e9a812562",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_reconciliation_credit_allocations"
+        ]
+      },
+      {
+        "path": "src/entities/sale-reconciliation-effect.entity.ts",
+        "sha256": "ca02d24f36ceebaceada52ad7ff9432bc1ed09822807c2250d60bf17b6410a65",
+        "fields_dart": [],
+        "sql_table": [
+          "sale_reconciliation_effects"
+        ]
+      },
+      {
+        "path": "src/entities/sale.entity.ts",
+        "sha256": "5d47a0e8e8cda458d54255acbef51872bda0efae5b10d5848424c14b0c8c42a7",
+        "fields_dart": [],
+        "sql_table": [
+          "sales"
+        ]
+      },
+      {
+        "path": "src/entities/supplier.entity.ts",
+        "sha256": "6a1c35c06d088027b84e6c4c92f064811416b2e7f2ce9952d23147877010bbaf",
+        "fields_dart": [],
+        "sql_table": [
+          "suppliers"
+        ]
+      },
+      {
+        "path": "src/entities/sync-conflict-participant.entity.ts",
+        "sha256": "56417e2b8a95aabda1ef05f08fcd4ed9cc6b778cc594e3a26d515f25a6318ac6",
+        "fields_dart": [],
+        "sql_table": [
+          "sync_conflict_participants"
+        ]
+      },
+      {
+        "path": "src/entities/sync-conflict.entity.ts",
+        "sha256": "0a6bb84a92c88020f903eb6fd443da3590f34b8c978c968ed34a0f491ebac9ec",
+        "fields_dart": [],
+        "sql_table": [
+          "sync_conflicts"
+        ]
+      },
+      {
+        "path": "src/entities/sync-projection.entity.ts",
+        "sha256": "d138196fffbceda10d6cd1df09f70ab221ab2e13d101edfdc0f935eb64bfc5ff",
+        "fields_dart": [],
+        "sql_table": []
+      },
+      {
+        "path": "src/entities/unit.entity.ts",
+        "sha256": "5d41760a5e69340c872a5112ba484396897632c983bf207a9abb0c593939451e",
+        "fields_dart": [],
+        "sql_table": [
+          "units"
+        ]
+      },
+      {
+        "path": "src/entities/variant-inventory-memory.entity.ts",
+        "sha256": "4dc2f88b54a58eccc399db82aaf9294116cbf694036248ed69b85d1f45e1315a",
+        "fields_dart": [],
+        "sql_table": [
+          "variant_inventory_memory"
+        ]
+      },
+      {
+        "path": "src/entities/variant-supplier.entity.ts",
+        "sha256": "61d6de70c8d5719d4bf49c77b4d2074fc908ed4d1095381e40a0858aebc2507e",
+        "fields_dart": [],
+        "sql_table": [
+          "variant_suppliers"
+        ]
+      }
+    ]
+  }
+}

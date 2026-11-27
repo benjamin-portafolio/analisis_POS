@@ -1,0 +1,61 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts
+
+FAIL src/recovery/recovery-import.postgres.spec.ts
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ready_to_commit"
+    Received: "failed_validation"
+
+      77 |   test('valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected',async()=>{
+      78 |     await prepare();await upload();
+    > 79 |     const v=(await validate()).body;expect(v.state).toBe('ready_to_commit');expect(v.diagnostic.valid).toBe(true);
+         |                                                     ^
+      80 |     expect((await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n).toBe(0);
+      81 |     expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe('recovering');
+      82 |     expect((await validate()).body.validation_digest).toBe(v.validation_digest);
+
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:79:53)
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › publication failure rolls back business, artifact and completion; retry works
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ready_to_commit"
+    Received: "failed_validation"
+
+      111 |   });
+      112 |   test('publication failure rolls back business, artifact and completion; retry works',async()=>{
+    > 113 |     await prepare();await upload();const v=(await validate()).body;expect(v.state).toBe('ready_to_commit');
+          |                                                                                    ^
+      114 |     await db.query(`CREATE FUNCTION fail_dataset_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected publication failure'; END $$`);
+      115 |     await db.query('CREATE TRIGGER fail_dataset_fixture BEFORE INSERT ON recovery_dataset_chunks FOR EACH STATEMENT EXECUTE FUNCTION fail_dataset_fixture()');
+      116 |     try {expect((await finalize(v)).status).toBe(500);expect((await progress()).body.state).toBe('ready_to_commit');expect((await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n).toBe(0);expect((await db.query('SELECT count(*)::int AS n FROM recovery_datasets'))[0].n).toBe(0);}finally{await db.query('DROP TRIGGER fail_dataset_fixture ON recovery_dataset_chunks');await db.query('DROP FUNCTION fail_dataset_fixture()');}
+
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:113:84)
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › authenticated immutable bootstrap, separate binding and sync starts at H; legacy/incompatible rejected
+
+    HttpException: Http Exception
+
+       5 |   details?: unknown,
+       6 | ): never {
+    >  7 |   throw new HttpException(
+         |         ^
+       8 |     { code, ...(details === undefined ? {} : { details }) },
+       9 |     status,
+      10 |   );
+
+      at recoveryError (recovery/recovery-errors.ts:7:9)
+      at BaselineBootstrapService.grant (recovery/baseline-bootstrap.service.ts:15:55)
+      at EntityManager.transaction (entity-manager/EntityManager.ts:160:28)
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:121:17)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 8 passed, 11 total
+Snapshots:   0 total
+Time:        3.75 s, estimated 598 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts.

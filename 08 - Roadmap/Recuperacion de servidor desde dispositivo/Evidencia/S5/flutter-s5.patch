@@ -1,0 +1,1603 @@
+--- a/lib/application/recovery/recovery_destination_inspector.dart
++++ b/lib/application/recovery/recovery_destination_inspector.dart
+@@ -0,0 +1,11 @@
++import '../config/app_config.dart';
++
++/// Inspección dedicada y de solo lectura; nunca reserva una recuperación.
++abstract interface class RecoveryDestinationInspector {
++  void cancel();
++  Future<Map<String, Object?>> inspect({
++    required AppMode mode,
++    required Uri destination,
++    required String token,
++  });
++}
+--- a/lib/application/recovery/recovery_readiness_service.dart
++++ b/lib/application/recovery/recovery_readiness_service.dart
+@@ -0,0 +1,51 @@
++import 'dart:io';
++import '../config/app_config.dart';
++import 'recovery_cancellation.dart';
++import 'recovery_diagnostic.dart';
++import 'recovery_json.dart';
++import 'recovery_snapshot_source.dart';
++
++/// Preparación local disponible aunque el motor comercial remoto esté incompleto.
++/// No exporta ni publica; cada resultado acredita solo el corte indicado.
++class RecoveryReadinessService {
++  RecoveryReadinessService({
++    required this.source,
++    required this.privateDirectory,
++    required this.deviceId,
++    required this.appRevision,
++  });
++  final RecoverySnapshotSource source;
++  final Future<Directory> Function() privateDirectory;
++  final String deviceId;
++  final String appRevision;
++
++  Future<Map<String, Object?>> diagnose(
++    AppMode mode,
++    RecoveryCancellation cancellation,
++  ) async {
++    final snapshot = await source.capture(
++      privateDirectory: await privateDirectory(),
++      mode: mode,
++      deviceId: deviceId,
++      appRevision: appRevision,
++      cancellation: cancellation,
++    );
++    try {
++      final diagnostic = await RecoveryDiagnostic.inspect(
++        snapshot,
++        cancellation,
++      );
++      final report = <String, Object?>{
++        'cut': snapshot.cut,
++        'diagnostic': diagnostic.toJson(),
++        'snapshot_path': snapshot.file.path,
++      };
++      await File(
++        '${snapshot.file.parent.path}/diagnostic.json',
++      ).writeAsString(recoveryCanonical(diagnostic.toJson()), flush: true);
++      return report;
++    } finally {
++      snapshot.close();
++    }
++  }
++}
+--- a/lib/application/sync/sync_availability_monitor.dart
++++ b/lib/application/sync/sync_availability_monitor.dart
+@@ -59,6 +59,8 @@
+ 
+   SyncAvailabilitySnapshot get snapshot => _snapshot;
+ 
++  bool get isStarted => _isStarted;
++
+   void start() {
+     if (_isStarted) return;
+ 
+--- a/lib/application/sync/sync_network_gate.dart
++++ b/lib/application/sync/sync_network_gate.dart
+@@ -0,0 +1,40 @@
++import 'dart:async';
++
++/// Cierra la admisión antes de esperar las respuestas HTTP ya iniciadas.
++/// La pausa no cambia modo, endpoint, cursores ni estados de entrega.
++class SyncNetworkGate {
++  SyncNetworkGate({required bool Function() isServerSync})
++    : _isServerSync = isServerSync;
++
++  final bool Function() _isServerSync;
++  int _pauses = 0;
++  int _active = 0;
++  Completer<void>? _idle;
++  bool get allowsNetwork => _pauses == 0 && _isServerSync();
++
++  void beginRequest() {
++    if (!allowsNetwork) throw StateError('Sincronización de red suspendida.');
++    _active++;
++  }
++
++  void endRequest() {
++    _active--;
++    if (_active == 0) {
++      _idle?.complete();
++      _idle = null;
++    }
++  }
++
++  Future<void> pause() async {
++    _pauses++;
++    if (_active > 0) {
++      _idle ??= Completer<void>();
++      await _idle!.future;
++    }
++  }
++
++  void resume() {
++    if (_pauses == 0) throw StateError('No existe pausa de red.');
++    _pauses--;
++  }
++}
+--- a/lib/application/sync/sync_socket_listener.dart
++++ b/lib/application/sync/sync_socket_listener.dart
+@@ -9,15 +9,18 @@
+ 
+ class SyncSocketListener {
+   SyncSocketListener({
++    bool Function()? allowsNetwork,
+     required SyncEndpointConfig endpointConfig,
+     required LocalCommandContext commandContext,
+     required SyncPersistence syncPersistence,
+-  }) : _endpointConfig = endpointConfig,
++  }) : _allowsNetwork = allowsNetwork ?? (() => true),
++       _endpointConfig = endpointConfig,
+        _commandContext = commandContext,
+        _syncPersistence = syncPersistence;
+ 
+   static const eventsAvailableMessage = 'sync:events_available';
+ 
++  final bool Function() _allowsNetwork;
+   final SyncEndpointConfig _endpointConfig;
+   final LocalCommandContext _commandContext;
+   final SyncPersistence _syncPersistence;
+@@ -37,6 +40,7 @@
+       _connectionEstablishedController.stream;
+ 
+   void start() {
++    if (!_allowsNetwork()) return;
+     final baseUrl = _endpointConfig.baseUrl;
+     if (_socket != null && _connectedBaseUrl == baseUrl) return;
+ 
+@@ -82,7 +86,7 @@
+     final lastFullPullServerSequence = await _syncPersistence
+         .lastFullPullServerSequence();
+ 
+-    if (_socket != socket) return;
++    if (_socket != socket || !_allowsNetwork()) return;
+ 
+     socket.emit('sync:join', {
+       'device_id': _commandContext.deviceId,
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,6 @@
++import 'package:http/http.dart' as http;
++import '../../application/sync/sync_network_gate.dart';
++import '../../data/local/sync/guarded_sync_client.dart';
+ import '../../application/recovery/recovery_package_service.dart';
+ import '../../application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
+ import '../../application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+@@ -161,6 +164,11 @@
+   required String? storedSyncBaseUrl,
+   required bool requireWifiForServerDetection,
+ }) {
++  getIt.registerSingleton<SyncNetworkGate>(
++    SyncNetworkGate(
++      isServerSync: () => getIt<AppConfigController>().config.isServerSync,
++    ),
++  );
+   getIt.registerLazySingleton<RecoveryPackageService>(
+     () => RecoveryPackageService(),
+   );
+@@ -212,6 +220,7 @@
+   );
+   getIt.registerLazySingleton<SyncHealthService>(
+     () => SyncHealthService(
++      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       capabilityStore: getIt<SyncCapabilityStore>(),
+     ),
+@@ -646,6 +655,7 @@
+   );
+   getIt.registerLazySingleton<SyncPushService>(
+     () => SyncPushService(
++      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       conflictProjectionCleaner: getIt<SyncConflictProjectionCleaner>(),
+@@ -654,12 +664,14 @@
+   );
+   getIt.registerLazySingleton<SyncConflictReportService>(
+     () => SyncConflictReportService(
++      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+     ),
+   );
+   getIt.registerLazySingleton<SyncPullService>(
+     () => SyncPullService(
++      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
+       syncPersistence: getIt<SyncPersistence>(),
+       remoteEventApplier: getIt<RemoteEventApplier>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+@@ -668,6 +680,7 @@
+   );
+   getIt.registerLazySingleton<SyncPreflightService>(
+     () => SyncPreflightService(
++      client: GuardedSyncClient(getIt<SyncNetworkGate>(), http.Client()),
+       syncPersistence: getIt<SyncPersistence>(),
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       commandContext: getIt<LocalCommandContext>(),
+@@ -677,6 +690,7 @@
+   );
+   getIt.registerLazySingleton<SyncSocketListener>(
+     () => SyncSocketListener(
++      allowsNetwork: () => getIt<SyncNetworkGate>().allowsNetwork,
+       endpointConfig: getIt<SyncEndpointConfig>(),
+       commandContext: getIt<LocalCommandContext>(),
+       syncPersistence: getIt<SyncPersistence>(),
+--- a/lib/core/di/data_dependencies.dart
++++ b/lib/core/di/data_dependencies.dart
+@@ -1,3 +1,8 @@
++import 'dart:io';
++import 'package:path_provider/path_provider.dart';
++import '../../application/recovery/recovery_readiness_service.dart';
++import '../../application/recovery/recovery_destination_inspector.dart';
++import '../../data/local/recovery/http_recovery_destination_inspector.dart';
+ import '../../application/recovery/recovery_snapshot_source.dart';
+ import '../../data/local/recovery/drift_recovery_snapshot_source.dart';
+ import '../../application/weighing/scale_gateway.dart';
+@@ -210,6 +215,22 @@
+   getIt.registerLazySingleton<DatabaseStateReader>(
+     () => DriftDatabaseStateReader(db: getIt<AppDatabase>()),
+   );
++  getIt.registerLazySingleton<RecoveryDestinationInspector>(
++    () => HttpRecoveryDestinationInspector(),
++  );
++  getIt.registerLazySingleton<RecoveryReadinessService>(
++    () => RecoveryReadinessService(
++      source: getIt<RecoverySnapshotSource>(),
++      privateDirectory: () async => Directory(
++        '${(await getApplicationSupportDirectory()).path}/server-recovery',
++      ),
++      deviceId: deviceId,
++      appRevision: const String.fromEnvironment(
++        'POS_APP_REVISION',
++        defaultValue: '0.1.0+1;revision_unknown',
++      ),
++    ),
++  );
+   getIt.registerLazySingleton<RecoverySnapshotSource>(
+     () => DriftRecoverySnapshotSource(getIt<AppDatabase>()),
+   );
+--- a/lib/data/local/recovery/http_recovery_destination_inspector.dart
++++ b/lib/data/local/recovery/http_recovery_destination_inspector.dart
+@@ -0,0 +1,144 @@
++import 'dart:async';
++import 'dart:convert';
++import 'package:http/http.dart' as http;
++import '../../../application/config/app_config.dart';
++import '../../../application/recovery/recovery_destination_inspector.dart';
++
++/// Canal independiente, TLS salvo loopback; no sigue redirecciones ni hace push.
++class HttpRecoveryDestinationInspector implements RecoveryDestinationInspector {
++  HttpRecoveryDestinationInspector({http.Client Function()? clientFactory})
++    : _clientFactory = clientFactory ?? http.Client.new;
++  final http.Client Function() _clientFactory;
++
++  http.Client? _activeClient;
++
++  @override
++  void cancel() {
++    _activeClient?.close();
++    _activeClient = null;
++  }
++
++  static Uri parseDestination(String input) {
++    final uri = Uri.tryParse(input.trim());
++    if (uri == null ||
++        uri.host.isEmpty ||
++        uri.userInfo.isNotEmpty ||
++        uri.hasQuery ||
++        uri.hasFragment ||
++        (uri.path.isNotEmpty && uri.path != '/') ||
++        (uri.scheme != 'https' &&
++            !(uri.scheme == 'http' &&
++                {'localhost', '127.0.0.1', '::1'}.contains(uri.host)))) {
++      throw const FormatException(
++        'Usa una URL HTTPS completa, sin credenciales ni ruta.',
++      );
++    }
++    return uri.replace(path: '');
++  }
++
++  @override
++  Future<Map<String, Object?>> inspect({
++    required AppMode mode,
++    required Uri destination,
++    required String token,
++  }) async {
++    if (mode != AppMode.serverSync) {
++      throw StateError('Standalone solo permite diagnóstico local.');
++    }
++    final uri = parseDestination(destination.toString());
++    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(token)) {
++      throw const FormatException(
++        'Ingresa la credencial de recuperación emitida por el operador.',
++      );
++    }
++    if (_activeClient != null) {
++      throw StateError('Ya hay una comprobación en curso.');
++    }
++    final client = _clientFactory();
++    _activeClient = client;
++    try {
++      final health = await _get(client, uri.resolve('/sync/health'), {});
++      final server = health['server_instance_id'];
++      final generation = health['generation_id'];
++      final uuid = RegExp(
++        r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
++      );
++      if (health['recovery_protocol'] != 1 ||
++          health['sync_protocol'] != 2 ||
++          server is! String ||
++          !uuid.hasMatch(server) ||
++          generation is! String ||
++          !uuid.hasMatch(generation)) {
++        throw const FormatException(
++          'Servidor incompatible con recuperación segura.',
++        );
++      }
++      final result = await _get(client, uri.resolve('/recovery/eligibility'), {
++        'Authorization': 'Bearer $token',
++        'X-POS-Protocol': '1',
++        'X-POS-Server': server,
++        'X-POS-Generation': generation,
++      });
++      if (result['protocol_version'] != 1 ||
++          result['server_instance_id'] != server ||
++          result['generation_id'] != generation ||
++          result['eligible'] is! bool ||
++          result['reasons'] is! List ||
++          result['counts'] is! Map ||
++          result['schema_fingerprint'] is! String) {
++        throw const FormatException(
++          'Identidad o respuesta de elegibilidad incompatible.',
++        );
++      }
++      // El contador health no decide vacío. Se conserva el informe vinculable
++      // a esta identidad, pero esta consulta no constituye una reserva.
++      return result;
++    } on TimeoutException {
++      throw const FormatException(
++        'El destino no respondió a tiempo. Puedes volver a comprobar.',
++      );
++    } on http.ClientException {
++      throw const FormatException('No se pudo conectar con el destino.');
++    } finally {
++      client.close();
++      if (identical(_activeClient, client)) _activeClient = null;
++    }
++  }
++
++  Future<Map<String, Object?>> _get(
++    http.Client client,
++    Uri uri,
++    Map<String, String> headers,
++  ) async {
++    final request = http.Request('GET', uri)
++      ..followRedirects = false
++      ..headers.addAll(headers);
++    final response = await client
++        .send(request)
++        .timeout(const Duration(seconds: 15));
++    final bytes = <int>[];
++    await for (final part in response.stream.timeout(
++      const Duration(seconds: 15),
++    )) {
++      if (bytes.length + part.length > 1048576) {
++        throw const FormatException('Respuesta del destino fuera de límite.');
++      }
++      bytes.addAll(part);
++    }
++    if (response.statusCode == 401 || response.statusCode == 403) {
++      throw const FormatException(
++        'Recuperación no autorizada o credencial vencida.',
++      );
++    }
++    if (response.statusCode != 200) {
++      throw FormatException(
++        'El destino rechazó la comprobación (HTTP ${response.statusCode}).',
++      );
++    }
++    final decoded = jsonDecode(utf8.decode(bytes));
++    if (decoded is! Map<String, Object?>) {
++      throw const FormatException('Respuesta del destino incompatible.');
++    }
++    return decoded;
++  }
++}
+--- a/lib/data/local/sync/guarded_sync_client.dart
++++ b/lib/data/local/sync/guarded_sync_client.dart
+@@ -0,0 +1,41 @@
++import 'package:http/http.dart' as http;
++import '../../../application/sync/sync_network_gate.dart';
++
++/// Todos los transportes HTTP operativos registrados comparten la compuerta.
++class GuardedSyncClient extends http.BaseClient {
++  GuardedSyncClient(this.gate, this.inner);
++  final SyncNetworkGate gate;
++  final http.Client inner;
++
++  @override
++  Future<http.StreamedResponse> send(http.BaseRequest request) async {
++    gate.beginRequest();
++    try {
++      final response = await inner.send(request);
++      return http.StreamedResponse(
++        _consume(response.stream),
++        response.statusCode,
++        contentLength: response.contentLength,
++        request: response.request,
++        headers: response.headers,
++        isRedirect: response.isRedirect,
++        persistentConnection: response.persistentConnection,
++        reasonPhrase: response.reasonPhrase,
++      );
++    } catch (_) {
++      gate.endRequest();
++      rethrow;
++    }
++  }
++
++  Stream<List<int>> _consume(Stream<List<int>> stream) async* {
++    try {
++      yield* stream;
++    } finally {
++      gate.endRequest();
++    }
++  }
++
++  @override
++  void close() => inner.close();
++}
+--- a/lib/presentation/onboarding/first_run_setup_screen.dart
++++ b/lib/presentation/onboarding/first_run_setup_screen.dart
+@@ -1,3 +1,4 @@
++import '../pages/recovery/recovery_access_tile.dart';
+ import 'package:flutter/material.dart';
+ 
+ import '../../application/backup/backup_service.dart';
+@@ -47,6 +48,8 @@
+           child: ListView(
+             padding: const EdgeInsets.all(16),
+             children: [
++              RecoveryAccessTile(enabled: !_isSaving),
++              const SizedBox(height: 16),
+               Text(
+                 'Modo de operacion',
+                 style: Theme.of(context).textTheme.titleLarge,
+--- a/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
++++ b/lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
+@@ -1,3 +1,4 @@
++import '../recovery/recovery_access_tile.dart';
+ import 'package:flutter/material.dart';
+ import '../../../application/weighing/scale_gateway.dart';
+ import '../../../application/weighing/scale_session_service.dart';
+@@ -87,6 +88,15 @@
+         padding: const EdgeInsets.all(16),
+         children: [
+           Text('Configuracion', style: Theme.of(context).textTheme.titleLarge),
++          RecoveryAccessTile(
++            enabled:
++                !_isSyncing &&
++                !_isTestingConnection &&
++                !_isSavingServer &&
++                !_isSavingWifiDetection &&
++                !_isSavingCashEnabled &&
++                !_isSavingBankEnabled,
++          ),
+           const SizedBox(height: 16),
+           _InstalledModeHeader(mode: _mode),
+           const SizedBox(height: 12),
+--- a/lib/presentation/pages/recovery/recovery_access_tile.dart
++++ b/lib/presentation/pages/recovery/recovery_access_tile.dart
+@@ -0,0 +1,71 @@
++import 'dart:async';
++import 'package:flutter/material.dart';
++import '../../../application/config/app_config_controller.dart';
++import '../../../application/recovery/recovery_destination_inspector.dart';
++import '../../../application/recovery/recovery_readiness_service.dart';
++import '../../../application/sync/sync_availability_monitor.dart';
++import '../../../application/sync/sync_network_gate.dart';
++import '../../../application/sync/sync_socket_listener.dart';
++import '../../../core/di/injection.dart';
++import 'recovery_readiness_screen.dart';
++
++/// Ambos accesos conservan setupCompleted y la identidad/modo instalados.
++class RecoveryAccessTile extends StatefulWidget {
++  const RecoveryAccessTile({this.enabled = true, super.key});
++  final bool enabled;
++  @override
++  State<RecoveryAccessTile> createState() => _RecoveryAccessTileState();
++}
++
++class _RecoveryAccessTileState extends State<RecoveryAccessTile> {
++  bool _opening = false;
++  Future<void> _open() async {
++    if (_opening || !widget.enabled) return;
++    setState(() => _opening = true);
++    final gate = getIt<SyncNetworkGate>();
++    final monitor = getIt<SyncAvailabilityMonitor>();
++    final wasStarted = monitor.isStarted;
++    final mode = getIt<AppConfigController>().mode;
++    // pause cierra admisión sin esperar: no hay ventana tras detener WS.
++    final drained = gate.pause();
++    try {
++      getIt<SyncSocketListener>().stop();
++      await monitor.stop();
++      await drained.timeout(const Duration(seconds: 20));
++      if (!mounted) return;
++      await Navigator.of(context).push<void>(
++        MaterialPageRoute(
++          builder: (_) => RecoveryReadinessScreen(
++            mode: mode,
++            service: getIt<RecoveryReadinessService>(),
++            inspector: getIt<RecoveryDestinationInspector>(),
++          ),
++        ),
++      );
++    } catch (_) {
++      if (mounted) {
++        ScaffoldMessenger.of(context).showSnackBar(
++          const SnackBar(
++            content: Text(
++              'No se pudo pausar la sincronización para abrir la revisión. Intenta nuevamente.',
++            ),
++          ),
++        );
++      }
++    } finally {
++      await monitor.stop();
++      gate.resume();
++      if (wasStarted && mounted) monitor.start();
++      if (mounted) setState(() => _opening = false);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) => ListTile(
++    contentPadding: EdgeInsets.zero,
++    leading: const Icon(Icons.settings_backup_restore),
++    title: const Text('Recuperar servidor desde este dispositivo'),
++    subtitle: const Text('Revisar origen y compatibilidad del destino'),
++    onTap: _opening || !widget.enabled ? null : _open,
++  );
++}
+--- a/lib/presentation/pages/recovery/recovery_readiness_screen.dart
++++ b/lib/presentation/pages/recovery/recovery_readiness_screen.dart
+@@ -0,0 +1,255 @@
++import 'package:flutter/material.dart';
++import '../../../application/config/app_config.dart';
++import '../../../application/recovery/recovery_cancellation.dart';
++import '../../../application/recovery/recovery_destination_inspector.dart';
++import '../../../application/recovery/recovery_readiness_service.dart';
++
++/// Acceso de preparación: no presenta publicación/vinculación como disponibles
++/// mientras sus dependencias S4 y la sustitución coordinada no estén completas.
++class RecoveryReadinessScreen extends StatefulWidget {
++  const RecoveryReadinessScreen({
++    required this.mode,
++    required this.service,
++    required this.inspector,
++    super.key,
++  });
++  final AppMode mode;
++  final RecoveryReadinessService service;
++  final RecoveryDestinationInspector inspector;
++
++  @override
++  State<RecoveryReadinessScreen> createState() =>
++      _RecoveryReadinessScreenState();
++}
++
++class _RecoveryReadinessScreenState extends State<RecoveryReadinessScreen> {
++  final _destination = TextEditingController();
++  final _token = TextEditingController();
++  final _cancellation = RecoveryCancellation();
++  Map<String, Object?>? _source;
++  Map<String, Object?>? _target;
++  String? _error;
++  String? _checkedDestination;
++  bool _busy = false;
++
++  @override
++  void dispose() {
++    _cancellation.cancel();
++    widget.inspector.cancel();
++    _destination.dispose();
++    _token.clear();
++    _token.dispose();
++    super.dispose();
++  }
++
++  Future<void> _run(Future<void> Function() action) async {
++    if (_busy) return;
++    setState(() {
++      _busy = true;
++      _error = null;
++    });
++    try {
++      await action();
++    } on FormatException catch (error) {
++      if (mounted) setState(() => _error = error.message);
++    } on RecoveryCancelled {
++      // Salir cancela trabajo local pendiente; no hay sesión remota que abortar.
++    } catch (_) {
++      if (mounted) {
++        setState(
++          () => _error =
++              'No se pudo completar la comprobación. Los datos de origen se conservan.',
++        );
++      }
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  Future<void> _diagnose() => _run(() async {
++    setState(() => _source = null);
++    final report = await widget.service.diagnose(widget.mode, _cancellation);
++    if (mounted) setState(() => _source = report);
++  });
++
++  Future<void> _inspect() => _run(() async {
++    setState(() {
++      _target = null;
++      _checkedDestination = null;
++    });
++    final input = _destination.text.trim();
++    final uri = Uri.tryParse(input);
++    if (uri == null) throw const FormatException('Ingresa una URL completa.');
++    final report = await widget.inspector.inspect(
++      mode: widget.mode,
++      destination: uri,
++      token: _token.text.trim(),
++    );
++    if (mounted) {
++      setState(() {
++        _target = report;
++        _checkedDestination = input;
++      });
++    }
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final source = _source;
++    final diagnostic = source?['diagnostic'] as Map?;
++    final cut = source?['cut'] as Map?;
++    final target = _target;
++    return Scaffold(
++      appBar: AppBar(title: const Text('Recuperar servidor')),
++      body: ListView(
++        padding: const EdgeInsets.all(16),
++        children: [
++          const Text(
++            'Recuperar servidor desde este dispositivo',
++            style: TextStyle(fontSize: 20),
++          ),
++          const SizedBox(height: 12),
++          const Text(
++            'Esta versión permite revisar el origen y comprobar el destino. '
++            'La transferencia y la vinculación todavía no están disponibles. '
++            'Puedes salir conservando tus datos y configuración.',
++          ),
++          const SizedBox(height: 12),
++          Text(
++            widget.mode == AppMode.standalone
++                ? 'Modo local: solo diagnóstico local. No se contactará ningún servidor.'
++                : 'La sincronización habitual permanece pausada mientras esta pantalla está abierta.',
++          ),
++          const SizedBox(height: 20),
++          FilledButton.icon(
++            onPressed: _busy ? null : _diagnose,
++            icon: const Icon(Icons.fact_check_outlined),
++            label: const Text('Diagnosticar origen'),
++          ),
++          if (source != null) ...[
++            const SizedBox(height: 12),
++            Text('Fecha del corte: ${cut?['cut_at']}'),
++            Text('Captura conservada en: ${source['snapshot_path']}'),
++            Text(
++              diagnostic?['admissible'] == true
++                  ? 'Origen admisible para preparar un paquete. No acredita aceptación del destino.'
++                  : 'Origen bloqueado: ${diagnostic?['blocking_count']} comprobaciones no satisfechas.',
++            ),
++            for (final issue in (diagnostic?['blockers'] as List? ?? const []))
++              Text('• ${_reason((issue as Map)['code'].toString())}'),
++            for (final warning
++                in (diagnostic?['warnings'] as List? ?? const []))
++              Text('Advertencia: ${_reason(warning.toString())}'),
++            const Text(
++              'Se excluyen borradores, cotizaciones, preferencias y diarios locales. '
++              'Los datos SQLite excluidos se conservan en la captura; las preferencias '
++              'externas permanecen en la instalación. No se garantiza recuperar '
++              'operaciones que nunca llegaron a este dispositivo.',
++            ),
++            ExpansionTile(
++              title: const Text('Alcance disponible en el corte'),
++              children: [
++                for (final entry
++                    in (diagnostic?['counts'] as Map? ?? const {}).entries)
++                  ListTile(
++                    dense: true,
++                    title: Text(entry.key.toString()),
++                    trailing: Text('${entry.value}'),
++                  ),
++              ],
++            ),
++          ],
++          if (widget.mode == AppMode.serverSync) ...[
++            const SizedBox(height: 20),
++            const Text('Servidor destino'),
++            TextField(
++              controller: _destination,
++              enabled: !_busy,
++              keyboardType: TextInputType.url,
++              onChanged: (_) => setState(() {
++                _target = null;
++                _checkedDestination = null;
++              }),
++              decoration: const InputDecoration(
++                labelText: 'URL HTTPS del destino',
++              ),
++            ),
++            TextField(
++              controller: _token,
++              enabled: !_busy,
++              obscureText: true,
++              autocorrect: false,
++              enableSuggestions: false,
++              onChanged: (_) => setState(() {
++                _target = null;
++                _checkedDestination = null;
++              }),
++              decoration: const InputDecoration(
++                labelText: 'Credencial temporal del operador',
++              ),
++            ),
++            const SizedBox(height: 12),
++            OutlinedButton(
++              onPressed: _busy ? null : _inspect,
++              child: const Text('Comprobar destino'),
++            ),
++            if (target != null) ...[
++              Text('Destino comprobado: $_checkedDestination'),
++              Text('Identidad: ${target['server_instance_id']}'),
++              Text('Generación: ${target['generation_id']}'),
++              Text(
++                target['eligible'] == true
++                    ? 'Elegible en esta consulta; aún no está reservado.'
++                    : 'Destino bloqueado.',
++              ),
++              for (final reason in (target['reasons'] as List))
++                Text('• ${_reason(reason.toString())}'),
++              if (target['commercial_recovery_complete'] != true)
++                const Text(
++                  'El destino no admite todavía recuperar todo el negocio: ventas, caja e inventario.',
++                ),
++              const Text(
++                'La secuencia 0 no demuestra que un servidor esté vacío. '
++                'Esta comprobación no modifica el endpoint habitual ni inicia una recuperación.',
++              ),
++            ],
++          ],
++          if (_busy)
++            const Padding(
++              padding: EdgeInsets.all(16),
++              child: LinearProgressIndicator(),
++            ),
++          if (_error != null)
++            Text(
++              _error!,
++              style: TextStyle(color: Theme.of(context).colorScheme.error),
++            ),
++        ],
++      ),
++    );
++  }
++
++  String _reason(String code) => switch (code) {
++    'pending' => 'Hay eventos pendientes de entrega.',
++    'application_failed' => 'Hay eventos con fallo de aplicación.',
++    'unresolved_incident' => 'Hay conflictos o incidentes sin resolver.',
++    'incompatible_event_contract' => 'Hay eventos con un formato incompatible.',
++    'unaccredited_dependency' =>
++      'Falta evidencia confirmada de una dependencia.',
++    'shared_not_required' => 'Hay eventos compartidos sin entrega acreditada.',
++    'destination_not_empty' => 'El destino ya contiene datos.',
++    'active_recovery' =>
++      'Ya existe una recuperación activa. Debe consultarse ese intento.',
++    'incompatible_schema' => 'El esquema del destino no es compatible.',
++    'standalone_not_supported' =>
++      'Los datos de modo local no se convierten a sincronización.',
++    'legacy_generation_unknown' =>
++      'Se desconoce la generación del servidor de origen.',
++    'global_server_completeness_unknown' =>
++      'No se puede acreditar la totalidad del servidor perdido.',
++    'no_full_pull_known' => 'No consta una descarga completa anterior.',
++    'full_pull_date_unknown' =>
++      'Se desconoce la fecha de la última descarga completa.',
++    _ => code,
++  };
++}
+--- a/test/application/sync/sync_network_gate_test.dart
++++ b/test/application/sync/sync_network_gate_test.dart
+@@ -0,0 +1,113 @@
++import 'dart:async';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:http/testing.dart';
++import 'package:pos_flutter/application/commands/local_command_context.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
++import 'package:pos_flutter/application/sync/sync_network_gate.dart';
++import 'package:pos_flutter/application/sync/sync_persistence.dart';
++import 'package:pos_flutter/application/sync/sync_socket_listener.dart';
++import 'package:pos_flutter/data/local/sync/guarded_sync_client.dart';
++
++class _UnusedPersistence implements SyncPersistence {
++  @override
++  dynamic noSuchMethod(Invocation invocation) =>
++      throw StateError('No debe leer persistencia');
++}
++
++void main() {
++  test(
++    'standalone bloquea todo HTTP operativo y no inicia WebSocket',
++    () async {
++      var calls = 0;
++      final gate = SyncNetworkGate(isServerSync: () => false);
++      final client = GuardedSyncClient(
++        gate,
++        MockClient((_) async {
++          calls++;
++          return http.Response('{}', 200);
++        }),
++      );
++      addTearDown(client.close);
++      for (final path in [
++        'health',
++        'push',
++        'pull',
++        'preflight',
++        'conflicts/report',
++      ]) {
++        await expectLater(
++          client.get(Uri.parse('https://original.test/sync/$path')),
++          throwsStateError,
++        );
++      }
++      final socket = SyncSocketListener(
++        endpointConfig: SyncEndpointConfig(
++          initialBaseUrl: 'https://original.test',
++        ),
++        commandContext: const LocalCommandContext(deviceId: 'a', userId: 'u'),
++        syncPersistence: _UnusedPersistence(),
++        allowsNetwork: () => gate.allowsNetwork,
++      );
++      socket.start();
++      expect(socket.isActive, false);
++      expect(calls, 0);
++    },
++  );
++
++  test(
++    'pausa espera la respuesta iniciada y bloquea nuevos envíos hasta liberar todas las pausas',
++    () async {
++      final body = StreamController<List<int>>();
++      final started = Completer<void>();
++      var calls = 0;
++      final gate = SyncNetworkGate(isServerSync: () => true);
++      final client = GuardedSyncClient(
++        gate,
++        MockClient.streaming((_, _) async {
++          calls++;
++          started.complete();
++          return http.StreamedResponse(body.stream, 200);
++        }),
++      );
++      addTearDown(client.close);
++      final old = client.get(Uri.parse('https://original.test/sync/health'));
++      await started.future;
++      var drained = false;
++      final pause = gate.pause().then((_) => drained = true);
++      final nested = gate.pause();
++      await expectLater(
++        client.post(Uri.parse('https://original.test/sync/push')),
++        throwsStateError,
++      );
++      expect(drained, false);
++      body.add([123, 125]);
++      await body.close();
++      await old;
++      await pause;
++      await nested;
++      expect(drained, true);
++      gate.resume();
++      expect(gate.allowsNetwork, false);
++      gate.resume();
++      expect(gate.allowsNetwork, true);
++      expect(calls, 1);
++    },
++  );
++
++  test('fallo de transporte libera la espera', () async {
++    final gate = SyncNetworkGate(isServerSync: () => true);
++    final client = GuardedSyncClient(
++      gate,
++      MockClient((_) async => throw http.ClientException('fixture')),
++    );
++    addTearDown(client.close);
++    await expectLater(
++      client.get(Uri.parse('https://original.test')),
++      throwsA(isA<http.ClientException>()),
++    );
++    await gate.pause();
++    gate.resume();
++    expect(gate.allowsNetwork, true);
++  });
++}
+--- a/test/data/local/recovery/recovery_destination_inspector_test.dart
++++ b/test/data/local/recovery/recovery_destination_inspector_test.dart
+@@ -0,0 +1,205 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:http/testing.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/data/local/recovery/http_recovery_destination_inspector.dart';
++
++const serverId = '80000000-0000-4000-8000-000000000001';
++const generation = '80000000-0000-4000-8000-000000000002';
++final token = 'a' * 64;
++Map<String, Object?> health() => {
++  'recovery_protocol': 1,
++  'sync_protocol': 2,
++  'server_instance_id': serverId,
++  'generation_id': generation,
++  'latest_server_sequence': 0,
++};
++Map<String, Object?> eligibility() => {
++  'protocol_version': 1,
++  'server_instance_id': serverId,
++  'generation_id': generation,
++  'eligible': false,
++  'reasons': ['destination_not_empty'],
++  'counts': {'events': 1},
++  'schema_fingerprint': 'b' * 64,
++  'commercial_recovery_complete': false,
++};
++void main() {
++  test('standalone no construye cliente ni hace health', () async {
++    var calls = 0;
++    final inspector = HttpRecoveryDestinationInspector(
++      clientFactory: () {
++        calls++;
++        throw StateError('No red');
++      },
++    );
++    await expectLater(
++      inspector.inspect(
++        mode: AppMode.standalone,
++        destination: Uri.parse('https://destination.test'),
++        token: token,
++      ),
++      throwsStateError,
++    );
++    expect(calls, 0);
++  });
++  for (final input in [
++    'http://192.168.1.10:3000',
++    'https://user:secret@destination.test',
++    'https://destination.test/private',
++    'https://destination.test?token=secret',
++    'ftp://destination.test',
++  ]) {
++    test('rechaza URL $input antes de red', () async {
++      final inspector = HttpRecoveryDestinationInspector(
++        clientFactory: () => throw StateError('No red'),
++      );
++      await expectLater(
++        inspector.inspect(
++          mode: AppMode.serverSync,
++          destination: Uri.parse(input),
++          token: token,
++        ),
++        throwsFormatException,
++      );
++    });
++  }
++  test(
++    'health 0 no sustituye elegibilidad y secreto solo va a eligibility',
++    () async {
++      final seen = <http.Request>[];
++      final inspector = HttpRecoveryDestinationInspector(
++        clientFactory: () => MockClient((request) async {
++          seen.add(request);
++          expect(request.followRedirects, false);
++          if (request.url.path == '/sync/health') {
++            expect(request.headers.containsKey('Authorization'), false);
++            return http.Response(jsonEncode(health()), 200);
++          }
++          expect(request.headers['Authorization'], 'Bearer $token');
++          expect(request.headers['X-POS-Server'], serverId);
++          expect(request.headers['X-POS-Generation'], generation);
++          return http.Response(jsonEncode(eligibility()), 200);
++        }),
++      );
++      final result = await inspector.inspect(
++        mode: AppMode.serverSync,
++        destination: Uri.parse('https://destination.test'),
++        token: token,
++      );
++      expect(result['eligible'], false);
++      expect(result['commercial_recovery_complete'], false);
++      expect(seen.map((r) => '${r.method} ${r.url.path}'), [
++        'GET /sync/health',
++        'GET /recovery/eligibility',
++      ]);
++    },
++  );
++  test('incompatible no recibe credencial', () async {
++    var calls = 0;
++    final inspector = HttpRecoveryDestinationInspector(
++      clientFactory: () => MockClient((r) async {
++        calls++;
++        expect(r.headers.containsKey('Authorization'), false);
++        return http.Response('{"latest_server_sequence":0}', 200);
++      }),
++    );
++    await expectLater(
++      inspector.inspect(
++        mode: AppMode.serverSync,
++        destination: Uri.parse('https://destination.test'),
++        token: token,
++      ),
++      throwsFormatException,
++    );
++    expect(calls, 1);
++  });
++  for (final status in [302, 401, 403]) {
++    test('rechaza HTTP $status sin reserva ni fallback', () async {
++      var calls = 0;
++      final inspector = HttpRecoveryDestinationInspector(
++        clientFactory: () => MockClient((r) async {
++          calls++;
++          return calls == 1
++              ? http.Response(jsonEncode(health()), 200)
++              : http.Response(
++                  '{}',
++                  status,
++                  headers: {'location': 'https://other.test'},
++                );
++        }),
++      );
++      await expectLater(
++        inspector.inspect(
++          mode: AppMode.serverSync,
++          destination: Uri.parse('https://destination.test'),
++          token: token,
++        ),
++        throwsFormatException,
++      );
++      expect(calls, 2);
++    });
++  }
++  test('cambio de generación entre consultas bloquea el informe', () async {
++    var calls = 0;
++    final inspector = HttpRecoveryDestinationInspector(
++      clientFactory: () => MockClient((r) async {
++        calls++;
++        return http.Response(
++          jsonEncode(
++            calls == 1
++                ? health()
++                : (eligibility()..['generation_id'] = serverId),
++          ),
++          200,
++        );
++      }),
++    );
++    await expectLater(
++      inspector.inspect(
++        mode: AppMode.serverSync,
++        destination: Uri.parse('https://destination.test'),
++        token: token,
++      ),
++      throwsFormatException,
++    );
++  });
++  test(
++    'loopback HTTP real solo recibe las dos lecturas; repetir no crea sesión',
++    () async {
++      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
++      final seen = <String>[];
++      server.listen((request) async {
++        seen.add('${request.method} ${request.uri.path}');
++        request.response.headers.contentType = ContentType.json;
++        request.response.write(
++          jsonEncode(
++            request.uri.path == '/sync/health' ? health() : eligibility(),
++          ),
++        );
++        await request.response.close();
++      });
++      try {
++        final inspector = HttpRecoveryDestinationInspector();
++        for (var i = 0; i < 2; i++) {
++          final report = await inspector.inspect(
++            mode: AppMode.serverSync,
++            destination: Uri.parse('http://127.0.0.1:${server.port}'),
++            token: token,
++          );
++          expect(report['eligible'], false);
++        }
++        expect(seen, [
++          'GET /sync/health',
++          'GET /recovery/eligibility',
++          'GET /sync/health',
++          'GET /recovery/eligibility',
++        ]);
++      } finally {
++        await server.close(force: true);
++      }
++    },
++  );
++}
+--- a/test/data/local/recovery/recovery_readiness_test.dart
++++ b/test/data/local/recovery/recovery_readiness_test.dart
+@@ -0,0 +1,84 @@
++import 'dart:io';
++import 'dart:convert';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_readiness_service.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_snapshot_source.dart';
++import '../../../support/product_supplier_harness.dart';
++
++void main() {
++  for (final mode in AppMode.values) {
++    test(
++      'preparación $mode conserva todas las tablas y diagnóstico al reabrir',
++      () async {
++        final dir = await Directory.systemTemp.createTemp(
++          'pos-recovery-s5-test-',
++        );
++        final h = ProductSupplierHarness(
++          mode: mode,
++          database: AppDatabase.forTesting(
++            NativeDatabase(File('${dir.path}/origin.sqlite')),
++          ),
++        );
++        try {
++          await h.supplier('Origen preservado');
++          Future<Map<String, Object?>> rows() async {
++            final tables = await h.db
++                .customSelect(
++                  "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
++                )
++                .get();
++            return {
++              for (final t in tables)
++                t.data['name'] as String:
++                    (await h.db
++                            .customSelect(
++                              'SELECT * FROM "${t.data['name']}" ORDER BY rowid',
++                            )
++                            .get())
++                        .map((r) => r.data)
++                        .toList(),
++            };
++          }
++
++          final before = jsonEncode(await rows());
++          final service = RecoveryReadinessService(
++            source: DriftRecoverySnapshotSource(h.db),
++            privateDirectory: () async => Directory('${dir.path}/private'),
++            deviceId: 'fixture-device',
++            appRevision: 'fixture-s5',
++          );
++          final report = await service.diagnose(mode, RecoveryCancellation());
++          final d = report['diagnostic'] as Map;
++          expect(d['admissible'], false);
++          final codes = (d['blockers'] as List).map((r) => (r as Map)['code']);
++          expect(
++            codes,
++            contains(
++              mode == AppMode.standalone
++                  ? 'standalone_not_supported'
++                  : 'pending',
++            ),
++          );
++          final snapshot = File(report['snapshot_path'] as String);
++          expect(await snapshot.exists(), true);
++          final durable = jsonDecode(
++            await File(
++              '${snapshot.parent.path}/diagnostic.json',
++            ).readAsString(),
++          );
++          expect(durable, d);
++          expect(await File('${snapshot.parent.path}/cut.json').exists(), true);
++          expect(jsonEncode(await rows()), before);
++          expect(await Directory('${dir.path}/private').list().length, 1);
++        } finally {
++          await h.dispose();
++          await dir.delete(recursive: true);
++        }
++      },
++    );
++  }
++}
+--- a/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
++++ b/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+@@ -0,0 +1,364 @@
++import 'package:pos_flutter/application/config/app_config_store.dart';
++import 'package:pos_flutter/presentation/pages/recovery/recovery_access_tile.dart';
++import 'dart:async';
++import 'dart:io';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/config/app_config_controller.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_destination_inspector.dart';
++import 'package:pos_flutter/application/recovery/recovery_readiness_service.dart';
++import 'package:pos_flutter/application/recovery/recovery_snapshot_source.dart';
++import 'package:pos_flutter/application/sync/sync_availability_monitor.dart';
++import 'package:pos_flutter/application/sync/sync_detection_settings_store.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_config.dart';
++import 'package:pos_flutter/application/sync/sync_endpoint_store.dart';
++import 'package:pos_flutter/application/sync/sync_network_gate.dart';
++import 'package:pos_flutter/application/sync/sync_orchestrator.dart';
++import 'package:pos_flutter/application/sync/sync_server_detection_config.dart';
++import 'package:pos_flutter/application/sync/sync_socket_listener.dart';
++import 'package:pos_flutter/core/di/injection.dart';
++import 'package:pos_flutter/presentation/onboarding/first_run_setup_screen.dart';
++import 'package:pos_flutter/presentation/pages/pantalla_principal/sync_settings_page.dart';
++import 'package:pos_flutter/presentation/pages/recovery/recovery_readiness_screen.dart';
++
++class _UnusedSource implements RecoverySnapshotSource {
++  @override
++  dynamic noSuchMethod(Invocation invocation) => throw StateError('Unused');
++}
++
++class _Service extends RecoveryReadinessService {
++  _Service()
++    : super(
++        source: _UnusedSource(),
++        privateDirectory: () async => Directory.systemTemp,
++        deviceId: 'fixture',
++        appRevision: 'fixture',
++      );
++  int calls = 0;
++  Completer<Map<String, Object?>>? pending;
++  @override
++  Future<Map<String, Object?>> diagnose(
++    AppMode mode,
++    RecoveryCancellation c,
++  ) async {
++    calls++;
++    return pending?.future ??
++        Future.value({
++          'cut': {'cut_at': '2026-11-09T12:00:00.000Z'},
++          'snapshot_path': '/fixture/source.sqlite',
++          'diagnostic': {
++            'admissible': false,
++            'blocking_count': 1,
++            'blockers': [
++              {'code': 'pending'},
++            ],
++            'warnings': ['global_server_completeness_unknown'],
++            'counts': {'suppliers': 1},
++          },
++        });
++  }
++}
++
++class _Inspector implements RecoveryDestinationInspector {
++  int calls = 0;
++  int cancellations = 0;
++  @override
++  void cancel() {
++    cancellations++;
++  }
++
++  @override
++  Future<Map<String, Object?>> inspect({
++    required AppMode mode,
++    required Uri destination,
++    required String token,
++  }) async {
++    calls++;
++    return {
++      'eligible': true,
++      'reasons': <Object?>[],
++      'commercial_recovery_complete': false,
++      'server_instance_id': 'fixture-server',
++      'generation_id': 'fixture-generation',
++    };
++  }
++}
++
++class _Monitor implements SyncAvailabilityMonitor {
++  bool started = true;
++  int starts = 0;
++  int stops = 0;
++  @override
++  bool get isStarted => started;
++  @override
++  void start() {
++    starts++;
++    started = true;
++  }
++
++  @override
++  Future<void> stop() async {
++    stops++;
++    started = false;
++  }
++
++  @override
++  dynamic noSuchMethod(Invocation i) => throw StateError('Unused');
++}
++
++class _Socket implements SyncSocketListener {
++  @override
++  void stop() {}
++  @override
++  dynamic noSuchMethod(Invocation i) => throw StateError('Unused');
++}
++
++class _EndpointStore implements SyncEndpointStore {
++  @override
++  dynamic noSuchMethod(Invocation i) =>
++      throw StateError('No debe cambiar endpoint');
++}
++
++class _WaitingEndpointStore implements SyncEndpointStore {
++  final saving = Completer<void>();
++  @override
++  Future<void> saveBaseUrl(String baseUrl) => saving.future;
++  @override
++  Future<String?> readBaseUrl() async => null;
++}
++
++class _FailingConfigStore implements AppConfigStore {
++  @override
++  Future<void> saveConfig(AppConfig config) async =>
++      throw StateError('Fixture de fallo al guardar');
++  @override
++  Future<AppConfig> readConfig() async => AppConfig.initial;
++}
++
++class _DetectionStore implements SyncDetectionSettingsStore {
++  @override
++  dynamic noSuchMethod(Invocation i) =>
++      throw StateError('No debe guardar configuración');
++}
++
++class _Orchestrator implements SyncOrchestrator {
++  @override
++  dynamic noSuchMethod(Invocation i) => throw StateError('No debe sincronizar');
++}
++
++void main() {
++  testWidgets(
++    'guardar configuración en curso impide entrar a recuperación hasta terminar',
++    (tester) async {
++      await getIt.reset();
++      final endpoint = SyncEndpointConfig(
++        initialBaseUrl: 'https://original.test',
++      );
++      final store = _WaitingEndpointStore();
++      getIt.registerSingleton<SyncEndpointConfig>(endpoint);
++      getIt.registerSingleton<SyncEndpointStore>(store);
++      getIt.registerSingleton<AppConfigStore>(_FailingConfigStore());
++      await tester.pumpWidget(const MaterialApp(home: FirstRunSetupScreen()));
++      await tester.tap(find.byType(DropdownButtonFormField<AppMode>));
++      await tester.pumpAndSettle();
++      await tester.tap(find.text('Servidor').last);
++      await tester.pumpAndSettle();
++      await tester.scrollUntilVisible(
++        find.text('Guardar y entrar'),
++        300,
++        scrollable: find.byType(Scrollable).first,
++      );
++      await tester.tap(find.text('Guardar y entrar'));
++      await tester.pump();
++      expect(store.saving.isCompleted, false);
++      await tester.scrollUntilVisible(
++        find.byType(RecoveryAccessTile),
++        -300,
++        scrollable: find.byType(Scrollable).first,
++      );
++      final tile = find.descendant(
++        of: find.byType(RecoveryAccessTile),
++        matching: find.byType(ListTile),
++      );
++      expect(tester.widget<ListTile>(tile).onTap, isNull);
++      store.saving.complete();
++      await tester.pumpAndSettle();
++      expect(tester.widget<ListTile>(tile).onTap, isNotNull);
++      expect(find.byType(RecoveryReadinessScreen), findsNothing);
++      expect(endpoint.baseUrl, 'https://original.test');
++      await tester.pumpWidget(const SizedBox());
++      await getIt.reset();
++    },
++  );
++
++  testWidgets(
++    'revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta',
++    (tester) async {
++      final service = _Service();
++      final inspector = _Inspector();
++      await tester.pumpWidget(
++        MaterialApp(
++          home: RecoveryReadinessScreen(
++            mode: AppMode.serverSync,
++            service: service,
++            inspector: inspector,
++          ),
++        ),
++      );
++      await tester.tap(find.text('Diagnosticar origen'));
++      await tester.pumpAndSettle();
++      expect(find.textContaining('2026-11-09'), findsOneWidget);
++      expect(find.textContaining('eventos pendientes'), findsOneWidget);
++      expect(find.textContaining('cotizaciones'), findsOneWidget);
++      await tester.scrollUntilVisible(
++        find.widgetWithText(TextField, 'URL HTTPS del destino'),
++        250,
++        scrollable: find.byType(Scrollable).first,
++      );
++      await tester.enterText(
++        find.widgetWithText(TextField, 'URL HTTPS del destino'),
++        'https://destination.test',
++      );
++      await tester.enterText(
++        find.widgetWithText(TextField, 'Credencial temporal del operador'),
++        'a' * 64,
++      );
++      await tester.ensureVisible(find.text('Comprobar destino'));
++      await tester.tap(find.text('Comprobar destino'));
++      await tester.pumpAndSettle();
++      expect(inspector.calls, 1);
++      await tester.scrollUntilVisible(
++        find.textContaining('secuencia 0'),
++        250,
++        scrollable: find.byType(Scrollable).first,
++      );
++      expect(find.textContaining('fixture-generation'), findsOneWidget);
++      expect(
++        find.textContaining('todavía recuperar todo el negocio'),
++        findsOneWidget,
++      );
++      expect(find.textContaining('secuencia 0'), findsOneWidget);
++      expect(find.text('Vincular'), findsNothing);
++      // Cambiar el campo invalida la identidad comprobada anterior.
++      await tester.scrollUntilVisible(
++        find.widgetWithText(TextField, 'URL HTTPS del destino'),
++        -250,
++        scrollable: find.byType(Scrollable).first,
++      );
++      await tester.enterText(
++        find.widgetWithText(TextField, 'URL HTTPS del destino'),
++        'https://other.test',
++      );
++      await tester.pump();
++      expect(find.textContaining('fixture-generation'), findsNothing);
++    },
++  );
++  testWidgets(
++    'doble pulsación y salida durante diagnóstico no duplican ni usan widget eliminado',
++    (tester) async {
++      final service = _Service()..pending = Completer<Map<String, Object?>>();
++      final inspector = _Inspector();
++      await tester.pumpWidget(
++        MaterialApp(
++          home: Builder(
++            builder: (context) => Scaffold(
++              body: TextButton(
++                onPressed: () => Navigator.of(context).push(
++                  MaterialPageRoute<void>(
++                    builder: (_) => RecoveryReadinessScreen(
++                      mode: AppMode.standalone,
++                      service: service,
++                      inspector: inspector,
++                    ),
++                  ),
++                ),
++                child: const Text('Abrir'),
++              ),
++            ),
++          ),
++        ),
++      );
++      await tester.tap(find.text('Abrir'));
++      await tester.pumpAndSettle();
++      await tester.tap(find.text('Diagnosticar origen'));
++      await tester.tap(find.text('Diagnosticar origen'));
++      await tester.pump();
++      expect(service.calls, 1);
++      expect(find.text('Comprobar destino'), findsNothing);
++      await tester.pageBack();
++      await tester.pumpAndSettle();
++      service.pending!.complete({});
++      await tester.pump();
++      expect(tester.takeException(), isNull);
++      expect(inspector.cancellations, 1);
++      expect(inspector.calls, 0);
++    },
++  );
++  for (final mode in AppMode.values) {
++    for (final initial in [true, false]) {
++      testWidgets(
++        'acceso real $mode ${initial ? 'inicial' : 'configurado'} preserva modo/setup/endpoint y pausa hasta volver',
++        (tester) async {
++          await getIt.reset();
++          final config = AppConfigController(
++            AppConfig.initial.copyWith(mode: mode, setupCompleted: !initial),
++          );
++          final saved = config.config;
++          final endpoint = SyncEndpointConfig(
++            initialBaseUrl: 'https://original.test',
++          );
++          final monitor = _Monitor()
++            ..started = !initial && mode == AppMode.serverSync;
++          final gate = SyncNetworkGate(
++            isServerSync: () => config.config.isServerSync,
++          );
++          getIt.registerSingleton<AppConfigController>(config);
++          getIt.registerSingleton<SyncEndpointConfig>(endpoint);
++          getIt.registerSingleton<SyncNetworkGate>(gate);
++          getIt.registerSingleton<SyncAvailabilityMonitor>(monitor);
++          getIt.registerSingleton<SyncSocketListener>(_Socket());
++          getIt.registerSingleton<RecoveryReadinessService>(_Service());
++          getIt.registerSingleton<RecoveryDestinationInspector>(_Inspector());
++          getIt.registerSingleton<SyncEndpointStore>(_EndpointStore());
++          getIt.registerSingleton<SyncDetectionSettingsStore>(
++            _DetectionStore(),
++          );
++          getIt.registerSingleton<SyncServerDetectionConfig>(
++            SyncServerDetectionConfig(requireWifiForServerDetection: false),
++          );
++          getIt.registerSingleton<SyncOrchestrator>(_Orchestrator());
++          await tester.pumpWidget(
++            MaterialApp(
++              home: initial
++                  ? const FirstRunSetupScreen()
++                  : const SyncSettingsPage(),
++            ),
++          );
++          await tester.tap(
++            find.text('Recuperar servidor desde este dispositivo'),
++          );
++          await tester.pumpAndSettle();
++          expect(find.byType(RecoveryReadinessScreen), findsOneWidget);
++          expect(gate.allowsNetwork, false);
++          expect(monitor.started, false);
++          expect(config.config, same(saved));
++          expect(endpoint.baseUrl, 'https://original.test');
++          await tester.pageBack();
++          await tester.pumpAndSettle();
++          expect(gate.allowsNetwork, mode == AppMode.serverSync);
++          expect(
++            monitor.starts,
++            !initial && mode == AppMode.serverSync ? 1 : 0,
++          );
++          expect(config.config, same(saved));
++          expect(endpoint.baseUrl, 'https://original.test');
++          await tester.pumpWidget(const SizedBox());
++          await config.dispose();
++          await getIt.reset();
++        },
++      );
++    }
++  }
++}

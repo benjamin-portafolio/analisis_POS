@@ -1,0 +1,21 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/integration/supplier_orders_public_server_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart
+00:00 +0: S6 UI + HTTP/PG: preparar/reabrir/confirmar, recepción concurrente, conflicto visible y nueva intención
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase.forTesting (package:pos_flutter/data/local/drift/app_database.dart)
+#5      main.<anonymous closure>.terminal (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart:38:31)
+#6      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/supplier_orders_public_server_test.dart:42:36)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:01 +1: All tests passed!

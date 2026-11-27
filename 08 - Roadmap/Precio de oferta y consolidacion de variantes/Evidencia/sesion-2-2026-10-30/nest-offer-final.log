@@ -1,0 +1,10 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/sync/venta-event.handler.postgres.spec.ts src/sync/producto-event.handler.postgres.spec.ts src/migrations/1793404800000-AddOfferPricing.postgres.spec.ts src/sync/payloads/offer-pricing-contract.spec.ts
+
+
+Test Suites: 4 passed, 4 total
+Tests:       93 passed, 93 total
+Snapshots:   0 total
+Time:        4.475 s, estimated 5 s
+Ran all test suites matching src/sync/venta-event.handler.postgres.spec.ts|src/sync/producto-event.handler.postgres.spec.ts|src/migrations/1793404800000-AddOfferPricing.postgres.spec.ts|src/sync/payloads/offer-pricing-contract.spec.ts.

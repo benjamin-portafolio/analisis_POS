@@ -1,0 +1,23 @@
+{
+  "base": "62204fb8b231c469a31eab46c5933d4529e55c47",
+  "candidateFailingCases": 73,
+  "baselineObservedFailingCases": 73,
+  "candidateFinalPassed": 2528,
+  "candidateFinalSkipped": 23,
+  "onlyInCandidate": [
+    {
+      "InputObject": "test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: alta de artículo desde menú guarda proveedores solo al finalizar",
+      "SideIndicator": "=>"
+    }
+  ],
+  "onlyInBaseline": [
+    {
+      "InputObject": "test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz",
+      "SideIndicator": "<="
+    }
+  ],
+  "candidateOnlyCaseIsolated": "PASS (candidate_final_ui_case.txt)",
+  "baselineSameCaseIsolated": "PASS (baseline_final_ui_case.txt)",
+  "matchedCases": 72,
+  "method": "72 final failing cases match failures reproduced on original HEAD. One provider UI test fails only in the full candidate suite, passes isolated on both revisions. First candidate full run had a different set of 73 failures, all reproduced on baseline. No overall green suite claim."
+}

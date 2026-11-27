@@ -1,0 +1,10 @@
+COMMAND ['npm', 'test', '--', '--runInBand', 'src/recovery/recovery-import.postgres.spec.ts', '-t', 'complete authored commercial baseline'] ENV {'RUN_RECOVERY_S4_POSTGRES': '1', 'POS_SUPPLIER_S2': '1', 'POS_SUPPLIER_S3': '1', 'POS_SUPPLIER_S4': '1', 'POS_RECOVERY_PG_DIRECTORY': '/tmp/pos-s4/recovery/pg', 'DATABASE_PORT': '55484', 'DATABASE_NAME': 'pos_nest_test_recovery_s4'}
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts -t complete authored commercial baseline
+
+Test Suites: 1 passed, 1 total
+Tests:       63 skipped, 1 passed, 64 total
+Snapshots:   0 total
+Time:        86.099 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "complete authored commercial baseline".

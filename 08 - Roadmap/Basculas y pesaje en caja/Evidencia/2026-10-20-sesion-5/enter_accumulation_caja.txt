@@ -1,0 +1,53 @@
+Window: "PRUEBA BASCULAS S5", App: pos_weighing_s5.exe.
+	0 ventana PRUEBA BASCULAS S5 Secondary Actions: Raise
+		7 panel
+			8266 grupo
+				8267 grupo
+					8268 grupo
+						8269 grupo
+							8270 grupo
+								8271 botón Open navigation menu
+								8272 grupo PASTOR
+								8273 botón
+								8274 botón
+							8275 grupo
+								8276 botón Venta 1
+								8277 botón Venta 2
+							8278 botón Agregar venta
+							8279 botón Ventas cobradas
+							8280 texto Quiero vender…
+							8281 botón Escanear código de barras
+							8282 texto Lector físico
+							8283 editar (settable, string) Escanea un código y envía Enter
+							8284 texto Listo para escanear · 0 lecturas pendientes
+							8285 texto Agregado: Croquetas de prueba · 0.422 kg
+							8286 grupo
+								8287 grupo
+									8288 grupo
+										8289 grupo Croquetas de prueba 0.700 kg × $50.00 / 1 kg $35.00
+											8290 botón Editar artículo
+									8291 grupo
+										8292 botón Añadir artículo nuevo
+										8293 botón Escanear código de barras
+									8294 grupo
+										8295 grupo Subtotal $35.00 Total general $35.00 1 artículo · 0.700 kg
+											8296 botón Agregar impuesto
+											8297 botón Agregar descuento
+											8298 botón Agregar otros cargos
+							8299 grupo
+								8300 botón Limpiar venta
+								8301 botón Cotizar
+								8302 botón Cobrar: $35.00
+							8303 botón Informes Tab 1 of 5
+							8304 botón Hoy Tab 2 of 5
+							8305 botón Caja Tab 3 of 5
+							8306 botón Artículos Tab 4 of 5
+							8307 botón Clientes Tab 5 of 5
+		1 barra de título (settable, string) Value: PRUEBA BASCULAS S5
+			2 barra de menús Sistema ID: MenuBar
+				3 elemento de menú Sistema
+			4 botón Minimizar
+			5 botón Maximizar
+			6 botón Cerrar
+
+The focused UI element is 8283 editar (settable, string) Escanea un código y envía Enter.

@@ -1,0 +1,37 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\Users\Benjamin\Documents\Proyects\POS\.codex-verification\weighing-s5-final\build\windows\x64\runner\Debug\pos_flutter.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    dwmapi.dll
+    connectivity_plus_plugin.dll
+    share_plus_plugin.dll
+    sqlite3_flutter_libs_plugin.dll
+    url_launcher_windows_plugin.dll
+    flutter_windows.dll
+    KERNEL32.dll
+    USER32.dll
+    SHELL32.dll
+    ole32.dll
+    ADVAPI32.dll
+    MSVCP140D.dll
+    VCRUNTIME140D.dll
+    VCRUNTIME140_1D.dll
+    ucrtbased.dll
+
+  Summary
+
+        1000 .00cfg
+        2000 .data
+        4000 .idata
+        E000 .pdata
+       1E000 .rdata
+        2000 .reloc
+        B000 .rsrc
+       C0000 .text
+        1000 .tls

@@ -1,0 +1,4 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts src/recovery/recovery-contract.spec.ts
+

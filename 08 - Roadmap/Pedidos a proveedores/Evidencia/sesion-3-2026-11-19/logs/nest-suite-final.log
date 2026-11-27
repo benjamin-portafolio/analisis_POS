@@ -1,0 +1,10 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand
+
+
+Test Suites: 34 skipped, 31 passed, 31 of 65 total
+Tests:       397 skipped, 609 passed, 1006 total
+Snapshots:   0 total
+Time:        2.34 s, estimated 22 s
+Ran all test suites.

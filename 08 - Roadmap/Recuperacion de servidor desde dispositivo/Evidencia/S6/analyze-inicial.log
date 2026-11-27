@@ -1,0 +1,8 @@
+Analyzing pos_flutter...
+
+  error - test/support/recovery_s6_ui_worker.dart:355:11 - The expression doesn't evaluate to a function, so it can't be invoked. - invocation_of_non_function_expression
+  error - test/support/recovery_s6_ui_worker.dart:356:11 - The expression doesn't evaluate to a function, so it can't be invoked. - invocation_of_non_function_expression
+   info - test/support/recovery_s6_ui_worker.dart:66:15 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - test/support/recovery_s6_ui_worker.dart:91:13 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+4 issues found.

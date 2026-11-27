@@ -1,0 +1,244 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R04: unknown table or physical schema change fails closed
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: simultaneous starts in distinct Node processes reserve only one session; retry stable
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05: business writer in-flight wins before reservation; reservation waits and sees committed row
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R09/R19: incompatible protocol/format, noncanonical manifest and invalid limits rejected
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › S4 not installed: validate/finalize return explicit 501 and preserve receiving state
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R23: completed session cannot abort or downgrade even with unrevoked scope
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R33/R34: legacy, wrong identity, no bootstrap/binding on every business route
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › no partial projection or notifications, WS generic channel cannot subscribe during recovery
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL
+
+    QueryFailedError: function uuid_generate_v4() does not exist
+
+      at PostgresQueryRunner.query (driver/postgres/PostgresQueryRunner.ts:345:19)
+      at PostgresQueryRunner.executeQueries (query-runner/BaseQueryRunner.ts:799:13)
+      at PostgresQueryRunner.createTable (driver/postgres/PostgresQueryRunner.ts:673:9)
+      at RdbmsSchemaBuilder.createNewTables (schema-builder/RdbmsSchemaBuilder.ts:628:13)
+      at RdbmsSchemaBuilder.executeSchemaSyncOperationsInProperOrder (schema-builder/RdbmsSchemaBuilder.ts:236:9)
+      at RdbmsSchemaBuilder.build (schema-builder/RdbmsSchemaBuilder.ts:106:13)
+      at DataSource.synchronize (data-source/DataSource.ts:310:9)
+      at Object.<anonymous> (recovery/recovery.postgres.spec.ts:60:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       18 failed, 18 total
+Snapshots:   0 total
+Time:        0.63 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts.

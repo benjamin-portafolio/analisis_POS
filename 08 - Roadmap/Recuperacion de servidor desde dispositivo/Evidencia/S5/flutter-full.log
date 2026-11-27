@@ -1,0 +1,190 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/core/di/proveedor_dependencies_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/weighing_dependencies_test.dart: shared lazy weighing in standalone; DI restart drains close
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/proveedor_dependencies_test.dart: DI real del catálogo en standalone: contratos locales y cero conexiones HTTP/WebSocket
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/proveedor_dependencies_test.dart: DI real del catálogo en standalone: contratos locales y cero conexiones HTTP/WebSocket
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/proveedor_dependencies_test.dart: DI real del catálogo en standalone: contratos locales y cero conexiones HTTP/WebSocket
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/proveedor_dependencies_test.dart: DI real del catálogo en serverSync: contratos locales y cero conexiones HTTP/WebSocket
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/edicion_masiva_dependencies_test.dart: M39/M41/M42: DI pública comparte base y diario en standalone, sin transporte
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/edicion_masiva_dependencies_test.dart: M39/M41/M42: DI pública comparte base y diario en standalone, sin transporte
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/edicion_masiva_dependencies_test.dart: M39/M41/M42: DI pública comparte base y diario en serverSync, sin transporte
+00:01 +8: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: P23/P24: runtime inicia servicios solo del modo standalone
+00:01 +9: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/quotation_dependencies_test.dart: DI completa resuelve guardar/recuperar/handlers/repositorio en standalone
+00:01 +10: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: shared printing in standalone: no startup Bluetooth/network or database changes
+00:01 +11: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: shared printing in standalone: no startup Bluetooth/network or database changes
+00:01 +12: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: shared printing in standalone: no startup Bluetooth/network or database changes
+00:01 +13: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: shared printing in serverSync: no startup Bluetooth/network or database changes
+00:01 +14: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: printer file survives actual SQLite restore and DI restart in standalone
+00:02 +15: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/printing_dependencies_test.dart: printer file survives actual SQLite restore and DI restart in serverSync
+00:02 +16: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart: public DI mode=AppMode.standalone: durable effects, compatibility, refs and no promotion
+00:02 +17: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart: public DI mode=AppMode.standalone: durable effects, compatibility, refs and no promotion
+00:02 +18: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart: public DI mode=AppMode.standalone: durable effects, compatibility, refs and no promotion
+00:02 +19: /Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart: public DI mode=AppMode.serverSync: durable effects, compatibility, refs and no promotion
+00:03 +20: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: (setUpAll)
+00:03 +20: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S4 HTTP motor, cobro cash, precio histórico separado, duplicado y replay
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~1: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S4 HTTP motor, cobro transfer, precio histórico separado, duplicado y replay
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~2: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S6 HTTP venta offline con oferta llega después del retiro de variante
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~3: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP dos terminales: alta, cambio, retirada, duplicado, reinicio y replay
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~4: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP concurrencia, preflight, cadena, reporte y resolución posterior
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~5: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP rechazo restaura oferta y cadena tras reapertura; undo tardío conserva sucesor
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~6: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP borrado antiguo rechazado restaura oferta y presencia
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~7: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP receptor sin capacidad no recibe nuevos eventos ni pierde pendientes
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~8: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: S3 HTTP respuesta perdida, reapertura y reintento duplicado conservan oferta
+  Skip: Requires POS_OFFER_SYNC_URL and POS_OFFER_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:03 +20 ~9: /Users/benjamin/Projects/POS/pos_flutter/test/integration/offer_catalog_server_test.dart: (tearDownAll)
+00:03 +20 ~9: /Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+00:03 +20 ~10: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: (setUpAll)
+00:03 +20 ~10: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M43: respuesta real perdida, reapertura y mismos eventos sin duplicar entrada
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~11: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M44: proveedor y bases pendientes se entregan por dependencias existentes
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~12: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M44: health real sin capability conserva lote completo pendiente e intacto
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~13: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M45: catálogo aceptado/entrada rechazada con restauración real
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~14: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M45: catálogo rechazado/entrada aceptada con restauración real
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~15: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: M46: dos terminales, conflicto de catálogo y recurso; cadena restaurada sin repetir entradas
+  Skip: Requires POS_BULK_SYNC_URL (isolated Nest/PostgreSQL).
+00:03 +20 ~16: /Users/benjamin/Projects/POS/pos_flutter/test/integration/recepcion_masiva_server_test.dart: (tearDownAll)
+00:04 +20 ~16: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: (setUpAll)
+00:04 +20 ~16: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A24/A27/A32/A33 HTTP: mínimo solo conserva inventario, ventas y clave; venta abierta confirma
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~17: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A11/A27/A30/A34 HTTP: pendientes en disco, cadena causal, ecos y replay desde cero
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~18: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A28/A29/A30 HTTP: mínimo contra otra variante, preflight, dependientes y resolución posterior
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~19: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A29/A30 HTTP: rechazo real restaura mínimo y pendientes tras reapertura; undo tardío respeta sucesor
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~20: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A15/A29 HTTP: borrado optimista legado rechazado restaura valores y presencia
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~21: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A10/A13/A14/A15/A34 HTTP: historia legada, promoción y rechazo antiguo incluso null conocido
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~22: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: A06/A08/A11/A12/A13 HTTP: medido, máximo, parciales y bases falsas no pierden canónico
+  Skip: Requires POS_MINIMUM_SYNC_URL and POS_MINIMUM_PG_SCHEMA (isolated Nest/PostgreSQL).
+00:04 +20 ~23: /Users/benjamin/Projects/POS/pos_flutter/test/integration/minimum_stock_server_test.dart: (tearDownAll)
+00:04 +20 ~23: /Users/benjamin/Projects/POS/pos_flutter/test/integration/variant_tracking_server_test.dart: HTTP real: B cobra offline, A desvincula, B entrega, duplicado y pull desde cero
+  Skip: Requires POS_PHASE3_SYNC_URL pointing to an isolated PostgreSQL-backed Nest test server.
+00:04 +20 ~24: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: alta offline, cadena causal, reinicio, ecos y terminal nueva
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~25: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: concurrencia por producto y proveedor, preflight, restauración y reporte
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~26: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: rechazo de alta bloquea y deshace dependientes antes de FK
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~27: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: legado contra conjunto conocido y replay de ausencia histórica
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~28: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP/WebSocket real: avisos, desconexión y reconexión del listener existente
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~29: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: recetas, seguimiento, precios, fechas y venta sobreviven conflicto completo
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~30: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: alta oficial colisiona con alta offline y restaura cadena inversa
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~31: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP real: rechazo de base de producto retira ediciones dependientes y restaura oficial
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~32: /Users/benjamin/Projects/POS/pos_flutter/test/integration/product_suppliers_server_test.dart: HTTP/PostgreSQL real: evento futuro detiene página completa y conserva cursor
+  Skip: Requires POS_SUPPLIER_SYNC_URL with isolated NestJS/PostgreSQL.
+00:04 +20 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/architecture/import_boundaries_test.dart: imports respect layer boundaries
+00:05 +21 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +22 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +23 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +24 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +25 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +26 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +27 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +28 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +29 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +30 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +31 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +32 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +33 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +34 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/widget_test.dart: renders main app shell
+00:05 +35 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_settings_controller_test.dart: serial mutations use latest committed state and identity is address
+00:05 +36 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_settings_controller_test.dart: only publish a write after it succeeds; failure retains snapshot
+00:05 +37 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_settings_controller_test.dart: load error blocks edits; recovery is explicit and failure stays blocked
+00:05 +38 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_settings_controller_test.dart: dispose drains accepted saves before rejecting new mutations
+00:05 +39 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: construction does not request permission or connect
+00:05 +40 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: handles PrinterAvailability.unsupported without connecting
+00:05 +41 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: handles PrinterAvailability.noHardware without connecting
+00:05 +42 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: handles PrinterAvailability.off without connecting
+00:05 +43 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: denied permission PrinterPermission.denied prevents connection and writing
+00:05 +44 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: denied permission PrinterPermission.permanentlyDenied prevents connection and writing
+00:05 +45 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: explicit request accepts permission and sends a test once
+00:05 +46 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: device absent never substitutes another paired destination
+00:05 +47 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: connection failure closes, does not retry or write
+00:05 +48 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: write error PrinterFailure.writeFailed is uncertain, closes and never retries
+00:05 +49 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: write error PrinterFailure.permissionDenied is uncertain, closes and never retries
+00:05 +50 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: write error PrinterFailure.timeout is uncertain, closes and never retries
+00:05 +51 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: slow write rejects all concurrent sends and retains captured bytes
+00:05 +52 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: deadline reports early but native pending write AND close retain ownership
+00:05 +53 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: late connection after timeout is closed without starting a write
+00:05 +54 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: permission timeout drains late grant and never continues into connect
+00:05 +55 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: close timeout reports but unlocks only after successful late close
+00:05 +56 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: failed close quarantines sends until explicit dispose really closes
+00:05 +57 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: dispose waits write and close, rejects requests and never replays
+00:05 +58 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: dispose while connecting discards attempt before write
+00:05 +59 ~33: /Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_print_service_test.dart: A -> B -> A captures the destination and closes each attempt
+unhandled error during finalization of test:
+/Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_generation_service_test.dart
+TestDeviceException(Shell subprocess terminated by ^C (SIGINT, -2).)
+#0      FlutterTesterTestDevice.finished (package:flutter_tools/src/test/flutter_tester_device.dart:252:5)
+<asynchronous suspension>
+#1      FlutterTesterTestDevice.kill (package:flutter_tools/src/test/flutter_tester_device.dart:234:5)
+<asynchronous suspension>
+#2      FlutterPlatform._startTest.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:690:9)
+<asynchronous suspension>
+#3      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:11)
+<asynchronous suspension>
+#4      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+<asynchronous suspension>
+
+unhandled error during finalization of test:
+/Users/benjamin/Projects/POS/pos_flutter/test/application/printing/ticket_generation_service_test.dart
+PathNotFoundException: Deletion failed, path = '/var/folders/04/yg6cpm0s6ndgdwzkk756x3nm0000gn/T/flutter_tools.kc90jn/flutter_test_listener.BtzCDo' (OS Error: No such file or directory, errno = 2)
+#0      _Directory._deleteSync (dart:io/directory_impl.dart:216:7)
+#1      FileSystemEntity.deleteSync (dart:io/file_system_entity.dart:425:7)
+#2      ForwardingFileSystemEntity.deleteSync (package:file/src/forwarding/forwarding_file_system_entity.dart:70:16)
+#3      ErrorHandlingDirectory.deleteSync.<anonymous closure> (package:flutter_tools/src/base/error_handling_io.dart:451:22)
+#4      _runSync (package:flutter_tools/src/base/error_handling_io.dart:552:14)
+#5      ErrorHandlingDirectory.deleteSync (package:flutter_tools/src/base/error_handling_io.dart:450:12)
+#6      FlutterPlatform._createListenerDart.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:787:15)
+#7      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:26)
+<asynchronous suspension>
+#8      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+<asynchronous suspension>
+
+unhandled error during finalization of test:
+/Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_profile_test.dart
+TestDeviceException(Shell subprocess terminated by ^C (SIGINT, -2).)
+#0      FlutterTesterTestDevice.finished (package:flutter_tools/src/test/flutter_tester_device.dart:252:5)
+<asynchronous suspension>
+#1      FlutterTesterTestDevice.kill (package:flutter_tools/src/test/flutter_tester_device.dart:234:5)
+<asynchronous suspension>
+#2      FlutterPlatform._startTest.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:690:9)
+<asynchronous suspension>
+#3      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:11)
+<asynchronous suspension>
+#4      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+<asynchronous suspension>
+
+unhandled error during finalization of test:
+/Users/benjamin/Projects/POS/pos_flutter/test/application/printing/printer_profile_test.dart
+PathNotFoundException: Deletion failed, path = '/var/folders/04/yg6cpm0s6ndgdwzkk756x3nm0000gn/T/flutter_tools.kc90jn/flutter_test_listener.UQy9Ig' (OS Error: No such file or directory, errno = 2)
+#0      _Directory._deleteSync (dart:io/directory_impl.dart:216:7)
+#1      FileSystemEntity.deleteSync (dart:io/file_system_entity.dart:425:7)
+#2      ForwardingFileSystemEntity.deleteSync (package:file/src/forwarding/forwarding_file_system_entity.dart:70:16)
+#3      ErrorHandlingDirectory.deleteSync.<anonymous closure> (package:flutter_tools/src/base/error_handling_io.dart:451:22)
+#4      _runSync (package:flutter_tools/src/base/error_handling_io.dart:552:14)
+#5      ErrorHandlingDirectory.deleteSync (package:flutter_tools/src/base/error_handling_io.dart:450:12)
+#6      FlutterPlatform._createListenerDart.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:787:15)
+#7      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:26)
+<asynchronous suspension>
+#8      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+<asynchronous suspension>
+

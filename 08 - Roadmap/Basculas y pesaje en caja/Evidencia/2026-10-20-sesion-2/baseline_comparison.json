@@ -1,0 +1,17 @@
+{
+  "base": "62204fb8b231c469a31eab46c5933d4529e55c47",
+  "candidatePassed": 2563,
+  "candidateFailed": 75,
+  "candidateSkipped": 24,
+  "matchesSession1Final": 73,
+  "matchedOriginalHeadEvidence": 74,
+  "onlyWithoutOriginalHeadFailure": [
+    "test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: alta de artículo desde menú guarda proveedores solo al finalizar"
+  ],
+  "newOriginalHeadCheck": "baseline_minimum_stock_restore.txt: same No element at _edit line 226 on original HEAD",
+  "priorOriginalHeadEvidence": "../2026-10-20-sesion-1/baseline*.txt",
+  "focusedPassed": 95,
+  "focusedHardwareSkipped": 1,
+  "hardwareSeparatePassed": 1,
+  "candidateOnlyCaseIsolated": "PASS in candidate_supplier_case.txt; original HEAD passed in session 1 baseline_final_ui_case.txt"
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "unsolicited_1500ms",
+    "port": "COM3",
+    "hex": "",
+    "text": ""
+  },
+  {
+    "kind": "query_P",
+    "query": 0,
+    "elapsedMs": 194,
+    "hex": "2020302E303030206B670D",
+    "text": "  0.000 kg\r"
+  },
+  {
+    "kind": "query_P",
+    "query": 1,
+    "elapsedMs": 186,
+    "hex": "2020302E303030206B670D",
+    "text": "  0.000 kg\r"
+  },
+  {
+    "kind": "query_P",
+    "query": 2,
+    "elapsedMs": 188,
+    "hex": "2020302E303030206B670D",
+    "text": "  0.000 kg\r"
+  },
+  {
+    "kind": "query_P",
+    "query": 3,
+    "elapsedMs": 187,
+    "hex": "2020302E303030206B670D",
+    "text": "  0.000 kg\r"
+  },
+  {
+    "kind": "query_P",
+    "query": 4,
+    "elapsedMs": 171,
+    "hex": "2020302E303030206B670D",
+    "text": "  0.000 kg\r"
+  }
+]

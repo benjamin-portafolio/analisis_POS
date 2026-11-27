@@ -1,0 +1,5 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/recovery/baseline_bootstrap_test.dart
+00:00 +0: empty v10 installs evidence once, refs server, identity/checkpoint H; no historical replay or pending
+00:00 +1: standalone stops before network and database creation
+00:00 +2: corruption removes only own staging and never sends binding ack
+00:00 +3: All tests passed!

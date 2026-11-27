@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-19",
+  "http_test_process_stopped": 90642,
+  "temporary_clusters_stopped_and_removed": [
+    "/tmp/pos-s2/pg",
+    "/tmp/pos-recovery-s4-pg"
+  ],
+  "operational_databases_migrated": false,
+  "source_schema_sqlite": 11,
+  "postgres_schema": "S1 ensayado en clústeres propios; instalación operativa no modificada",
+  "notes": "Solo recursos temporales creados por S2. Logs preservados en evidencia."
+}

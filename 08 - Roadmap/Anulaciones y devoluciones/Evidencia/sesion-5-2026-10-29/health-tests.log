@@ -1,0 +1,11 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_availability_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_availability_test.dart: unknown, compatible, restart offline, endpoint change, revoke and recover
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_availability_test.dart: corrupt or absent installation metadata fails closed; writes are atomic
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_health_service_test.dart: check consulta /sync/health y parsea disponibilidad
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: health disponible sin pendientes inicia realtime y pull
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: health disponible con pendientes ejecuta push sin pull previo
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: un acceso correcto cancela el retry pendiente del backoff
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: con deteccion por WiFi no hace health si WiFi no esta conectado
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: con deteccion por WiFi hace health cuando vuelve WiFi
+00:00 +8: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sync_availability_monitor_test.dart: con WiFi conectado conserva el backoff cuando el servidor no responde
+00:00 +9: All tests passed!

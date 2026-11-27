@@ -1,0 +1,16 @@
+00:00 +0: loading C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_weighing_ticket_test.dart
+00:00 +0: B38 peso revisado, acumulación y ticket reabierto standalone
+00:00 +0 -1: B38 peso revisado, acumulación y ticket reabierto standalone [E]
+  Null check operator used on a null value
+  test\presentation\pages\caja\weighing\sale_weighing_ticket_test.dart 76:44  main.<fn>
+  
+00:00 +0 -1: B38 peso revisado, acumulación y ticket reabierto serverSync
+00:01 +0 -2: B38 peso revisado, acumulación y ticket reabierto serverSync [E]
+  Null check operator used on a null value
+  test\presentation\pages\caja\weighing\sale_weighing_ticket_test.dart 76:44  main.<fn>
+  
+00:01 +0 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_weighing_ticket_test.dart: B38 peso revisado, acumulación y ticket reabierto serverSync
+  C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_weighing_ticket_test.dart: B38 peso revisado, acumulación y ticket reabierto standalone

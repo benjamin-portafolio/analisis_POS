@@ -1,0 +1,18 @@
+{
+  "secret_mode": "600",
+  "token_bytes": 32,
+  "stored_hash_matches": true,
+  "plaintext_found_in_authorizations": false,
+  "disabled_revoked": true,
+  "migration_history": [
+    {
+      "name": "CreateRecoveryProtocol1794096000000"
+    }
+  ],
+  "state": [
+    {
+      "mode": "empty",
+      "recovery_enabled": false
+    }
+  ]
+}

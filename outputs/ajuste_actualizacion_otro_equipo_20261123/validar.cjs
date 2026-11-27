@@ -1,0 +1,52 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const pkg='C:/Users/Benjamin/POS-Paquetes/20261123-actualizacion-conservar/POS-Setup';
+const root='C:/Users/Benjamin/POS-Pruebas/20261123/release';
+const {Client}=require(require.resolve('pg',{paths:[root]}));
+const {schema,upgrade,hash}=require(path.join(pkg,'upgrade.cjs'));
+(async()=>{
+ const c=new Client({host:'127.0.0.1',port:Number(process.argv[2]),user:'postgres',database:'pos_remote_test'});await c.connect();
+ try {
+  const capture=JSON.parse(fs.readFileSync('E:/esquema-otro-equipo.json','utf8'));
+  const query=fs.readFileSync(path.join(pkg,'schema.sql'),'utf8');
+  const live=(await c.query(query)).rows[0].schema;
+  assert.deepEqual(live,capture);
+  assert.equal(await schema(c),'ea6c3e73004f8294158433d12e7df2a266a7687db54c0274f37c9559e2b87fd7');
+  console.log('Reconstruccion exacta de la captura remota, incluidos comentarios/orden/indices: OK');
+  await c.query("UPDATE pos_deployment_state SET release_id='pos-0fefe801d024bdcd' WHERE id=1");
+  const plan=JSON.parse(fs.readFileSync(path.join(pkg,'plan.json'),'utf8'));
+  plan.fromRelease='pos-0fefe801d024bdcd';
+  const transition={fromSchema:await schema(c),toSchema:null};
+  const Migration=Object.values(require(path.join(root,'dist/migrations',plan.file)))[0];
+  assert.equal(hash(fs.readFileSync(path.join(root,'dist/migrations',plan.file))),plan.migrationHash);
+  await c.query('BEGIN');
+  await new Migration().up({isTransactionActive:true,query:async(q,p)=>(await c.query(q,p)).rows});
+  transition.toSchema=await schema(c);
+  fs.writeFileSync(path.join(__dirname,'schema-despues.json'),JSON.stringify((await c.query(query)).rows[0].schema,null,2));
+  await c.query('ROLLBACK');
+  assert.equal(await schema(c),transition.fromSchema);
+  plan.paths=[transition];
+  plan.fromSchema=transition.fromSchema;
+  plan.toSchema=transition.toSchema;
+  const tables=(await c.query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")).rows.map(x=>x.tablename);
+  const oldColumns={};for(const t of tables)oldColumns[t]=(await c.query('SELECT column_name FROM information_schema.columns WHERE table_schema=\'public\' AND table_name=$1 ORDER BY ordinal_position',[t])).rows.map(x=>x.column_name);
+  async function snapshot(){const result={};for(const t of tables){let columns=oldColumns[t];if(t==='server_state')columns=columns.filter(x=>!['revision','schema_fingerprint'].includes(x));if(['migrations','pos_deployment_state','pos_deployment_migrations'].includes(t))continue;result[t]=(await c.query('SELECT coalesce(jsonb_agg(v ORDER BY v::text),\'[]\') AS rows FROM (SELECT to_jsonb(t) AS v FROM (SELECT '+columns.map(x=>'"'+x+'"').join(',')+' FROM "'+t+'") t) x')).rows[0].rows;}return result;}
+  const before=await snapshot();const history=(await c.query('SELECT * FROM migrations ORDER BY id')).rows;
+  await c.query('BEGIN');assert.equal(await upgrade(c,root,plan,'preflight'),'compatible');await c.query('ROLLBACK');
+  console.log('Preflight con version remota y esquema exacto: OK');
+  process.env.POS_TEST_UPGRADE_FAIL='1';await c.query('BEGIN');await assert.rejects(upgrade(c,root,plan,'apply'),/simulado/);await c.query('ROLLBACK');delete process.env.POS_TEST_UPGRADE_FAIL;
+  assert.equal(await schema(c),transition.fromSchema);assert.deepEqual(await snapshot(),before);assert.deepEqual((await c.query('SELECT * FROM migrations ORDER BY id')).rows,history);
+  console.log('Fallo simulado: rollback exacto de esquema, filas e historial: OK');
+  await c.query('BEGIN');await assert.rejects(upgrade(c,root,{...plan,paths:plan.paths.slice(0,-1)},'preflight'));await c.query('ROLLBACK');
+  console.log('Rechazo del esquema remoto sin su ruta especifica: OK');
+  await c.query('BEGIN');assert.equal(await upgrade(c,root,plan,'apply'),'upgraded');await c.query('COMMIT');
+  assert.deepEqual(await snapshot(),before);assert.equal(await schema(c),transition.toSchema);
+  for(const row of history)assert.deepEqual((await c.query('SELECT * FROM migrations WHERE id=$1',[row.id])).rows[0],row);
+  await c.query('BEGIN');assert.equal(await upgrade(c,root,plan,'apply'),'already-current');await c.query('COMMIT');
+  assert.equal((await c.query("SELECT count(*)::int AS n FROM migrations WHERE name='CreateSupplierOrders1795046400000'")).rows[0].n,1);
+  console.log('Migracion, conservacion de todas las columnas anteriores y repeticion sin duplicar: OK');
+  console.log('Datos de ensayo sinteticos; no se recibieron filas del equipo remoto.');
+  fs.writeFileSync(path.join(__dirname,'plan.json'),JSON.stringify(plan,null,2)+'\n','utf8');
+  console.log(JSON.stringify(transition));
+ } finally {await c.end();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

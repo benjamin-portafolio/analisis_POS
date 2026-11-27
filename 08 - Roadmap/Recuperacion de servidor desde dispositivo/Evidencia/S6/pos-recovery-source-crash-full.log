@@ -1,0 +1,6 @@
+RECOVERY_READY http://127.0.0.1:51084
+Test Suites: 1 passed, 1 total
+Tests:       62 skipped, 1 passed, 63 total
+Snapshots:   0 total
+Time:        18.176 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "complete authored commercial".

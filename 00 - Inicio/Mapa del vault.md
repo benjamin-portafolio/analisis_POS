@@ -1,7 +1,7 @@
 ---
 tipo: indice
 estado: activo
-actualizado: 2026-10-19
+actualizado: 2026-11-19
 ---
 
 # Mapa del vault
@@ -19,7 +19,9 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
 7. [[02 - Decisiones/Registro de decisiones|Registro de decisiones]]
 8. [[05 - Datos/Modelo de tablas|Modelo de tablas]]
 9. [[05 - Datos/Catalogo e inventario|Catalogo e inventario]]
-   Este es el único diagrama ER canónico para catálogo e inventario.
+   Modelo conceptual de catálogo e inventario. Para el esquema físico implementado,
+   consultar [[05 - Datos/Diagrama ER actual|Diagrama ER actual: SQLite y PostgreSQL]],
+   que debe actualizarse con cada cambio de estructura de base de datos.
 10. [[04 - Sincronizacion/Inicializacion de nuevos dispositivos|Inicializacion de nuevos dispositivos]]
 11. [[04 - Sincronizacion/Paridad operativa offline|Paridad operativa offline]]
 12. [[04 - Sincronizacion/Patron para nuevas funcionalidades offline first|Patron para nuevas funcionalidades offline first]]
@@ -37,6 +39,8 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
 24. [[08 - Roadmap/Edicion masiva y recepcion de mercancia/Plan de implementacion|Plan de edición masiva y recepción compacta con costo, venta y existencias, en seis sesiones]]
 25. [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion|Plan de alertas de existencias mínimas por variante, en cinco sesiones]]
 26. [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion|Plan de carga CSV de hasta 200 filas, seguimiento y sincronización por paquetes]]
+27. [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion|Plan de registro de básculas y pesaje con importe en vivo en Caja, en cinco sesiones]]
+28. [[08 - Roadmap/Anulaciones y devoluciones/Plan de implementacion|Plan de anulación por error y devoluciones desde Hoy, en cinco sesiones para ambos modos]]
 
 ## Secciones
 
@@ -77,6 +81,7 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
 
 | Area | Estado | Nota |
 |---|---|---|
+| Pedidos automáticos por proveedor y recepción | Plan documentado; implementación pendiente | [[08 - Roadmap/Pedidos a proveedores/Plan de implementacion\|Plan en seis sesiones]], [[08 - Roadmap/Pedidos a proveedores/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Pedidos a proveedores/Matriz de aceptacion\|Matriz P01–P37]] |
 | Estrategia offline-first | Decidido | [[02 - Decisiones/ADR-0001 Offline first con SQLite local|ADR-0001]] |
 | Sincronizacion por eventos | Decidido | [[02 - Decisiones/ADR-0002 Sincronizacion por eventos|ADR-0002]] |
 | Cursor de sincronizacion | Decidido | [[02 - Decisiones/ADR-0003 Server sequence como cursor|ADR-0003]] |
@@ -93,6 +98,7 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
 | Seguimiento directo de existencias | Decidido e implementado en alta y edición de recursos | [[02 - Decisiones/ADR-0014 Seguimiento directo de existencias por variante|ADR-0014]] |
 | Alertas de existencias mínimas por variante | Implementadas; A01–A41 verificados, A42 parcial por hardware físico. Sesión 5: 2567 Flutter incluidas 23 HTTP sin skips, restore/manual macOS | [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Alertas de existencias minimas/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Alertas de existencias minimas/Evidencia/2026-10-19-sesion5/README\|Verificación final y pendiente físico]] |
 | Carga masiva CSV y seguimiento remoto | Plan documentado; implementación pendiente; hasta 200 filas y una carga pendiente a la vez en modo servidor | [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion\|Plan en cuatro fases]] |
+| Básculas y pesaje en Caja | Plan documentado; implementación y prueba física pendientes; Rhino BAR-8RS en Windows como primera integración | [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Basculas y pesaje en caja/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Basculas y pesaje en caja/Matriz de verificacion\|Matriz B01–B38]] |
 | Recuperación y descarte de recursos de seguimiento | Decidido; plan documentado, implementación pendiente | [[08 - Roadmap/Seguimiento de existencias/Plan de implementacion\|Plan en cinco fases]], [[02 - Decisiones/ADR-0017 Reutilizacion y descarte seguro de recursos de inventario\|ADR-0017]] |
 | Crecimiento de eventos | En analisis | [[05 - Datos/Crecimiento y retencion de eventos|Crecimiento y retencion de eventos]] |
 | Categorias | Implementado con pendientes identificados | [[03 - Dominio/Modulos/Categorias|Modulo Categorias]] |

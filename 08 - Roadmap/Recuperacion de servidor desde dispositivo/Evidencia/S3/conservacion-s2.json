@@ -1,0 +1,11 @@
+{
+  "s2_files_checked": 22,
+  "changed_since_s2": [
+    "src/recovery/recovery-contract.spec.ts",
+    "src/recovery/recovery-contract.ts",
+    "src/recovery/recovery-schema.ts"
+  ],
+  "untouched_count": 19,
+  "all_other_s2_files_preserved": true,
+  "preimages_verified_against_s2_sha256": true
+}

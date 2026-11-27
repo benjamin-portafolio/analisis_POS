@@ -1,0 +1,4927 @@
+diff --git a/lib/core/di/application_dependencies.dart b/lib/core/di/application_dependencies.dart
+index ef27913..a2365b4 100644
+--- a/lib/core/di/application_dependencies.dart
++++ b/lib/core/di/application_dependencies.dart
+@@ -1,3 +1,4 @@
++import '../../application/recovery/recovery_package_service.dart';
+ import '../../application/sync/handlers/tarifa_venta_borrador_cambiada_event_handler.dart';
+ import '../../application/sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
+ import '../../application/sync/offer_pricing_availability.dart';
+@@ -160,6 +161,9 @@ void registerApplicationDependencies(
+   required String? storedSyncBaseUrl,
+   required bool requireWifiForServerDetection,
+ }) {
++  getIt.registerLazySingleton<RecoveryPackageService>(
++    () => RecoveryPackageService(),
++  );
+   getIt.registerLazySingleton<ScaleSessionService>(
+     () => ScaleSessionService(getIt<ScaleGateway>()),
+     dispose: (service) => service.dispose(),
+diff --git a/lib/core/di/data_dependencies.dart b/lib/core/di/data_dependencies.dart
+index 15626cd..2234012 100644
+--- a/lib/core/di/data_dependencies.dart
++++ b/lib/core/di/data_dependencies.dart
+@@ -1,3 +1,5 @@
++import '../../application/recovery/recovery_snapshot_source.dart';
++import '../../data/local/recovery/drift_recovery_snapshot_source.dart';
+ import '../../application/weighing/scale_gateway.dart';
+ import '../../application/weighing/scale_settings_store.dart';
+ import '../../data/local/weighing/scale_settings_file_store.dart';
+@@ -208,6 +210,9 @@ Future<DataDependencyBootstrap> registerDataDependencies(GetIt getIt) async {
+   getIt.registerLazySingleton<DatabaseStateReader>(
+     () => DriftDatabaseStateReader(db: getIt<AppDatabase>()),
+   );
++  getIt.registerLazySingleton<RecoverySnapshotSource>(
++    () => DriftRecoverySnapshotSource(getIt<AppDatabase>()),
++  );
+   getIt.registerLazySingleton<DatabaseSnapshotService>(
+     () => DriftDatabaseSnapshotService(
+       db: getIt<AppDatabase>(),
+diff --git a/lib/data/local/drift/app_database.dart b/lib/data/local/drift/app_database.dart
+index 1b4da60..bf7549c 100644
+--- a/lib/data/local/drift/app_database.dart
++++ b/lib/data/local/drift/app_database.dart
+@@ -1,3 +1,5 @@
++import 'tables/recovery_local_state.dart';
++import 'recovery_revision_schema.dart';
+ import '../../../application/sync/applied_local_event_reader.dart';
+ import '../../../application/sync/sale_adjustment_sync_contract.dart';
+ import 'tables/sale_reconciliation_effects.dart';
+@@ -93,6 +95,7 @@ const _preserveRestoredDatabaseFileName = '.pos_db_restored';
+ /// Database class configuring connection, schema and registered tables/DAOs.
+ @DriftDatabase(
+   tables: [
++    RecoveryLocalState,
+     BulkEditOperations,
+     Clientes,
+     Categories,
+@@ -158,13 +161,19 @@ class AppDatabase extends _$AppDatabase {
+   AppDatabase.forTesting(super.executor);
+ 
+   @override
+-  int get schemaVersion => 9;
++  int get schemaVersion => 10;
+ 
+   @override
+   MigrationStrategy get migration => MigrationStrategy(
+     onCreate: (m) async {
+       await m.createAll();
+       await _seedInventoryUnits();
++      await customStatement(
++        'INSERT INTO recovery_local_state(singleton) VALUES (1)',
++      );
++      for (final sql in recoveryRevisionTriggers) {
++        await customStatement(sql);
++      }
+       for (final sql in offerPricingTriggers) {
+         await customStatement(sql);
+       }
+diff --git a/lib/data/local/drift/app_database.g.dart b/lib/data/local/drift/app_database.g.dart
+index 5a809e6..bc95859 100644
+--- a/lib/data/local/drift/app_database.g.dart
++++ b/lib/data/local/drift/app_database.g.dart
+@@ -3,6 +3,396 @@
+ part of 'app_database.dart';
+ 
+ // ignore_for_file: type=lint
++class $RecoveryLocalStateTable extends RecoveryLocalState
++    with TableInfo<$RecoveryLocalStateTable, RecoveryLocalStateData> {
++  @override
++  final GeneratedDatabase attachedDatabase;
++  final String? _alias;
++  $RecoveryLocalStateTable(this.attachedDatabase, [this._alias]);
++  static const VerificationMeta _singletonMeta = const VerificationMeta(
++    'singleton',
++  );
++  @override
++  late final GeneratedColumn<int> singleton = GeneratedColumn<int>(
++    'singleton',
++    aliasedName,
++    false,
++    type: DriftSqlType.int,
++    requiredDuringInsert: false,
++    $customConstraints: 'NOT NULL CHECK (singleton = 1)',
++  );
++  static const VerificationMeta _dataRevisionMeta = const VerificationMeta(
++    'dataRevision',
++  );
++  @override
++  late final GeneratedColumn<int> dataRevision = GeneratedColumn<int>(
++    'data_revision',
++    aliasedName,
++    false,
++    type: DriftSqlType.int,
++    requiredDuringInsert: false,
++    defaultValue: const Constant(0),
++  );
++  static const VerificationMeta _serverInstanceIdMeta = const VerificationMeta(
++    'serverInstanceId',
++  );
++  @override
++  late final GeneratedColumn<String> serverInstanceId = GeneratedColumn<String>(
++    'server_instance_id',
++    aliasedName,
++    true,
++    type: DriftSqlType.string,
++    requiredDuringInsert: false,
++  );
++  static const VerificationMeta _generationIdMeta = const VerificationMeta(
++    'generationId',
++  );
++  @override
++  late final GeneratedColumn<String> generationId = GeneratedColumn<String>(
++    'generation_id',
++    aliasedName,
++    true,
++    type: DriftSqlType.string,
++    requiredDuringInsert: false,
++  );
++  static const VerificationMeta _datasetIdMeta = const VerificationMeta(
++    'datasetId',
++  );
++  @override
++  late final GeneratedColumn<String> datasetId = GeneratedColumn<String>(
++    'dataset_id',
++    aliasedName,
++    true,
++    type: DriftSqlType.string,
++    requiredDuringInsert: false,
++  );
++  @override
++  List<GeneratedColumn> get $columns => [
++    singleton,
++    dataRevision,
++    serverInstanceId,
++    generationId,
++    datasetId,
++  ];
++  @override
++  String get aliasedName => _alias ?? actualTableName;
++  @override
++  String get actualTableName => $name;
++  static const String $name = 'recovery_local_state';
++  @override
++  VerificationContext validateIntegrity(
++    Insertable<RecoveryLocalStateData> instance, {
++    bool isInserting = false,
++  }) {
++    final context = VerificationContext();
++    final data = instance.toColumns(true);
++    if (data.containsKey('singleton')) {
++      context.handle(
++        _singletonMeta,
++        singleton.isAcceptableOrUnknown(data['singleton']!, _singletonMeta),
++      );
++    }
++    if (data.containsKey('data_revision')) {
++      context.handle(
++        _dataRevisionMeta,
++        dataRevision.isAcceptableOrUnknown(
++          data['data_revision']!,
++          _dataRevisionMeta,
++        ),
++      );
++    }
++    if (data.containsKey('server_instance_id')) {
++      context.handle(
++        _serverInstanceIdMeta,
++        serverInstanceId.isAcceptableOrUnknown(
++          data['server_instance_id']!,
++          _serverInstanceIdMeta,
++        ),
++      );
++    }
++    if (data.containsKey('generation_id')) {
++      context.handle(
++        _generationIdMeta,
++        generationId.isAcceptableOrUnknown(
++          data['generation_id']!,
++          _generationIdMeta,
++        ),
++      );
++    }
++    if (data.containsKey('dataset_id')) {
++      context.handle(
++        _datasetIdMeta,
++        datasetId.isAcceptableOrUnknown(data['dataset_id']!, _datasetIdMeta),
++      );
++    }
++    return context;
++  }
++
++  @override
++  Set<GeneratedColumn> get $primaryKey => {singleton};
++  @override
++  RecoveryLocalStateData map(Map<String, dynamic> data, {String? tablePrefix}) {
++    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
++    return RecoveryLocalStateData(
++      singleton: attachedDatabase.typeMapping.read(
++        DriftSqlType.int,
++        data['${effectivePrefix}singleton'],
++      )!,
++      dataRevision: attachedDatabase.typeMapping.read(
++        DriftSqlType.int,
++        data['${effectivePrefix}data_revision'],
++      )!,
++      serverInstanceId: attachedDatabase.typeMapping.read(
++        DriftSqlType.string,
++        data['${effectivePrefix}server_instance_id'],
++      ),
++      generationId: attachedDatabase.typeMapping.read(
++        DriftSqlType.string,
++        data['${effectivePrefix}generation_id'],
++      ),
++      datasetId: attachedDatabase.typeMapping.read(
++        DriftSqlType.string,
++        data['${effectivePrefix}dataset_id'],
++      ),
++    );
++  }
++
++  @override
++  $RecoveryLocalStateTable createAlias(String alias) {
++    return $RecoveryLocalStateTable(attachedDatabase, alias);
++  }
++}
++
++class RecoveryLocalStateData extends DataClass
++    implements Insertable<RecoveryLocalStateData> {
++  /// Singleton de la instalación; siempre 1.
++  final int singleton;
++
++  /// Revisión durable: cada escritura de datos incrementa dentro del mismo commit.
++  final int dataRevision;
++
++  /// Instalación acreditada por un bootstrap; null para instalaciones legadas.
++  final String? serverInstanceId;
++
++  /// Generación acreditada; no se genera al capturar un origen legado.
++  final String? generationId;
++
++  /// Dataset del bootstrap, cuando existe.
++  final String? datasetId;
++  const RecoveryLocalStateData({
++    required this.singleton,
++    required this.dataRevision,
++    this.serverInstanceId,
++    this.generationId,
++    this.datasetId,
++  });
++  @override
++  Map<String, Expression> toColumns(bool nullToAbsent) {
++    final map = <String, Expression>{};
++    map['singleton'] = Variable<int>(singleton);
++    map['data_revision'] = Variable<int>(dataRevision);
++    if (!nullToAbsent || serverInstanceId != null) {
++      map['server_instance_id'] = Variable<String>(serverInstanceId);
++    }
++    if (!nullToAbsent || generationId != null) {
++      map['generation_id'] = Variable<String>(generationId);
++    }
++    if (!nullToAbsent || datasetId != null) {
++      map['dataset_id'] = Variable<String>(datasetId);
++    }
++    return map;
++  }
++
++  RecoveryLocalStateCompanion toCompanion(bool nullToAbsent) {
++    return RecoveryLocalStateCompanion(
++      singleton: Value(singleton),
++      dataRevision: Value(dataRevision),
++      serverInstanceId: serverInstanceId == null && nullToAbsent
++          ? const Value.absent()
++          : Value(serverInstanceId),
++      generationId: generationId == null && nullToAbsent
++          ? const Value.absent()
++          : Value(generationId),
++      datasetId: datasetId == null && nullToAbsent
++          ? const Value.absent()
++          : Value(datasetId),
++    );
++  }
++
++  factory RecoveryLocalStateData.fromJson(
++    Map<String, dynamic> json, {
++    ValueSerializer? serializer,
++  }) {
++    serializer ??= driftRuntimeOptions.defaultSerializer;
++    return RecoveryLocalStateData(
++      singleton: serializer.fromJson<int>(json['singleton']),
++      dataRevision: serializer.fromJson<int>(json['dataRevision']),
++      serverInstanceId: serializer.fromJson<String?>(json['serverInstanceId']),
++      generationId: serializer.fromJson<String?>(json['generationId']),
++      datasetId: serializer.fromJson<String?>(json['datasetId']),
++    );
++  }
++  @override
++  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
++    serializer ??= driftRuntimeOptions.defaultSerializer;
++    return <String, dynamic>{
++      'singleton': serializer.toJson<int>(singleton),
++      'dataRevision': serializer.toJson<int>(dataRevision),
++      'serverInstanceId': serializer.toJson<String?>(serverInstanceId),
++      'generationId': serializer.toJson<String?>(generationId),
++      'datasetId': serializer.toJson<String?>(datasetId),
++    };
++  }
++
++  RecoveryLocalStateData copyWith({
++    int? singleton,
++    int? dataRevision,
++    Value<String?> serverInstanceId = const Value.absent(),
++    Value<String?> generationId = const Value.absent(),
++    Value<String?> datasetId = const Value.absent(),
++  }) => RecoveryLocalStateData(
++    singleton: singleton ?? this.singleton,
++    dataRevision: dataRevision ?? this.dataRevision,
++    serverInstanceId: serverInstanceId.present
++        ? serverInstanceId.value
++        : this.serverInstanceId,
++    generationId: generationId.present ? generationId.value : this.generationId,
++    datasetId: datasetId.present ? datasetId.value : this.datasetId,
++  );
++  RecoveryLocalStateData copyWithCompanion(RecoveryLocalStateCompanion data) {
++    return RecoveryLocalStateData(
++      singleton: data.singleton.present ? data.singleton.value : this.singleton,
++      dataRevision: data.dataRevision.present
++          ? data.dataRevision.value
++          : this.dataRevision,
++      serverInstanceId: data.serverInstanceId.present
++          ? data.serverInstanceId.value
++          : this.serverInstanceId,
++      generationId: data.generationId.present
++          ? data.generationId.value
++          : this.generationId,
++      datasetId: data.datasetId.present ? data.datasetId.value : this.datasetId,
++    );
++  }
++
++  @override
++  String toString() {
++    return (StringBuffer('RecoveryLocalStateData(')
++          ..write('singleton: $singleton, ')
++          ..write('dataRevision: $dataRevision, ')
++          ..write('serverInstanceId: $serverInstanceId, ')
++          ..write('generationId: $generationId, ')
++          ..write('datasetId: $datasetId')
++          ..write(')'))
++        .toString();
++  }
++
++  @override
++  int get hashCode => Object.hash(
++    singleton,
++    dataRevision,
++    serverInstanceId,
++    generationId,
++    datasetId,
++  );
++  @override
++  bool operator ==(Object other) =>
++      identical(this, other) ||
++      (other is RecoveryLocalStateData &&
++          other.singleton == this.singleton &&
++          other.dataRevision == this.dataRevision &&
++          other.serverInstanceId == this.serverInstanceId &&
++          other.generationId == this.generationId &&
++          other.datasetId == this.datasetId);
++}
++
++class RecoveryLocalStateCompanion
++    extends UpdateCompanion<RecoveryLocalStateData> {
++  final Value<int> singleton;
++  final Value<int> dataRevision;
++  final Value<String?> serverInstanceId;
++  final Value<String?> generationId;
++  final Value<String?> datasetId;
++  const RecoveryLocalStateCompanion({
++    this.singleton = const Value.absent(),
++    this.dataRevision = const Value.absent(),
++    this.serverInstanceId = const Value.absent(),
++    this.generationId = const Value.absent(),
++    this.datasetId = const Value.absent(),
++  });
++  RecoveryLocalStateCompanion.insert({
++    this.singleton = const Value.absent(),
++    this.dataRevision = const Value.absent(),
++    this.serverInstanceId = const Value.absent(),
++    this.generationId = const Value.absent(),
++    this.datasetId = const Value.absent(),
++  });
++  static Insertable<RecoveryLocalStateData> custom({
++    Expression<int>? singleton,
++    Expression<int>? dataRevision,
++    Expression<String>? serverInstanceId,
++    Expression<String>? generationId,
++    Expression<String>? datasetId,
++  }) {
++    return RawValuesInsertable({
++      if (singleton != null) 'singleton': singleton,
++      if (dataRevision != null) 'data_revision': dataRevision,
++      if (serverInstanceId != null) 'server_instance_id': serverInstanceId,
++      if (generationId != null) 'generation_id': generationId,
++      if (datasetId != null) 'dataset_id': datasetId,
++    });
++  }
++
++  RecoveryLocalStateCompanion copyWith({
++    Value<int>? singleton,
++    Value<int>? dataRevision,
++    Value<String?>? serverInstanceId,
++    Value<String?>? generationId,
++    Value<String?>? datasetId,
++  }) {
++    return RecoveryLocalStateCompanion(
++      singleton: singleton ?? this.singleton,
++      dataRevision: dataRevision ?? this.dataRevision,
++      serverInstanceId: serverInstanceId ?? this.serverInstanceId,
++      generationId: generationId ?? this.generationId,
++      datasetId: datasetId ?? this.datasetId,
++    );
++  }
++
++  @override
++  Map<String, Expression> toColumns(bool nullToAbsent) {
++    final map = <String, Expression>{};
++    if (singleton.present) {
++      map['singleton'] = Variable<int>(singleton.value);
++    }
++    if (dataRevision.present) {
++      map['data_revision'] = Variable<int>(dataRevision.value);
++    }
++    if (serverInstanceId.present) {
++      map['server_instance_id'] = Variable<String>(serverInstanceId.value);
++    }
++    if (generationId.present) {
++      map['generation_id'] = Variable<String>(generationId.value);
++    }
++    if (datasetId.present) {
++      map['dataset_id'] = Variable<String>(datasetId.value);
++    }
++    return map;
++  }
++
++  @override
++  String toString() {
++    return (StringBuffer('RecoveryLocalStateCompanion(')
++          ..write('singleton: $singleton, ')
++          ..write('dataRevision: $dataRevision, ')
++          ..write('serverInstanceId: $serverInstanceId, ')
++          ..write('generationId: $generationId, ')
++          ..write('datasetId: $datasetId')
++          ..write(')'))
++        .toString();
++  }
++}
++
+ class $BulkEditOperationsTable extends BulkEditOperations
+     with TableInfo<$BulkEditOperationsTable, BulkEditOperationRow> {
+   @override
+@@ -26398,6 +26788,8 @@ class SaleReconciliationEffectsCompanion
+ abstract class _$AppDatabase extends GeneratedDatabase {
+   _$AppDatabase(QueryExecutor e) : super(e);
+   $AppDatabaseManager get managers => $AppDatabaseManager(this);
++  late final $RecoveryLocalStateTable recoveryLocalState =
++      $RecoveryLocalStateTable(this);
+   late final $BulkEditOperationsTable bulkEditOperations =
+       $BulkEditOperationsTable(this);
+   late final $ClientesTable clientes = $ClientesTable(this);
+@@ -26585,6 +26977,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
+       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+   @override
+   List<DatabaseSchemaEntity> get allSchemaEntities => [
++    recoveryLocalState,
+     bulkEditOperations,
+     clientes,
+     categories,
+@@ -26697,6 +27090,219 @@ abstract class _$AppDatabase extends GeneratedDatabase {
+   ]);
+ }
+ 
++typedef $$RecoveryLocalStateTableCreateCompanionBuilder =
++    RecoveryLocalStateCompanion Function({
++      Value<int> singleton,
++      Value<int> dataRevision,
++      Value<String?> serverInstanceId,
++      Value<String?> generationId,
++      Value<String?> datasetId,
++    });
++typedef $$RecoveryLocalStateTableUpdateCompanionBuilder =
++    RecoveryLocalStateCompanion Function({
++      Value<int> singleton,
++      Value<int> dataRevision,
++      Value<String?> serverInstanceId,
++      Value<String?> generationId,
++      Value<String?> datasetId,
++    });
++
++class $$RecoveryLocalStateTableFilterComposer
++    extends Composer<_$AppDatabase, $RecoveryLocalStateTable> {
++  $$RecoveryLocalStateTableFilterComposer({
++    required super.$db,
++    required super.$table,
++    super.joinBuilder,
++    super.$addJoinBuilderToRootComposer,
++    super.$removeJoinBuilderFromRootComposer,
++  });
++  ColumnFilters<int> get singleton => $composableBuilder(
++    column: $table.singleton,
++    builder: (column) => ColumnFilters(column),
++  );
++
++  ColumnFilters<int> get dataRevision => $composableBuilder(
++    column: $table.dataRevision,
++    builder: (column) => ColumnFilters(column),
++  );
++
++  ColumnFilters<String> get serverInstanceId => $composableBuilder(
++    column: $table.serverInstanceId,
++    builder: (column) => ColumnFilters(column),
++  );
++
++  ColumnFilters<String> get generationId => $composableBuilder(
++    column: $table.generationId,
++    builder: (column) => ColumnFilters(column),
++  );
++
++  ColumnFilters<String> get datasetId => $composableBuilder(
++    column: $table.datasetId,
++    builder: (column) => ColumnFilters(column),
++  );
++}
++
++class $$RecoveryLocalStateTableOrderingComposer
++    extends Composer<_$AppDatabase, $RecoveryLocalStateTable> {
++  $$RecoveryLocalStateTableOrderingComposer({
++    required super.$db,
++    required super.$table,
++    super.joinBuilder,
++    super.$addJoinBuilderToRootComposer,
++    super.$removeJoinBuilderFromRootComposer,
++  });
++  ColumnOrderings<int> get singleton => $composableBuilder(
++    column: $table.singleton,
++    builder: (column) => ColumnOrderings(column),
++  );
++
++  ColumnOrderings<int> get dataRevision => $composableBuilder(
++    column: $table.dataRevision,
++    builder: (column) => ColumnOrderings(column),
++  );
++
++  ColumnOrderings<String> get serverInstanceId => $composableBuilder(
++    column: $table.serverInstanceId,
++    builder: (column) => ColumnOrderings(column),
++  );
++
++  ColumnOrderings<String> get generationId => $composableBuilder(
++    column: $table.generationId,
++    builder: (column) => ColumnOrderings(column),
++  );
++
++  ColumnOrderings<String> get datasetId => $composableBuilder(
++    column: $table.datasetId,
++    builder: (column) => ColumnOrderings(column),
++  );
++}
++
++class $$RecoveryLocalStateTableAnnotationComposer
++    extends Composer<_$AppDatabase, $RecoveryLocalStateTable> {
++  $$RecoveryLocalStateTableAnnotationComposer({
++    required super.$db,
++    required super.$table,
++    super.joinBuilder,
++    super.$addJoinBuilderToRootComposer,
++    super.$removeJoinBuilderFromRootComposer,
++  });
++  GeneratedColumn<int> get singleton =>
++      $composableBuilder(column: $table.singleton, builder: (column) => column);
++
++  GeneratedColumn<int> get dataRevision => $composableBuilder(
++    column: $table.dataRevision,
++    builder: (column) => column,
++  );
++
++  GeneratedColumn<String> get serverInstanceId => $composableBuilder(
++    column: $table.serverInstanceId,
++    builder: (column) => column,
++  );
++
++  GeneratedColumn<String> get generationId => $composableBuilder(
++    column: $table.generationId,
++    builder: (column) => column,
++  );
++
++  GeneratedColumn<String> get datasetId =>
++      $composableBuilder(column: $table.datasetId, builder: (column) => column);
++}
++
++class $$RecoveryLocalStateTableTableManager
++    extends
++        RootTableManager<
++          _$AppDatabase,
++          $RecoveryLocalStateTable,
++          RecoveryLocalStateData,
++          $$RecoveryLocalStateTableFilterComposer,
++          $$RecoveryLocalStateTableOrderingComposer,
++          $$RecoveryLocalStateTableAnnotationComposer,
++          $$RecoveryLocalStateTableCreateCompanionBuilder,
++          $$RecoveryLocalStateTableUpdateCompanionBuilder,
++          (
++            RecoveryLocalStateData,
++            BaseReferences<
++              _$AppDatabase,
++              $RecoveryLocalStateTable,
++              RecoveryLocalStateData
++            >,
++          ),
++          RecoveryLocalStateData,
++          PrefetchHooks Function()
++        > {
++  $$RecoveryLocalStateTableTableManager(
++    _$AppDatabase db,
++    $RecoveryLocalStateTable table,
++  ) : super(
++        TableManagerState(
++          db: db,
++          table: table,
++          createFilteringComposer: () =>
++              $$RecoveryLocalStateTableFilterComposer($db: db, $table: table),
++          createOrderingComposer: () =>
++              $$RecoveryLocalStateTableOrderingComposer($db: db, $table: table),
++          createComputedFieldComposer: () =>
++              $$RecoveryLocalStateTableAnnotationComposer(
++                $db: db,
++                $table: table,
++              ),
++          updateCompanionCallback:
++              ({
++                Value<int> singleton = const Value.absent(),
++                Value<int> dataRevision = const Value.absent(),
++                Value<String?> serverInstanceId = const Value.absent(),
++                Value<String?> generationId = const Value.absent(),
++                Value<String?> datasetId = const Value.absent(),
++              }) => RecoveryLocalStateCompanion(
++                singleton: singleton,
++                dataRevision: dataRevision,
++                serverInstanceId: serverInstanceId,
++                generationId: generationId,
++                datasetId: datasetId,
++              ),
++          createCompanionCallback:
++              ({
++                Value<int> singleton = const Value.absent(),
++                Value<int> dataRevision = const Value.absent(),
++                Value<String?> serverInstanceId = const Value.absent(),
++                Value<String?> generationId = const Value.absent(),
++                Value<String?> datasetId = const Value.absent(),
++              }) => RecoveryLocalStateCompanion.insert(
++                singleton: singleton,
++                dataRevision: dataRevision,
++                serverInstanceId: serverInstanceId,
++                generationId: generationId,
++                datasetId: datasetId,
++              ),
++          withReferenceMapper: (p0) => p0
++              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
++              .toList(),
++          prefetchHooksCallback: null,
++        ),
++      );
++}
++
++typedef $$RecoveryLocalStateTableProcessedTableManager =
++    ProcessedTableManager<
++      _$AppDatabase,
++      $RecoveryLocalStateTable,
++      RecoveryLocalStateData,
++      $$RecoveryLocalStateTableFilterComposer,
++      $$RecoveryLocalStateTableOrderingComposer,
++      $$RecoveryLocalStateTableAnnotationComposer,
++      $$RecoveryLocalStateTableCreateCompanionBuilder,
++      $$RecoveryLocalStateTableUpdateCompanionBuilder,
++      (
++        RecoveryLocalStateData,
++        BaseReferences<
++          _$AppDatabase,
++          $RecoveryLocalStateTable,
++          RecoveryLocalStateData
++        >,
++      ),
++      RecoveryLocalStateData,
++      PrefetchHooks Function()
++    >;
+ typedef $$BulkEditOperationsTableCreateCompanionBuilder =
+     BulkEditOperationsCompanion Function({
+       required String operationId,
+@@ -48237,6 +48843,8 @@ typedef $$SaleReconciliationEffectsTableProcessedTableManager =
+ class $AppDatabaseManager {
+   final _$AppDatabase _db;
+   $AppDatabaseManager(this._db);
++  $$RecoveryLocalStateTableTableManager get recoveryLocalState =>
++      $$RecoveryLocalStateTableTableManager(_db, _db.recoveryLocalState);
+   $$BulkEditOperationsTableTableManager get bulkEditOperations =>
+       $$BulkEditOperationsTableTableManager(_db, _db.bulkEditOperations);
+   $$ClientesTableTableManager get clientes =>
+diff --git a/lib/data/local/drift/current_database_schema.dart b/lib/data/local/drift/current_database_schema.dart
+index 1f73b50..a79f9ce 100644
+--- a/lib/data/local/drift/current_database_schema.dart
++++ b/lib/data/local/drift/current_database_schema.dart
+@@ -6,6 +6,7 @@ import 'offer_pricing_schema.dart';
+ /// Restore usa la misma comprobación antes de reemplazar la base vigente.
+ /// La versión numérica por sí sola no acredita compatibilidad en desarrollo.
+ bool hasCurrentAppDatabaseSchema(Database connection) =>
++    connection.select('PRAGMA user_version').single['user_version'] == 10 &&
+     hasRecognizedOfferSchema(connection);
+ 
+ /// Comprobación específica usada también en pruebas de ajustes.
+diff --git a/lib/data/local/drift/offer_pricing_schema.dart b/lib/data/local/drift/offer_pricing_schema.dart
+index 13de6d6..b974c66 100644
+--- a/lib/data/local/drift/offer_pricing_schema.dart
++++ b/lib/data/local/drift/offer_pricing_schema.dart
+@@ -1,3 +1,4 @@
++import 'recovery_revision_schema.dart';
+ import 'dart:io';
+ import 'package:crypto/crypto.dart';
+ import 'dart:convert';
+@@ -91,10 +92,40 @@ Map<String, String> _buildExpected() {
+   }
+ }
+ 
+-bool hasRecognizedOfferSchema(Database db) =>
+-    db.select('PRAGMA user_version').single['user_version'] == 9 &&
+-    (_same(_fingerprint(db), _expectedMigrated()) ||
+-        _same(_fingerprint(db), recognizedFreshSchemaV9));
++bool hasRecognizedOfferSchema(Database db) {
++  final version = db.select('PRAGMA user_version').single['user_version'];
++  final actual = _fingerprint(db);
++  if (version == 10) {
++    final expected = sqlite3.openInMemory();
++    try {
++      for (final ddl in recognizedSchemaV8Sql) {
++        expected.execute(ddl);
++      }
++      _addOfferSchema(expected);
++      expected.execute(recoveryStateDdl);
++      for (final ddl in recoveryRevisionTriggers) {
++        expected.execute(ddl);
++      }
++      final extended = _fingerprint(expected);
++      final added = {
++        for (final e in extended.entries)
++          if (e.key == 'recovery_local_state' ||
++              e.key.startsWith('recovery_revision_'))
++            e.key: e.value,
++      };
++      if (!added.entries.every((e) => actual[e.key] == e.value)) return false;
++      final base = Map<String, String>.from(actual)
++        ..removeWhere((k, v) => added.containsKey(k));
++      return _same(base, _expectedMigrated()) ||
++          _same(base, recognizedFreshSchemaV9);
++    } finally {
++      expected.close();
++    }
++  }
++  return db.select('PRAGMA user_version').single['user_version'] == 9 &&
++      (_same(_fingerprint(db), _expectedMigrated()) ||
++          _same(_fingerprint(db), recognizedFreshSchemaV9));
++}
+ 
+ void _addOfferSchema(Database db) {
+   for (final table in offerPricingColumns.entries) {
+@@ -139,8 +170,13 @@ Future<void> prepareAppDatabase(
+   } finally {
+     await probeDir.delete(recursive: true);
+   }
+-  if (current) return;
+-  if (!legacy) {
++  if (current) {
++    final probe = sqlite3.open(file.path, mode: OpenMode.readOnly);
++    final version = probe.select('PRAGMA user_version').single['user_version'];
++    probe.close();
++    if (version == 10) return;
++  }
++  if (!legacy && !current) {
+     throw StateError(
+       'Esquema SQLite no reconocido. Archivo conservado; se requiere una ruta de migración acreditada.',
+     );
+@@ -149,14 +185,24 @@ Future<void> prepareAppDatabase(
+   try {
+     db.execute('BEGIN IMMEDIATE');
+     try {
+-      if (db.select('PRAGMA user_version').single['user_version'] != 8 ||
+-          !_same(_fingerprint(db), recognizedSchemaV8)) {
++      if (!(hasRecognizedOfferSchema(db) ||
++          (db.select('PRAGMA user_version').single['user_version'] == 8 &&
++              _same(_fingerprint(db), recognizedSchemaV8)))) {
+         throw StateError('El esquema cambió durante la apertura.');
+       }
+       _validate(db);
+-      _addOfferSchema(db);
++      if (db.select('PRAGMA user_version').single['user_version'] == 10) {
++        db.execute('COMMIT');
++        return;
++      }
++      if (legacy) _addOfferSchema(db);
+       afterAlterForTesting?.call(db);
+-      db.execute('PRAGMA user_version = 9');
++      db.execute(recoveryStateDdl);
++      db.execute('INSERT INTO recovery_local_state(singleton) VALUES (1)');
++      for (final ddl in recoveryRevisionTriggers) {
++        db.execute(ddl);
++      }
++      db.execute('PRAGMA user_version = 10');
+       _validate(db);
+       if (!hasRecognizedOfferSchema(db)) {
+         throw StateError('Esquema migrado inesperado.');
+diff --git a/test/application/commands/articulos/actualizar_articulo_csv_test.dart b/test/application/commands/articulos/actualizar_articulo_csv_test.dart
+index 2310b08..02f75ab 100644
+--- a/test/application/commands/articulos/actualizar_articulo_csv_test.dart
++++ b/test/application/commands/articulos/actualizar_articulo_csv_test.dart
+@@ -780,14 +780,16 @@ Future<Map<String, List<Map<String, Object?>>>> _databaseState(
+   AppDatabase db,
+ ) async => {
+   for (final table in db.allTables)
+-    table.actualTableName:
+-        (await db
+-                .customSelect(
+-                  'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
+-                )
+-                .get())
+-            .map((r) => r.data)
+-            .toList(),
++    // Revisión técnica se verifica en recovery_capture_test; esta foto compara negocio.
++    if (table.actualTableName != 'recovery_local_state')
++      table.actualTableName:
++          (await db
++                  .customSelect(
++                    'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
++                  )
++                  .get())
++              .map((r) => r.data)
++              .toList(),
+ };
+ 
+ Future<_Target> _complex(
+diff --git a/test/application/commands/articulos/asignar_codigo_barras_variante_test.dart b/test/application/commands/articulos/asignar_codigo_barras_variante_test.dart
+index ed9ac6b..8c8edd3 100644
+--- a/test/application/commands/articulos/asignar_codigo_barras_variante_test.dart
++++ b/test/application/commands/articulos/asignar_codigo_barras_variante_test.dart
+@@ -629,14 +629,16 @@ Future<Map<String, List<Map<String, Object?>>>> _databaseState(
+   AppDatabase db,
+ ) async => {
+   for (final table in db.allTables)
+-    table.actualTableName:
+-        (await db
+-                .customSelect(
+-                  'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
+-                )
+-                .get())
+-            .map((r) => r.data)
+-            .toList(),
++    // Revisión técnica se verifica en recovery_capture_test; esta foto compara negocio.
++    if (table.actualTableName != 'recovery_local_state')
++      table.actualTableName:
++          (await db
++                  .customSelect(
++                    'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
++                  )
++                  .get())
++              .map((r) => r.data)
++              .toList(),
+ };
+ 
+ void _expectOnlyBarcodeChanged(
+diff --git a/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart b/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
+index 3565c12..26c8c91 100644
+--- a/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
++++ b/test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
+@@ -195,7 +195,7 @@ void main() {
+             db = AppDatabase();
+             expect(await fotoRecepcion(db), before);
+             expect(await appDatabaseShouldPreserveRestoredDatabase(), isTrue);
+-            expect(db.schemaVersion, 9);
++            expect(db.schemaVersion, 10);
+           } finally {
+             await snapshot.file.parent.delete(recursive: true);
+           }
+diff --git a/test/data/local/drift/minimum_stock_schema_test.dart b/test/data/local/drift/minimum_stock_schema_test.dart
+index d151fe0..33294ab 100644
+--- a/test/data/local/drift/minimum_stock_schema_test.dart
++++ b/test/data/local/drift/minimum_stock_schema_test.dart
+@@ -55,7 +55,7 @@ void main() {
+           expect(row.copyWith().minimumStockAtomic, value);
+         }
+         expect(await db.select(db.inventoryMovements).get(), isEmpty);
+-        expect(db.schemaVersion, 9);
++        expect(db.schemaVersion, 10);
+       },
+     );
+     for (final value in <Object>[-1, 9007199254740992, 1.5, 'inválido']) {
+diff --git a/test/data/local/drift/offer_pricing_migration_test.dart b/test/data/local/drift/offer_pricing_migration_test.dart
+index bfe02ae..ccf6af8 100644
+--- a/test/data/local/drift/offer_pricing_migration_test.dart
++++ b/test/data/local/drift/offer_pricing_migration_test.dart
+@@ -311,7 +311,7 @@ void main() {
+           raw.select('SELECT name FROM products').single['name'],
+           'Confirmado en WAL',
+         );
+-        expect(raw.select('PRAGMA user_version').single.values.single, 9);
++        expect(raw.select('PRAGMA user_version').single.values.single, 10);
+       } finally {
+         raw.close();
+       }
+diff --git a/test/data/local/drift/quotation_backup_test.dart b/test/data/local/drift/quotation_backup_test.dart
+index c1d4440..6dcffca 100644
+--- a/test/data/local/drift/quotation_backup_test.dart
++++ b/test/data/local/drift/quotation_backup_test.dart
+@@ -142,7 +142,7 @@ void main() {
+                 .get(),
+             hasLength(1),
+           );
+-          expect(h.db.schemaVersion, 9);
++          expect(h.db.schemaVersion, 10);
+           await export('backup-${mode.name}-${status.name}', {
+             'schema_version': h.db.schemaVersion,
+             'status': status.name,
+@@ -336,7 +336,7 @@ void main() {
+           final raw = sqlite.sqlite3.open(file.path);
+           Map<String, Object?> result;
+           try {
+-            expect(raw.select('PRAGMA user_version').single.values.single, 9);
++            expect(raw.select('PRAGMA user_version').single.values.single, 10);
+             final columns = {
+               for (final table in forbidden.keys)
+                 table.toString(): raw
+diff --git a/test/data/local/drift/supplier_backup_test.dart b/test/data/local/drift/supplier_backup_test.dart
+index 96673a1..dbf2e6c 100644
+--- a/test/data/local/drift/supplier_backup_test.dart
++++ b/test/data/local/drift/supplier_backup_test.dart
+@@ -122,7 +122,7 @@ void main() {
+           hasLength(1),
+         );
+         expect(await appDatabaseShouldPreserveRestoredDatabase(), isTrue);
+-        expect(db.schemaVersion, 9);
++        expect(db.schemaVersion, 10);
+       } finally {
+         await db.close();
+         await snapshot.file.parent.delete(recursive: true);
+diff --git a/test/data/local/drift/supplier_local_acceptance_test.dart b/test/data/local/drift/supplier_local_acceptance_test.dart
+index fd26991..7684d80 100644
+--- a/test/data/local/drift/supplier_local_acceptance_test.dart
++++ b/test/data/local/drift/supplier_local_acceptance_test.dart
+@@ -63,14 +63,16 @@ void main() {
+ 
+   Future<Map<String, Object?>> contents(AppDatabase db) async => {
+     for (final table in db.allTables)
+-      table.actualTableName:
+-          (await db
+-                  .customSelect(
+-                    'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
+-                  )
+-                  .get())
+-              .map((row) => row.data)
+-              .toList(),
++      // Revisión técnica se verifica en recovery_capture_test; esta foto compara negocio.
++      if (table.actualTableName != 'recovery_local_state')
++        table.actualTableName:
++            (await db
++                    .customSelect(
++                      'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
++                    )
++                    .get())
++                .map((row) => row.data)
++                .toList(),
+   };
+ 
+   Future<void> checkIntegrity(AppDatabase db) async {
+@@ -91,7 +93,7 @@ void main() {
+           .single,
+       1,
+     );
+-    expect(db.schemaVersion, 9);
++    expect(db.schemaVersion, 10);
+     expect(await db.select(db.eventRefs).get(), isEmpty);
+     expect(await db.eventDao.obtenerEventosPendientes(), isEmpty);
+     final events = await db.select(db.events).get();
+@@ -232,7 +234,7 @@ void main() {
+               db: h.db,
+               stateReader: DriftDatabaseStateReader(db: h.db),
+             ).createSnapshot();
+-            expect(snapshot!.schemaVersion, 9);
++            expect(snapshot!.schemaVersion, 10);
+             expect(snapshot!.eventCount, populated ? 4 : 1);
+             expect(snapshot!.lastLocalSequence, snapshot!.eventCount);
+             expect(
+@@ -427,7 +429,7 @@ void main() {
+                 );
+               } else {
+                 raw.execute(
+-                  'PRAGMA user_version = ${invalid == 'older-version' ? 7 : 10}',
++                  'PRAGMA user_version = ${invalid == 'older-version' ? 7 : 11}',
+                 );
+               }
+             } finally {
+diff --git a/test/data/local/drift/supplier_schema_test.dart b/test/data/local/drift/supplier_schema_test.dart
+index 72b7257..8170b55 100644
+--- a/test/data/local/drift/supplier_schema_test.dart
++++ b/test/data/local/drift/supplier_schema_test.dart
+@@ -80,7 +80,7 @@ void main() {
+       expect(variant.salePriceMinor, 2500);
+       expect(variant.standardCostMinor, 1500);
+       expect(await db.select(db.inventoryMovements).get(), isEmpty);
+-      expect(db.schemaVersion, 9);
++      expect(db.schemaVersion, 10);
+     },
+   );
+   test('nombre requerido sin unicidad global', () async {
+diff --git a/test/data/local/drift/variant_inventory_memory_schema_test.dart b/test/data/local/drift/variant_inventory_memory_schema_test.dart
+index a86a4e1..f44cfa9 100644
+--- a/test/data/local/drift/variant_inventory_memory_schema_test.dart
++++ b/test/data/local/drift/variant_inventory_memory_schema_test.dart
+@@ -25,7 +25,7 @@ void main() {
+       );
+       addTearDown(database.close);
+ 
+-      expect(database.schemaVersion, 9);
++      expect(database.schemaVersion, 10);
+ 
+       final itemColumns = await database
+           .customSelect('PRAGMA table_info(inventory_items)')
+diff --git a/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart b/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
+index d6df5d9..0919562 100644
+--- a/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
++++ b/test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
+@@ -650,14 +650,16 @@ class _Fixture {
+ 
+   Future<Map<String, List<Map<String, Object?>>>> state() async => {
+     for (final table in h.db.allTables)
+-      table.actualTableName:
+-          (await h.db
+-                  .customSelect(
+-                    'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
+-                  )
+-                  .get())
+-              .map((r) => r.data)
+-              .toList(),
++      // Revisión técnica se verifica en recovery_capture_test; esta foto compara negocio.
++      if (table.actualTableName != 'recovery_local_state')
++        table.actualTableName:
++            (await h.db
++                    .customSelect(
++                      'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
++                    )
++                    .get())
++                .map((r) => r.data)
++                .toList(),
+   };
+   Future<void> dispose() async {
+     await h.dispose();
+diff --git a/test/support/inventory_barcode_fixture.dart b/test/support/inventory_barcode_fixture.dart
+index 9693d27..3766199 100644
+--- a/test/support/inventory_barcode_fixture.dart
++++ b/test/support/inventory_barcode_fixture.dart
+@@ -129,12 +129,14 @@ class InventoryBarcodeFixture {
+ 
+   Future<Map<String, List<Map<String, Object?>>>> state() async => {
+     for (final table in h.db.allTables)
+-      table.actualTableName: await h.db
+-          .customSelect(
+-            'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
+-          )
+-          .get()
+-          .then((rows) => rows.map((row) => row.data).toList()),
++      // Revisión técnica se verifica en recovery_capture_test; esta foto compara negocio.
++      if (table.actualTableName != 'recovery_local_state')
++        table.actualTableName: await h.db
++            .customSelect(
++              'SELECT * FROM "${table.actualTableName}" ORDER BY rowid',
++            )
++            .get()
++            .then((rows) => rows.map((row) => row.data).toList()),
+   };
+ }
+ 
+diff --git a/test/support/quotation_harness.dart b/test/support/quotation_harness.dart
+index 8bd2c32..7edef8e 100644
+--- a/test/support/quotation_harness.dart
++++ b/test/support/quotation_harness.dart
+@@ -300,7 +300,8 @@ class QuotationHarness {
+     Set<String> excluded = const {},
+   }) async => {
+     for (final table in db.allTables)
+-      if (!excluded.contains(table.actualTableName))
++      if (table.actualTableName != 'recovery_local_state' &&
++          !excluded.contains(table.actualTableName))
+         table.actualTableName:
+             (await db
+                     .customSelect(
+diff --git a/test/support/recepcion_masiva_fixture.dart b/test/support/recepcion_masiva_fixture.dart
+index 79ca45c..03986aa 100644
+--- a/test/support/recepcion_masiva_fixture.dart
++++ b/test/support/recepcion_masiva_fixture.dart
+@@ -95,14 +95,15 @@ EdicionMasivaCommandService coordinadorRecepcion(ProductSupplierHarness h) =>
+       ),
+     );
+ 
+-/// Todas las tablas, incluidos respaldos, refs y diario; el orden por rowid hace
++/// Tablas de negocio, incluidos respaldos, refs y diario; revisión técnica aparte.
++/// el orden por rowid hace
+ /// visible una escritura extra aunque sus importes coincidan con los anteriores.
+ Future<Map<String, List<Map<String, Object?>>>> fotoRecepcion(
+   AppDatabase db,
+ ) async {
+   final tables = await db
+       .customSelect(
+-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
++        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'recovery_local_state' ORDER BY name",
+       )
+       .get();
+   return {
+diff --git a/lib/application/recovery/recovery_cancellation.dart b/lib/application/recovery/recovery_cancellation.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_cancellation.dart
+@@ -0,0 +1,13 @@
++/// Cancelación cooperativa entre filas/archivos. Una captura SQLite en curso
++/// termina antes de atenderla; no se interrumpe ni restaura la base de origen.
++class RecoveryCancellation {
++  bool _cancelled = false;
++  void cancel() => _cancelled = true;
++  void check() {
++    if (_cancelled) throw const RecoveryCancelled();
++  }
++}
++
++class RecoveryCancelled implements Exception {
++  const RecoveryCancelled();
++}
+diff --git a/lib/application/recovery/recovery_diagnostic.dart b/lib/application/recovery/recovery_diagnostic.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_diagnostic.dart
+@@ -0,0 +1,416 @@
++import '../sync/payloads/cotizacion_recuperada_payload.dart';
++import '../sync/payloads/cotizacion_guardada_payload.dart';
++import '../sync/payloads/tarifa_venta_borrador_cambiada_payload.dart';
++import '../sync/payloads/venta_borrador_limpiada_payload.dart';
++import '../sync/payloads/producto_eliminado_borrador_payload.dart';
++import '../sync/payloads/producto_actualizado_borrador_payload.dart';
++import '../sync/payloads/producto_agregado_borrador_payload.dart';
++import 'recovery_physical_provenance.dart';
++import 'recovery_json.dart';
++import 'recovery_reconciliation_validator.dart';
++import '../sync/payloads/operacion_venta_conciliada_payload.dart';
++import 'dart:convert';
++import 'recovery_cancellation.dart';
++import 'recovery_event_contract.dart';
++import 'recovery_snapshot.dart';
++
++/// Informe acotado: contadores completos, hasta 200 ejemplos de bloqueo.
++/// Un aviso no impide generar; un bloqueo nunca se elimina por truncar ejemplos.
++class RecoveryDiagnostic {
++  int blockingCount = 0;
++  final List<Map<String, Object?>> blockers = [];
++  final List<String> warnings = [];
++  final Map<String, int> counts = {};
++  final Map<String, int> eventTypes = {};
++  final Map<String, int> statuses = {};
++  int highWatermark = 0;
++  Map<String, Object?>? checkpoint;
++  bool get admissible => blockingCount == 0;
++  void block(String code, Object? path) {
++    blockingCount++;
++    if (blockers.length < 200) {
++      blockers.add({
++        'code': code,
++        'path': path is String && path.length > 512
++            ? path.substring(0, 512)
++            : path,
++      });
++    }
++  }
++
++  Map<String, Object?> toJson() => {
++    'admissible': admissible,
++    'blocking_count': blockingCount,
++    'blockers': blockers,
++    'warnings': warnings,
++    'counts': counts,
++    'event_types': eventTypes,
++    'delivery_statuses': statuses,
++    'baseline_high_watermark': '$highWatermark',
++    'checkpoint': checkpoint,
++  };
++
++  static const localEventTypes = {
++    ProductoAgregadoBorradorPayload.eventType,
++    ProductoActualizadoBorradorPayload.eventType,
++    ProductoEliminadoBorradorPayload.eventType,
++    VentaBorradorLimpiadaPayload.eventType,
++    TarifaVentaBorradorCambiadaPayload.eventType,
++    CotizacionGuardadaPayload.eventType,
++    CotizacionRecuperadaPayload.eventType,
++  };
++
++  static Future<RecoveryDiagnostic> inspect(
++    RecoverySnapshot snapshot,
++    RecoveryCancellation cancellation,
++  ) async {
++    final d = RecoveryDiagnostic();
++    final source = snapshot.cut['source'] as Map;
++    if (source['mode'] != 'server_sync') {
++      d.block('standalone_not_supported', 'source.mode');
++    }
++    if (source['identity_provenance'] == 'legacy_unknown') {
++      d.warnings.add('legacy_generation_unknown');
++    }
++    d.warnings.add('global_server_completeness_unknown');
++    for (final sequence in snapshot.duplicateOfficialSequences) {
++      d.block('duplicate_official_sequence', sequence);
++    }
++    for (final violation in snapshot.foreignKeyViolations) {
++      d.block('foreign_key', violation);
++    }
++    void sequence(Object? value, String path) {
++      if (value == null) return;
++      if (value is! int || value < 0 || value >= 9007199254740991) {
++        d.block('unsafe_sequence', path);
++        return;
++      }
++      if (value > d.highWatermark) d.highWatermark = value;
++    }
++
++    void dependency(Object? value, String path) {
++      if (value == null) return;
++      final e = snapshot.event(value as String);
++      if (e == null) {
++        d.block('missing_event', '$path -> $value');
++        return;
++      }
++      if (e['delivery_status'] != 'delivered' ||
++          e['server_sequence'] == null ||
++          e['application_status'] != 'applied') {
++        d.block('unaccredited_dependency', '$path -> $value');
++      }
++    }
++
++    for (final table in snapshot.oversizedTables) {
++      d.block('row_exceeds_4mib', table);
++    }
++    if (!d.admissible && snapshot.oversizedTables.isNotEmpty) return d;
++    var visited = 0;
++    for (final table in snapshot.tables) {
++      cancellation.check();
++      d.counts[table] = snapshot.count(table);
++      for (final row in snapshot.rows(table)) {
++        cancellation.check();
++        if (++visited % 128 == 0) await Future<void>.delayed(Duration.zero);
++        for (final field in row.entries) {
++          if (field.key.endsWith('server_sequence')) {
++            sequence(field.value, '$table.${field.key}');
++          }
++        }
++        if (table == 'sync_checkpoints' &&
++            row['checkpoint_id'] == 'full_pull') {
++          d.checkpoint = {
++            'last_full_pull_sequence':
++                '${row['last_full_pull_server_sequence']}',
++            'last_full_pull_at': null,
++          };
++          if (row['last_full_pull_at'] != null) {
++            try {
++              final timestamp = row['last_full_pull_at'];
++              if (timestamp is! int) {
++                throw const FormatException('Fecha no entera.');
++              }
++              final at = recoveryUtcFromSeconds(timestamp);
++              if (!RegExp(
++                r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$',
++              ).hasMatch(at)) {
++                throw const FormatException('Fecha no soportada.');
++              }
++              d.checkpoint = {
++                'last_full_pull_sequence':
++                    '${row['last_full_pull_server_sequence']}',
++                'last_full_pull_at': at,
++              };
++            } catch (_) {
++              d.block('incompatible_checkpoint', 'sync_checkpoints.full_pull');
++            }
++          }
++        }
++        if (table == 'events') {
++          final id = row['event_id'] as String;
++          final type = row['event_type'] as String;
++          final status = row['delivery_status'] as String;
++          final typeKey =
++              RecoveryEventContract.supports(type) ||
++                  localEventTypes.contains(type)
++              ? type
++              : 'unknown';
++          d.eventTypes.update(typeKey, (v) => v + 1, ifAbsent: () => 1);
++          final statusKey =
++              [
++                'pending',
++                'delivered',
++                'rejected',
++                'conflict',
++                'not_required',
++              ].contains(status)
++              ? status
++              : 'unknown';
++          d.statuses.update(statusKey, (v) => v + 1, ifAbsent: () => 1);
++          if (row['application_status'] != 'applied') {
++            d.block('application_failed', id);
++          }
++          if (status == 'pending') d.block('pending', id);
++          if (![
++            'pending',
++            'delivered',
++            'not_required',
++            'rejected',
++            'conflict',
++          ].contains(status)) {
++            d.block('unknown_delivery_status', id);
++          }
++          if (localEventTypes.contains(type)) {
++            if (status != 'not_required') d.block('invalid_local_delivery', id);
++            continue;
++          }
++          if (status == 'not_required') d.block('shared_not_required', id);
++          if (status == 'delivered' &&
++              (row['server_sequence'] == null ||
++                  row['created_at_server'] == null)) {
++            d.block('missing_official_provenance', id);
++          }
++          try {
++            RecoveryEventContract.assertAggregate(
++              type,
++              row['aggregate_type'] as String,
++            );
++            final payload = Map<String, Object?>.from(
++              jsonDecode(row['payload'] as String) as Map,
++            );
++            for (final dep in RecoveryEventContract.dependencies(
++              type,
++              payload,
++            )) {
++              dependency(dep, 'events.$id');
++            }
++          } catch (_) {
++            d.block('incompatible_event_contract', id);
++          }
++          if (status == 'rejected' || status == 'conflict') {
++            // No active=false shortcut: inspect all surviving projections below.
++            if (!d.warnings.contains('historical_rejections_preserved')) {
++              d.warnings.add('historical_rejections_preserved');
++            }
++          }
++          continue;
++        }
++        if (table == 'sale_delivery_incidents') {
++          final resolution = row['resolution_event_id'];
++          if (resolution == null) {
++            d.block('unresolved_incident', row['id']);
++          } else {
++            dependency(resolution, 'sale_delivery_incidents.${row['id']}');
++            try {
++              RecoveryReconciliationValidator.validateIncident(snapshot, row);
++            } catch (_) {
++              d.block('invalid_reconciliation_closure', row['id']);
++            }
++          }
++          continue;
++        }
++        if (table == 'sale_adjustment_intents') {
++          dependency(
++            row['event_id'],
++            'sale_adjustment_intents.${row['operation_id']}',
++          );
++          continue;
++        }
++        if (table == 'product_update_undo') {
++          d.block('optimistic_undo', row['event_id']);
++          continue;
++        }
++        if (table == 'bulk_edit_operations') {
++          if (row['local_state'] == 'confirmada') {
++            d.block('unapplied_intention', row['operation_id']);
++          }
++          continue;
++        }
++        if (table == 'event_refs') {
++          if (snapshot.event(row['event_id'] as String) == null) {
++            d.block('orphan_event_ref', row['event_ref_id']);
++          }
++          continue;
++        }
++        if (table == 'quotations' || table == 'quotation_items') continue;
++        if (table == 'sales' && row['status'] != 'confirmada') continue;
++        if (table == 'sale_items') {
++          final sale = snapshot.rowByKey(
++            'sales',
++            'id',
++            row['sale_id'] as String,
++          );
++          if (sale == null || sale['status'] != 'confirmada') continue;
++          // Confirmadas también deben acreditar sus metadatos de evento; el
++          // mapper contrasta después la línea histórica y sus consumos.
++        }
++        if (table == 'sale_adjustments' && row['commercial_active'] == 0) {
++          final incidents = snapshot.relatedRows(
++            'sale_delivery_incidents',
++            'loser_event_id',
++            row['event_id'] as String,
++          );
++          if (incidents.length != 1 ||
++              incidents.single['resolution_event_id'] == null) {
++            d.block('unresolved_losing_branch', row['id']);
++          }
++          continue;
++        }
++        if (table == 'inventory_movements' || table == 'cash_movements') {
++          final physicalId =
++              row[table == 'inventory_movements' ? 'movement_id' : 'id'];
++          final effect = snapshot.rowByKey(
++            'sale_reconciliation_effects',
++            'effect_id',
++            physicalId as String,
++          );
++          if (effect != null) continue;
++        }
++        for (final field in row.entries) {
++          if (field.key.endsWith('event_id') && field.value != null) {
++            if (table == 'inventory_balances' && field.key == 'last_event_id') {
++              try {
++                final canonical = RecoveryPhysicalProvenance.balanceEvent(
++                  snapshot,
++                  row,
++                );
++                if (canonical == null) throw StateError('Saldo sin evidencia.');
++                dependency(
++                  canonical['event_id'],
++                  'inventory_balances.last_event_id',
++                );
++              } catch (_) {
++                d.block(
++                  'unaccredited_physical_balance',
++                  row['inventory_item_id'],
++                );
++              }
++            } else {
++              dependency(field.value, '$table.${field.key}');
++            }
++            final seqField = field.key == 'last_event_id'
++                ? 'last_server_sequence'
++                : field.key == 'source_event_id'
++                ? 'source_server_sequence'
++                : field.key == 'event_id'
++                ? 'server_sequence'
++                : null;
++            if (seqField != null &&
++                row.containsKey(seqField) &&
++                row[seqField] != null &&
++                snapshot.event(field.value as String)?['server_sequence'] !=
++                    row[seqField]) {
++              d.block('projection_sequence_mismatch', '$table.${field.key}');
++            }
++          }
++        }
++        if (row.containsKey('created_event_id') &&
++            row['created_event_id'] == null) {
++          d.block('missing_projection_provenance', '$table.${row['id']}');
++        }
++        if (table == 'sale_reconciliation_effects') {
++          try {
++            final e = snapshot.event(row['event_id'] as String)!;
++            final p = OperacionVentaConciliadaPayload.fromJson(
++              Map<String, Object?>.from(
++                jsonDecode(e['payload'] as String) as Map,
++              ),
++            );
++            final effects = [...p.preservedEffects, ...p.recoveryEffects];
++            if (e['delivery_status'] != 'delivered' ||
++                row['applied_locally'] != 1 ||
++                effects.where((x) => x.effectId == row['effect_id']).length !=
++                    1) {
++              throw StateError('Efecto huérfano.');
++            }
++          } catch (_) {
++            d.block('orphan_reconciliation_effect', row['effect_id']);
++          }
++        }
++        // Yield periodically without retaining rows; caller can cancel between them.
++        await Future<void>.value();
++      }
++    }
++    for (final balance in snapshot.rows('inventory_balances')) {
++      var sum = BigInt.zero;
++      for (final movement in snapshot.relatedRows(
++        'inventory_movements',
++        'inventory_item_id',
++        balance['inventory_item_id'] as String,
++      )) {
++        if (snapshot.rowByKey(
++              'sale_reconciliation_effects',
++              'effect_id',
++              movement['movement_id'] as String,
++            ) ==
++            null) {
++          sum += BigInt.from(movement['quantity_delta_atomic'] as int);
++        }
++      }
++      for (final effect in snapshot.relatedRows(
++        'sale_reconciliation_effects',
++        'target_id',
++        balance['inventory_item_id'] as String,
++      )) {
++        if (effect['ledger'] == 'stock') {
++          sum += BigInt.from(effect['delta'] as int);
++        }
++      }
++      if (sum != BigInt.from(balance['quantity_on_hand_atomic'] as int) ||
++          sum != BigInt.from(balance['quantity_available_atomic'] as int)) {
++        d.block('inventory_ledger_mismatch', balance['inventory_item_id']);
++      }
++    }
++    for (final entity in snapshot.exportEntities) {
++      try {
++        for (final row in snapshot.exportRows(entity)) {
++          cancellation.check();
++          if (++visited % 128 == 0) await Future<void>.delayed(Duration.zero);
++          recoveryCanonical(row);
++        }
++      } catch (error) {
++        if (error is RecoveryCancelled) rethrow;
++        final detail = error is StateError
++            ? error.message
++            : error is FormatException
++            ? error.message
++            : error.runtimeType.toString();
++        d.block('unexportable_entity', <String, Object?>{
++          'entity': entity,
++          'detail': detail.length > 300 ? detail.substring(0, 300) : detail,
++        });
++      }
++    }
++    if (d.checkpoint == null) {
++      d.checkpoint = {
++        'last_full_pull_sequence': null,
++        'last_full_pull_at': null,
++      };
++      d.warnings.add('no_full_pull_known');
++    } else if (d.checkpoint!['last_full_pull_at'] == null) {
++      d.warnings.add('full_pull_date_unknown');
++    }
++    return d;
++  }
++}
+diff --git a/lib/application/recovery/recovery_event_contract.dart b/lib/application/recovery/recovery_event_contract.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_event_contract.dart
+@@ -0,0 +1,218 @@
++import '../sync/payloads/abono_cliente_registrado_payload.dart';
++import '../sync/payloads/caja_abierta_payload.dart';
++import '../sync/payloads/caja_cerrada_payload.dart';
++import '../sync/payloads/categoria_actualizada_payload.dart';
++import '../sync/payloads/categoria_creada_payload.dart';
++import '../sync/payloads/categoria_eliminada_payload.dart';
++import '../sync/payloads/categoria_movida_payload.dart';
++import '../sync/payloads/categoria_financiera_creada_payload.dart';
++import '../sync/payloads/cliente_creado_payload.dart';
++import '../sync/payloads/cliente_actualizado_payload.dart';
++import '../sync/payloads/espacio_creado_payload.dart';
++import '../sync/payloads/movimiento_financiero_registrado_payload.dart';
++import '../sync/payloads/movimiento_inventario_registrado_payload.dart';
++import '../sync/payloads/operacion_venta_conciliada_payload.dart';
++import '../sync/payloads/producto_creado_payload.dart';
++import '../sync/payloads/producto_actualizado_payload.dart';
++import '../sync/payloads/proveedor_creado_payload.dart';
++import '../sync/payloads/proveedor_actualizado_payload.dart';
++import '../sync/payloads/recurso_inventario_creado_payload.dart';
++import '../sync/payloads/recurso_inventario_actualizado_payload.dart';
++import '../sync/payloads/recurso_inventario_eliminado_payload.dart';
++import '../sync/payloads/saldo_cuenta_inicial_declarado_payload.dart';
++import '../sync/payloads/venta_confirmada_payload.dart';
++import '../sync/payloads/venta_anulada_payload.dart';
++import '../sync/payloads/devolucion_venta_registrada_payload.dart';
++
++/// Parsers puros existentes; nunca ejecuta handlers ni reserializa la evidencia.
++class RecoveryEventContract {
++  static void _shape(Object? original, Object? typed) {
++    if (original is Map && typed is Map) {
++      for (final key in original.keys) {
++        if (!typed.containsKey(key)) {
++          throw FormatException('Campo no admitido: $key');
++        }
++        _shape(original[key], typed[key]);
++      }
++    } else if (original is List &&
++        typed is List &&
++        original.length == typed.length) {
++      for (var i = 0; i < original.length; i++) {
++        _shape(original[i], typed[i]);
++      }
++    }
++  }
++
++  static bool supports(String type) => _aggregates.containsKey(type);
++  static const _aggregates = <String, String>{
++    AbonoClienteRegistradoPayload.eventType:
++        AbonoClienteRegistradoPayload.aggregateType,
++    CajaAbiertaPayload.eventType: CajaAbiertaPayload.aggregateType,
++    CajaCerradaPayload.eventType: CajaCerradaPayload.aggregateType,
++    CategoriaActualizadaPayload.eventType:
++        CategoriaActualizadaPayload.aggregateType,
++    CategoriaCreadaPayload.eventType: CategoriaCreadaPayload.aggregateType,
++    CategoriaEliminadaPayload.eventType:
++        CategoriaEliminadaPayload.aggregateType,
++    CategoriaMovidaPayload.eventType: CategoriaMovidaPayload.aggregateType,
++    CategoriaFinancieraCreadaPayload.eventType:
++        CategoriaFinancieraCreadaPayload.aggregateType,
++    ClienteCreadoPayload.eventType: ClienteCreadoPayload.aggregateType,
++    ClienteActualizadoPayload.eventType:
++        ClienteActualizadoPayload.aggregateType,
++    EspacioCreadoPayload.eventType: EspacioCreadoPayload.aggregateType,
++    MovimientoFinancieroRegistradoPayload.eventType:
++        MovimientoFinancieroRegistradoPayload.aggregateType,
++    MovimientoInventarioRegistradoPayload.eventType:
++        MovimientoInventarioRegistradoPayload.aggregateType,
++    OperacionVentaConciliadaPayload.eventType:
++        OperacionVentaConciliadaPayload.aggregateType,
++    ProductoCreadoPayload.eventType: ProductoCreadoPayload.aggregateType,
++    ProductoActualizadoPayload.eventType:
++        ProductoActualizadoPayload.aggregateType,
++    ProveedorCreadoPayload.eventType: ProveedorCreadoPayload.aggregateType,
++    ProveedorActualizadoPayload.eventType:
++        ProveedorActualizadoPayload.aggregateType,
++    RecursoInventarioCreadoPayload.eventType:
++        RecursoInventarioCreadoPayload.aggregateType,
++    RecursoInventarioActualizadoPayload.eventType:
++        RecursoInventarioActualizadoPayload.aggregateType,
++    RecursoInventarioEliminadoPayload.eventType:
++        RecursoInventarioEliminadoPayload.aggregateType,
++    SaldoCuentaInicialDeclaradoPayload.eventType:
++        SaldoCuentaInicialDeclaradoPayload.aggregateType,
++    VentaConfirmadaPayload.eventType: VentaConfirmadaPayload.aggregateType,
++    VentaAnuladaPayload.eventType: VentaAnuladaPayload.aggregateType,
++    DevolucionVentaRegistradaPayload.eventType:
++        DevolucionVentaRegistradaPayload.aggregateType,
++  };
++  static void assertAggregate(String type, String aggregate) {
++    if (_aggregates[type] != aggregate) {
++      throw const FormatException('Tipo de agregado incompatible.');
++    }
++  }
++
++  static Iterable<String> dependencies(String type, Map<String, Object?> json) {
++    switch (type) {
++      case AbonoClienteRegistradoPayload.eventType:
++        final p = AbonoClienteRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case CajaAbiertaPayload.eventType:
++        final p = CajaAbiertaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case CajaCerradaPayload.eventType:
++        final p = CajaCerradaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case CategoriaActualizadaPayload.eventType:
++        final p = CategoriaActualizadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case CategoriaCreadaPayload.eventType:
++        final p = CategoriaCreadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case CategoriaEliminadaPayload.eventType:
++        final p = CategoriaEliminadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [
++          p.baseEventId,
++          p.categoriaEliminada.createdEventId,
++          ?p.resolucionProductos.categoriaDestino?.baseEventId,
++          ...p.productosVinculados.map((x) => x.baseEventId),
++          ...p.categoriasDesplazadas.map((x) => x.baseEventId),
++        ];
++      case CategoriaMovidaPayload.eventType:
++        final p = CategoriaMovidaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId, p.categoriaDesplazadaBaseEventId];
++      case CategoriaFinancieraCreadaPayload.eventType:
++        final p = CategoriaFinancieraCreadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case ClienteCreadoPayload.eventType:
++        final p = ClienteCreadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case ClienteActualizadoPayload.eventType:
++        final p = ClienteActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case EspacioCreadoPayload.eventType:
++        final p = EspacioCreadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case MovimientoFinancieroRegistradoPayload.eventType:
++        final p = MovimientoFinancieroRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case MovimientoInventarioRegistradoPayload.eventType:
++        final p = MovimientoInventarioRegistradoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case OperacionVentaConciliadaPayload.eventType:
++        final p = OperacionVentaConciliadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case ProductoCreadoPayload.eventType:
++        final p = ProductoCreadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [
++          ?p.dependenciaCategoria?.dependsOnEventId,
++          ...p.dependenciasInventario
++              .map((d) => d.dependsOnEventId)
++              .whereType<String>(),
++          ...p.dependenciasProveedores
++              .map((d) => d.dependsOnEventId)
++              .whereType<String>(),
++        ];
++      case ProductoActualizadoPayload.eventType:
++        final p = ProductoActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.dependencyEventIds;
++      case ProveedorCreadoPayload.eventType:
++        final p = ProveedorCreadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case ProveedorActualizadoPayload.eventType:
++        final p = ProveedorActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case RecursoInventarioCreadoPayload.eventType:
++        final p = RecursoInventarioCreadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case RecursoInventarioActualizadoPayload.eventType:
++        final p = RecursoInventarioActualizadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case RecursoInventarioEliminadoPayload.eventType:
++        final p = RecursoInventarioEliminadoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return [p.baseEventId];
++      case SaldoCuentaInicialDeclaradoPayload.eventType:
++        final p = SaldoCuentaInicialDeclaradoPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return const [];
++      case VentaConfirmadaPayload.eventType:
++        final p = VentaConfirmadaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return {
++          ...p.dependencyEventIds,
++          ...p.lines.map((l) => l.configurationEventId),
++        };
++      case VentaAnuladaPayload.eventType:
++        final p = VentaAnuladaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.adjustment.dependencyEventIds;
++      case DevolucionVentaRegistradaPayload.eventType:
++        final p = DevolucionVentaRegistradaPayload.fromJson(json);
++        _shape(json, p.toJson());
++        return p.adjustment.dependencyEventIds;
++      default:
++        throw UnsupportedError('Contrato de evento incompatible: $type');
++    }
++  }
++}
+diff --git a/lib/application/recovery/recovery_json.dart b/lib/application/recovery/recovery_json.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_json.dart
+@@ -0,0 +1,39 @@
++import 'dart:convert';
++
++/// Mismos bytes canónicos que S2: claves UTF-16 ordenadas, enteros seguros,
++/// LF solo como delimitador de NDJSON, sin modificar números de payloads.
++String recoveryCanonical(Object? value) {
++  if (value == null || value is String || value is bool) {
++    return jsonEncode(value);
++  }
++  if (value is int && value >= -9007199254740991 && value <= 9007199254740991) {
++    return '$value';
++  }
++  // JSON solo tiene un tipo number: 1.0 y 1 representan el mismo entero.
++  // Coincide con Number.isSafeInteger de S2, sin redondear ni admitir -0.
++  if (value is double &&
++      value.isFinite &&
++      value.abs() <= 9007199254740991 &&
++      value == value.truncateToDouble() &&
++      !(value == 0 && value.isNegative)) {
++    return value.toInt().toString();
++  }
++  if (value is List) return '[${value.map(recoveryCanonical).join(',')}]';
++  if (value is Map<String, Object?>) {
++    final keys = value.keys.toList()..sort();
++    return '{${keys.map((k) => '${jsonEncode(k)}:${recoveryCanonical(value[k])}').join(',')}}';
++  }
++  throw const FormatException('JSON no canónico o entero fuera de rango.');
++}
++
++/// Convierte segundos Drift solo después de verificar el rango; multiplicar
++/// primero permitiría overflow int64 y podría fabricar una fecha plausible.
++String recoveryUtcFromSeconds(Object? value) {
++  if (value is! int || value < -8640000000000 || value > 8640000000000) {
++    throw const FormatException('Timestamp SQLite fuera de rango.');
++  }
++  return DateTime.fromMillisecondsSinceEpoch(
++    value * 1000,
++    isUtc: true,
++  ).toIso8601String();
++}
+diff --git a/lib/application/recovery/recovery_logical_schema.dart b/lib/application/recovery/recovery_logical_schema.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_logical_schema.dart
+@@ -0,0 +1,61 @@
++/// PK del contrato lógico, incluidas las evidencias que no son negocio SQL.
++/// La comparación ordenada permite detectar duplicados entre lotes con memoria O(1).
++class RecoveryLogicalSchema {
++  static const keys = <String, List<String>>{
++    'account_balance_baselines': ['id'],
++    'cash_movements': ['id'],
++    'cash_sessions': ['id'],
++    'categories': ['category_id'],
++    'clientes': ['cliente_id'],
++    'credit_allocations': ['payment_id', 'credit_id'],
++    'credit_sales': ['id'],
++    'customer_payments': ['id'],
++    'espacios': ['espacio_id'],
++    'event_refs': ['event_ref_id'],
++    'events': ['event_id'],
++    'event_provenance': ['event_id'],
++    'projection_provenance': ['entity', 'row_id'],
++    'financial_categories': ['id'],
++    'financial_entries': ['id'],
++    'inventory_balances': ['inventory_item_id'],
++    'inventory_item_discards': ['inventory_item_id'],
++    'inventory_items': ['inventory_item_id'],
++    'inventory_movements': ['movement_id'],
++    'product_variants': ['variant_id'],
++    'products': ['product_id'],
++    'recipe_components': ['variant_id', 'inventory_item_id'],
++    'sale_adjustment_lines': ['operation_id', 'sale_item_id'],
++    'sale_adjustments': ['id'],
++    'sale_adjustment_evidence': ['id'],
++    'sale_credit_reductions': ['operation_id', 'credit_id'],
++    'sale_delivery_incidents': ['id'],
++    'sale_items': ['sale_item_id'],
++    'sale_payments': ['payment_id'],
++    'sale_reconciliation_effects': ['effect_id'],
++    'sales': ['sale_id'],
++    'suppliers': ['supplier_id'],
++    'units': ['unit_id'],
++    'variant_inventory_memory': ['variant_id'],
++    'variant_suppliers': ['variant_id', 'supplier_id'],
++    'sale_presentation_metadata': ['sale_id'],
++  };
++  static List<String> key(String entity, Map<String, Object?> row) {
++    final columns = keys[entity];
++    if (columns == null) throw FormatException('Entidad desconocida: $entity');
++    return [
++      for (final c in columns)
++        if (row[c] is String)
++          row[c] as String
++        else
++          throw FormatException('PK inválida: $entity.$c'),
++    ];
++  }
++
++  static int compare(List<String> a, List<String> b) {
++    for (var i = 0; i < a.length; i++) {
++      final c = a[i].compareTo(b[i]);
++      if (c != 0) return c;
++    }
++    return 0;
++  }
++}
+diff --git a/lib/application/recovery/recovery_package_reader.dart b/lib/application/recovery/recovery_package_reader.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_package_reader.dart
+@@ -0,0 +1,127 @@
++import 'recovery_logical_schema.dart';
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'recovery_cancellation.dart';
++import 'recovery_json.dart';
++
++/// Verificación local previa a transferencia; cada yield contiene un único lote
++/// de hasta 4 MiB. Los nombres se derivan del índice/entidad, nunca de rutas libres.
++class RecoveryPackageReader {
++  static final _entity = RegExp(r'^[a-z][a-z_]*$');
++  Future<Map<String, Object?>> manifest(Directory directory) async {
++    final file = File('${directory.path}/manifest.json');
++    if (await FileSystemEntity.type(file.path, followLinks: false) !=
++        FileSystemEntityType.file) {
++      throw const FormatException('Manifest no es archivo regular.');
++    }
++    if (await file.length() > 16777216) {
++      throw const FormatException('Manifest demasiado grande.');
++    }
++    final text = await file.readAsString();
++    final m = Map<String, Object?>.from(jsonDecode(text) as Map);
++    if (recoveryCanonical(m) != text ||
++        m['format'] != 'pos-server-recovery/1' ||
++        m['chunks'] is! List ||
++        (m['chunks'] as List).length > 100000) {
++      throw const FormatException('Manifest incompatible o no canónico.');
++    }
++    return m;
++  }
++
++  Stream<List<int>> chunks(
++    Directory directory,
++    RecoveryCancellation cancellation,
++  ) async* {
++    final m = await manifest(directory);
++    final allowed = <String>{'manifest.json'};
++    var total = 0;
++    final previousKeys = <String, List<String>>{};
++    for (final (index, raw) in (m['chunks'] as List).indexed) {
++      cancellation.check();
++      final c = Map<String, Object?>.from(raw as Map);
++      final entity = c['entity'];
++      if (entity is! String ||
++          !_entity.hasMatch(entity) ||
++          !RecoveryLogicalSchema.keys.containsKey(entity) ||
++          c['index'] != index) {
++        throw const FormatException('Descriptor inválido.');
++      }
++      final name = '${index.toString().padLeft(6, '0')}-$entity.ndjson';
++      if (c['file'] != name ||
++          c['bytes'] is! int ||
++          (c['bytes'] as int) < 1 ||
++          (c['bytes'] as int) > 4194304 ||
++          c['rows'] is! int ||
++          (c['rows'] as int) < 1 ||
++          (c['rows'] as int) > 1000) {
++        throw const FormatException('Descriptor fuera de límites.');
++      }
++      allowed.add(name);
++      final file = File('${directory.path}/$name');
++      if (await FileSystemEntity.type(file.path, followLinks: false) !=
++              FileSystemEntityType.file ||
++          await file.length() != c['bytes']) {
++        throw const FormatException('Archivo inválido.');
++      }
++      final bytes = await file.readAsBytes();
++      total += bytes.length;
++      if (total > 107374182400 ||
++          sha256.convert(bytes).toString() != c['sha256']) {
++        throw const FormatException('Checksum incorrecto.');
++      }
++      final text = utf8.decode(bytes);
++      if (!text.endsWith('\n')) throw const FormatException('Falta LF final.');
++      final lines = text.substring(0, text.length - 1).split('\n');
++      if (lines.length != c['rows'] || lines.toSet().length != lines.length) {
++        throw const FormatException('Cantidad/duplicado incorrecto.');
++      }
++      for (final line in lines) {
++        final row = jsonDecode(line) as Map<String, Object?>;
++        if (recoveryCanonical(row) != line ||
++            row.length != 2 ||
++            row['entity'] != entity ||
++            row['row'] is! Map ||
++            (row['row'] as Map).isEmpty) {
++          throw const FormatException('Fila no canónica.');
++        }
++        final key = RecoveryLogicalSchema.key(
++          entity,
++          Map<String, Object?>.from(row['row'] as Map),
++        );
++        final previous = previousKeys[entity];
++        if (previous != null &&
++            RecoveryLogicalSchema.compare(previous, key) >= 0) {
++          throw const FormatException('PK duplicada o desordenada.');
++        }
++        previousKeys[entity] = key;
++      }
++      yield bytes;
++    }
++    await for (final f in directory.list(followLinks: false)) {
++      if (!allowed.remove(f.uri.pathSegments.where((s) => s.isNotEmpty).last)) {
++        throw const FormatException('Archivo no declarado.');
++      }
++    }
++    if (allowed.isNotEmpty) throw const FormatException('Faltan archivos.');
++  }
++
++  Future<String> verify(
++    Directory directory,
++    RecoveryCancellation cancellation, {
++    String? expectedDigest,
++  }) async {
++    await for (final _ in chunks(directory, cancellation)) {
++      /* Solo verifica. */
++    }
++    final digest =
++        (await sha256
++                .bind(File('${directory.path}/manifest.json').openRead())
++                .first)
++            .toString();
++    if (expectedDigest != null && digest != expectedDigest) {
++      throw const FormatException('Manifest sustituido.');
++    }
++    return digest;
++  }
++}
+diff --git a/lib/application/recovery/recovery_package_service.dart b/lib/application/recovery/recovery_package_service.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_package_service.dart
+@@ -0,0 +1,200 @@
++import 'recovery_logical_schema.dart';
++import 'recovery_package_reader.dart';
++import 'dart:convert';
++import 'dart:io';
++import 'dart:typed_data';
++import 'package:crypto/crypto.dart';
++import 'recovery_cancellation.dart';
++import 'recovery_diagnostic.dart';
++import 'recovery_json.dart';
++import 'recovery_snapshot.dart';
++
++/// Exportación local. S2 recibe exactamente manifest.json y los NDJSON indicados;
++/// source.sqlite, cut.json e informe quedan fuera del directorio transferible.
++class RecoveryPackageService {
++  Future<Directory> generate(
++    RecoverySnapshot snapshot, {
++    required Directory privateDirectory,
++    required RecoveryCancellation cancellation,
++    Future<void> Function(File, List<int>)? writeFile,
++  }) async {
++    cancellation.check();
++    await _verifySnapshot(snapshot);
++    final diagnostic = await RecoveryDiagnostic.inspect(snapshot, cancellation);
++    await File(
++      '${snapshot.file.parent.path}/diagnostic.json',
++    ).writeAsString(recoveryCanonical(diagnostic.toJson()), flush: true);
++    if (!diagnostic.admissible) {
++      throw StateError('Origen no admisible; consulte diagnostic.json.');
++    }
++    await privateDirectory.create(recursive: true);
++    final packageId = snapshot.cut['package_id'] as String;
++    if (!RegExp(
++      r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
++    ).hasMatch(packageId)) {
++      throw const FormatException('Identidad de paquete inválida.');
++    }
++    final target = Directory('${privateDirectory.path}/$packageId');
++    if (await target.exists()) {
++      throw StateError('El paquete publicado ya existe; no se sustituye.');
++    }
++    final staging = await privateDirectory.createTemp('.recovery-$packageId-');
++    final writer =
++        writeFile ??
++        (File file, List<int> bytes) async {
++          await file.writeAsBytes(bytes, flush: true);
++        };
++    final chunks = <Map<String, Object?>>[];
++    var totalBytes = 0;
++    try {
++      for (final entity in snapshot.exportEntities) {
++        var buffer = BytesBuilder(copy: false);
++        var rowCount = 0;
++        List<String>? previousKey;
++        Future<void> flush() async {
++          if (rowCount == 0) return;
++          cancellation.check();
++          if (chunks.length >= 100000) throw StateError('Demasiados lotes.');
++          final bytes = buffer.takeBytes();
++          totalBytes += bytes.length;
++          if (totalBytes > 107374182400) {
++            throw StateError('Paquete mayor de 100 GiB.');
++          }
++          final index = chunks.length;
++          final file = '${index.toString().padLeft(6, '0')}-$entity.ndjson';
++          final descriptor = <String, Object?>{
++            'index': index,
++            'entity': entity,
++            'file': file,
++            'rows': rowCount,
++            'bytes': bytes.length,
++            'sha256': sha256.convert(bytes).toString(),
++          };
++          await writer(File('${staging.path}/$file'), bytes);
++          // Verifica lo escrito, incluso ante writer con escritura incompleta.
++          final actual = File('${staging.path}/$file');
++          if (await actual.length() != bytes.length ||
++              (await sha256.bind(actual.openRead()).first).toString() !=
++                  descriptor['sha256']) {
++            throw StateError('Lote escrito incompleto.');
++          }
++          chunks.add(descriptor);
++          rowCount = 0;
++          buffer = BytesBuilder(copy: false);
++        }
++
++        for (final row in snapshot.exportRows(entity)) {
++          cancellation.check();
++          final key = RecoveryLogicalSchema.key(entity, row);
++          if (previousKey != null &&
++              RecoveryLogicalSchema.compare(previousKey, key) >= 0) {
++            throw StateError('PK duplicada o desordenada: $entity');
++          }
++          previousKey = key;
++          final bytes = utf8.encode(
++            '${recoveryCanonical({'entity': entity, 'row': row})}\n',
++          );
++          if (bytes.length > 4194304) {
++            throw StateError('Fila de $entity mayor de 4 MiB.');
++          }
++          if (rowCount == 1000 || buffer.length + bytes.length > 4194304) {
++            await flush();
++          }
++          buffer.add(bytes);
++          rowCount++;
++          await Future<void>.delayed(Duration.zero);
++        }
++        await flush();
++      }
++      cancellation.check();
++      final manifest = <String, Object?>{
++        'format': 'pos-server-recovery/1',
++        'package_id': packageId,
++        'cut_at': snapshot.cut['cut_at'],
++        'source': snapshot.cut['source'],
++        'checkpoint': diagnostic.checkpoint,
++        'baseline_high_watermark': '${diagnostic.highWatermark}',
++        'contracts': <String, Object?>{
++          'recovery': 1,
++          'bootstrap': 1,
++          'sale_adjustments': 1,
++          'pricing': [1, 2],
++        },
++        'eligibility': <String, Object?>{
++          'pending': 0,
++          'failed': 0,
++          'unresolved_incidents': 0,
++        },
++        'coverage': <String, Object?>{
++          'global_completeness': 'unknown',
++          'dependency_closure': 'unchecked',
++        },
++        'exclusions': <Object?>[
++          {
++            'entity': 'drafts',
++            'count': snapshot
++                .rows('sales')
++                .where((r) => r['status'] != 'confirmada')
++                .length,
++            'reason': 'local_only',
++          },
++          {
++            'entity': 'quotations',
++            'count': snapshot.count('quotations'),
++            'reason': 'local_only',
++          },
++          {
++            'entity': 'preferences',
++            'count': 0,
++            'reason': 'outside_sqlite_not_read',
++          },
++          {
++            'entity': 'local_journals',
++            'count': [
++              'sale_adjustment_intents',
++              'bulk_edit_operations',
++              'product_update_undo',
++            ].fold(0, (n, t) => n + snapshot.count(t)),
++            'reason': 'local_only',
++          },
++        ],
++        'chunks': chunks,
++      };
++      final bytes = utf8.encode(recoveryCanonical(manifest));
++      if (bytes.length > 16777216) {
++        throw StateError('Manifest mayor de 16 MiB.');
++      }
++      await writer(File('${staging.path}/manifest.json'), bytes);
++      await RecoveryPackageReader().verify(staging, cancellation);
++      await _verifySnapshot(snapshot);
++      cancellation.check();
++      final digest = sha256.convert(bytes).toString();
++      final published = await staging.rename(target.path);
++      // Recibo local fuera del paquete, para S5. No modifica el origen.
++      await File(
++        '${snapshot.file.parent.path}/package-receipt.json',
++      ).writeAsString(
++        recoveryCanonical({
++          'package_id': packageId,
++          'manifest_digest': digest,
++          'data_revision': snapshot.cut['data_revision'],
++          'snapshot_sha256': snapshot.cut['snapshot_sha256'],
++          'package_directory': target.path,
++        }),
++        flush: true,
++      );
++      return published;
++    } catch (_) {
++      if (await staging.exists()) await staging.delete(recursive: true);
++      rethrow;
++    }
++  }
++
++  Future<void> _verifySnapshot(RecoverySnapshot snapshot) async {
++    final actual = (await sha256.bind(snapshot.file.openRead()).first)
++        .toString();
++    if (actual != snapshot.cut['snapshot_sha256']) {
++      throw StateError('La captura fue alterada.');
++    }
++  }
++}
+diff --git a/lib/application/recovery/recovery_physical_provenance.dart b/lib/application/recovery/recovery_physical_provenance.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_physical_provenance.dart
+@@ -0,0 +1,39 @@
++import 'recovery_reconciliation_validator.dart';
++import 'recovery_snapshot.dart';
++
++/// La conciliación entregada acredita la presencia física del saldo sin volver
++/// a ejecutar su efecto. El enlace local original se conserva en el sidecar.
++class RecoveryPhysicalProvenance {
++  static Map<String, Object?>? balanceEvent(
++    RecoverySnapshot snapshot,
++    Map<String, Object?> balance,
++  ) {
++    final id = balance['last_event_id'] as String;
++    final event = snapshot.event(id);
++    if (event == null || event['delivery_status'] == 'delivered') return event;
++    if (!['rejected', 'conflict'].contains(event['delivery_status'])) {
++      return null;
++    }
++    final incidents = snapshot
++        .relatedRows('sale_delivery_incidents', 'loser_event_id', id)
++        .toList();
++    if (incidents.length != 1 ||
++        incidents.single['resolution_event_id'] == null) {
++      return null;
++    }
++    RecoveryReconciliationValidator.validateIncident(
++      snapshot,
++      incidents.single,
++    );
++    final resolution = incidents.single['resolution_event_id'] as String;
++    final ownsStock = snapshot
++        .relatedRows('sale_reconciliation_effects', 'event_id', resolution)
++        .any(
++          (e) =>
++              e['ledger'] == 'stock' &&
++              e['target_id'] == balance['inventory_item_id'],
++        );
++    if (!ownsStock) return null;
++    return snapshot.event(resolution);
++  }
++}
+diff --git a/lib/application/recovery/recovery_reconciliation_validator.dart b/lib/application/recovery/recovery_reconciliation_validator.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_reconciliation_validator.dart
+@@ -0,0 +1,114 @@
++import '../sync/payloads/venta_confirmada_payload.dart';
++import 'dart:convert';
++import '../sync/payloads/operacion_venta_conciliada_payload.dart';
++import '../sync/payloads/sale_adjustment_payload.dart';
++import '../sync/payloads/sale_reconciliation_evidence.dart';
++import 'recovery_json.dart';
++import 'recovery_snapshot.dart';
++
++/// Clausura de un reconocimiento oficial. Un flag applied_locally o active no
++/// acredita resolución: se contrastan payload, perdedor, efectos y libros.
++class RecoveryReconciliationValidator {
++  static void validateIncident(
++    RecoverySnapshot snapshot,
++    Map<String, Object?> incident,
++  ) {
++    final resolution = snapshot.event(
++      incident['resolution_event_id'] as String,
++    );
++    final loser = snapshot.event(incident['loser_event_id'] as String);
++    if (resolution == null ||
++        loser == null ||
++        resolution['delivery_status'] != 'delivered' ||
++        resolution['event_type'] != OperacionVentaConciliadaPayload.eventType ||
++        loser['server_sequence'] == null ||
++        loser['created_at_server'] == null ||
++        !['rejected', 'conflict'].contains(loser['delivery_status'])) {
++      throw StateError('Falta evidencia remota del perdedor/resolución.');
++    }
++    final p = OperacionVentaConciliadaPayload.fromJson(
++      Map<String, Object?>.from(
++        jsonDecode(resolution['payload'] as String) as Map,
++      ),
++    );
++    final original = SaleAdjustmentPayload.fromJson(
++      jsonDecode(incident['preserved_payload_json'] as String),
++    );
++    final fromEvent = SaleAdjustmentPayload.fromJson(
++      jsonDecode(loser['payload'] as String),
++    );
++    if (recoveryCanonical(original.toJson()) !=
++        recoveryCanonical(fromEvent.toJson())) {
++      throw StateError('Evidencia del perdedor distinta.');
++    }
++    final base = snapshot.event(p.officialBaseEventId);
++    final winner = snapshot.event(p.winnerEventId);
++    if (base == null ||
++        winner == null ||
++        base['delivery_status'] != 'delivered' ||
++        winner['delivery_status'] != 'delivered' ||
++        base['aggregate_id'] != p.saleId ||
++        winner['aggregate_id'] != p.saleId) {
++      throw StateError('Rama oficial ausente.');
++    }
++    final revision = base['event_type'] == VentaConfirmadaPayload.eventType
++        ? 0
++        : SaleAdjustmentPayload.fromJson(
++                jsonDecode(base['payload'] as String),
++              ).expectedRevision +
++              1;
++    if (revision != p.expectedRevision) {
++      throw StateError('Revisión oficial incompatible.');
++    }
++    p.validateIncident(
++      incident: incident['id'] as String,
++      sale: incident['sale_id'] as String,
++      loser: incident['loser_event_id'] as String,
++      winner: incident['winner_event_id'] as String,
++      officialBase: p.officialBaseEventId,
++      revision: revision,
++      evidence: SaleReconciliationEvidence.fromAdjustment(original),
++      alreadyConsumed: false,
++    );
++    for (final effect in [...p.preservedEffects, ...p.recoveryEffects]) {
++      final r = snapshot.rowByKey(
++        'sale_reconciliation_effects',
++        'effect_id',
++        effect.effectId,
++      );
++      if (r == null ||
++          r['event_id'] != resolution['event_id'] ||
++          r['applied_locally'] != 1 ||
++          r['is_recovery'] != (p.recoveryEffects.contains(effect) ? 1 : 0) ||
++          recoveryCanonical(jsonDecode(r['payload_json'] as String)) !=
++              recoveryCanonical(effect.toJson()) ||
++          r['ledger'] != effect.ledger ||
++          r['target_id'] != effect.targetId ||
++          r['delta'] != effect.delta ||
++          r['cash_session_id'] != effect.cashSessionId) {
++        throw StateError('Consumo de efecto incompatible.');
++      }
++      final stock = snapshot.rowByKey(
++        'inventory_movements',
++        'movement_id',
++        effect.effectId,
++      );
++      final cash = snapshot.rowByKey('cash_movements', 'id', effect.effectId);
++      if (stock != null &&
++          (stock['event_id'] != p.loserEventId ||
++              stock['inventory_item_id'] != effect.targetId ||
++              stock['quantity_delta_atomic'] != effect.delta)) {
++        throw StateError('Libro físico de stock incompatible.');
++      }
++      if (cash != null &&
++          (cash['created_event_id'] != p.loserEventId ||
++              cash['session_id'] != effect.cashSessionId ||
++              (cash['direction'] == 'in'
++                      ? cash['amount_minor']
++                      : -(cash['amount_minor'] as int)) !=
++                  effect.delta)) {
++        throw StateError('Libro físico de caja incompatible.');
++      }
++    }
++  }
++}
+diff --git a/lib/application/recovery/recovery_snapshot.dart b/lib/application/recovery/recovery_snapshot.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_snapshot.dart
+@@ -0,0 +1,24 @@
++import 'dart:io';
++
++/// Vista inmutable de una captura preservada. Diagnóstico/exportación solo usan
++/// esta vista. rows recorre PK en orden estable, sin cargar la tabla completa.
++abstract interface class RecoverySnapshot {
++  File get file;
++  Map<String, Object?> get cut;
++  List<String> get tables;
++  List<String> get oversizedTables;
++  List<String> get duplicateOfficialSequences;
++  List<String> get exportEntities;
++  Iterable<Map<String, Object?>> exportRows(String entity);
++  int count(String table);
++  Iterable<Map<String, Object?>> rows(String table);
++  Iterable<Map<String, Object?>> relatedRows(
++    String table,
++    String column,
++    String value,
++  );
++  Map<String, Object?>? event(String id);
++  Map<String, Object?>? rowByKey(String table, String column, String value);
++  List<Map<String, Object?>> get foreignKeyViolations;
++  void close();
++}
+diff --git a/lib/application/recovery/recovery_snapshot_source.dart b/lib/application/recovery/recovery_snapshot_source.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/application/recovery/recovery_snapshot_source.dart
+@@ -0,0 +1,16 @@
++import 'dart:io';
++import '../config/app_config.dart';
++import 'recovery_cancellation.dart';
++import 'recovery_snapshot.dart';
++
++/// Puerto de captura; no recibe endpoints, credenciales ni servicios de sync.
++abstract interface class RecoverySnapshotSource {
++  Future<RecoverySnapshot> capture({
++    required Directory privateDirectory,
++    required AppMode mode,
++    required String deviceId,
++    required String appRevision,
++    required RecoveryCancellation cancellation,
++  });
++  Future<bool> hasChangesSince(RecoverySnapshot snapshot);
++}
+diff --git a/lib/data/local/drift/recovery_revision_schema.dart b/lib/data/local/drift/recovery_revision_schema.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/drift/recovery_revision_schema.dart
+@@ -0,0 +1,56 @@
++/// Inventario cerrado v9. Incluye diarios y checkpoints: su cambio impide
++/// sustituir el origen al vincular, aunque no avance local_sequence.
++const recoveryRevisionTables = <String>[
++  'account_balance_baselines',
++  'bulk_edit_operations',
++  'cash_movements',
++  'cash_sessions',
++  'categories',
++  'clientes',
++  'credit_allocations',
++  'credit_sales',
++  'customer_payments',
++  'espacios',
++  'event_refs',
++  'events',
++  'financial_categories',
++  'financial_entries',
++  'inventory_balances',
++  'inventory_item_discards',
++  'inventory_items',
++  'inventory_movements',
++  'product_update_undo',
++  'product_variants',
++  'products',
++  'quotation_items',
++  'quotations',
++  'recipe_components',
++  'sale_adjustment_intents',
++  'sale_adjustment_lines',
++  'sale_adjustments',
++  'sale_credit_reductions',
++  'sale_delivery_incidents',
++  'sale_items',
++  'sale_payments',
++  'sale_reconciliation_effects',
++  'sales',
++  'suppliers',
++  'sync_checkpoints',
++  'units',
++  'variant_inventory_memory',
++  'variant_suppliers',
++];
++
++const recoveryStateDdl =
++    'CREATE TABLE "recovery_local_state" ('
++    '"singleton" INTEGER NOT NULL CHECK (singleton = 1), '
++    '"data_revision" INTEGER NOT NULL DEFAULT 0, '
++    '"server_instance_id" TEXT NULL, "generation_id" TEXT NULL, "dataset_id" TEXT NULL, PRIMARY KEY ("singleton"))';
++
++final recoveryRevisionTriggers = <String>[
++  for (final table in recoveryRevisionTables)
++    for (final op in ['INSERT', 'UPDATE', 'DELETE'])
++      'CREATE TRIGGER recovery_revision_${table}_${op.toLowerCase()} AFTER $op ON $table '
++          'BEGIN UPDATE recovery_local_state SET data_revision = data_revision + 1 '
++          'WHERE singleton = 1; END',
++];
+diff --git a/lib/data/local/drift/tables/recovery_local_state.dart b/lib/data/local/drift/tables/recovery_local_state.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/drift/tables/recovery_local_state.dart
+@@ -0,0 +1,23 @@
++import 'package:drift/drift.dart';
++
++/// Control técnico local; no usa CommonFields porque no es negocio ni evento.
++/// Nunca se exporta como fila de negocio ni contiene credenciales de binding.
++class RecoveryLocalState extends Table {
++  /// Singleton de la instalación; siempre 1.
++  IntColumn get singleton =>
++      integer().customConstraint('NOT NULL CHECK (singleton = 1)')();
++
++  /// Revisión durable: cada escritura de datos incrementa dentro del mismo commit.
++  IntColumn get dataRevision => integer().withDefault(const Constant(0))();
++
++  /// Instalación acreditada por un bootstrap; null para instalaciones legadas.
++  TextColumn get serverInstanceId => text().nullable()();
++
++  /// Generación acreditada; no se genera al capturar un origen legado.
++  TextColumn get generationId => text().nullable()();
++
++  /// Dataset del bootstrap, cuando existe.
++  TextColumn get datasetId => text().nullable()();
++  @override
++  Set<Column> get primaryKey => {singleton};
++}
+diff --git a/lib/data/local/recovery/drift_recovery_snapshot_source.dart b/lib/data/local/recovery/drift_recovery_snapshot_source.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/recovery/drift_recovery_snapshot_source.dart
+@@ -0,0 +1,135 @@
++import 'sqlite_recovery_snapshot.dart';
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:sqlite3/sqlite3.dart';
++import 'package:uuid/uuid.dart';
++import '../../../application/config/app_config.dart';
++import '../../../application/recovery/recovery_cancellation.dart';
++import '../../../application/recovery/recovery_json.dart';
++import '../../../application/recovery/recovery_snapshot.dart';
++import '../../../application/recovery/recovery_snapshot_source.dart';
++import '../drift/app_database.dart';
++import '../drift/current_database_schema.dart';
++
++/// VACUUM maneja WAL. Exclusión Drift espera writers y aplaza comandos/appliers
++/// que comparten este executor; nunca abre una transacción alrededor de VACUUM.
++class DriftRecoverySnapshotSource implements RecoverySnapshotSource {
++  DriftRecoverySnapshotSource(this.db);
++  final AppDatabase db;
++
++  @override
++  Future<RecoverySnapshot> capture({
++    required Directory privateDirectory,
++    required AppMode mode,
++    required String deviceId,
++    required String appRevision,
++    required RecoveryCancellation cancellation,
++  }) async {
++    cancellation.check();
++    if (deviceId.trim().isEmpty ||
++        deviceId.length > 120 ||
++        appRevision.isEmpty) {
++      throw ArgumentError('Identidad de captura inválida.');
++    }
++    await privateDirectory.create(recursive: true);
++    final dir = await privateDirectory.createTemp('capture-');
++    final file = File('${dir.path}/source.sqlite');
++    Database? copy;
++    try {
++      final cutAt = await db.exclusively(() async {
++        cancellation.check();
++        final at = DateTime.fromMillisecondsSinceEpoch(
++          DateTime.now().millisecondsSinceEpoch,
++          isUtc: true,
++        ).toIso8601String();
++        await db.customStatement('VACUUM INTO ?', [file.path]);
++        return at;
++      });
++      cancellation.check();
++      copy = sqlite3.open(file.path, mode: OpenMode.readOnly);
++      if (!hasCurrentAppDatabaseSchema(copy) ||
++          copy.select('PRAGMA integrity_check').single.values.single != 'ok') {
++        throw StateError(
++          'Snapshot con esquema desconocido o integridad inválida.',
++        );
++      }
++      final state = copy
++          .select('SELECT * FROM recovery_local_state WHERE singleton=1')
++          .single;
++      final instance = state['server_instance_id'];
++      final generation = state['generation_id'];
++      if ((instance == null) != (generation == null)) {
++        throw StateError('Identidad incompleta.');
++      }
++      final ddl = copy
++          .select(
++            "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name",
++          )
++          .map((r) => Map<String, Object?>.from(r))
++          .toList();
++      final cut = <String, Object?>{
++        'package_id': const Uuid().v4(),
++        'cut_at': cutAt,
++        'data_revision': state['data_revision'].toString(),
++        'source_dataset_id': state['dataset_id'],
++        'snapshot_sha256': (await sha256.bind(file.openRead()).first)
++            .toString(),
++        'source': <String, Object?>{
++          'mode': mode.storageValue,
++          'device_id': deviceId,
++          'app_revision': appRevision,
++          'schema_version': 10,
++          'schema_fingerprint': sha256
++              .convert(utf8.encode(recoveryCanonical(ddl)))
++              .toString(),
++          'server_instance_id': instance,
++          'generation_id': generation,
++          'identity_provenance': instance == null ? 'legacy_unknown' : 'known',
++        },
++      };
++      cancellation.check();
++      await File(
++        '${dir.path}/cut.json',
++      ).writeAsString(recoveryCanonical(cut), flush: true);
++      final snapshot = SqliteRecoverySnapshot(file, cut, copy);
++      copy = null;
++      return snapshot;
++    } catch (_) {
++      copy?.close();
++      // Solo la captura nueva es nuestra. No se toca origen ni otro paquete.
++      await dir.delete(recursive: true);
++      rethrow;
++    }
++  }
++
++  @override
++  Future<bool> hasChangesSince(
++    RecoverySnapshot snapshot,
++  ) => db.exclusively(() async {
++    final now = await db
++        .customSelect('SELECT * FROM recovery_local_state WHERE singleton=1')
++        .getSingle();
++    final source = snapshot.cut['source'] as Map;
++    if (now.data['data_revision'].toString() != snapshot.cut['data_revision'] ||
++        now.data['server_instance_id'] != source['server_instance_id'] ||
++        now.data['generation_id'] != source['generation_id'] ||
++        now.data['dataset_id'] != snapshot.cut['source_dataset_id']) {
++      return true;
++    }
++    // Un restore puede reinstalar un contador antiguo y volver a alcanzar el
++    // mismo número. La igualdad del contador no basta para autorizar sustitución.
++    // Una segunda captura canónica detecta ese caso, sin tocar la preservada.
++    final compare = await Directory.systemTemp.createTemp(
++      'pos-recovery-compare-',
++    );
++    try {
++      final file = File('${compare.path}/current.sqlite');
++      await db.customStatement('VACUUM INTO ?', [file.path]);
++      final digest = (await sha256.bind(file.openRead()).first).toString();
++      return digest != snapshot.cut['snapshot_sha256'];
++    } finally {
++      await compare.delete(recursive: true);
++    }
++  });
++}
+diff --git a/lib/data/local/recovery/recovery_columns.dart b/lib/data/local/recovery/recovery_columns.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/recovery/recovery_columns.dart
+@@ -0,0 +1,379 @@
++// Lista física de columnas contrastada con las entidades NestJS de S2.
++// Mapeo cerrado y revisable; no reflexión del esquema en tiempo de ejecución.
++// timestamps de proyección del servidor se asignan en S4 con origen=import.
++const recoveryColumns = <String, Map<String, String>>{
++  'account_balance_baselines': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'device_id': 'text',
++    'declared_by_user_id': 'text',
++    'amount_minor': 'bigint',
++    'as_of_ms': 'bigint',
++  },
++  'cash_sessions': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'device_id': 'text',
++    'opened_by_user_id': 'text',
++    'closed_by_user_id': 'text',
++    'status': 'text',
++    'opened_at_ms': 'bigint',
++    'closed_at_ms': 'bigint',
++    'opening_minor': 'bigint',
++    'counted_minor': 'bigint',
++    'income_minor': 'numeric',
++    'expense_minor': 'numeric',
++    'expected_minor': 'numeric',
++    'difference_minor': 'numeric',
++    'close_snapshot': 'jsonb',
++    'previous_close_event_id': 'uuid',
++    'notes': 'text',
++  },
++  'clientes': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'cliente_id': 'uuid',
++    'nombre': 'text',
++    'telefono': 'text',
++  },
++  'sales': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'pricing_contract_version': 'integer',
++    'pricing_mode': 'varchar',
++    'cliente_id': 'uuid',
++    'sale_id': 'uuid',
++    'user_id': 'varchar',
++    'device_id': 'varchar',
++    'status': 'varchar',
++    'total_minor': 'bigint',
++    'currency': 'varchar',
++    'created_at_local': 'timestamptz',
++  },
++  'sale_payments': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'payment_id': 'uuid',
++    'sale_id': 'uuid',
++    'method': 'varchar',
++    'currency': 'varchar',
++    'reference': 'varchar',
++    'amount_minor': 'bigint',
++    'received_minor': 'bigint',
++    'change_minor': 'bigint',
++  },
++  'customer_payments': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'cliente_id': 'uuid',
++    'amount_minor': 'bigint',
++    'method': 'text',
++    'reference': 'text',
++    'occurred_at_ms': 'bigint',
++  },
++  'financial_categories': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'name': 'varchar',
++    'direction': 'text',
++    'nature': 'text',
++  },
++  'financial_entries': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'category_id': 'uuid',
++    'category_name_snapshot': 'varchar',
++    'direction': 'text',
++    'nature': 'text',
++    'amount_minor': 'bigint',
++    'currency': 'varchar',
++    'method': 'text',
++    'occurred_at_ms': 'bigint',
++    'notes': 'text',
++    'reference': 'text',
++  },
++  'events': {
++    'event_id': 'uuid',
++    'aggregate_type': 'varchar',
++    'aggregate_id': 'uuid',
++    'event_type': 'varchar',
++    'device_id': 'varchar',
++    'user_id': 'varchar',
++    'local_sequence': 'integer',
++    'server_sequence': 'bigint',
++    'base_server_sequence': 'bigint',
++    'base_version': 'integer',
++    'created_at_local': 'timestamptz',
++    'created_at_server': 'timestamptz',
++    'payload': 'jsonb',
++    'sync_status': 'enum',
++    'rejection_reason': 'text',
++    'updated_at_server': 'timestamptz',
++  },
++  'sale_adjustments': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'event_id': 'uuid',
++    'sale_id': 'uuid',
++    'revision': 'integer',
++    'kind': 'text',
++    'reason': 'text',
++    'total_minor': 'bigint',
++    'occurred_at_ms': 'bigint',
++    'utc_offset_minutes': 'integer',
++    'business_date': 'text',
++    'currency': 'text',
++    'method': 'text',
++    'settlement_action': 'text',
++    'reference': 'text',
++    'payment_id': 'uuid',
++    'cliente_id': 'uuid',
++  },
++  'cash_movements': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'sale_adjustment_id': 'uuid',
++    'id': 'uuid',
++    'session_id': 'uuid',
++    'direction': 'text',
++    'amount_minor': 'bigint',
++    'sale_payment_id': 'uuid',
++    'customer_payment_id': 'uuid',
++    'financial_entry_id': 'uuid',
++  },
++  'categories': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'category_id': 'uuid',
++    'name': 'varchar',
++    'color_key': 'varchar',
++    'sort_order': 'integer',
++  },
++  'credit_sales': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'id': 'uuid',
++    'sale_id': 'uuid',
++    'cliente_id': 'uuid',
++    'amount_minor': 'bigint',
++    'occurred_at_ms': 'bigint',
++  },
++  'credit_allocations': {
++    'payment_id': 'uuid',
++    'credit_id': 'uuid',
++    'amount_minor': 'bigint',
++  },
++  'espacios': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'espacio_id': 'uuid',
++    'nombre': 'varchar',
++    'identificacion': 'varchar',
++    'visibilidad': 'integer',
++  },
++  'event_refs': {
++    'event_ref_id': 'uuid',
++    'event_id': 'uuid',
++    'ref_type': 'varchar',
++    'ref_id': 'text',
++    'relationship': 'varchar',
++    'server_sequence': 'bigint',
++    'source': 'varchar',
++  },
++  'units': {
++    'unit_id': 'uuid',
++    'code': 'varchar',
++    'name': 'varchar',
++    'symbol': 'varchar',
++    'dimension': 'varchar',
++    'atomic_factor': 'bigint',
++    'max_fraction_digits': 'integer',
++    'active': 'boolean',
++  },
++  'inventory_items': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'inventory_item_id': 'uuid',
++    'default_unit_id': 'uuid',
++    'name': 'varchar',
++    'origin_variant_id': 'uuid',
++  },
++  'inventory_balances': {
++    'inventory_item_id': 'uuid',
++    'quantity_on_hand_atomic': 'bigint',
++    'quantity_available_atomic': 'bigint',
++    'version': 'integer',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++  },
++  'products': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'product_id': 'uuid',
++    'name': 'varchar',
++    'category_id': 'uuid',
++    'sale_mode': 'varchar',
++    'sale_unit_id': 'uuid',
++    'price_reference_quantity_atomic': 'bigint',
++  },
++  'product_variants': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'variant_id': 'uuid',
++    'product_id': 'uuid',
++    'name': 'varchar',
++    'name_key': 'varchar',
++    'barcode': 'varchar',
++    'sale_price_minor': 'bigint',
++    'offer_price_minor': 'bigint',
++    'standard_cost_minor': 'bigint',
++    'minimum_stock_atomic': 'bigint',
++    'inventory_item_id': 'uuid',
++    'sort_order': 'integer',
++  },
++  'sale_items': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'sale_item_id': 'uuid',
++    'sale_id': 'uuid',
++    'variant_id': 'uuid',
++    'total_minor': 'bigint',
++    'sort_order': 'integer',
++    'snapshot': 'jsonb',
++  },
++  'inventory_movements': {
++    'sale_adjustment_id': 'uuid',
++    'movement_id': 'uuid',
++    'inventory_item_id': 'uuid',
++    'sale_item_id': 'uuid',
++    'event_id': 'uuid',
++    'reversal_of_movement_id': 'uuid',
++    'movement_type': 'varchar',
++    'quantity_delta_atomic': 'bigint',
++    'total_cost_minor': 'bigint',
++    'reason': 'varchar',
++    'created_at_local': 'timestamptz',
++    'server_sequence': 'bigint',
++  },
++  'recipe_components': {
++    'variant_id': 'uuid',
++    'inventory_item_id': 'uuid',
++    'quantity_atomic': 'bigint',
++  },
++  'sale_adjustment_lines': {
++    'operation_id': 'uuid',
++    'sale_item_id': 'uuid',
++    'quantity_atomic': 'bigint',
++    'amount_minor': 'bigint',
++    'recovered_cost_minor': 'bigint',
++    'destination': 'text',
++    'reason': 'text',
++  },
++  'sale_credit_reductions': {
++    'operation_id': 'uuid',
++    'credit_id': 'uuid',
++    'amount_minor': 'bigint',
++  },
++  'sale_reconciliation_effects': {
++    'effect_id': 'uuid',
++    'event_id': 'uuid',
++    'ledger': 'text',
++    'target_id': 'uuid',
++    'delta': 'bigint',
++    'cash_session_id': 'uuid',
++    'is_recovery': 'boolean',
++    'payload': 'jsonb',
++  },
++  'suppliers': {
++    'active': 'boolean',
++    'version': 'integer',
++    'created_event_id': 'uuid',
++    'last_event_id': 'uuid',
++    'last_server_sequence': 'bigint',
++    'supplier_id': 'uuid',
++    'name': 'text',
++    'phone': 'text',
++    'notes': 'text',
++  },
++  'variant_inventory_memory': {
++    'variant_id': 'uuid',
++    'inventory_item_id': 'uuid',
++    'source_event_id': 'uuid',
++    'source_server_sequence': 'bigint',
++  },
++  'variant_suppliers': {
++    'variant_id': 'uuid',
++    'supplier_id': 'uuid',
++    'quoted_price_minor': 'bigint',
++    'quoted_at_ms': 'bigint',
++  },
++};
++const recoveryIdentityColumns = <String, String>{
++  'categories': 'category_id',
++  'products': 'product_id',
++  'product_variants': 'variant_id',
++  'espacios': 'espacio_id',
++  'inventory_items': 'inventory_item_id',
++  'clientes': 'cliente_id',
++  'suppliers': 'supplier_id',
++  'sales': 'sale_id',
++  'sale_items': 'sale_item_id',
++  'sale_payments': 'payment_id',
++};
+diff --git a/lib/data/local/recovery/recovery_row_mapper.dart b/lib/data/local/recovery/recovery_row_mapper.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/recovery/recovery_row_mapper.dart
+@@ -0,0 +1,205 @@
++import '../../../application/recovery/recovery_json.dart';
++import '../../../application/recovery/recovery_physical_provenance.dart';
++import 'dart:convert';
++import '../../../application/recovery/recovery_snapshot.dart';
++import '../../../application/sync/payloads/venta_confirmada_payload.dart';
++import 'recovery_columns.dart';
++
++/// Adaptación explícita v10→contrato lógico S1. No ejecuta handlers, no rellena
++/// negocio ausente. Fechas SQLite Drift son segundos UTC, no milisegundos.
++class RecoveryRowMapper {
++  RecoveryRowMapper(this.snapshot);
++  final RecoverySnapshot snapshot;
++  Map<String, Object?>? map(String table, Map<String, Object?> local) {
++    final values = Map<String, Object?>.from(local);
++    if (table == 'espacios' &&
++        values['identificacion'] is String &&
++        (values['identificacion'] as String).trim().isEmpty) {
++      throw StateError(
++        'Identificación vacía incompatible con unicidad PostgreSQL.',
++      );
++    }
++    if (table == 'inventory_balances') {
++      final canonical = RecoveryPhysicalProvenance.balanceEvent(
++        snapshot,
++        values,
++      );
++      if (canonical == null) throw StateError('Saldo sin procedencia oficial.');
++      if (canonical['event_id'] != values['last_event_id']) {
++        values['last_event_id'] = canonical['event_id'];
++        values['last_server_sequence'] = canonical['server_sequence'];
++      }
++    }
++    if (table == 'events') {
++      if (![
++            'delivered',
++            'rejected',
++            'conflict',
++          ].contains(values['delivery_status']) ||
++          values['server_sequence'] == null ||
++          values['created_at_server'] == null) {
++        return null;
++      }
++      values['sync_status'] = values['delivery_status'] == 'delivered'
++          ? 'synced'
++          : values['delivery_status'];
++      values['updated_at_server'] = null;
++      values['local_sequence'] = null;
++    }
++    if (table == 'sales') {
++      if (values['status'] != 'confirmada') return null;
++      final e = snapshot.event(values['created_event_id'] as String);
++      if (e == null || e['event_type'] != VentaConfirmadaPayload.eventType) {
++        throw StateError('Confirmación ausente: ${values['id']}');
++      }
++      values['currency'] = VentaConfirmadaPayload.fromJson(
++        Map<String, Object?>.from(jsonDecode(e['payload'] as String) as Map),
++      ).currency;
++    }
++    if (table == 'sale_items') {
++      // Consulta puntual por venta mediante índice de PK de la captura.
++      final sale = snapshot.rowByKey(
++        'sales',
++        'id',
++        values['sale_id'] as String,
++      );
++      if (sale == null) throw StateError('Venta ausente.');
++      if (sale['status'] != 'confirmada') return null;
++      final e = snapshot.event(sale['created_event_id'] as String);
++      if (e == null || e['event_type'] != VentaConfirmadaPayload.eventType) {
++        throw StateError('Confirmación ausente.');
++      }
++      final payload = VentaConfirmadaPayload.fromJson(
++        Map<String, Object?>.from(jsonDecode(e['payload'] as String) as Map),
++      );
++      final lines = payload.lines.where((l) => l.id == values['id']).toList();
++      if (lines.length != 1) {
++        throw StateError('Línea original ausente: ${values['id']}');
++      }
++      final line = lines.single;
++      final historical = line.snapshot.toJson();
++      for (final field in historical.entries) {
++        if (values.containsKey(field.key) && values[field.key] != field.value) {
++          throw StateError(
++            'Snapshot histórico distinto: ${values['id']}.${field.key}',
++          );
++        }
++      }
++      if (line.snapshot.variantId != values['variant_id'] ||
++          payload.lines.indexOf(line) != values['sort_order'] ||
++          line.snapshot.totalMinor != values['total_minor']) {
++        throw StateError('Línea histórica distinta.');
++      }
++      for (final c in line.consumptions) {
++        if (c.movementId == null) continue;
++        final movement = snapshot.rowByKey(
++          'inventory_movements',
++          'movement_id',
++          c.movementId!,
++        );
++        if (movement == null ||
++            movement['event_id'] != e['event_id'] ||
++            movement['sale_item_id'] != line.id ||
++            movement['inventory_item_id'] != c.inventoryItemId ||
++            movement['quantity_delta_atomic'] != c.deltaAtomic) {
++          throw StateError('Consumo histórico ausente o distinto.');
++        }
++      }
++      values['snapshot'] = line.toJson();
++    }
++    if (table == 'inventory_movements' || table == 'cash_movements') {
++      if (snapshot.rowByKey(
++            'sale_reconciliation_effects',
++            'effect_id',
++            values[table == 'inventory_movements' ? 'movement_id' : 'id']
++                as String,
++          ) !=
++          null) {
++        return null;
++      }
++    }
++    if (table == 'sale_adjustment_lines' || table == 'sale_credit_reductions') {
++      final parent = snapshot.rowByKey(
++        'sale_adjustments',
++        'id',
++        values['operation_id'] as String,
++      );
++      if (parent == null) throw StateError('Ajuste ausente.');
++      if (parent['commercial_active'] == 0) return null;
++    }
++    if (table == 'sale_adjustments') {
++      if (values['commercial_active'] != 1) return null;
++      values['total_minor'] = values['amount_minor'];
++      values['payment_id'] = values['sale_payment_id'];
++      values['reference'] = values['settlement_reference'];
++    }
++    if (table == 'sale_reconciliation_effects') {
++      values['payload'] = values['payload_json'];
++    }
++    final idColumn = recoveryIdentityColumns[table];
++    if (idColumn != null) values[idColumn] = values['id'];
++    final columns = recoveryColumns[table];
++    if (columns == null) {
++      throw UnsupportedError('Entidad no exportable: $table');
++    }
++    return {
++      for (final field in columns.entries)
++        field.key: _convert(
++          field.key,
++          field.value,
++          _required(values, field.key),
++        ),
++    };
++  }
++
++  Object? _required(Map<String, Object?> values, String key) {
++    if (!values.containsKey(key)) {
++      throw StateError('Campo requerido ausente: $key');
++    }
++    return values[key];
++  }
++
++  Object? _convert(String field, String type, Object? value) {
++    if (value == null) return null;
++    switch (type) {
++      case 'boolean':
++        if (value != 0 && value != 1) {
++          throw FormatException('Booleano inválido: $field');
++        }
++        return value == 1;
++      case 'numeric':
++        final exact = BigInt.tryParse('$value');
++        if (exact == null) {
++          throw FormatException('Total exacto inválido: $field');
++        }
++        return exact.toString();
++      case 'bigint':
++        final parsed = BigInt.tryParse('$value');
++        if (parsed == null || parsed.abs() > BigInt.from(9007199254740991)) {
++          throw FormatException('Entero fuera de rango: $field');
++        }
++        return parsed.toString();
++      case 'integer':
++        if (value is! int ||
++            value < -9007199254740991 ||
++            value > 9007199254740991) {
++          throw FormatException('Entero inválido: $field');
++        }
++        return value;
++      case 'timestamptz':
++        return recoveryUtcFromSeconds(value);
++      case 'jsonb':
++        return value is String ? jsonDecode(value) : value;
++      case 'uuid':
++        if (value is! String ||
++            !RegExp(
++              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
++            ).hasMatch(value)) {
++          throw FormatException('UUID inválido: $field');
++        }
++        return value;
++      default:
++        return value;
++    }
++  }
++}
+diff --git a/lib/data/local/recovery/sqlite_recovery_snapshot.dart b/lib/data/local/recovery/sqlite_recovery_snapshot.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/data/local/recovery/sqlite_recovery_snapshot.dart
+@@ -0,0 +1,311 @@
++import '../../../application/recovery/recovery_physical_provenance.dart';
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:sqlite3/sqlite3.dart';
++import 'package:uuid/uuid.dart' as ids;
++import '../../../application/recovery/recovery_diagnostic.dart';
++import '../../../application/recovery/recovery_json.dart';
++import '../../../application/recovery/recovery_snapshot.dart';
++import '../drift/current_database_schema.dart';
++import '../drift/recovery_revision_schema.dart';
++import 'recovery_columns.dart';
++import 'recovery_row_mapper.dart';
++
++/// SQLite es abierto readOnly; cada iterador retiene como máximo una fila.
++/// La lista permitida se comprueba antes de interpolar nombres de tabla.
++class SqliteRecoverySnapshot implements RecoverySnapshot {
++  /// Reabre solo una captura local completa y verifica su digest antes de leer.
++  static Future<SqliteRecoverySnapshot> open(File file) async {
++    final text = await File('${file.parent.path}/cut.json').readAsString();
++    final cut = Map<String, Object?>.from(jsonDecode(text) as Map);
++    if (text != recoveryCanonical(cut) ||
++        (await sha256.bind(file.openRead()).first).toString() !=
++            cut['snapshot_sha256']) {
++      throw StateError('Captura alterada.');
++    }
++    final raw = sqlite3.open(file.path, mode: OpenMode.readOnly);
++    try {
++      if (!hasCurrentAppDatabaseSchema(raw) ||
++          raw.select('PRAGMA integrity_check').single.values.single != 'ok' ||
++          raw
++                  .select(
++                    'SELECT data_revision FROM recovery_local_state WHERE singleton=1',
++                  )
++                  .single['data_revision']
++                  .toString() !=
++              cut['data_revision']) {
++        throw StateError('Corte incompatible.');
++      }
++      return SqliteRecoverySnapshot(file, cut, raw);
++    } catch (_) {
++      raw.close();
++      rethrow;
++    }
++  }
++
++  SqliteRecoverySnapshot(this.file, Map<String, Object?> cut, this._db)
++    : cut = Map.unmodifiable({
++        ...cut,
++        'source': Map<String, Object?>.unmodifiable(
++          cut['source'] as Map<String, Object?>,
++        ),
++      }) {
++    _db.execute('PRAGMA temp_store=FILE');
++    _db.execute('PRAGMA cache_size=-2048');
++    _db.createFunction(
++      functionName: 'recovery_ref_id',
++      function: (args) => _refId(args),
++      deterministic: true,
++    );
++  }
++  static String _refId(List<Object?> values) => const ids.Uuid().v5(
++    'edca57ad-e713-5b34-9658-a340690a788f',
++    recoveryCanonical(values),
++  );
++  final Database _db;
++  @override
++  final File file;
++  @override
++  final Map<String, Object?> cut;
++  @override
++  List<String> get tables => recoveryRevisionTables;
++  @override
++  List<String> get duplicateOfficialSequences => _db
++      .select(
++        'SELECT server_sequence FROM events WHERE server_sequence IS NOT NULL GROUP BY server_sequence HAVING count(*)>1 LIMIT 200',
++      )
++      .map((r) => r['server_sequence'].toString())
++      .toList();
++  @override
++  List<String> get oversizedTables => [
++    for (final table in tables)
++      if (_oversized(table)) table,
++  ];
++  bool _oversized(String table) {
++    final cols = _db.select('PRAGMA table_info("$table")');
++    final size = cols
++        .map((c) => 'coalesce(length(CAST("${c['name']}" AS BLOB)),0)')
++        .join('+');
++    return _db
++        .select('SELECT 1 FROM "$table" WHERE ($size)>4194304 LIMIT 1')
++        .isNotEmpty;
++  }
++
++  void _check(String table) {
++    if (!tables.contains(table)) throw ArgumentError.value(table);
++  }
++
++  @override
++  List<String> get exportEntities => [
++    ...recoveryColumns.keys,
++    'event_provenance',
++    'projection_provenance',
++    'sale_adjustment_evidence',
++    'inventory_item_discards',
++    'sale_delivery_incidents',
++    'sale_presentation_metadata',
++  ]..sort();
++  @override
++  Iterable<Map<String, Object?>> exportRows(String entity) sync* {
++    if (entity == 'projection_provenance') {
++      for (final r in rows('inventory_balances')) {
++        final canonical = RecoveryPhysicalProvenance.balanceEvent(this, r);
++        if (canonical != null && canonical['event_id'] != r['last_event_id']) {
++          yield {
++            'entity': 'inventory_balances',
++            'row_id': r['inventory_item_id'],
++            'source_row': _sidecar(r),
++            'canonical_event_id': canonical['event_id'],
++            'rule': 'delivered_reconciliation_once',
++          };
++        }
++      }
++      return;
++    }
++    if (entity == 'sale_adjustment_evidence') {
++      for (final r in rows('sale_adjustments')) {
++        if (r['commercial_active'] == 0) yield _sidecar(r);
++      }
++      return;
++    }
++    if (entity == 'event_provenance') {
++      for (final r in rows('events')) {
++        if (RecoveryDiagnostic.localEventTypes.contains(r['event_type'])) {
++          continue;
++        }
++        yield {
++          'event_id': r['event_id'],
++          'observed_local_sequence': '${r['local_sequence']}',
++          'sequence_origin': 'sqlite_insertion_order',
++          'application_status': r['application_status'],
++          'delivery_status': r['delivery_status'],
++          'non_official_evidence':
++              r['server_sequence'] == null || r['created_at_server'] == null
++              ? {...r, 'payload': jsonDecode(r['payload'] as String)}
++              : null,
++        };
++      }
++      return;
++    }
++    if (entity == 'inventory_item_discards' ||
++        entity == 'sale_delivery_incidents') {
++      for (final r in rows(entity)) {
++        yield _sidecar(r);
++      }
++      return;
++    }
++    if (entity == 'sale_presentation_metadata') {
++      for (final r in rows('sales')) {
++        if (r['status'] != 'confirmada') continue;
++        yield {
++          'sale_id': r['id'],
++          'created_at_local': recoveryUtcFromSeconds(r['created_at_local']),
++          'updated_at_local': recoveryUtcFromSeconds(r['updated_at_local']),
++          'timestamp_origin': 'source_sqlite',
++        };
++      }
++      return;
++    }
++    if (!recoveryColumns.containsKey(entity)) throw ArgumentError.value(entity);
++    final mapper = RecoveryRowMapper(this);
++    String? previousRefId;
++    for (final row in rows(entity)) {
++      if (entity == 'events' &&
++          RecoveryDiagnostic.localEventTypes.contains(row['event_type'])) {
++        continue;
++      }
++      if (entity == 'event_refs') {
++        final e = event(row['event_id'] as String);
++        if (e == null ||
++            e['delivery_status'] != 'delivered' ||
++            RecoveryDiagnostic.localEventTypes.contains(e['event_type'])) {
++          continue;
++        }
++        row['source'] = 'server';
++        row['server_sequence'] = e['server_sequence'];
++        row['event_ref_id'] = _refId([
++          row['event_id'],
++          row['ref_type'],
++          row['ref_id'],
++          row['relationship'],
++        ]);
++        if (row['event_ref_id'] == previousRefId) continue;
++        previousRefId = row['event_ref_id'] as String;
++      }
++      final mapped = mapper.map(entity, row);
++      if (mapped != null) yield mapped;
++    }
++  }
++
++  @override
++  int count(String table) {
++    _check(table);
++    return _db.select('SELECT count(*) AS n FROM "$table"').single['n'] as int;
++  }
++
++  @override
++  Iterable<Map<String, Object?>> rows(String table) sync* {
++    _check(table);
++    final columns = _db.select('PRAGMA table_info("$table")');
++    final pk = columns.where((c) => (c['pk'] as int) > 0).toList()
++      ..sort((a, b) => (a['pk'] as int).compareTo(b['pk'] as int));
++    final order = table == 'events'
++        ? 'event_id'
++        : table == 'event_refs'
++        ? 'recovery_ref_id(event_id,ref_type,ref_id,relationship)'
++        : pk.isEmpty
++        ? 'rowid'
++        : pk.map((c) => '"${c['name']}"').join(',');
++    // Rechazo previo en SQLite: no traer a Dart un BLOB/texto sin límite.
++    final size = columns
++        .map((c) => 'coalesce(length(CAST("${c['name']}" AS BLOB)),0)')
++        .join('+');
++    if (_db
++        .select('SELECT 1 FROM "$table" WHERE ($size) > 4194304 LIMIT 1')
++        .isNotEmpty) {
++      throw StateError('Fila mayor de 4 MiB en $table.');
++    }
++    final statement = _db.prepare('SELECT * FROM "$table" ORDER BY $order');
++    try {
++      final cursor = statement.selectCursor();
++      while (cursor.moveNext()) {
++        yield Map<String, Object?>.from(cursor.current);
++      }
++    } finally {
++      statement.close();
++    }
++  }
++
++  Map<String, Object?> _sidecar(Map<String, Object?> r) => {
++    for (final e in r.entries)
++      e.key: e.key.endsWith('_json')
++          ? jsonDecode(e.value as String)
++          : [
++              'active',
++              'commercial_active',
++              'applied_locally',
++              'cash_enabled',
++              'is_recovery',
++            ].contains(e.key)
++          ? e.value == 1
++          : e.value is int &&
++                !['version', 'revision', 'utc_offset_minutes'].contains(e.key)
++          ? '${e.value}'
++          : e.value,
++  };
++  @override
++  Iterable<Map<String, Object?>> relatedRows(
++    String table,
++    String column,
++    String value,
++  ) sync* {
++    _check(table);
++    if (!_db
++        .select('PRAGMA table_info("$table")')
++        .any((r) => r['name'] == column)) {
++      throw ArgumentError.value(column);
++    }
++    final statement = _db.prepare(
++      'SELECT * FROM "$table" WHERE "$column"=? ORDER BY rowid',
++    );
++    try {
++      final cursor = statement.selectCursor([value]);
++      while (cursor.moveNext()) {
++        yield Map<String, Object?>.from(cursor.current);
++      }
++    } finally {
++      statement.close();
++    }
++  }
++
++  @override
++  Map<String, Object?>? rowByKey(String table, String column, String value) {
++    _check(table);
++    if (!_db
++        .select('PRAGMA table_info("$table")')
++        .any((r) => r['name'] == column)) {
++      throw ArgumentError.value(column);
++    }
++    final rows = _db.select(
++      'SELECT * FROM "$table" WHERE "$column"=? LIMIT 2',
++      [value],
++    );
++    if (rows.length > 1) throw StateError('Clave no única.');
++    return rows.isEmpty ? null : Map<String, Object?>.from(rows.single);
++  }
++
++  @override
++  Map<String, Object?>? event(String id) {
++    final r = _db.select('SELECT * FROM events WHERE event_id=?', [id]);
++    return r.isEmpty ? null : Map<String, Object?>.from(r.single);
++  }
++
++  @override
++  List<Map<String, Object?>> get foreignKeyViolations => _db
++      .select('SELECT * FROM pragma_foreign_key_check LIMIT 200')
++      .map((r) => Map<String, Object?>.from(r))
++      .toList();
++  @override
++  void close() => _db.close();
++}
+diff --git a/test/data/local/recovery/recovery_capture_test.dart b/test/data/local/recovery/recovery_capture_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/data/local/recovery/recovery_capture_test.dart
+@@ -0,0 +1,923 @@
++import 'package:pos_flutter/data/local/recovery/recovery_row_mapper.dart';
++import 'dart:isolate';
++import 'package:sqlite3/sqlite3.dart' as raw;
++import 'package:uuid/uuid.dart';
++import 'package:pos_flutter/application/commands/articulos/crear_articulo_command.dart';
++import 'package:pos_flutter/application/sync/event_processor.dart';
++import 'package:pos_flutter/application/sync/models/sync_event.dart';
++import 'package:pos_flutter/application/sync/payloads/venta_confirmada_payload.dart';
++import 'package:pos_flutter/application/sync/payloads/confirmed_sale_line.dart';
++import 'package:pos_flutter/application/sync/payloads/sale_item_snapshot.dart';
++import 'package:pos_flutter/data/local/drift/drift_local_event_store.dart';
++import 'package:pos_flutter/data/local/drift/drift_confirmed_sale_store.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_recovery_snapshot.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_reader.dart';
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_diagnostic.dart';
++import 'package:pos_flutter/application/recovery/recovery_json.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_service.dart';
++import 'package:pos_flutter/application/recovery/recovery_snapshot.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_snapshot_source.dart';
++import '../../../support/product_supplier_harness.dart';
++
++class _NoNetwork extends HttpOverrides {
++  int attempts = 0;
++  @override
++  HttpClient createHttpClient(SecurityContext? context) {
++    attempts++;
++    throw StateError('Red no permitida');
++  }
++}
++
++void _walWriter(List<Object?> args) {
++  final db = raw.sqlite3.open(args[0] as String);
++  final port = args[1] as SendPort;
++  db.execute('PRAGMA busy_timeout=5000');
++  try {
++    for (var i = 0; i < 200; i++) {
++      db.execute('BEGIN IMMEDIATE');
++      db.execute('UPDATE suppliers SET name=?,notes=?', ['$i', '$i']);
++      db.execute(
++        'UPDATE sync_checkpoints SET last_full_pull_server_sequence=?',
++        [i + 200],
++      );
++      db.execute('COMMIT');
++      if (i == 0) port.send('started');
++      sleep(const Duration(milliseconds: 1));
++    }
++    port.send('done');
++  } catch (error) {
++    port.send('$error');
++  } finally {
++    db.close();
++  }
++}
++
++void main() {
++  late Directory dir;
++  late ProductSupplierHarness h;
++  late DriftRecoverySnapshotSource source;
++  late _NoNetwork network;
++  HttpOverrides? prior;
++  setUp(() async {
++    dir = await Directory.systemTemp.createTemp('pos-recovery-s3-test-');
++    h = ProductSupplierHarness(
++      database: AppDatabase.forTesting(
++        NativeDatabase(File('${dir.path}/origin.sqlite')),
++      ),
++      mode: AppMode.serverSync,
++    );
++    source = DriftRecoverySnapshotSource(h.db);
++    await h.supplier('Proveedor acreditado');
++    await h.db.customStatement(
++      "UPDATE events SET delivery_status='delivered',server_sequence=7,created_at_server=1794153600",
++    );
++    await h.db.customStatement("UPDATE suppliers SET last_server_sequence=7");
++    await h.db.customStatement(
++      "UPDATE event_refs SET server_sequence=7,source='server'",
++    );
++    await h.db.customStatement(
++      "INSERT INTO sync_checkpoints(checkpoint_id,last_full_pull_server_sequence,last_full_pull_at,last_preflight_server_sequence) VALUES ('full_pull',12,1794153600,99)",
++    );
++    await h.db.customStatement('PRAGMA journal_mode=WAL');
++    prior = HttpOverrides.current;
++    network = _NoNetwork();
++    HttpOverrides.global = network;
++  });
++  tearDown(() async {
++    HttpOverrides.global = prior;
++    expect(network.attempts, 0);
++    await h.dispose();
++    await dir.delete(recursive: true);
++  });
++  Future<RecoverySnapshot> capture({
++    AppMode mode = AppMode.serverSync,
++    RecoveryCancellation? cancellation,
++  }) => source.capture(
++    privateDirectory: Directory('${dir.path}/captures'),
++    mode: mode,
++    deviceId: 'fixture-device',
++    appRevision: 'fixture-s3',
++    cancellation: cancellation ?? RecoveryCancellation(),
++  );
++  Future<Object?> contents() async => {
++    for (final t in h.db.allTables)
++      t.actualTableName:
++          (await h.db
++                  .customSelect(
++                    'SELECT * FROM "${t.actualTableName}" ORDER BY rowid',
++                  )
++                  .get())
++              .map((r) => r.data)
++              .toList(),
++  };
++  test(
++    'mismo snapshot: origen intacto, WAL, metadata inmutable, chunks reproducibles',
++    () async {
++      final before = await contents();
++      final s = await capture();
++      addTearDown(s.close);
++      final diagnostic = await RecoveryDiagnostic.inspect(
++        s,
++        RecoveryCancellation(),
++      );
++      expect(diagnostic.toJson(), containsPair('admissible', true));
++      expect(diagnostic.checkpoint!['last_full_pull_sequence'], '12');
++      expect(
++        diagnostic.highWatermark,
++        99,
++      ); // No usar fecha/secuencia de preflight como último pull.
++      expect((s.cut['source'] as Map)['generation_id'], isNull);
++      expect(await source.hasChangesSince(s), false);
++      final output = await RecoveryPackageService().generate(
++        s,
++        privateDirectory: Directory('${dir.path}/packages'),
++        cancellation: RecoveryCancellation(),
++      );
++      final other = await RecoveryPackageService().generate(
++        s,
++        privateDirectory: Directory('${dir.path}/other'),
++        cancellation: RecoveryCancellation(),
++      );
++      final files = output.listSync().whereType<File>().toList();
++      for (final f in files) {
++        expect(
++          await File('${other.path}/${f.uri.pathSegments.last}').readAsBytes(),
++          await f.readAsBytes(),
++        );
++      }
++      final manifest =
++          jsonDecode(await File('${output.path}/manifest.json').readAsString())
++              as Map;
++      for (final c in manifest['chunks'] as List) {
++        final bytes = await File('${output.path}/${c['file']}').readAsBytes();
++        expect(sha256.convert(bytes).toString(), c['sha256']);
++        expect(bytes.length, c['bytes']);
++        expect(utf8.decode(bytes).split('\n').length - 1, c['rows']);
++      }
++      expect(files.any((f) => f.path.endsWith('.sqlite')), false);
++      expect(await contents(), before);
++      final target = Platform.environment['POS_RECOVERY_PACKAGE_FIXTURE'];
++      if (target != null) {
++        await Directory(target).create(recursive: true);
++        for (final f in files) {
++          await f.copy('$target/${f.uri.pathSegments.last}');
++        }
++      }
++    },
++  );
++  test(
++    'espera transacción en curso; corte excluye escrituras posteriores',
++    () async {
++      final started = Completer<void>();
++      final finish = Completer<void>();
++      final writing = h.db.transaction(() async {
++        await h.db.customStatement(
++          "UPDATE suppliers SET name='Antes del corte'",
++        );
++        started.complete();
++        await finish.future;
++        await h.db.customStatement(
++          "UPDATE sync_checkpoints SET last_full_pull_server_sequence=25",
++        );
++      });
++      await started.future;
++      final pending = capture();
++      finish.complete();
++      await writing;
++      final s = await pending;
++      addTearDown(s.close);
++      await h.db.customStatement(
++        "UPDATE suppliers SET name='Después del corte'",
++      );
++      expect(s.rows('suppliers').single['name'], 'Antes del corte');
++      expect(
++        s.rows('sync_checkpoints').single['last_full_pull_server_sequence'],
++        25,
++      );
++      expect(await source.hasChangesSince(s), true);
++      expect(
++        (await RecoveryDiagnostic.inspect(
++          s,
++          RecoveryCancellation(),
++        )).checkpoint!['last_full_pull_sequence'],
++        '25',
++      );
++    },
++  );
++  test('revisión cubre entrega/checkpoint y rollback no avanza', () async {
++    final s = await capture();
++    addTearDown(s.close);
++    await expectLater(
++      h.db.transaction(() async {
++        await h.db.customStatement("UPDATE suppliers SET name='rollback'");
++        throw StateError('fixture');
++      }),
++      throwsStateError,
++    );
++    expect(await source.hasChangesSince(s), false);
++    await h.db.customStatement(
++      'UPDATE sync_checkpoints SET last_preflight_server_sequence=100',
++    );
++    expect(await source.hasChangesSince(s), true);
++  });
++  test(
++    'pending, failed, shared not_required, contrato desconocido y dependencia ausente bloquean sin alterar origen',
++    () async {
++      await h.db.customStatement(
++        "UPDATE events SET delivery_status='pending',application_status='failed',event_type='desconocido'",
++      );
++      await h.db.customStatement(
++        "UPDATE suppliers SET last_event_id='ausente'",
++      );
++      final before = await contents();
++      final s = await capture();
++      addTearDown(s.close);
++      final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++      expect(d.admissible, false);
++      expect(
++        d.blockers.map((e) => e['code']),
++        containsAll([
++          'pending',
++          'application_failed',
++          'missing_event',
++          'incompatible_event_contract',
++        ]),
++      );
++      await expectLater(
++        RecoveryPackageService().generate(
++          s,
++          privateDirectory: Directory('${dir.path}/out'),
++          cancellation: RecoveryCancellation(),
++        ),
++        throwsStateError,
++      );
++      expect(await s.file.exists(), true);
++      expect(await contents(), before);
++    },
++  );
++  test(
++    'standalone no red, no refs nuevas y no promoción de not_required',
++    () async {
++      await h.db.customStatement('DELETE FROM event_refs');
++      await h.db.customStatement(
++        "UPDATE events SET delivery_status='not_required',server_sequence=NULL",
++      );
++      final before = await contents();
++      final s = await capture(mode: AppMode.standalone);
++      addTearDown(s.close);
++      final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++      expect(d.admissible, false);
++      expect(
++        d.blockers.map((e) => e['code']),
++        containsAll(['standalone_not_supported', 'shared_not_required']),
++      );
++      await expectLater(
++        RecoveryPackageService().generate(
++          s,
++          privateDirectory: Directory('${dir.path}/out'),
++          cancellation: RecoveryCancellation(),
++        ),
++        throwsStateError,
++      );
++      expect(await contents(), before);
++    },
++  );
++  test(
++    'fallo de espacio y cancelación limpian staging, conservan snapshot y paquete válido',
++    () async {
++      final before = await contents();
++      final s = await capture();
++      addTearDown(s.close);
++      final service = RecoveryPackageService();
++      final token = RecoveryCancellation();
++      await expectLater(
++        service.generate(
++          s,
++          privateDirectory: Directory('${dir.path}/failed'),
++          cancellation: token,
++          writeFile: (f, b) async {
++            await f.writeAsBytes(b.take(5).toList());
++            throw const FileSystemException('No space left on device');
++          },
++        ),
++        throwsA(isA<FileSystemException>()),
++      );
++      expect(Directory('${dir.path}/failed').listSync(), isEmpty);
++      expect(await s.file.exists(), true);
++      await expectLater(
++        service.generate(
++          s,
++          privateDirectory: Directory('${dir.path}/cancelled'),
++          cancellation: token,
++          writeFile: (f, b) async {
++            await f.writeAsBytes(b);
++            token.cancel();
++          },
++        ),
++        throwsA(isA<RecoveryCancelled>()),
++      );
++      expect(Directory('${dir.path}/cancelled').listSync(), isEmpty);
++      final valid = await service.generate(
++        s,
++        privateDirectory: Directory('${dir.path}/valid'),
++        cancellation: RecoveryCancellation(),
++      );
++      final manifest = await File('${valid.path}/manifest.json').readAsBytes();
++      await expectLater(
++        service.generate(
++          s,
++          privateDirectory: Directory('${dir.path}/valid'),
++          cancellation: RecoveryCancellation(),
++        ),
++        throwsStateError,
++      );
++      expect(await File('${valid.path}/manifest.json').readAsBytes(), manifest);
++      expect(await contents(), before);
++    },
++  );
++  test('cancelación antes de captura no crea archivos', () async {
++    final before = await contents();
++    final token = RecoveryCancellation()..cancel();
++    await expectLater(
++      capture(cancellation: token),
++      throwsA(isA<RecoveryCancelled>()),
++    );
++    expect(await contents(), before);
++    expect(Directory('${dir.path}/captures').existsSync(), false);
++  });
++
++  test(
++    'venta/pago originales y snapshot histórico; reabre captura sin leer origen',
++    () async {
++      await h.commands.crearArticulo(
++        const CrearArticuloCommand(nombre: 'Artículo', precioVenta: '25'),
++      );
++      final variant = (await h.db.select(h.db.productVariants).get()).single;
++      final product = (await h.db.select(h.db.products).get()).single;
++      final line = ConfirmedSaleLine(
++        id: const Uuid().v4(),
++        productId: product.id,
++        configurationEventId: product.createdEventId!,
++        snapshot: SaleItemSnapshot(
++          variantId: variant.id,
++          productName: 'Artículo histórico',
++          saleMode: 'unit',
++          quantity: 2,
++          measuredQuantityAtomic: null,
++          unitPriceMinor: 2500,
++          standardCostMinor: null,
++          priceReferenceQuantityAtomic: null,
++          unitCode: null,
++          unitSymbol: null,
++          unitAtomicFactor: null,
++        ),
++        consumptionMode: 'none',
++        saleUnitId: null,
++        consumptions: [],
++      );
++      final payload = VentaConfirmadaPayload(
++        paymentId: const Uuid().v4(),
++        totalMinor: 5000,
++        receivedMinor: 10000,
++        changeMinor: 5000,
++        currency: 'MXN',
++        lines: [line],
++        dependencyEventIds: [product.createdEventId!],
++      );
++      final store = DriftLocalEventStore(
++        db: h.db,
++        eventDao: h.db.eventDao,
++        eventRefDao: h.db.eventRefDao,
++        appConfigController: h.tracking.config,
++        eventProcessor: EventProcessor(
++          handlers: {
++            VentaConfirmadaPayload.eventType: (e) =>
++                DriftConfirmedSaleStore(h.db).apply(e, payload),
++          },
++        ),
++      );
++      final event = SyncEvent(
++        eventId: const Uuid().v4(),
++        aggregateType: 'sale',
++        aggregateId: const Uuid().v4(),
++        eventType: VentaConfirmadaPayload.eventType,
++        deviceId: 'fixture-sale',
++        userId: 'fixture-user',
++        createdAtLocal: DateTime.utc(2026, 11, 8),
++        payload: payload.toJson(),
++      );
++      await store.appendAndApply(event, refs: payload.refs(event.aggregateId));
++      await h.db.customStatement(
++        "UPDATE events SET delivery_status='delivered',server_sequence=20+local_sequence,created_at_server=1794153600",
++      );
++      await h.db.customStatement(
++        'UPDATE suppliers SET last_server_sequence=(SELECT server_sequence FROM events WHERE event_id=suppliers.last_event_id)',
++      );
++      final original = await contents();
++      final s = await capture();
++      final file = s.file;
++      s.close();
++      final reopened = await SqliteRecoverySnapshot.open(file);
++      addTearDown(reopened.close);
++      final d = await RecoveryDiagnostic.inspect(
++        reopened,
++        RecoveryCancellation(),
++      );
++      expect(d.blockers, isEmpty);
++      final output = await RecoveryPackageService().generate(
++        reopened,
++        privateDirectory: Directory('${dir.path}/sale'),
++        cancellation: RecoveryCancellation(),
++      );
++      await RecoveryPackageReader().verify(output, RecoveryCancellation());
++      final sale = reopened.exportRows('sales').single;
++      expect(sale['sale_id'], event.aggregateId);
++      expect(sale['total_minor'], '5000');
++      final payment = reopened.exportRows('sale_payments').single;
++      expect(payment['payment_id'], payload.paymentId);
++      expect(payment['received_minor'], '10000');
++      expect(payment['change_minor'], '5000');
++      final item = reopened.exportRows('sale_items').single;
++      expect(
++        (item['snapshot'] as Map)['configuration_event_id'],
++        product.createdEventId,
++      );
++      expect((item['snapshot'] as Map)['snapshot'], line.snapshot.toJson());
++      expect(
++        reopened.exportRows('events').every((e) => e['local_sequence'] == null),
++        true,
++      );
++      expect(await contents(), original);
++      await h.db.customStatement(
++        "UPDATE sale_items SET created_event_id='70000000-0000-4000-8000-000000000001'",
++      );
++      final bad = await capture();
++      addTearDown(bad.close);
++      final invalid = await RecoveryDiagnostic.inspect(
++        bad,
++        RecoveryCancellation(),
++      );
++      expect(invalid.blockers.map((b) => b['code']), contains('missing_event'));
++      await h.db.customStatement(
++        'UPDATE sale_items SET created_event_id=?,unit_price_minor=2499',
++        [event.eventId],
++      );
++      final mismatched = await capture();
++      addTearDown(mismatched.close);
++      final mismatch = await RecoveryDiagnostic.inspect(
++        mismatched,
++        RecoveryCancellation(),
++      );
++      expect(
++        mismatch.blockers.any(
++          (b) =>
++              b['code'] == 'unexportable_entity' &&
++              jsonEncode(b['path']).contains(line.id),
++        ),
++        true,
++      );
++    },
++  );
++  test('lector rechaza corrupción, extras y sustitución de manifest', () async {
++    final s = await capture();
++    addTearDown(s.close);
++    final out = await RecoveryPackageService().generate(
++      s,
++      privateDirectory: Directory('${dir.path}/reader'),
++      cancellation: RecoveryCancellation(),
++    );
++    final reader = RecoveryPackageReader();
++    final digest = await reader.verify(out, RecoveryCancellation());
++    await expectLater(
++      reader.verify(out, RecoveryCancellation(), expectedDigest: '0' * 64),
++      throwsFormatException,
++    );
++    final manifest = await reader.manifest(out);
++    final chunk = File(
++      '${out.path}/${((manifest['chunks'] as List).first as Map)['file']}',
++    );
++    final bytes = await chunk.readAsBytes();
++    await chunk.writeAsString('corrupto');
++    await expectLater(
++      reader.verify(out, RecoveryCancellation()),
++      throwsFormatException,
++    );
++    await chunk.writeAsBytes(bytes);
++    await File('${out.path}/extra').writeAsString('extra');
++    await expectLater(
++      reader.verify(out, RecoveryCancellation()),
++      throwsFormatException,
++    );
++    await File('${out.path}/extra').delete();
++    expect(
++      await reader.verify(out, RecoveryCancellation(), expectedDigest: digest),
++      digest,
++    );
++  });
++  test(
++    '20 mil eventos y proyecciones: lotes acotados, tiempos y RSS observada',
++    () async {
++      const volume = 20000;
++      for (var base = 0; base < volume; base += 500) {
++        await h.db.batch((batch) {
++          for (var i = base; i < base + 500; i++) {
++            final tail = (i + 1).toString().padLeft(12, '0');
++            final id = '10000000-0000-4000-8000-$tail';
++            final event = '20000000-0000-4000-8000-$tail';
++            batch.customStatement(
++              "INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,server_sequence,created_at_local,created_at_server,payload,delivery_status) VALUES (?,'supplier',?,'proveedor_creado','volume','fixture',?,1794153600,1794153600,?,'delivered')",
++              [
++                event,
++                id,
++                i + 1000,
++                jsonEncode({
++                  'name': 'Proveedor $i',
++                  'phone': null,
++                  'notes': null,
++                }),
++              ],
++            );
++            batch.customStatement(
++              'INSERT INTO suppliers(id,name,created_event_id,last_event_id,last_server_sequence) VALUES (?,?,?,?,?)',
++              [id, 'Proveedor $i', event, event, i + 1000],
++            );
++          }
++        });
++      }
++      final rssStart = ProcessInfo.currentRss;
++      var peak = rssStart;
++      final monitor = Timer.periodic(const Duration(milliseconds: 10), (_) {
++        if (ProcessInfo.currentRss > peak) peak = ProcessInfo.currentRss;
++      });
++      final timer = Stopwatch()..start();
++      final s = await capture();
++      final captureMs = timer.elapsedMilliseconds;
++      addTearDown(s.close);
++      final out = await RecoveryPackageService().generate(
++        s,
++        privateDirectory: Directory('${dir.path}/volume'),
++        cancellation: RecoveryCancellation(),
++      );
++      final totalMs = timer.elapsedMilliseconds;
++      monitor.cancel();
++      final m = await RecoveryPackageReader().manifest(out);
++      final chunks = m['chunks'] as List;
++      expect(
++        chunks.every(
++          (c) => (c['rows'] as int) <= 1000 && (c['bytes'] as int) <= 4194304,
++        ),
++        true,
++      );
++      expect(
++        chunks
++            .where((c) => c['entity'] == 'events')
++            .fold<int>(0, (n, c) => n + c['rows'] as int),
++        volume + 1,
++      );
++      final report = {
++        'rows_per_main_entity': volume + 1,
++        'snapshot_bytes': await s.file.length(),
++        'package_bytes': chunks.fold<int>(0, (n, c) => n + c['bytes'] as int),
++        'chunks': chunks.length,
++        'capture_ms': captureMs,
++        'total_ms': totalMs,
++        'rss_start': rssStart,
++        'rss_peak_sampled': peak,
++        'rss_delta_sampled': peak - rssStart,
++        'rss_scope':
++            'Flutter test process incl. VM and fixture, 10ms sampling; not a heap ceiling',
++      };
++      final path = Platform.environment['POS_RECOVERY_METRICS'];
++      if (path != null) await File(path).writeAsString(jsonEncode(report));
++      expect(await source.hasChangesSince(s), false);
++    },
++    timeout: const Timeout(Duration(minutes: 3)),
++  );
++
++  test(
++    'rechazo histórico sin efecto es aviso; sin secuencia solo queda evidencia original',
++    () async {
++      const id = '30000000-0000-4000-8000-000000000001';
++      await h.db.customStatement(
++        "INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,created_at_local,payload,delivery_status,rejection_reason) VALUES (?,'supplier',?,'proveedor_creado','fixture','fixture',1794153600,?,'rejected','rechazo histórico')",
++        [
++          id,
++          id,
++          jsonEncode({
++            'name': 'No llegó a proyección',
++            'phone': null,
++            'notes': null,
++          }),
++        ],
++      );
++      const partial = '30000000-0000-4000-8000-000000000002';
++      await h.db.customStatement(
++        "INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,server_sequence,created_at_local,payload,delivery_status) VALUES (?,'supplier',?,'proveedor_creado','fixture','fixture',8,1794153600,?,'rejected')",
++        [
++          partial,
++          partial,
++          jsonEncode({
++            'name': 'Fecha remota desconocida',
++            'phone': null,
++            'notes': null,
++          }),
++        ],
++      );
++      final s = await capture();
++      addTearDown(s.close);
++      final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++      expect(d.admissible, true);
++      final partialEvidence =
++          s
++                  .exportRows('event_provenance')
++                  .singleWhere(
++                    (e) => e['event_id'] == partial,
++                  )['non_official_evidence']
++              as Map;
++      expect(
++        (partialEvidence['payload'] as Map)['name'],
++        'Fecha remota desconocida',
++      );
++      expect(
++        s.exportRows('events').where((e) => e['event_id'] == partial),
++        isEmpty,
++      );
++      expect(d.warnings, contains('historical_rejections_preserved'));
++      expect(s.exportRows('events').where((e) => e['event_id'] == id), isEmpty);
++      expect(
++        s
++            .exportRows('event_provenance')
++            .singleWhere((e) => e['event_id'] == id)['non_official_evidence'],
++        isA<Map>(),
++      );
++    },
++  );
++  test('intención sin evento, reserva masiva y secretos extra bloquean', () async {
++    await h.db.customStatement(
++      "INSERT INTO sale_adjustment_intents(operation_id,event_id,event_json) VALUES ('reserved','no-event','{}')",
++    );
++    await h.db.customStatement(
++      "INSERT INTO bulk_edit_operations(operation_id,batch_id,product_id,mode,intent_json,local_state,confirmed_at) VALUES ('op','batch','product','server_sync','{}','confirmada',1)",
++    );
++    final event = (await h.db.select(h.db.events).get()).single;
++    final payload = Map<String, Object?>.from(jsonDecode(event.payload) as Map)
++      ..['token'] = 'DO_NOT_EXPORT';
++    await h.db.customStatement('UPDATE events SET payload=?', [
++      jsonEncode(payload),
++    ]);
++    final s = await capture();
++    addTearDown(s.close);
++    final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++    expect(
++      d.blockers.map((e) => e['code']),
++      containsAll([
++        'missing_event',
++        'unapplied_intention',
++        'incompatible_event_contract',
++      ]),
++    );
++    expect(await s.file.exists(), true);
++  });
++  test('fila enorme se diagnostica antes de traerla a Dart', () async {
++    await h.db.customStatement('UPDATE suppliers SET notes=?', ['x' * 4194305]);
++    final s = await capture();
++    addTearDown(s.close);
++    final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++    expect(d.admissible, false);
++    expect(d.blockers.map((e) => e['code']), contains('row_exceeds_4mib'));
++  });
++
++  test(
++    'writer SQLite en otro isolate durante VACUUM: corte WAL de un solo commit',
++    () async {
++      final port = ReceivePort();
++      final started = Completer<void>();
++      final done = Completer<void>();
++      final subscription = port.listen((message) {
++        if (message == 'started') {
++          started.complete();
++        } else if (message == 'done') {
++          done.complete();
++        } else {
++          if (!done.isCompleted) done.completeError(StateError('$message'));
++        }
++      });
++      final worker = await Isolate.spawn(_walWriter, <Object?>[
++        '${dir.path}/origin.sqlite',
++        port.sendPort,
++      ]);
++      try {
++        await started.future;
++        final s = await capture();
++        addTearDown(s.close);
++        final row = s.rows('suppliers').single;
++        expect(row['name'], row['notes']);
++        expect(
++          s.rows('sync_checkpoints').single['last_full_pull_server_sequence'],
++          int.parse(row['name'] as String) + 200,
++        );
++        await done.future;
++        expect(await source.hasChangesSince(s), true);
++      } finally {
++        worker.kill(priority: Isolate.immediate);
++        await subscription.cancel();
++        port.close();
++      }
++    },
++  );
++
++  test(
++    'identidad conocida no se inventa y cambio de dataset se detecta',
++    () async {
++      const instance = '40000000-0000-4000-8000-000000000001';
++      const generation = '40000000-0000-4000-8000-000000000002';
++      await h.db.customStatement(
++        'UPDATE recovery_local_state SET server_instance_id=?,generation_id=?,dataset_id=?',
++        [instance, generation, 'dataset'],
++      );
++      final s = await capture();
++      addTearDown(s.close);
++      expect((s.cut['source'] as Map)['identity_provenance'], 'known');
++      expect((s.cut['source'] as Map)['generation_id'], generation);
++      expect(await source.hasChangesSince(s), false);
++      await h.db.customStatement(
++        "UPDATE recovery_local_state SET dataset_id='otro'",
++      );
++      expect(await source.hasChangesSince(s), true);
++    },
++  );
++
++  test(
++    'contador igual tras restauración/reuso no oculta contenido distinto',
++    () async {
++      final s = await capture();
++      addTearDown(s.close);
++      expect(await source.hasChangesSince(s), false);
++      await h.db.customStatement(
++        "UPDATE suppliers SET name='Contenido distinto'",
++      );
++      await h.db.customStatement(
++        'UPDATE recovery_local_state SET data_revision=?',
++        [int.parse(s.cut['data_revision'] as String)],
++      );
++      expect(await source.hasChangesSince(s), true);
++    },
++  );
++
++  test(
++    'secuencia oficial duplicada y fecha incompatible se diagnostican',
++    () async {
++      const id = '50000000-0000-4000-8000-000000000001';
++      await h.db.customStatement(
++        "INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,server_sequence,created_at_local,created_at_server,payload,delivery_status) VALUES (?,'supplier',?,'proveedor_creado','fixture','fixture',7,1794153600,1794153600,?,'delivered')",
++        [
++          id,
++          id,
++          jsonEncode({'name': 'Otro', 'phone': null, 'notes': null}),
++        ],
++      );
++      await h.db.customStatement(
++        'UPDATE sync_checkpoints SET last_full_pull_at=1.5',
++      );
++      final s = await capture();
++      addTearDown(s.close);
++      final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++      expect(
++        d.blockers.map((e) => e['code']),
++        containsAll(['duplicate_official_sequence', 'incompatible_checkpoint']),
++      );
++    },
++  );
++
++  test(
++    'identidad de paquete alterada no puede derivar rutas externas',
++    () async {
++      final s = await capture();
++      final file = s.file;
++      s.close();
++      final cutFile = File('${file.parent.path}/cut.json');
++      final cut = Map<String, Object?>.from(
++        jsonDecode(await cutFile.readAsString()) as Map,
++      );
++      cut['package_id'] = '../outside';
++      await cutFile.writeAsString(recoveryCanonical(cut));
++      final altered = await SqliteRecoverySnapshot.open(file);
++      addTearDown(altered.close);
++      await expectLater(
++        RecoveryPackageService().generate(
++          altered,
++          privateDirectory: Directory('${dir.path}/secure'),
++          cancellation: RecoveryCancellation(),
++        ),
++        throwsFormatException,
++      );
++      expect(Directory('${dir.path}/outside').existsSync(), false);
++    },
++  );
++
++  test(
++    'mapeo preserva totales exactos de caja mayores que entero JSON seguro y rechaza identificación vacía',
++    () async {
++      const cash = '60000000-0000-4000-8000-000000000001';
++      const espacio = '60000000-0000-4000-8000-000000000002';
++      const total = '9007199254740992';
++      await h.db.customStatement(
++        "INSERT INTO cash_sessions(id,device_id,opened_by_user_id,closed_by_user_id,status,opened_at_ms,closed_at_ms,opening_minor,counted_minor,income_minor,expense_minor,expected_minor,difference_minor,close_snapshot) VALUES (?,'fixture','u','u','closed',1,2,0,0,?,?,'0','0','{}')",
++        [cash, total, total],
++      );
++      await h.db.customStatement(
++        "INSERT INTO espacios(id,nombre,identificacion,visibilidad) VALUES (?,'Vacío','',0)",
++        [espacio],
++      );
++      final s = await capture();
++      addTearDown(s.close);
++      final mapper = RecoveryRowMapper(s);
++      final row = mapper.map('cash_sessions', s.rows('cash_sessions').single)!;
++      expect(row['income_minor'], total);
++      expect(row['expense_minor'], total);
++      expect(row['expected_minor'], '0');
++      expect(
++        () => mapper.map('espacios', s.rows('espacios').single),
++        throwsStateError,
++      );
++    },
++  );
++
++  test(
++    'refs locales repetidas de un mismo evento se exportan como conjunto sin modificar origen',
++    () async {
++      await h.db.customStatement(
++        'INSERT INTO event_refs(event_ref_id,event_id,ref_type,ref_id,relationship,server_sequence,source) SELECT ?,event_id,ref_type,ref_id,relationship,server_sequence,source FROM event_refs LIMIT 1',
++        [const Uuid().v4()],
++      );
++      final before = await contents();
++      final s = await capture();
++      addTearDown(s.close);
++      expect(s.count('event_refs'), 2);
++      expect(s.exportRows('event_refs').length, 1);
++      final out = await RecoveryPackageService().generate(
++        s,
++        privateDirectory: Directory('${dir.path}/refs'),
++        cancellation: RecoveryCancellation(),
++      );
++      await RecoveryPackageReader().verify(out, RecoveryCancellation());
++      expect(await contents(), before);
++    },
++  );
++
++  test(
++    'sin checkpoint conocido conserva null como advertencia, sin fecha inventada ni red',
++    () async {
++      await h.db.customStatement('DELETE FROM sync_checkpoints');
++      final s = await capture();
++      addTearDown(s.close);
++      final d = await RecoveryDiagnostic.inspect(s, RecoveryCancellation());
++      expect(d.admissible, true);
++      expect(d.warnings, contains('no_full_pull_known'));
++      expect(d.checkpoint, {
++        'last_full_pull_sequence': null,
++        'last_full_pull_at': null,
++      });
++      final out = await RecoveryPackageService().generate(
++        s,
++        privateDirectory: Directory('${dir.path}/unknown-pull'),
++        cancellation: RecoveryCancellation(),
++      );
++      final manifest = await RecoveryPackageReader().manifest(out);
++      expect(manifest['checkpoint'], d.checkpoint);
++      expect(manifest['baseline_high_watermark'], '7');
++      expect(network.attempts, 0);
++    },
++  );
++  test('serialización rechaza flotantes, conserva null y payload entero', () {
++    expect(
++      recoveryCanonical({
++        'z': [1, null],
++        'a': 'ñ',
++      }),
++      '{"a":"ñ","z":[1,null]}',
++    );
++    expect(recoveryCanonical({'x': 1.0}), '{"x":1}');
++    expect(() => recoveryCanonical(-0.0), throwsFormatException);
++    expect(
++      () => recoveryCanonical(-9223372036854775808),
++      throwsFormatException,
++    );
++    expect(
++      () => recoveryUtcFromSeconds(-9223372036854775808),
++      throwsFormatException,
++    );
++    expect(recoveryUtcFromSeconds(0), '1970-01-01T00:00:00.000Z');
++    expect(() => recoveryCanonical({'x': 1.5}), throwsFormatException);
++    expect(() => recoveryCanonical(9007199254740992), throwsFormatException);
++  });
++}
+diff --git a/test/data/local/recovery/recovery_interruption_test.dart b/test/data/local/recovery/recovery_interruption_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/data/local/recovery/recovery_interruption_test.dart
+@@ -0,0 +1,118 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:sqlite3/sqlite3.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_json.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_reader.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_service.dart';
++import 'package:pos_flutter/data/local/recovery/sqlite_recovery_snapshot.dart';
++
++String _sourceDigest(String path) {
++  final raw = sqlite3.open(path, mode: OpenMode.readOnly);
++  try {
++    final content = <String, Object?>{
++      for (final t in raw.select(
++        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
++      ))
++        t['name'] as String: raw
++            .select('SELECT * FROM "${t['name']}" ORDER BY rowid')
++            .map((r) => Map<String, Object?>.from(r))
++            .toList(),
++    };
++    expect(raw.select('PRAGMA integrity_check').single.values.single, 'ok');
++    return sha256.convert(utf8.encode(recoveryCanonical(content))).toString();
++  } finally {
++    raw.close();
++  }
++}
++
++void main() {
++  test(
++    'SIGKILL a exportador: origen/paquete válido conservados y regeneración desde corte',
++    () async {
++      final root = await Directory.systemTemp.createTemp('pos-recovery-crash-');
++      addTearDown(() => root.delete(recursive: true));
++      final child = await Process.start(
++        'flutter',
++        [
++          'test',
++          '--no-pub',
++          'test/support/recovery_export_crash_worker.dart',
++          '--reporter',
++          'expanded',
++        ],
++        environment: {'POS_RECOVERY_CHILD_DIR': root.path},
++      );
++      final stdout = child.stdout.transform(utf8.decoder).join();
++      final stderr = child.stderr.transform(utf8.decoder).join();
++      int? workerPid;
++      var commandDone = false;
++      child.exitCode.then((_) {
++        commandDone = true;
++      });
++      try {
++        final file = File('${root.path}/ready.json');
++        final limit = DateTime.now().add(const Duration(seconds: 75));
++        while (!file.existsSync() && DateTime.now().isBefore(limit)) {
++          await Future<void>.delayed(const Duration(milliseconds: 50));
++        }
++        expect(
++          file.existsSync(),
++          true,
++          reason: 'worker no llegó a captura/lote',
++        );
++        final ready = jsonDecode(await file.readAsString()) as Map;
++        workerPid = ready['worker_pid'] as int;
++        expect(commandDone, false);
++        expect(Process.killPid(workerPid, ProcessSignal.sigkill), true);
++        workerPid = null;
++        expect(await child.exitCode, isNot(0));
++        final errorOutput = await stderr;
++        final normalOutput = await stdout;
++        expect('$errorOutput$normalOutput', isNotEmpty);
++        final s = await SqliteRecoverySnapshot.open(
++          File(ready['snapshot'] as String),
++        );
++        addTearDown(s.close);
++        final reader = RecoveryPackageReader();
++        final valid = Directory(ready['valid'] as String);
++        final digest = await reader.verify(valid, RecoveryCancellation());
++        expect(
++          _sourceDigest('${root.path}/origin.sqlite'),
++          ready['source_digest'],
++        );
++        final regenerated = await RecoveryPackageService().generate(
++          s,
++          privateDirectory: Directory('${root.path}/interrupted'),
++          cancellation: RecoveryCancellation(),
++        );
++        expect(
++          await reader.verify(regenerated, RecoveryCancellation()),
++          digest,
++        );
++        final orphan = Directory(ready['staging'] as String);
++        expect(orphan.parent.path, '${root.path}/interrupted');
++        expect(
++          orphan.uri.pathSegments.where((s) => s.isNotEmpty).last,
++          startsWith('.recovery-${s.cut['package_id']}-'),
++        );
++        expect(File('${orphan.path}/manifest.json').existsSync(), false);
++        // Retirada explícita de la ejecución conocida y ya terminada; nunca barrido.
++        await orphan.delete(recursive: true);
++        expect(await reader.verify(valid, RecoveryCancellation()), digest);
++        expect(
++          await reader.verify(regenerated, RecoveryCancellation()),
++          digest,
++        );
++      } finally {
++        if (!commandDone && workerPid != null) {
++          Process.killPid(workerPid, ProcessSignal.sigkill);
++        }
++        if (!commandDone) child.kill(ProcessSignal.sigterm);
++      }
++    },
++    timeout: const Timeout(Duration(minutes: 2)),
++  );
++}
+diff --git a/test/data/local/recovery/recovery_migration_test.dart b/test/data/local/recovery/recovery_migration_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/data/local/recovery/recovery_migration_test.dart
+@@ -0,0 +1,71 @@
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/data/local/drift/offer_pricing_schema.dart';
++import 'package:pos_flutter/data/local/drift/current_database_schema.dart';
++import 'package:sqlite3/sqlite3.dart';
++import '../drift/offer_pricing_migration_test.dart' as legacy;
++
++void main() {
++  for (final mode in ['not_required', 'pending']) {
++    test(
++      'v9 reconocida -> v10 conserva todas las filas ($mode), revisión transaccional',
++      () async {
++        final dir = await Directory.systemTemp.createTemp('recovery-v9-');
++        addTearDown(() => dir.delete(recursive: true));
++        final f = File('${dir.path}/origin.sqlite');
++        legacy.seedV8(f);
++        final db = sqlite3.open(f.path);
++        for (final table in offerPricingColumns.entries) {
++          for (final col in table.value.entries) {
++            db.execute(
++              'ALTER TABLE ${table.key} ADD COLUMN ${col.key} ${col.value}',
++            );
++          }
++        }
++        for (final ddl in offerPricingTriggers) {
++          db.execute(ddl);
++        }
++        db.execute('PRAGMA user_version=9');
++        db.execute('UPDATE events SET delivery_status=?', [mode]);
++        expect(hasRecognizedOfferSchema(db), true);
++        db.close();
++        final before = legacy.snapshot(f);
++        await prepareAppDatabase(f);
++        final after = legacy.snapshot(f);
++        for (final t in before.keys) {
++          expect(after[t], before[t], reason: t);
++        }
++        final current = sqlite3.open(f.path);
++        expect(hasCurrentAppDatabaseSchema(current), true);
++        final revision = current
++            .select('SELECT data_revision FROM recovery_local_state')
++            .single['data_revision'];
++        expect(revision, 0);
++        current.execute('BEGIN');
++        current.execute("UPDATE products SET name='Un cambio'");
++        current.execute('ROLLBACK');
++        expect(
++          current
++              .select('SELECT data_revision FROM recovery_local_state')
++              .single['data_revision'],
++          revision,
++        );
++        current.execute("UPDATE events SET rejection_reason='fixture'");
++        expect(
++          current
++              .select('SELECT data_revision FROM recovery_local_state')
++              .single['data_revision'],
++          1,
++        );
++        expect(
++          current
++              .select('SELECT delivery_status FROM events')
++              .single['delivery_status'],
++          mode,
++        );
++        current.close();
++        await prepareAppDatabase(f);
++      },
++    );
++  }
++}
+diff --git a/test/data/local/recovery/recovery_reconciliation_test.dart b/test/data/local/recovery/recovery_reconciliation_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/data/local/recovery/recovery_reconciliation_test.dart
+@@ -0,0 +1,86 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_reconciliation_validator.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_snapshot_source.dart';
++import '../../../application/commands/ventas/sale_reconciliation_test.dart'
++    show ReconciliationHarness;
++
++void main() {
++  test(
++    'conciliación entregada: valida efectos y exporta una vez; alteración bloquea',
++    () async {
++      final x = await ReconciliationHarness.create();
++      addTearDown(x.h.close);
++      final p = await x.payload();
++      await x.submit(p);
++      await x.accept(p);
++      // Evidencia remota sintética explícita; el harness original no acredita
++      // admisibilidad global (catálogo y saldo inicial sin todos sus creadores).
++      await x.h.db.customStatement(
++        'UPDATE events SET server_sequence=8 WHERE event_id=?',
++        [p.loserEventId],
++      );
++      await x.h.db.customStatement(
++        'UPDATE events SET created_at_server=1794153600',
++      );
++      await x.h.db.customStatement(
++        'UPDATE inventory_balances SET last_event_id=?,last_server_sequence=8 WHERE inventory_item_id=?',
++        [p.loserEventId, x.resourceId],
++      );
++      final source = DriftRecoverySnapshotSource(x.h.db);
++      final s = await source.capture(
++        privateDirectory: x.h.directory,
++        mode: AppMode.serverSync,
++        deviceId: 'fixture',
++        appRevision: 's3-test',
++        cancellation: RecoveryCancellation(),
++      );
++      addTearDown(s.close);
++      final incident = s.rows('sale_delivery_incidents').single;
++      RecoveryReconciliationValidator.validateIncident(s, incident);
++      final effects = s.exportRows('sale_reconciliation_effects').toList();
++      final physicalIds = effects.map((r) => r['effect_id']).toSet();
++      expect(
++        s
++            .exportRows('inventory_movements')
++            .any((m) => physicalIds.contains(m['movement_id'])),
++        false,
++      );
++      expect(
++        s
++            .exportRows('cash_movements')
++            .any((m) => physicalIds.contains(m['id'])),
++        false,
++      );
++      expect(s.exportRows('sale_adjustments').length, 1);
++      expect(s.exportRows('sale_adjustment_evidence').length, 1);
++      final balance = s
++          .exportRows('inventory_balances')
++          .singleWhere((b) => b['inventory_item_id'] == x.resourceId);
++      expect(balance['last_event_id'], p.eventId);
++      expect(balance['last_server_sequence'], '3');
++      final trace = s.exportRows('projection_provenance').single;
++      expect((trace['source_row'] as Map)['last_event_id'], p.loserEventId);
++      expect(await source.hasChangesSince(s), false);
++      await x.h.db.customStatement(
++        'UPDATE sale_reconciliation_effects SET delta=delta+1',
++      );
++      final bad = await source.capture(
++        privateDirectory: x.h.directory,
++        mode: AppMode.serverSync,
++        deviceId: 'fixture',
++        appRevision: 's3-test',
++        cancellation: RecoveryCancellation(),
++      );
++      addTearDown(bad.close);
++      expect(
++        () => RecoveryReconciliationValidator.validateIncident(
++          bad,
++          bad.rows('sale_delivery_incidents').single,
++        ),
++        throwsStateError,
++      );
++    },
++  );
++}
+diff --git a/test/data/local/recovery/recovery_schema_test.dart b/test/data/local/recovery/recovery_schema_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/data/local/recovery/recovery_schema_test.dart
+@@ -0,0 +1,15 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:drift/native.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/drift/current_database_schema.dart';
++import 'package:sqlite3/sqlite3.dart' as sql;
++
++void main() {
++  test('physical v10', () async {
++    final raw = sql.sqlite3.openInMemory();
++    final db = AppDatabase.forTesting(NativeDatabase.opened(raw));
++    await db.customSelect('SELECT 1').get();
++    expect(hasCurrentAppDatabaseSchema(raw), isTrue);
++    await db.close();
++  });
++}
+diff --git a/test/support/recovery_export_crash_worker.dart b/test/support/recovery_export_crash_worker.dart
+new file mode 100644
+--- /dev/null
++++ b/test/support/recovery_export_crash_worker.dart
+@@ -0,0 +1,83 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:drift/native.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pos_flutter/application/config/app_config.dart';
++import 'package:pos_flutter/application/recovery/recovery_cancellation.dart';
++import 'package:pos_flutter/application/recovery/recovery_json.dart';
++import 'package:pos_flutter/application/recovery/recovery_package_service.dart';
++import 'package:pos_flutter/data/local/drift/app_database.dart';
++import 'package:pos_flutter/data/local/recovery/drift_recovery_snapshot_source.dart';
++import 'product_supplier_harness.dart';
++
++// Solo lo invoca recovery_interruption_test sobre un directorio temporal nuevo.
++void main() {
++  test('export worker isolated', () async {
++    final root = Platform.environment['POS_RECOVERY_CHILD_DIR'];
++    if (root == null || !Directory(root).existsSync()) {
++      throw StateError('Falta fixture aislado.');
++    }
++    final h = ProductSupplierHarness(
++      database: AppDatabase.forTesting(
++        NativeDatabase(File('$root/origin.sqlite')),
++      ),
++      mode: AppMode.serverSync,
++    );
++    await h.db.customStatement('PRAGMA journal_mode=WAL');
++    await h.db.customStatement('PRAGMA wal_autocheckpoint=0');
++    await h.supplier('Fixture de interrupción');
++    await h.db.customStatement(
++      "UPDATE events SET delivery_status='delivered',server_sequence=7,created_at_server=1794153600",
++    );
++    await h.db.customStatement(
++      "INSERT INTO sync_checkpoints(checkpoint_id,last_full_pull_server_sequence,last_full_pull_at) VALUES ('full_pull',7,1794153600)",
++    );
++    final before = <String, Object?>{
++      for (final t in h.db.allTables)
++        t.actualTableName:
++            (await h.db
++                    .customSelect(
++                      'SELECT * FROM "${t.actualTableName}" ORDER BY rowid',
++                    )
++                    .get())
++                .map((r) => r.data)
++                .toList(),
++    };
++    final s = await DriftRecoverySnapshotSource(h.db).capture(
++      privateDirectory: Directory('$root/captures'),
++      mode: AppMode.serverSync,
++      deviceId: 'crash-fixture',
++      appRevision: 's3-test',
++      cancellation: RecoveryCancellation(),
++    );
++    final service = RecoveryPackageService();
++    final valid = await service.generate(
++      s,
++      privateDirectory: Directory('$root/valid'),
++      cancellation: RecoveryCancellation(),
++    );
++    await service.generate(
++      s,
++      privateDirectory: Directory('$root/interrupted'),
++      cancellation: RecoveryCancellation(),
++      writeFile: (file, bytes) async {
++        await file.writeAsBytes(bytes.take(5).toList(), flush: true);
++        await File('$root/ready.json').writeAsString(
++          jsonEncode({
++            'worker_pid': pid,
++            'staging': file.parent.path,
++            'snapshot': s.file.path,
++            'valid': valid.path,
++            'source_digest': sha256
++                .convert(utf8.encode(recoveryCanonical(before)))
++                .toString(),
++          }),
++          flush: true,
++        );
++        await Completer<void>().future;
++      },
++    );
++  }, timeout: const Timeout(Duration(minutes: 2)));
++}

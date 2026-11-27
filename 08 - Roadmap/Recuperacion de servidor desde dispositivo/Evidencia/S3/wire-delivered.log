@@ -1,0 +1,11 @@
+{
+  "package_id": "007dff4b-af9e-4e68-8a74-2a84674c2949",
+  "chunks": 5,
+  "manifest_sha256": "21859676c08ded23551e1f86db479098ac6ca2af7886a8fff1b63be1620ff36e",
+  "result": "accepted_by_S2",
+  "new_sidecars_transport_checked": [
+    "event_provenance",
+    "projection_provenance"
+  ],
+  "typed_validation": "S4"
+}

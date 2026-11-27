@@ -1,0 +1,15 @@
+COMMAND ['npm', 'test', '--', '--runInBand', 'src/migrations/1795046400000-CreateSupplierOrders.postgres.spec.ts'] ENV {'RUN_POSTGRES_INTEGRATION': '1', 'DATABASE_HOST': '127.0.0.1', 'DATABASE_PORT': '55491', 'DATABASE_NAME': 'pos_nest_test_supplier_s1'}
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/migrations/1795046400000-CreateSupplierOrders.postgres.spec.ts
+
+  console.log
+    Migration "CreateSupplierOrders1795046400000" failed, error: Recuperación activa; conservar esquema y reintentar al terminar
+
+      at PlatformTools.log (platform/PlatformTools.ts:269:17)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.648 s
+Ran all test suites matching src/migrations/1795046400000-CreateSupplierOrders.postgres.spec.ts.

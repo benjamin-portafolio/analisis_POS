@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-08",
+  "sqlite_tables": 38,
+  "postgres_tables": 33,
+  "missing_sqlite_in_inventory": [],
+  "missing_postgres_in_inventory": [],
+  "unresolved_local_wikilinks": [],
+  "schema_hash_changes_since_capture": [],
+  "fixtures_cases": 5,
+  "tests": {
+    "flutter_existing": 85,
+    "flutter_experiment_final": 2,
+    "nest_payloads": 155
+  },
+  "code_final": {
+    "flutter": {
+      "head": "d95f0c29119d0f754bc8c0795b70324dc292d42f",
+      "status": ""
+    },
+    "nest": {
+      "head": "cd94513a144ed8acbbf15196b502bfe097f977f6",
+      "status": ""
+    }
+  }
+}

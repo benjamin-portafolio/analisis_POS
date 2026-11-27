@@ -1,0 +1,184 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: el acceso de Caja abre una sola cámara, sin crear venta
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: el acceso de Caja abre una sola cámara, sin crear venta
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: el acceso de Caja abre una sola cámara, sin crear venta
+00:01 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura standalone
+00:01 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura standalone
+00:01 +5: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura standalone
+00:02 +6: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura standalone
+00:02 +7: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: venta previa, A → B → A, regreso y reapertura en serverSync
+00:02 +8: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: preparación y Enter FIFO/repetidos en TargetPlatform.windows standalone
+00:02 +9: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura serverSync
+00:03 +10: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura serverSync
+00:03 +11: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura serverSync
+00:03 +12: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/articulos/measured_sale_flow_test.dart: búsqueda → Caja → cobro/ticket/consumo → reapertura serverSync
+00:03 +13: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: preparación y Enter FIFO/repetidos en TargetPlatform.android standalone
+00:03 +14: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: preparación y Enter FIFO/repetidos en TargetPlatform.android standalone
+00:03 +15: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: un fallo de detección detiene la cámara y conserva el regreso
+00:03 +16: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: preparación y Enter FIFO/repetidos en TargetPlatform.android serverSync
+00:04 +17: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: desconocido, incompatible, varios códigos e inactivos no escriben
+00:04 +18: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: espera sin lector; fragmentos sin Enter no consultan ni escriben
+00:04 +19: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: espera sin lector; fragmentos sin Enter no consultan ni escriben
+00:04 +20: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: cancelar selector y callbacks duplicados/ocultos no repiten el diálogo
+00:04 +21: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: espera sin lector; fragmentos sin Enter no consultan ni escriben
+00:05 +22: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: importe en cámara conserva intención, pausa y acumulación
+00:05 +23: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: no prepara ni enfoca mientras la ruta inicial cubre Caja
+00:05 +24: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: precio obsoleto por importe no escribe; reabrir muestra nuevo cobro
+00:05 +25: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: no prepara ni enfoca mientras la ruta inicial cubre Caja
+00:05 +26: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: venta medida valida y convierte la cantidad con expectedUnitId
+00:05 +27: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: entrar con app inactiva difiere preparación y exige reanudación
+00:06 +28: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: entrar con app inactiva difiere preparación y exige reanudación
+00:06 +29: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: una unidad cambiada durante el diálogo falla sin una tarjeta optimista
+00:06 +30: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: entrar con app inactiva difiere preparación y exige reanudación
+00:06 +31: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: entrar con app inactiva difiere preparación y exige reanudación
+00:06 +32: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: cancelar selector o cantidad conserva artículos previos
+00:07 +33: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: salir cancela preparación diferida y restaurar crea sesión lista
+00:07 +34: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: salir cancela preparación diferida y restaurar crea sesión lista
+00:07 +35: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: fallo de consulta o guardado conserva venta previa y permite otra presentación
+00:07 +36: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: salir cancela preparación diferida y restaurar crea sesión lista
+00:07 +37: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: consulta y guardado lentos serializan admisión y observan presencia
+00:08 +38: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Android configura teclado none editable y permite teclado explícito
+00:08 +39: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: cerrar con botón espera el guardado y descarta callbacks antiguos
+00:08 +40: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: Enter con lector vacío abre cobro en efectivo sin lectura
+00:08 +41: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: Enter con lector vacío abre cobro en efectivo sin lectura
+00:08 +42: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: Enter con lector vacío abre cobro en efectivo sin lectura
+00:09 +43: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: segundo plano y ruta cubierta no acreditan retirada ni aceptan callbacks
+00:09 +44: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: Enter con lector vacío abre cobro en efectivo sin lectura
+00:09 +45: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: Enter con lector vacío abre cobro en efectivo sin lectura
+00:09 +46: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: consulta pendiente interrumpida por pausa y regreso no agrega al terminar
+00:09 +47: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Enter con lector vacío abre cobro en efectivo sin lectura
+00:10 +48: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: consulta pendiente interrumpida por otra ruta no agrega al terminar
+00:10 +49: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Android conserva teclados de búsqueda, cantidad y efectivo
+00:10 +50: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Android conserva teclados de búsqueda, cantidad y efectivo
+00:10 +51: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Android conserva teclados de búsqueda, cantidad y efectivo
+00:11 +52: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en standalone
+00:12 +53: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en standalone
+00:13 +54: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en standalone
+00:13 +55: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: acceso de ingresos y gastos conserva la venta y restaura el lector
+00:13 +56: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: acceso de ingresos y gastos conserva la venta y restaura el lector
+00:13 +57: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: acceso de ingresos y gastos conserva la venta y restaura el lector
+00:13 +58: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en serverSync
+00:14 +59: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en serverSync
+00:15 +60: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en serverSync
+00:16 +61: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: A ×2 y B ×2, Caja y reinicio SQLite real en serverSync
+00:16 +62: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: vacío/repetido, inválidos íntegros, límite sin truncado y NFKC
+00:16 +63: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: vacío/repetido, inválidos íntegros, límite sin truncado y NFKC
+00:17 +64: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: vacío/repetido, inválidos íntegros, límite sin truncado y NFKC
+00:17 +65: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: cámara unsupported conserva productos previos y regreso disponible
+00:17 +66: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: selector propio conserva FIFO y foco, cancelar=false
+00:17 +67: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: selector propio conserva FIFO y foco, cancelar=false
+00:17 +68: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: selector propio conserva FIFO y foco, cancelar=false
+00:17 +69: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: snapshots de precios distintos mantienen tarjetas distintas y un artículo
+00:18 +70: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: selector propio conserva FIFO y foco, cancelar=false
+00:18 +71: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: selector propio conserva FIFO y foco, cancelar=false
+00:18 +72: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: callback ean13 conserva código y ceros iniciales
+00:18 +73: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: selector propio conserva FIFO y foco, cancelar=false
+00:18 +74: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: selector propio conserva FIFO y foco, cancelar=false
+00:18 +75: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: selector propio conserva FIFO y foco, cancelar=false
+00:18 +76: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: rotar teléfono pequeño con texto ampliado conserva venta y controles
+00:19 +77: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cantidad propia conserva cola y foco, cancelar=false
+00:19 +78: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cantidad propia conserva cola y foco, cancelar=false
+00:19 +79: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cantidad propia conserva cola y foco, cancelar=false
+00:19 +80: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/sale_barcode_scanner_screen_test.dart: tarjetas desplazables, cámara y total sin overflow en Size(1280.0, 800.0), texto 1.0
+00:19 +81: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cantidad propia conserva cola y foco, cancelar=false
+00:19 +82: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cantidad propia conserva cola y foco, cancelar=false
+00:20 +83: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: selector propio conserva FIFO y foco, cancelar=true
+00:20 +84: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: selector propio conserva FIFO y foco, cancelar=true
+00:21 +85: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: selector propio conserva FIFO y foco, cancelar=true
+00:21 +86: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cantidad propia conserva cola y foco, cancelar=true
+00:22 +87: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cantidad propia conserva cola y foco, cancelar=true
+00:22 +88: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cantidad propia conserva cola y foco, cancelar=true
+00:23 +89: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: error SQLite pausa y reanuda resto sin reintentar fallo
+00:23 +90: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: error SQLite pausa y reanuda resto sin reintentar fallo
+00:23 +91: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: error SQLite pausa y reanuda resto sin reintentar fallo
+00:24 +92: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: clic fuera del buscador conserva foco y admite la próxima lectura
+00:24 +93: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: clic fuera del buscador conserva foco y admite la próxima lectura
+00:24 +94: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: clic fuera del buscador conserva foco y admite la próxima lectura
+00:25 +95: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: Tab respeta foco de botones y permite reanudación
+00:25 +96: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: Tab respeta foco de botones y permite reanudación
+00:26 +97: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Tab respeta foco de botones y permite reanudación
+00:26 +98: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: perder ventana limpia y exige reanudación
+00:26 +99: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: perder ventana limpia y exige reanudación
+00:27 +100: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: perder ventana limpia y exige reanudación
+00:27 +101: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: perder aplicación limpia y exige reanudación
+00:28 +102: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: perder aplicación limpia y exige reanudación
+00:28 +103: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: perder aplicación limpia y exige reanudación
+00:29 +104: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: escribir 3m abre búsqueda sin clic y conserva el texto
+00:29 +105: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: escribir 3m abre búsqueda sin clic y conserva el texto
+00:30 +106: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: escribir 3m abre búsqueda sin clic y conserva el texto
+00:30 +107: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: escribir 001A abre búsqueda sin clic y conserva el texto
+00:31 +108: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: escribir 001A abre búsqueda sin clic y conserva el texto
+00:31 +109: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: escribir 001A abre búsqueda sin clic y conserva el texto
+00:32 +110: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: escribir A001 abre búsqueda sin clic y conserva el texto
+00:32 +111: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: escribir A001 abre búsqueda sin clic y conserva el texto
+00:33 +112: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: escribir A001 abre búsqueda sin clic y conserva el texto
+00:33 +113: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: escribir café abre búsqueda sin clic y conserva el texto
+00:34 +114: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: escribir café abre búsqueda sin clic y conserva el texto
+00:34 +115: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: escribir café abre búsqueda sin clic y conserva el texto
+00:35 +116: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: escribir ñ abre búsqueda sin clic y conserva el texto
+00:35 +117: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: escribir ñ abre búsqueda sin clic y conserva el texto
+00:36 +118: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: escribir ñ abre búsqueda sin clic y conserva el texto
+00:36 +119: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: búsqueda textual conserva resultados y regresa con modo/foco
+00:37 +120: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: búsqueda textual conserva resultados y regresa con modo/foco
+00:37 +121: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: búsqueda textual conserva resultados y regresa con modo/foco
+00:38 +122: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cobro drena cola y obtiene revisión/total actualizados
+00:38 +123: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cobro drena cola y obtiene revisión/total actualizados
+00:39 +124: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cobro drena cola y obtiene revisión/total actualizados
+00:39 +125: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: desactivar drena; reactivar crea otra sesión
+00:40 +126: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: Home espera guardado; descarte conserva commit y regreso prepara sesión
+00:41 +127: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: Home espera guardado; descarte conserva commit y regreso prepara sesión
+00:41 +128: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Home espera guardado; descarte conserva commit y regreso prepara sesión
+00:42 +129: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: menú espera consulta y descarte confirmado invalida respuestas tardías
+00:42 +130: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: menú espera consulta y descarte confirmado invalida respuestas tardías
+00:43 +131: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: menú espera consulta y descarte confirmado invalida respuestas tardías
+00:43 +132: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: limpieza espera cola, elimina origen y nueva sesión no recibe lecturas viejas
+00:43 +133: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: limpieza espera cola, elimina origen y nueva sesión no recibe lecturas viejas
+00:44 +134: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: limpieza espera cola, elimina origen y nueva sesión no recibe lecturas viejas
+00:44 +135: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cotización guarda revisión drenada y nueva captura queda sin cola anterior
+00:45 +136: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cotización guarda revisión drenada y nueva captura queda sin cola anterior
+00:46 +137: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cotización guarda revisión drenada y nueva captura queda sin cola anterior
+00:46 +138: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: edición recibe cantidad posterior al drenaje y al cerrar recupera foco
+00:47 +139: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: edición recibe cantidad posterior al drenaje y al cerrar recupera foco
+00:48 +140: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: edición recibe cantidad posterior al drenaje y al cerrar recupera foco
+00:48 +141: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: eliminar en fila observa commit, libera Caja y recupera lector
+00:49 +142: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: eliminar en fila observa commit, libera Caja y recupera lector
+00:49 +143: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: eliminar en fila observa commit, libera Caja y recupera lector
+00:50 +144: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cámara espera lector, conserva contrato y regresar recupera modo/foco
+00:50 +145: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cámara espera lector, conserva contrato y regresar recupera modo/foco
+00:51 +146: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cámara espera lector, conserva contrato y regresar recupera modo/foco
+00:51 +147: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: finalizar con selector visible deja resolverlo y termina las otras lecturas
+00:52 +148: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: finalizar con selector visible deja resolverlo y termina las otras lecturas
+00:52 +149: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: finalizar con selector visible deja resolverlo y termina las otras lecturas
+00:53 +150: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: importe cede foco, conserva objetivo y vuelve al lector
+00:53 +151: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: importe cede foco, conserva objetivo y vuelve al lector
+00:54 +152: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: importe cede foco, conserva objetivo y vuelve al lector
+00:54 +153: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: importe obsoleto pausa sin escrituras y permite revisar antes de reintentar
+00:55 +154: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: importe obsoleto pausa sin escrituras y permite revisar antes de reintentar
+00:56 +155: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: importe obsoleto pausa sin escrituras y permite revisar antes de reintentar
+00:56 +156: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: pausa externa durante cantidad no se reanuda al cerrar diálogo
+00:57 +157: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: pausa externa durante cantidad no se reanuda al cerrar diálogo
+00:57 +158: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: pausa externa durante cantidad no se reanuda al cerrar diálogo
+00:58 +159: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: ruta externa congela consulta y volver exige reanudación
+00:58 +160: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: ruta externa congela consulta y volver exige reanudación
+00:59 +161: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: ruta externa congela consulta y volver exige reanudación
+00:59 +162: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: error durante drenaje permite reanudar sin esperar indefinidamente
+01:00 +163: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: error durante drenaje permite reanudar sin esperar indefinidamente
+01:00 +164: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: error durante drenaje permite reanudar sin esperar indefinidamente
+01:01 +165: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: iOS: iOS conserva ausencia del lector físico
+01:01 +166: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: regreso de Home espera lecturas aceptadas antes de sacar la ruta
+01:01 +167: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: regreso de Home espera lecturas aceptadas antes de sacar la ruta
+01:02 +168: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: regreso de Home espera lecturas aceptadas antes de sacar la ruta
+01:02 +169: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: Atrás Android en raíz espera cola antes de cerrar actividad
+01:03 +170: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: pérdida de ventana durante búsqueda conserva modo pausado al volver
+01:03 +171: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: pérdida de ventana durante búsqueda conserva modo pausado al volver
+01:04 +172: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: pérdida de ventana durante búsqueda conserva modo pausado al volver
+01:04 +173: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: cerrar menú sin navegar recupera modo y foco para otras lecturas
+01:05 +174: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: cerrar menú sin navegar recupera modo y foco para otras lecturas
+01:05 +175: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: cerrar menú sin navegar recupera modo y foco para otras lecturas
+01:06 +176: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: error final del drenaje informa antes de cobrar, commit=false
+01:06 +177: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: error final del drenaje informa antes de cobrar, commit=false
+01:06 +178: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: error final del drenaje informa antes de cobrar, commit=false
+01:07 +179: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: macOS: error final del drenaje informa antes de cobrar, commit=true
+01:07 +180: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: windows: error final del drenaje informa antes de cobrar, commit=true
+01:08 +181: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart: android: error final del drenaje informa antes de cobrar, commit=true
+01:08 +182: All tests passed!

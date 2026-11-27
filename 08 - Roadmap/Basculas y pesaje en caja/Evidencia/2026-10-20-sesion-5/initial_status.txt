@@ -1,0 +1,22 @@
+ M lib/core/di/application_dependencies.dart
+ M lib/core/di/data_dependencies.dart
+ M lib/core/di/injection.dart
+ M lib/presentation/pages/caja/barcode/physical_barcode_reader.dart
+ M lib/presentation/pages/caja/sale_barcode_scanner_screen.dart
+ M lib/presentation/pages/pantalla_principal/sync_settings_screen.dart
+ M test/presentation/pages/caja/physical_barcode_assignment_test.dart
+ M test/presentation/pages/pantalla_principal/menu_lateral_test.dart
+?? docs/testing/weighing_windows_verification.md
+?? lib/application/weighing/
+?? lib/data/local/weighing/
+?? lib/data/weighing/
+?? lib/presentation/pages/basculas/
+?? lib/presentation/pages/caja/weighing/
+?? test/application/weighing/
+?? test/core/di/weighing_dependencies_test.dart
+?? test/data/weighing/
+?? test/fixtures/weighing/
+?? test/presentation/pages/basculas/
+?? test/presentation/pages/caja/weighing/
+?? test/support/fake_scale_gateway.dart
+?? test/support/fake_scale_settings_store.dart

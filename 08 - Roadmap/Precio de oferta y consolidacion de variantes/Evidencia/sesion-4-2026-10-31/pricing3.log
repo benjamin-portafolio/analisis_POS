@@ -1,0 +1,159 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/offer_draft_pricing_test.dart
+00:00 +0: standalone vacía durable, agregado posterior y refs por modo
+00:00 +1: standalone mezcla, preview sin escribir, activar/desactivar y costo intacto
+00:00 +2: standalone oferta igual conserva origen explícito y revisión
+00:00 +3: standalone catálogo posterior no refresca, nuevas capturas separan condiciones
+00:00 +4: standalone peso e importe conservan cantidad física y redondeo
+00:00 +5: standalone importe nuevo usa oferta: 250 g / desactivar 1250
+00:00 +6: standalone captura iniciada rechaza cambio mode antes de escribir
+00:00 +7: standalone captura iniciada rechaza cambio revision antes de escribir
+00:00 +8: standalone captura iniciada rechaza cambio catalog antes de escribir
+00:00 +9: standalone captura iniciada rechaza cambio tab antes de escribir
+00:00 +10: standalone reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:00 +11: standalone fallo SQL item rollback completo y reintento una vez
+00:00 +12: standalone fallo SQL sale rollback completo y reintento una vez
+00:00 +13: standalone fallo SQL event rollback completo y reintento una vez
+00:00 +14: standalone fallo SQL refs rollback completo y reintento una vez
+00:00 +15: standalone legado conserva importes, bloquea toggle y cobra venta mixta
+00:01 +16: standalone cobro cash conserva precio y evento histórico separado de consumo
+00:01 +16 -1: standalone cobro cash conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +16 -1: standalone cobro transfer conserva precio y evento histórico separado de consumo
+00:01 +16 -2: standalone cobro transfer conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +16 -2: standalone cobro credit conserva precio y evento histórico separado de consumo
+00:01 +16 -3: standalone cobro credit conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +16 -3: standalone carrera pricing primero: solo un ganador usando la misma revisión
+00:01 +17 -3: standalone carrera payment primero: solo un ganador usando la misma revisión
+00:01 +18 -3: standalone ajuste histórico devoluciones sucesivas usa cobro original
+00:01 +18 -4: standalone ajuste histórico devoluciones sucesivas usa cobro original [E]
+  FormatException: Opción inválida.
+  package:pos_flutter/application/sync/payloads/sale_adjustment_json.dart 34:5        adjustmentChoice
+  package:pos_flutter/application/sync/payloads/sale_adjustment_settlement.dart 35:7  new SaleAdjustmentSettlement.fromJson
+  package:pos_flutter/application/sync/payloads/sale_adjustment_payload.dart 79:32    new SaleAdjustmentPayload.fromJson
+  package:pos_flutter/application/commands/ventas/prepare_sale_adjustment.dart 96:37  PrepareSaleAdjustment.call
+  
+00:01 +18 -4: standalone ajuste histórico anulación usa cobro original
+00:01 +18 -5: standalone ajuste histórico anulación usa cobro original [E]
+  FormatException: Opción inválida.
+  package:pos_flutter/application/sync/payloads/sale_adjustment_json.dart 34:5        adjustmentChoice
+  package:pos_flutter/application/sync/payloads/sale_adjustment_settlement.dart 35:7  new SaleAdjustmentSettlement.fromJson
+  package:pos_flutter/application/sync/payloads/sale_adjustment_payload.dart 79:32    new SaleAdjustmentPayload.fromJson
+  package:pos_flutter/application/commands/ventas/prepare_sale_adjustment.dart 96:37  PrepareSaleAdjustment.call
+  
+00:01 +18 -5: standalone no-op no genera evento y revisión obsoleta rechaza aunque total igual
+00:01 +19 -5: standalone catálogo sin evento rechaza captura sin fabricar historia
+00:01 +20 -5: serverSync vacía durable, agregado posterior y refs por modo
+00:01 +21 -5: serverSync mezcla, preview sin escribir, activar/desactivar y costo intacto
+00:01 +22 -5: serverSync oferta igual conserva origen explícito y revisión
+00:01 +23 -5: serverSync catálogo posterior no refresca, nuevas capturas separan condiciones
+00:01 +24 -5: serverSync peso e importe conservan cantidad física y redondeo
+00:01 +25 -5: serverSync importe nuevo usa oferta: 250 g / desactivar 1250
+00:01 +26 -5: serverSync captura iniciada rechaza cambio mode antes de escribir
+00:01 +27 -5: serverSync captura iniciada rechaza cambio revision antes de escribir
+00:01 +28 -5: serverSync captura iniciada rechaza cambio catalog antes de escribir
+00:01 +29 -5: serverSync captura iniciada rechaza cambio tab antes de escribir
+00:01 +30 -5: serverSync reintento después de editar y limpiar devuelve resultado original; identidad distinta rechaza
+00:01 +31 -5: serverSync fallo SQL item rollback completo y reintento una vez
+00:01 +32 -5: serverSync fallo SQL sale rollback completo y reintento una vez
+00:01 +33 -5: serverSync fallo SQL event rollback completo y reintento una vez
+00:01 +34 -5: serverSync fallo SQL refs rollback completo y reintento una vez
+00:01 +35 -5: serverSync legado conserva importes, bloquea toggle y cobra venta mixta
+00:01 +36 -5: serverSync cobro cash conserva precio y evento histórico separado de consumo
+00:01 +36 -6: serverSync cobro cash conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +36 -6: serverSync cobro transfer conserva precio y evento histórico separado de consumo
+00:01 +36 -7: serverSync cobro transfer conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +36 -7: serverSync cobro credit conserva precio y evento histórico separado de consumo
+00:01 +36 -8: serverSync cobro credit conserva precio y evento histórico separado de consumo [E]
+  Expected: '20.00'
+    Actual: '$20.00'
+     Which: is different.
+            Expected: 20.00
+              Actual: $20.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test/application/commands/ventas/offer_draft_pricing_test.dart 209:11  main.<fn>.<fn>
+  
+00:01 +36 -8: serverSync carrera pricing primero: solo un ganador usando la misma revisión
+00:01 +37 -8: serverSync carrera payment primero: solo un ganador usando la misma revisión
+00:01 +38 -8: serverSync ajuste histórico devoluciones sucesivas usa cobro original
+00:01 +38 -9: serverSync ajuste histórico devoluciones sucesivas usa cobro original [E]
+  FormatException: Opción inválida.
+  package:pos_flutter/application/sync/payloads/sale_adjustment_json.dart 34:5        adjustmentChoice
+  package:pos_flutter/application/sync/payloads/sale_adjustment_settlement.dart 35:7  new SaleAdjustmentSettlement.fromJson
+  package:pos_flutter/application/sync/payloads/sale_adjustment_payload.dart 79:32    new SaleAdjustmentPayload.fromJson
+  package:pos_flutter/application/commands/ventas/prepare_sale_adjustment.dart 96:37  PrepareSaleAdjustment.call
+  
+00:01 +38 -9: serverSync ajuste histórico anulación usa cobro original
+00:02 +38 -10: serverSync ajuste histórico anulación usa cobro original [E]
+  FormatException: Opción inválida.
+  package:pos_flutter/application/sync/payloads/sale_adjustment_json.dart 34:5        adjustmentChoice
+  package:pos_flutter/application/sync/payloads/sale_adjustment_settlement.dart 35:7  new SaleAdjustmentSettlement.fromJson
+  package:pos_flutter/application/sync/payloads/sale_adjustment_payload.dart 79:32    new SaleAdjustmentPayload.fromJson
+  package:pos_flutter/application/commands/ventas/prepare_sale_adjustment.dart 96:37  PrepareSaleAdjustment.call
+  
+00:02 +38 -10: serverSync no-op no genera evento y revisión obsoleta rechaza aunque total igual
+00:02 +39 -10: serverSync catálogo sin evento rechaza captura sin fabricar historia
+00:02 +40 -10: reapertura real conserva tarifa, aislamiento y venta nueva normal
+00:02 +41 -10: Some tests failed.

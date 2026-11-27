@@ -1,0 +1,65 @@
+{
+  "sales": [
+    {
+      "id": "6e368230-d103-4089-9e90-8734d92b7190",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_server_sequence": null,
+      "cliente_id": null,
+      "user_id": "weighing-test-user",
+      "device_id": "device_c190810c-483f-4d43-8e0f-ccde301d84ea",
+      "status": "borrador",
+      "total_minor": 1390,
+      "created_at_local": 1792536884,
+      "updated_at_local": 1792536884
+    }
+  ],
+  "sale_items": [
+    {
+      "id": "a2fbddc2-82ad-4d4c-a452-aae01f7a18d4",
+      "active": 1,
+      "version": 1,
+      "created_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "last_server_sequence": null,
+      "sale_id": "6e368230-d103-4089-9e90-8734d92b7190",
+      "variant_id": "s5-variant",
+      "consumption_configuration_key": "[null]",
+      "product_name_snapshot": "Croquetas de prueba",
+      "variant_name_snapshot": null,
+      "sale_mode_snapshot": "measured",
+      "quantity": null,
+      "measured_quantity_atomic": 278,
+      "unit_price_minor": 5000,
+      "standard_cost_minor_snapshot": null,
+      "price_reference_quantity_atomic_snapshot": 1000,
+      "sale_unit_code_snapshot": "kg",
+      "sale_unit_symbol_snapshot": "kg",
+      "sale_unit_atomic_factor_snapshot": 1000,
+      "total_minor": 1390,
+      "sort_order": 0
+    }
+  ],
+  "events": [
+    {
+      "event_id": "d636e4ad-5a54-4a92-917a-39f584f9541e",
+      "aggregate_type": "sale_draft",
+      "aggregate_id": "6e368230-d103-4089-9e90-8734d92b7190",
+      "event_type": "producto_agregado_borrador",
+      "device_id": "device_c190810c-483f-4d43-8e0f-ccde301d84ea",
+      "user_id": "weighing-test-user",
+      "local_sequence": 1,
+      "server_sequence": null,
+      "base_server_sequence": null,
+      "base_version": 0,
+      "created_at_local": 1792536884,
+      "created_at_server": null,
+      "payload": "{\"sale_item_id\":\"a2fbddc2-82ad-4d4c-a452-aae01f7a18d4\",\"sort_order\":0,\"variant_id\":\"s5-variant\",\"consumption_configuration_key\":\"[null]\",\"product_name_snapshot\":\"Croquetas de prueba\",\"variant_name_snapshot\":null,\"sale_mode_snapshot\":\"measured\",\"quantity\":null,\"measured_quantity_atomic\":278,\"unit_price_minor\":5000,\"standard_cost_minor_snapshot\":null,\"price_reference_quantity_atomic_snapshot\":1000,\"sale_unit_code_snapshot\":\"kg\",\"sale_unit_symbol_snapshot\":\"kg\",\"sale_unit_atomic_factor_snapshot\":1000}",
+      "application_status": "applied",
+      "delivery_status": "not_required",
+      "rejection_reason": null
+    }
+  ]
+}

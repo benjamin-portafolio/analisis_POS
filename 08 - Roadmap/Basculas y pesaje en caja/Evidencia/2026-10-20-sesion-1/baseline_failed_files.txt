@@ -1,0 +1,13 @@
+test/application/commands/articulos/actualizar_articulo_csv_test.dart
+test/application/commands/caja/cash_flow_test.dart
+test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
+test/application/commands/finanzas/financial_flow_test.dart
+test/application/sync/financial_sync_test.dart
+test/application/sync/payloads/categoria_financiera_creada_payload_test.dart
+test/application/sync/payloads/movimiento_financiero_registrado_payload_test.dart
+test/application/sync/recurso_inventario_creado_payload_test.dart
+test/application/sync/recurso_inventario_descartado_payload_test.dart
+test/data/local/drift/supplier_local_acceptance_test.dart
+test/data/printing/esc_pos_ticket_encoder_test.dart
+test/presentation/pages/caja/caja_tabs_test.dart
+test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart

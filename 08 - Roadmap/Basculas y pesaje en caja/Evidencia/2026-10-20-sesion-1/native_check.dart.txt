@@ -1,0 +1,77 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:isolate';
+import '../lib/application/weighing/scale_exception.dart';
+import '../lib/application/weighing/scale_profile.dart';
+import '../lib/application/weighing/scale_session.dart';
+import '../lib/application/weighing/scale_session_service.dart';
+import '../lib/application/weighing/scale_session_snapshot.dart';
+import '../lib/data/weighing/windows_scale_gateway.dart';
+import '../lib/data/weighing/windows_scale_native.dart';
+Future<Object?> native(String name, Map<String,Object?> args) async {
+  final timer=Stopwatch()..start();
+  try {
+    final result=await Isolate.run(()=>windowsScaleNative(name,args));
+    print(jsonEncode({'native':name,'ms':timer.elapsedMilliseconds,'result':result}));
+    return result;
+  } catch(e) {print(jsonEncode({'native':name,'ms':timer.elapsedMilliseconds,'error':e.toString()}));rethrow;}
+}
+Future<void> main(List<String> args) async {
+  final gateway=WindowsScaleGateway(operation:native);
+  final devices=await gateway.listDevices();
+  final device=devices.singleWhere((d)=>d.port==args[0]);
+  final profile=ScaleProfile(id:'session1-probe',alias:'Rhino BAR-8RS',port:device.port,systemId:device.systemId);
+  if(args.length>1 && args[1]=='disconnect') {
+    final service=ScaleSessionService(gateway);
+    final session=service.open(profile,owner:ScaleSessionOwner.test);
+    final done=Completer<void>();
+    session.updates.listen((s) {
+      if(s.sequence==1 || s.state==ScaleSessionState.closed || s.state==ScaleSessionState.error) {
+        print(jsonEncode({'session':s.state.name,'sequence':s.sequence,'failure':s.failure?.name,'grams':s.measurement?.weight?.grams}));
+      }
+      if(s.state==ScaleSessionState.closed && !done.isCompleted) done.complete();
+    });
+    print('READY_FOR_USB_REMOVAL');
+    await done.future;
+    await service.dispose();
+    print('DISCONNECT_CLOSED_AND_LEASE_RELEASED');
+    return;
+  }
+  await gateway.open(profile);
+  final competing=WindowsScaleGateway(operation:native);
+  try { await competing.open(profile); throw StateError('Unexpected competing open'); }
+  on ScaleException catch(e) { print('OCCUPIED_EXPECTED: $e'); }
+  finally { await competing.close(); }
+  await gateway.readWeight();
+  final reading=gateway.readWeight();
+  final timer=Stopwatch()..start();
+  await Future<void>.delayed(Duration(milliseconds:5));
+  final closing=gateway.close();
+  await reading; await closing;
+  print('CLOSE_DURING_READ_ACK_MS=${timer.elapsedMilliseconds}');
+  final opening=gateway.open(profile);
+  await Future<void>.delayed(Duration(milliseconds:1));
+  final closeConnecting=gateway.close();
+  await opening; await closeConnecting;
+  print('CLOSE_DURING_CONNECT_ACK');
+  final service=ScaleSessionService(gateway);
+  final session=service.open(profile,owner:ScaleSessionOwner.test);
+  try {service.open(profile,owner:ScaleSessionOwner.sale);throw StateError('Unexpected second owner');}
+  on ScaleException catch(e) {print('EXCLUSIVE_EXPECTED: $e');}
+  final samples=<Map<String,Object?>>[];
+  final enough=Completer<void>();
+  session.updates.listen((s){
+    if(s.state==ScaleSessionState.reading) {
+      samples.add({'sequence':s.sequence,'receivedMs':s.receivedAt?.inMilliseconds,'grams':s.measurement?.weight?.grams,'failure':s.failure?.name});
+      if(samples.length==12 && !enough.isCompleted) enough.complete();
+    }
+  });
+  await enough.future;
+  await session.close();
+  print(jsonEncode({'service_samples':samples,'leaseReleased':service.active==null}));
+  final next=service.open(profile,owner:ScaleSessionOwner.sale);
+  print('NEW_OWNER_SESSION=${next.id};initialWeight=${next.snapshot.measurement}');
+  await next.close();
+  await service.dispose();
+  print('ALL_NATIVE_CLOSES_ACKNOWLEDGED');
+}

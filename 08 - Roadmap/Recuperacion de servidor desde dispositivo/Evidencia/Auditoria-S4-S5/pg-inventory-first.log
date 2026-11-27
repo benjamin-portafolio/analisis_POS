@@ -1,0 +1,146 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts --testNamePattern=inventory
+
+FAIL src/recovery/recovery-import.postgres.spec.ts
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory history materializes exact ledger, versions and deterministic complete refs without replay
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ready_to_commit"
+    Received: undefined
+
+      611 |       const itemId = await inventoryPackage();
+      612 |       const v = (await validate()).body;
+    > 613 |       expect(v.state).toBe('ready_to_commit');
+          |                       ^
+      614 |       expect(
+      615 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+      616 |       ).toBe(0);
+
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:613:23)
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory balance corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory missing-movement corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory missing-balance corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory identity corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory version corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory base corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › inventory delta corruption blocks atomic publication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "failed_validation"
+    Received: undefined
+
+      652 |       await inventoryPackage(tamper);
+      653 |       const v = (await validate()).body;
+    > 654 |       expect(v.state).toBe('failed_validation');
+          |                       ^
+      655 |       expect((await finalize(v)).status).toBe(409);
+      656 |       expect(
+      657 |         (await db.query('SELECT count(*)::int AS n FROM inventory_items'))[0].n,
+
+      at recovery/recovery-import.postgres.spec.ts:654:23
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 20 skipped, 28 total
+Snapshots:   0 total
+Time:        3.403 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "inventory".

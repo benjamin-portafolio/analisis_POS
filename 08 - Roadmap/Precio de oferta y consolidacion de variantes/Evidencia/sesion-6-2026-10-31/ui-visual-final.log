@@ -1,0 +1,24 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/offer_pricing_ui_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: vacía cambia inmediato, persiste modo, pestañas aisladas y nueva normal
+00:01 +1: mezcla confirma preview, cancelar no escribe, etiquetas y restauración capturada
+00:03 +2: sin oferta no etiqueta líneas como oferta y precio igual acredita origen
+00:03 +3: doble toque bloqueado y UI espera resultado del comando
+00:04 +4: preview obsoleto rechaza completo y recupera total persistido
+00:05 +5: fallo antes de aplicar permite reintento con mismo operationId
+00:05 +6: respuesta perdida recupera éxito persistido sin repetir cambio
+00:05 +7: servidor incompatible explica acción y no cambia venta
+00:06 +8: legado conserva captura y bloquea tarifa con instrucción accionable
+00:06 +9: reinicio SQLite en disco recupera oferta y snapshots en Caja
+00:07 +10: lector HID simulado usa oferta y recupera foco tras alternar
+00:08 +11: cámara simulada desde Caja agrega con tarifa activa
+00:08 +12: búsqueda medida por peso, edición y cantidad conservada al alternar
+00:10 +13: búsqueda medida por importe, edición y cantidad conservada al alternar
+00:11 +14: piezas edición manual conserva precio efectivo
+00:12 +15: cobro obsoleto vuelve a Caja con tarifa, líneas y total actuales
+00:12 +16: texto ampliado mantiene revisión y controles accesibles
+00:13 +17: visual y flujo captura búsqueda, cobro y ticket 360
+00:14 +18: visual y flujo captura búsqueda, cobro y ticket 800
+00:15 +19: visual y flujo captura búsqueda, cobro y ticket 1280
+00:17 +20: (tearDownAll)
+00:17 +20: All tests passed!

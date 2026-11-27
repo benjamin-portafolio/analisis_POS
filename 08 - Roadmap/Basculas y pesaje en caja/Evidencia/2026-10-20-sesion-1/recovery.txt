@@ -1,0 +1,10 @@
+{"devices":[{"port":"COM3","name":"USB-SERIAL CH340 (COM3)","systemId":"USB\\VID_1A86&PID_7523\\6&822DB66&0&2"}]}
+{"query":0,"responseMs":92,"grams":[0],"failures":["nonPositive"]}
+{"query":1,"responseMs":73,"grams":[0],"failures":["nonPositive"]}
+{"query":2,"responseMs":47,"grams":[0],"failures":["nonPositive"]}
+{"query":3,"responseMs":47,"grams":[0],"failures":["nonPositive"]}
+{"query":4,"responseMs":82,"grams":[0],"failures":["nonPositive"]}
+{"query":5,"responseMs":39,"grams":[0],"failures":["nonPositive"]}
+{"query":6,"responseMs":42,"grams":[0],"failures":["nonPositive"]}
+{"query":7,"responseMs":44,"grams":[0],"failures":["nonPositive"]}
+CloseHandle acknowledged

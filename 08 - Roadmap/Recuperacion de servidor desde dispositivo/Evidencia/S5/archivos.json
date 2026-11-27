@@ -1,0 +1,73 @@
+{
+  "flutter": {
+    "lib/application/recovery/recovery_destination_inspector.dart": {
+      "before": null,
+      "after": "0973d7995d676215be4f02c69b04df99cf7def5b96bfe8a11c7d93ad07738b1c"
+    },
+    "lib/application/recovery/recovery_readiness_service.dart": {
+      "before": null,
+      "after": "ec64f1a07bc0f18ad9b3857a253b0b35f6bf7796e1f6defb852065ffade2bcfa"
+    },
+    "lib/application/sync/sync_availability_monitor.dart": {
+      "before": "6f0aff95aba2b762299154f121465873e3af1edf6d7e9661541c6fe13d9bba11",
+      "after": "96781ecc9042bf17e9eb9a03a40a6ea5a5744073946f7cc7deb36950e553a724"
+    },
+    "lib/application/sync/sync_network_gate.dart": {
+      "before": null,
+      "after": "b3ebef09952297c4b3e8ca8eb42eb2e401572dc6835b12f024aab1ae0734c9cc"
+    },
+    "lib/application/sync/sync_socket_listener.dart": {
+      "before": "9ce8fac9e966e1da680e6a76d4e72ea5a94080200422d7ca494bbee639609b53",
+      "after": "5684907d06fcce450c4afd7fe47f676d79c32922b00981745369eae37ad2a23e"
+    },
+    "lib/core/di/application_dependencies.dart": {
+      "before": "d777d0653a9220796f469def105265861bdd8d34c9cd90cabec0f7cd129680c8",
+      "after": "feb8cb1ba068084a8101275e00b6971c5dd19dfda78d9de7a191577b96afbabd"
+    },
+    "lib/core/di/data_dependencies.dart": {
+      "before": "a05c6df006752e1285833a738a667abe0166fde3fa59ed578a1ef276236bcc0b",
+      "after": "e7f7e1f080d4f76e19ec63a8514dd7e97d770f6f6cea1a26f7021cfc9ab46b17"
+    },
+    "lib/data/local/recovery/http_recovery_destination_inspector.dart": {
+      "before": null,
+      "after": "57eef5d7fe425585bd601895675919a73ae096368bf090346ccf197cbd51d3aa"
+    },
+    "lib/data/local/sync/guarded_sync_client.dart": {
+      "before": null,
+      "after": "2125bf1134df9f9402958167d49d6a06b926293c2cb751c9c9e2a9db14db9bc4"
+    },
+    "lib/presentation/onboarding/first_run_setup_screen.dart": {
+      "before": "05ab28259b9cf5affe3d34b9f00747756c9e24f6d8c58e34cab83a81ee1ed440",
+      "after": "d0273566b27ae50ebcc21f0028892cadc2380905bb5ad5bf3eee35daae0eaaad"
+    },
+    "lib/presentation/pages/pantalla_principal/sync_settings_screen.dart": {
+      "before": "a0805e9c32b41931d587f7a79910d08da81fea9cb0ba216af33c4eeb4823d32d",
+      "after": "5a440963a8f35ece34c0e696cfd7f684f40fb8f13ae34e100a468999155d8e08"
+    },
+    "lib/presentation/pages/recovery/recovery_access_tile.dart": {
+      "before": null,
+      "after": "0f5efb38b5a45703216cf73c17fadb05a4ea7daf1abd8a2f23180f3109d31d73"
+    },
+    "lib/presentation/pages/recovery/recovery_readiness_screen.dart": {
+      "before": null,
+      "after": "935bef1f76e8813952e1e9877fdb8975b60c87677b768208c165a0f137bf8bc6"
+    },
+    "test/application/sync/sync_network_gate_test.dart": {
+      "before": null,
+      "after": "22bba86de9b34952b5932c4d35b70b92b2d193f57af510931ed38f34bd117ad2"
+    },
+    "test/data/local/recovery/recovery_destination_inspector_test.dart": {
+      "before": null,
+      "after": "dceee96bc527a0e63142799398e1614c2de7c0617b82f9319587d06f141fd171"
+    },
+    "test/data/local/recovery/recovery_readiness_test.dart": {
+      "before": null,
+      "after": "4d9ef3fa3359b1eb9b35fee61d8bfb5bf9516f2c6f06b330ef52344dde79e7fc"
+    },
+    "test/presentation/pages/recovery/recovery_readiness_screen_test.dart": {
+      "before": null,
+      "after": "a9d86177e69c2152f13724f70bc3d7ea8cffefb49db0b15adeeb2fbd8e2a266f"
+    }
+  },
+  "nest": {}
+}

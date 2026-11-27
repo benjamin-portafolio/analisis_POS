@@ -1,0 +1,57 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/application/commands/proveedores/supplier_order_delivery_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_delivery_test.dart
+00:00 +0: S6: catálogo 1000, pedido/recepción 50, consultas y ticket largo reales
+00:02 +0 -1: S6: catálogo 1000, pedido/recepción 50, consultas y ticket largo reales [E]
+  SqliteException(1299): while executing statement, NOT NULL constraint failed: inventory_balances.last_event_id, constraint failed (code 1299)
+    Causing statement: INSERT INTO inventory_balances(inventory_item_id,quantity_on_hand_atomic,quantity_available_atomic) VALUES(?,3,3), parameters: 9bff98e1-6a55-4862-b521-d09e95feed30
+  package:sqlite3/src/implementation/exception.dart 101:3                        throwException
+  package:sqlite3/src/implementation/statement.dart 80:7                         StatementImplementation._execute
+  package:sqlite3/src/implementation/statement.dart 302:5                        StatementImplementation.executeWith
+  package:sqlite3/src/statement.dart 81:12                                       CommonPreparedStatement.execute
+  package:drift/src/sqlite3/database.dart 155:14                                 Sqlite3Delegate.runWithArgsSync
+  package:drift/native.dart 434:30                                               _NativeDelegate.runCustom.<fn>
+  dart:async                                                                     new Future.sync
+  package:drift/native.dart 434:19                                               _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 120:19                 _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 64:20                  _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 116:12                 _BaseExecutor.runCustom
+  package:drift/src/runtime/executor/interceptor.dart 93:21                      QueryInterceptor.runCustom
+  package:drift/src/runtime/executor/interceptor.dart 168:25                     _InterceptedExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 437:23                      DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 172:16                      DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     new Future.sync
+  package:drift/native.dart 434:19                                               _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 120:19                 _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 64:20                  _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 116:12                 _BaseExecutor.runCustom
+  package:drift/src/runtime/executor/interceptor.dart 93:21                      QueryInterceptor.runCustom
+  package:drift/src/runtime/executor/interceptor.dart 168:25                     _InterceptedExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 437:23                      DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 172:16                      DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     Future.then
+  package:drift/src/runtime/api/connection_user.dart 170:50                      DatabaseConnectionUser.doWhenOpened
+  package:drift/src/runtime/api/connection_user.dart 436:19                      DatabaseConnectionUser.customStatement
+  test/application/commands/proveedores/supplier_order_delivery_test.dart 66:24  main.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     _CustomZone.registerUnaryCallback
+  test/application/commands/proveedores/supplier_order_delivery_test.dart 62:13  main.<fn>.<fn>
+  package:drift/src/runtime/api/connection_user.dart 519:38                      DatabaseConnectionUser.transaction.<fn>.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     _CustomZone.registerUnaryCallback
+  package:drift/src/runtime/api/connection_user.dart 517:9                       DatabaseConnectionUser.transaction.<fn>.<fn>
+  dart:async                                                                     runZoned
+  package:drift/src/runtime/api/connection_user.dart 659:12                      DatabaseConnectionUser._runConnectionZoned
+  package:drift/src/runtime/api/connection_user.dart 514:14                      DatabaseConnectionUser.transaction.<fn>
+  package:drift/src/runtime/api/connection_user.dart 172:16                      DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     Future.then
+  package:drift/src/runtime/api/connection_user.dart 170:50                      DatabaseConnectionUser.doWhenOpened
+  package:drift/src/runtime/api/connection_user.dart 510:27                      DatabaseConnectionUser.transaction
+  test/application/commands/proveedores/supplier_order_delivery_test.dart 59:20  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                                     _CustomZone.registerUnaryCallback
+  test/application/commands/proveedores/supplier_order_delivery_test.dart 40:19  main.<fn>
+  
+00:02 +0 -1: Some tests failed.

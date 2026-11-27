@@ -1,0 +1,29 @@
+Window: "PRUEBA BASCULAS S5", App: pos_weighing_s5.exe.
+	0 ventana PRUEBA BASCULAS S5 Secondary Actions: Raise
+		7 panel
+			3303 grupo
+				3304 grupo
+					3305 grupo
+						3306 grupo
+							3307 grupo
+								3308 grupo
+									3309 grupo Alert
+										3310 grupo
+											3311 texto Croquetas de prueba
+											3312 grupo
+												3313 texto Precio: $50.00 / 1 kg
+												3314 texto Báscula: R
+												3315 texto Peso: 0.438 kg
+												3316 texto Importe: $21.90
+												3317 texto Estabilidad no informada. Confirma el peso manualmente.
+										3318 botón Cancelar
+										3319 botón Captura manual
+										3320 botón Aceptar
+		1 barra de título (settable, string) Value: PRUEBA BASCULAS S5
+			2 barra de menús Sistema ID: MenuBar
+				3 elemento de menú Sistema
+			4 botón Minimizar
+			5 botón Maximizar
+			6 botón Cerrar
+
+The focused UI element is 3308 grupo.

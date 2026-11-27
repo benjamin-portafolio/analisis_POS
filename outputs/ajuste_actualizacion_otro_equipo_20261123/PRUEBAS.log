@@ -1,0 +1,7 @@
+Reconstruccion exacta de la captura remota, incluidos comentarios/orden/indices: OK
+Preflight con version remota y esquema exacto: OK
+Fallo simulado: rollback exacto de esquema, filas e historial: OK
+Rechazo del esquema remoto sin su ruta especifica: OK
+Migracion, conservacion de todas las columnas anteriores y repeticion sin duplicar: OK
+Datos de ensayo sinteticos; no se recibieron filas del equipo remoto.
+{"fromSchema":"ea6c3e73004f8294158433d12e7df2a266a7687db54c0274f37c9559e2b87fd7","toSchema":"5d1f298ea6da985d7f33bab84081d9cee4f4a38f4447a04499bdcb6d8f964659"}

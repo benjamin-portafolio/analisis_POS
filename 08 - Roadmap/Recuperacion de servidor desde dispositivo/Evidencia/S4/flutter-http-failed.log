@@ -1,0 +1,18 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/baseline_bootstrap_http_worker.dart
+00:00 +0: real HTTP baseline → empty Flutter SQLite → command → push/pull/echo without replay
+00:00 +0 -1: real HTTP baseline → empty Flutter SQLite → command → push/pull/echo without replay [E]
+  SqliteException(1): while preparing statement, no such column: "delivered" - should this be a string literal in single-quotes?, SQL logic error (code 1)
+    Causing statement (at position 163): SELECT p.id FROM "suppliers" p LEFT JOIN events c ON c.event_id=p.created_event_id LEFT JOIN events e ON e.event_id=p.last_event_id WHERE c.delivery_status IS NOT "delivered" OR e.delivery_status IS NOT "delivered" OR e.server_sequence IS NOT p.last_server_sequence LIMIT 1
+  package:sqlite3/src/implementation/exception.dart 101:3                             throwException
+  package:sqlite3/src/implementation/database.dart 378:9                              DatabaseImplementation._prepareInternal
+  package:sqlite3/src/implementation/database.dart 449:19                             DatabaseImplementation.prepare
+  package:sqlite3/src/ffi/implementation.dart 161:18                                  FfiDatabaseImplementation.prepare
+  package:drift/src/sqlite3/database.dart 183:29                                      Sqlite3Delegate._getPreparedStatement
+  package:drift/src/sqlite3/database.dart 164:28                                      Sqlite3Delegate.runSelect
+  package:drift/src/runtime/executor/helpers/engines.dart 82:19                       _BaseExecutor.runSelect.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 64:20                       _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 79:26                       _BaseExecutor.runSelect
+  package:drift/src/runtime/query_builder/statements/select/custom_select.dart 51:45  CustomSelectStatement._executeRaw.<fn>
+  package:drift/src/runtime/api/connection_user.dart 172:16                           DatabaseConnectionUser.doWhenOpened.<fn>
+  
+00:00 +0 -1: Some tests failed.

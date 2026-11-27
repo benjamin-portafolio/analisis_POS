@@ -1,0 +1,888 @@
+{
+  "modified_this_session": [
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/sale_adjustment_command_service.dart",
+      "sha256": "7ecd91f1146ae4156d14a00c132a3362e9ff768c12c91ccfd5c76822601c42e0",
+      "previous_sha256": "803d5e9980be57c08820cc4d47c81c17ea45c7668d2af1bcd83abbfe5dc94a35"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/sale_reconciliation_command_service.dart",
+      "sha256": "42577a7f739fd3b29c62391236585c821e6c7a6b3ddc87b02b781ef2d49404b2",
+      "previous_sha256": "3dca6e8f44e996dc182de9ea6a638260c8b846d2c7f059f526a845b8725e4c45"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/handlers/sale_adjustment_event_handler.dart",
+      "sha256": "3026a12670edf0545e467822274fbfaf5205959acf21c355184a4da2594531bc",
+      "previous_sha256": "0f2c92f568e7e39c3f0ec1102348eab3b563d33ae081c6c21f226ce9142a1bc0"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/handlers/sale_reconciliation_event_handler.dart",
+      "sha256": "a71f097e31de1bf6314e5118f5a1b4e302691925277a9801cd75c095b9fad6c5",
+      "previous_sha256": "95250dc8d3020369ee58f75d8ef94bcc72e932483957d73bd94da8f4de10d62a"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_delivery_policy.dart",
+      "sha256": "31177907dc814dde206ecdfcd5bfe573c531635d1fd537967fd4950d697a3385",
+      "previous_sha256": "3f488c34fdd12c01fac29d6bbe354671163de1ef2320c3db09ced215b55f2e12"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sale_adjustment_availability.dart",
+      "sha256": "e680ca4f5f37c4725a1a09a2cff7a95971f2efb21dc3c4d83ee09b1448859a31",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sync_capability_store.dart",
+      "sha256": "4d6743f37ad2264c4587c318f6ada8587c9334c7ae46ef05b5571ceb2e97a751",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_sale_reconciliation_store.dart",
+      "sha256": "66c70c072e084c594b9cda36a050ef802b33e8ee3f8fe0fef44de68eb4b28064",
+      "previous_sha256": "b824efac1ac03d851024fa3a696586083b5bfc00f6e574cad1507ea95ac17216"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/sync/sync_capability_file_store.dart",
+      "sha256": "3269aaa8d4e48ce9c8a635bba5873653decfee2e74e1c5fac06eb1d140f779be",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/sale_adjustment_actions.dart",
+      "sha256": "4761048a13f58851bf94f127a64497973a91fe8a39b8bde24c3bf9e79a8e36c6",
+      "previous_sha256": "c152c8b79360c8b7259c4949a80b45471d3c220ab18a2e1a47d13cb546fdb9ff"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/sale_adjustment_form_screen.dart",
+      "sha256": "c4f89f5cb6074eae7aaad3a69dd557e8a43937baedc2b12c810253ac78f15bb4",
+      "previous_sha256": "d6f002cf7636c3818aa0eaeebf991ea4dd8a0d535bb728b1563e294c0d5c8c60"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/sale_incident_screen.dart",
+      "sha256": "9db24e34e12ba4659f36b924ce183ead593bba8ea7d6ee152007463f96e400f7",
+      "previous_sha256": "04d9ceb4abf1eef10ae863b829de0bcf6151cfa2c7ca6ce55da63e0784eb3369"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/sync/sale_adjustment_availability_test.dart",
+      "sha256": "92e1a9120a24f3e391c23d874022de2946a7fe2ea0f979ffd6a142afdf20ab14",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/sync/sale_adjustment_delivery_test.dart",
+      "sha256": "027ab979893f2b93c23b79138299576f527c0e010e6f01dfa1c9afed7405d8f2",
+      "previous_sha256": "4ce2869dd40e58a3497227cc7f45e660ee5ba3ff9dda8255d6fcdd20410a853d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/core/di/sale_adjustment_dependencies_test.dart",
+      "sha256": "9ae615c42397098f015e39f3a0e41b1339638732a8c8416b60470b8b5fb064f9",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/integration/sale_adjustments_server_test.dart",
+      "sha256": "b10795f10e66a128b3d12553f9cdeb361dae3be3f2dd58b2420da08f5bafea77",
+      "previous_sha256": "060c0bfa35fd87d9a5e774c0f25c601d32e05c75070e0d5da80c46d59ffcfb3b"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/presentation/pages/ajustes/sale_adjustment_menu_test.dart",
+      "sha256": "8cade80aef4235f6966f94392cdbeb546d044b887766c36e58ef341e810e8992",
+      "previous_sha256": "c51738d5d05410400feb278a7742d9700104f31e488792ca28a543bb4e4682b3"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/support/sale_adjustment_public_http_ui.dart",
+      "sha256": "353a6da20fea9024587a84c37ff62ca504470f41a97f94abcc7a1997e694e215",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sync_health_service.dart",
+      "sha256": "dd8062aa921ee49b7fe47d9d6686806d3e4e8c69bec569a7bce96c82eb17fe32",
+      "previous_sha256": null
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sync_push_service.dart",
+      "sha256": "c20b85966f4abed9fe8a1514da2a58ab49bdb5b1b85434e7f3651451daf91445",
+      "previous_sha256": "0cb334289a4d30cfea617a148ece3ba09a9ff86ca79c219084c858747afb9f12"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/core/di/application_dependencies.dart",
+      "sha256": "791b78ec3df192146a1fb2e549912a2e1abef75f8462470e29e6258236926f31",
+      "previous_sha256": "a54155b6b37443000f2cdc888cd7908d30b1dcd2c161269f8fef425068c8034f"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/support/variant_tracking_harness.dart",
+      "sha256": "3dd0d742432dcecfdf3944c335075519163f21ebabc828bfa3e7625ab735a0b3",
+      "previous_sha256": "1d6df81e13d174836c69efa68346c24ad144a0bd053dd9db9bca34c56f5e3c48"
+    }
+  ],
+  "preserved_from_previous_sessions": [
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "contracts/sale_adjustments/README.md",
+      "sha256": "0b0f925cedb79d40eddf2d3b0c5ae6c8c190829937f9d9a700e9519cb39095e8",
+      "previous_sha256": "0b0f925cedb79d40eddf2d3b0c5ae6c8c190829937f9d9a700e9519cb39095e8"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "contracts/sale_adjustments/v1.json",
+      "sha256": "494a26a085fa980dfeeb4e6279c4cb9b1a5007f99f65a0c4170f164ec77252e2",
+      "previous_sha256": "494a26a085fa980dfeeb4e6279c4cb9b1a5007f99f65a0c4170f164ec77252e2"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/anular_venta_command.dart",
+      "sha256": "816ca91c912662d9f1e99660c7229deeea8278be1c8b8b408a3d175c5132cb94",
+      "previous_sha256": "816ca91c912662d9f1e99660c7229deeea8278be1c8b8b408a3d175c5132cb94"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/conciliar_operacion_venta_command.dart",
+      "sha256": "d2665c0895b23ade1b54f05dd4520ef833eb5ed04f7ba21891b6da0909e651bc",
+      "previous_sha256": "d2665c0895b23ade1b54f05dd4520ef833eb5ed04f7ba21891b6da0909e651bc"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/prepare_sale_adjustment.dart",
+      "sha256": "2e04455d1ced87587899245a3937fba43114f54c5fe6fc56776d78755023f699",
+      "previous_sha256": "2e04455d1ced87587899245a3937fba43114f54c5fe6fc56776d78755023f699"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/registrar_devolucion_venta_command.dart",
+      "sha256": "cf7baf71dcc4459470de356136baf7ccc46cdd861f7cede919213be49d357cf5",
+      "previous_sha256": "cf7baf71dcc4459470de356136baf7ccc46cdd861f7cede919213be49d357cf5"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/commands/ventas/sale_adjustment_command_contract.dart",
+      "sha256": "dbdf4ea41555461fb65e337571d8b63e2f27a0fb66c140b9e8e9fa73d15af516",
+      "previous_sha256": "dbdf4ea41555461fb65e337571d8b63e2f27a0fb66c140b9e8e9fa73d15af516"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/models/sale_adjustment_delivery_state.dart",
+      "sha256": "4e125fb91df3027622e4c8f4852d5f3d65901177d7e94e772a40bffb830b5b12",
+      "previous_sha256": "4e125fb91df3027622e4c8f4852d5f3d65901177d7e94e772a40bffb830b5b12"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/models/sale_adjustment_outcome.dart",
+      "sha256": "43ecf61ae052fff0880535d987e985e07f787f44f222dcaf3d4d31f965218f18",
+      "previous_sha256": "43ecf61ae052fff0880535d987e985e07f787f44f222dcaf3d4d31f965218f18"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/models/sale_incident_details.dart",
+      "sha256": "7003a425ec6d6d2888f3bacae69b277b9888de343c4e5cfea8277052612c14da",
+      "previous_sha256": "7003a425ec6d6d2888f3bacae69b277b9888de343c4e5cfea8277052612c14da"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/devolucion_venta_registrada_payload.dart",
+      "sha256": "02d76f64a51b9312f586a4593e816518396111579a7f6e33145e2f8e3b614c5d",
+      "previous_sha256": "02d76f64a51b9312f586a4593e816518396111579a7f6e33145e2f8e3b614c5d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/operacion_venta_conciliada_payload.dart",
+      "sha256": "11f9ebd101fd65002378d0ca0cb4bb37156e5e56a3816911c9763034a6008150",
+      "previous_sha256": "11f9ebd101fd65002378d0ca0cb4bb37156e5e56a3816911c9763034a6008150"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_json.dart",
+      "sha256": "3a330c8aa26e4b2c943972590640fcbe2e74c1613d66b513d01a4c63d5d3cfe3",
+      "previous_sha256": "3a330c8aa26e4b2c943972590640fcbe2e74c1613d66b513d01a4c63d5d3cfe3"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_line.dart",
+      "sha256": "114937f2cd56891762578e0109d2591c5e855feba3fe952665e45755d93d004e",
+      "previous_sha256": "114937f2cd56891762578e0109d2591c5e855feba3fe952665e45755d93d004e"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_payload.dart",
+      "sha256": "7954e2a6f4fc7c1f17cde57827d839d00bdfc331879c5ae0de152efd50b82369",
+      "previous_sha256": "7954e2a6f4fc7c1f17cde57827d839d00bdfc331879c5ae0de152efd50b82369"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_rules.dart",
+      "sha256": "f036001522e0e957395df0b86786852a6b28cdd93cd800024af99d7a4c9e26a9",
+      "previous_sha256": "f036001522e0e957395df0b86786852a6b28cdd93cd800024af99d7a4c9e26a9"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_settlement.dart",
+      "sha256": "8782d8a25dfd834300967e578845425e2b1a23447f04ecc14250f667d0165242",
+      "previous_sha256": "8782d8a25dfd834300967e578845425e2b1a23447f04ecc14250f667d0165242"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_adjustment_stock.dart",
+      "sha256": "34aa7c7790dcdff260a9a25d1217f7456762e4c2b7f51da3c3f9bc0d237f6538",
+      "previous_sha256": "34aa7c7790dcdff260a9a25d1217f7456762e4c2b7f51da3c3f9bc0d237f6538"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_reconciliation_effect.dart",
+      "sha256": "903ac87a17b122abb8c6b0ecf796e142164a4d5bc50e386ad42311bb61649bcc",
+      "previous_sha256": "903ac87a17b122abb8c6b0ecf796e142164a4d5bc50e386ad42311bb61649bcc"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/sale_reconciliation_evidence.dart",
+      "sha256": "a6b0a9e2346847777962464b4ab6126d2e7b806353e837b6c40bcf3cde0f7df0",
+      "previous_sha256": "a6b0a9e2346847777962464b4ab6126d2e7b806353e837b6c40bcf3cde0f7df0"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/venta_anulada_payload.dart",
+      "sha256": "0ea6e69c413c86ff12b6d2127b27152ef153c74548abebca3560195dde888208",
+      "previous_sha256": "0ea6e69c413c86ff12b6d2127b27152ef153c74548abebca3560195dde888208"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/projections/sale_adjustment_store.dart",
+      "sha256": "44d19c8ec740d43334f62cacbdfb64c95f64ed4eab858682f5466604168dbc15",
+      "previous_sha256": "44d19c8ec740d43334f62cacbdfb64c95f64ed4eab858682f5466604168dbc15"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/projections/sale_reconciliation_store.dart",
+      "sha256": "9627b600ed919d06f9e6efb0d0f57bf092f340d1440ba8582a274bdd82b973c8",
+      "previous_sha256": "9627b600ed919d06f9e6efb0d0f57bf092f340d1440ba8582a274bdd82b973c8"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/revalidation/sale_adjustment_pending_event_validator.dart",
+      "sha256": "166c64d767557bae71a31ad1f2b8983b7530e03bc3824f02199b80a600693440",
+      "previous_sha256": "166c64d767557bae71a31ad1f2b8983b7530e03bc3824f02199b80a600693440"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sale_adjustment_sync_contract.dart",
+      "sha256": "8cae549c696bab8002c6c3d65c3937a635bd723fca4e1b90102f25d4221574e8",
+      "previous_sha256": "8cae549c696bab8002c6c3d65c3937a635bd723fca4e1b90102f25d4221574e8"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/daos/sale_adjustment_dao.dart",
+      "sha256": "855752a56f52b3eea5f533bd3e5370f21928678111eb85c386c0ec40fb4f8719",
+      "previous_sha256": "855752a56f52b3eea5f533bd3e5370f21928678111eb85c386c0ec40fb4f8719"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/development_database_reset.dart",
+      "sha256": "24892f64f6bb06d020c9ac501de3a4efb6db0a1492aaed33feaed25a9b56b26f",
+      "previous_sha256": "24892f64f6bb06d020c9ac501de3a4efb6db0a1492aaed33feaed25a9b56b26f"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_sale_adjustment_store.dart",
+      "sha256": "351687d69d2daa72f3b49c4b8a9fd1b1ab2ae8d1bc782667775d146f6ba1b286",
+      "previous_sha256": "351687d69d2daa72f3b49c4b8a9fd1b1ab2ae8d1bc782667775d146f6ba1b286"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_adjustment_intents.dart",
+      "sha256": "59f7c865a62eddb699e784a6544ad41dc9752d4193f9bab3b9e466f94b427465",
+      "previous_sha256": "59f7c865a62eddb699e784a6544ad41dc9752d4193f9bab3b9e466f94b427465"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_adjustment_lines.dart",
+      "sha256": "bd7fdc222b25c584edcd14f7e294e83b2ddbe34b5c7a33d08494125fdd7c806b",
+      "previous_sha256": "bd7fdc222b25c584edcd14f7e294e83b2ddbe34b5c7a33d08494125fdd7c806b"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_adjustments.dart",
+      "sha256": "55e082e14aa88be7ad00d3801813cb7393c454ba1bfc15e52c34054a259a2d22",
+      "previous_sha256": "55e082e14aa88be7ad00d3801813cb7393c454ba1bfc15e52c34054a259a2d22"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_credit_reductions.dart",
+      "sha256": "9b5d24926724c3aa2fac3570a4d2dcefadc3c07298398b9e0fc20abb15a3b3c4",
+      "previous_sha256": "9b5d24926724c3aa2fac3570a4d2dcefadc3c07298398b9e0fc20abb15a3b3c4"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_delivery_incidents.dart",
+      "sha256": "fba8c99f4573ec2e96cdcc35a569f5b5ab5014f39ae9bcc9e8cd1b03bbea051b",
+      "previous_sha256": "fba8c99f4573ec2e96cdcc35a569f5b5ab5014f39ae9bcc9e8cd1b03bbea051b"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/sale_reconciliation_effects.dart",
+      "sha256": "d45280758323aea61808d4a75dab2417b67b88aeee1d9104cf355a23bf676971",
+      "previous_sha256": "d45280758323aea61808d4a75dab2417b67b88aeee1d9104cf355a23bf676971"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/sale_adjustment_repository_impl.dart",
+      "sha256": "b4b281e5f5ce4d3423535618f58d404f48ee9a14faa1063ad528cff2d62ffa32",
+      "previous_sha256": "b4b281e5f5ce4d3423535618f58d404f48ee9a14faa1063ad528cff2d62ffa32"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/caja/cash_regularization.dart",
+      "sha256": "bb49687203b640532cf8733c3fdaa2f25083474cf37089a9bcff186004d2f599",
+      "previous_sha256": "bb49687203b640532cf8733c3fdaa2f25083474cf37089a9bcff186004d2f599"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/repositories/sale_adjustment_repository.dart",
+      "sha256": "032425fa123c4f05d36c1f815937bc20d537e83c9c7b5fd8eac593834a19776d",
+      "previous_sha256": "032425fa123c4f05d36c1f815937bc20d537e83c9c7b5fd8eac593834a19776d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/ventas/adjusted_sale.dart",
+      "sha256": "c2883e6b8d04b45396f6a4a0f78dddcccc939a40244f5d9bfa63c7975ef18257",
+      "previous_sha256": "c2883e6b8d04b45396f6a4a0f78dddcccc939a40244f5d9bfa63c7975ef18257"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/ventas/sale_adjustment_credit_rules.dart",
+      "sha256": "8fc528d814bc8f25dfbe6a621586fdafa8c4169ad890da6731333afa5c39d609",
+      "previous_sha256": "8fc528d814bc8f25dfbe6a621586fdafa8c4169ad890da6731333afa5c39d609"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/ventas/sale_adjustment_document.dart",
+      "sha256": "56318ca0fee32bcd3bd6a858fd6925ff2a862e6efe72d322c1d0def73228a165",
+      "previous_sha256": "56318ca0fee32bcd3bd6a858fd6925ff2a862e6efe72d322c1d0def73228a165"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/ventas/sale_adjustment_status.dart",
+      "sha256": "eae2aa96b8c22e15bbbf81a9dd6d26350ff69ffb6ced3ee03456fac72c8e8765",
+      "previous_sha256": "eae2aa96b8c22e15bbbf81a9dd6d26350ff69ffb6ced3ee03456fac72c8e8765"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/return_lines_form.dart",
+      "sha256": "d1a377c5e057f1cde030107e8eeadd17a748a0a53cad794158024067b51ddb3d",
+      "previous_sha256": "d1a377c5e057f1cde030107e8eeadd17a748a0a53cad794158024067b51ddb3d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/sale_adjustment_receipt_screen.dart",
+      "sha256": "bddcc126340bd1db366a0fb8715203cb494d33841449f669eedfc36f4194acc0",
+      "previous_sha256": "bddcc126340bd1db366a0fb8715203cb494d33841449f669eedfc36f4194acc0"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/sale_incident_action.dart",
+      "sha256": "b03c7b768d19611028c1e4b97534078ce63f02f5567ab05ec78742f1106aa7ec",
+      "previous_sha256": "b03c7b768d19611028c1e4b97534078ce63f02f5567ab05ec78742f1106aa7ec"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/ajustes/void_settlement_form.dart",
+      "sha256": "53797bfc33c0e602024406d86e23306c239cdc74323d7b05a9ce5cf5444ba8b5",
+      "previous_sha256": "53797bfc33c0e602024406d86e23306c239cdc74323d7b05a9ce5cf5444ba8b5"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/commands/ventas/sale_adjustment_return_test.dart",
+      "sha256": "7c7b63f213a398102e33948dc2c594cd5016276dc5b87cbc60dff3557401911b",
+      "previous_sha256": "7c7b63f213a398102e33948dc2c594cd5016276dc5b87cbc60dff3557401911b"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/commands/ventas/sale_adjustment_void_test.dart",
+      "sha256": "b8d59f3ef5d2424f84afb0b264cb2696ad3337cc152ea4a1b7ccea3b50644f05",
+      "previous_sha256": "b8d59f3ef5d2424f84afb0b264cb2696ad3337cc152ea4a1b7ccea3b50644f05"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/commands/ventas/sale_reconciliation_test.dart",
+      "sha256": "d9125a472edbee431849fd43822f99c2f5a11ad0af146a53e50101e1b610bde6",
+      "previous_sha256": "d9125a472edbee431849fd43822f99c2f5a11ad0af146a53e50101e1b610bde6"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/application/sync/payloads/sale_adjustment_contract_test.dart",
+      "sha256": "c6c5fbf8dfba375261d57e7cb6662cde62265b9798df2c0e8223ee3198643974",
+      "previous_sha256": "c6c5fbf8dfba375261d57e7cb6662cde62265b9798df2c0e8223ee3198643974"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/data/local/drift/sale_adjustment_backup_test.dart",
+      "sha256": "a054e2978e118e134de1206b7566345dcc673c09accf6ec2314c7bad877c333a",
+      "previous_sha256": "a054e2978e118e134de1206b7566345dcc673c09accf6ec2314c7bad877c333a"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/data/local/drift/sale_adjustment_schema_test.dart",
+      "sha256": "dcb2e3d70ea54160893d6dd9debbceaf2aa1fdc35945226cff7bb5023c3e396c",
+      "previous_sha256": "dcb2e3d70ea54160893d6dd9debbceaf2aa1fdc35945226cff7bb5023c3e396c"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/presentation/pages/ajustes/sale_adjustment_form_test.dart",
+      "sha256": "5cf8f8384f251a52089aaf85cd9d647ef51a95ef4d9935dcd1edb33879736717",
+      "previous_sha256": "5cf8f8384f251a52089aaf85cd9d647ef51a95ef4d9935dcd1edb33879736717"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/presentation/pages/ajustes/sale_incident_screen_test.dart",
+      "sha256": "90b05360cf5c6aa9c5dca71a99f6cd3eb083a70e6d069c7963a1d5ee86c6f413",
+      "previous_sha256": "90b05360cf5c6aa9c5dca71a99f6cd3eb083a70e6d069c7963a1d5ee86c6f413"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/support/sale_adjustment_harness.dart",
+      "sha256": "78b2e7aa0974d04540913c3668666d430210123a8f370a00291e9f0f5c608008",
+      "previous_sha256": "78b2e7aa0974d04540913c3668666d430210123a8f370a00291e9f0f5c608008"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/caja_cerrada_payload.dart",
+      "sha256": "4267e48a49d58e829ed53ce4e45638d8441f58ee3e0e15f7652fd76fcd4a2970",
+      "previous_sha256": "4267e48a49d58e829ed53ce4e45638d8441f58ee3e0e15f7652fd76fcd4a2970"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/cash_movement_evidence.dart",
+      "sha256": "eb5b2a09edfe7b990997eaa4ab27ef8644e92372da7e6bb4677f3415e4e2efc5",
+      "previous_sha256": "eb5b2a09edfe7b990997eaa4ab27ef8644e92372da7e6bb4677f3415e4e2efc5"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/payloads/inventory_movement_payload.dart",
+      "sha256": "c6953b6a8ce886eff147af6e258d008d88bbccfd08f6d0ede3bb4ba79051374d",
+      "previous_sha256": "c6953b6a8ce886eff147af6e258d008d88bbccfd08f6d0ede3bb4ba79051374d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/pending_event_revalidator.dart",
+      "sha256": "beb4683fb9ee7def53c2da1bb2c0e5eba06c7bc96eca858a5fcae99a7c630646",
+      "previous_sha256": "beb4683fb9ee7def53c2da1bb2c0e5eba06c7bc96eca858a5fcae99a7c630646"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/server_echo_acknowledger.dart",
+      "sha256": "1e19c82df7c804f0ce76aaab99b8c42a6d2f4187e34f8e06a853fb1ecd3a264d",
+      "previous_sha256": "1e19c82df7c804f0ce76aaab99b8c42a6d2f4187e34f8e06a853fb1ecd3a264d"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sync_conflict_projection_cleaner.dart",
+      "sha256": "22e54aeb4a9d1c249bc4be364ea696ea4e29351202e8891cacd15d959c2cbe2a",
+      "previous_sha256": "22e54aeb4a9d1c249bc4be364ea696ea4e29351202e8891cacd15d959c2cbe2a"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/application/sync/sync_preflight_service.dart",
+      "sha256": "5a2f3e7e82372f66f31f1a47e5bedfb3c28aea2c45b5cfb66938938bef8a6b2f",
+      "previous_sha256": "5a2f3e7e82372f66f31f1a47e5bedfb3c28aea2c45b5cfb66938938bef8a6b2f"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/app_database.dart",
+      "sha256": "879a4605a298bf0acdfe18211271782b853010e502aecdc253c6e5462e69373c",
+      "previous_sha256": "879a4605a298bf0acdfe18211271782b853010e502aecdc253c6e5462e69373c"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/app_database.g.dart",
+      "sha256": "f7e06a2e84f093a83618ef71ad31f84a591e150f78e400e5d9f75b9755cb7c4c",
+      "previous_sha256": "f7e06a2e84f093a83618ef71ad31f84a591e150f78e400e5d9f75b9755cb7c4c"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/current_database_schema.dart",
+      "sha256": "2759709aa49527fa82cf4409616fd116e517413c8499f11b70f6e93d0d165f25",
+      "previous_sha256": "2759709aa49527fa82cf4409616fd116e517413c8499f11b70f6e93d0d165f25"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_cash_projection_store.dart",
+      "sha256": "ee9c6ac2a7f6183454823af236db4f0b137f4f96b81ed6e546daef5f7ca259c5",
+      "previous_sha256": "ee9c6ac2a7f6183454823af236db4f0b137f4f96b81ed6e546daef5f7ca259c5"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_customer_credit_store.dart",
+      "sha256": "d037d8af304e225d62c530ca65029eb44153ed613f0aa74e5d36d6d2398943a2",
+      "previous_sha256": "d037d8af304e225d62c530ca65029eb44153ed613f0aa74e5d36d6d2398943a2"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_sync_persistence.dart",
+      "sha256": "084d893cbe8e794bc0e155b130b0f7e2e2c0e7942e75df7abe2e6f14ee96bbf0",
+      "previous_sha256": "084d893cbe8e794bc0e155b130b0f7e2e2c0e7942e75df7abe2e6f14ee96bbf0"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/drift_synced_event_store.dart",
+      "sha256": "0c1e2c2754ccace76eb26cf257eb8b9c2117a46628c3799febdff9507386ee3c",
+      "previous_sha256": "0c1e2c2754ccace76eb26cf257eb8b9c2117a46628c3799febdff9507386ee3c"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/money_movements_sql.dart",
+      "sha256": "ce9d165cb857aa18fbd83d7a00168d83b9923a7b9e38eda0cd715367a98c6351",
+      "previous_sha256": "ce9d165cb857aa18fbd83d7a00168d83b9923a7b9e38eda0cd715367a98c6351"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/cash_movements.dart",
+      "sha256": "7e804215fe072c5c412aadfb5f9a144e1aac9697bda3f543eaaca64cca237f3e",
+      "previous_sha256": "7e804215fe072c5c412aadfb5f9a144e1aac9697bda3f543eaaca64cca237f3e"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/local/drift/tables/inventory_movements.dart",
+      "sha256": "a2da67218b971c3cc86d3c77fac878433c8d6757809f854261acf782b44306f3",
+      "previous_sha256": "a2da67218b971c3cc86d3c77fac878433c8d6757809f854261acf782b44306f3"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/cash_repository_impl.dart",
+      "sha256": "c561e6ebf55a1ce7e5c1642834123f2cc3eb66ef031bed34e96300aec92f97e2",
+      "previous_sha256": "c561e6ebf55a1ce7e5c1642834123f2cc3eb66ef031bed34e96300aec92f97e2"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/cliente_resumen_repository_impl.dart",
+      "sha256": "9a6f8a87f06252dc48b4a779663a3bdac9c3dba5b21644b72db6361da4b58a08",
+      "previous_sha256": "9a6f8a87f06252dc48b4a779663a3bdac9c3dba5b21644b72db6361da4b58a08"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/confirmed_sale_repository_impl.dart",
+      "sha256": "75665fdde1f8a0cf3f68c3b56e187860d23310000fd7418d6d03a816b687f873",
+      "previous_sha256": "75665fdde1f8a0cf3f68c3b56e187860d23310000fd7418d6d03a816b687f873"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/customer_account_repository_impl.dart",
+      "sha256": "0109ed31bc0946bc12d4bfdafd4779b9a7580553abd49616f89206adc9eee155",
+      "previous_sha256": "0109ed31bc0946bc12d4bfdafd4779b9a7580553abd49616f89206adc9eee155"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/data/repositories/transfer_summary_repository_impl.dart",
+      "sha256": "2c73d9abd4ed1c3933b976e05933bfd6b1289ed95a38a098df2a80ac1e4321de",
+      "previous_sha256": "2c73d9abd4ed1c3933b976e05933bfd6b1289ed95a38a098df2a80ac1e4321de"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/caja/cash_session.dart",
+      "sha256": "feeb21e2ebc4b3aaf3c43c5c1e60df8729ff85a6c5faa01d8bb0bef0cfe09b14",
+      "previous_sha256": "feeb21e2ebc4b3aaf3c43c5c1e60df8729ff85a6c5faa01d8bb0bef0cfe09b14"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/creditos/account_entry.dart",
+      "sha256": "0ce38ef2be887830bdc4571a72e68b61b040d09e011b64255abaeeb11b95d171",
+      "previous_sha256": "0ce38ef2be887830bdc4571a72e68b61b040d09e011b64255abaeeb11b95d171"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/finanzas/transfer_summary.dart",
+      "sha256": "f55cfb6f89797c937462ebfea53378d259f8e516cc62bcbd5b4e6542f63956f9",
+      "previous_sha256": "f55cfb6f89797c937462ebfea53378d259f8e516cc62bcbd5b4e6542f63956f9"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/inventario/tipo_movimiento_inventario.dart",
+      "sha256": "61c20e94baa6beb7c3b6c39ffe32a5f366058eeee5e5f463e59fbea50488a064",
+      "previous_sha256": "61c20e94baa6beb7c3b6c39ffe32a5f366058eeee5e5f463e59fbea50488a064"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/domain/ventas/confirmed_sale.dart",
+      "sha256": "e6243277a42fbb65fc11a590b65c3ab56ccae0a7473206c573dd68bbe2923371",
+      "previous_sha256": "e6243277a42fbb65fc11a590b65c3ab56ccae0a7473206c573dd68bbe2923371"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/caja/cash_session_content.dart",
+      "sha256": "213b9581393eacfe8dc23b68cc0f05f9fc432b232daf91c76b0c8cda3ab72c3f",
+      "previous_sha256": "213b9581393eacfe8dc23b68cc0f05f9fc432b232daf91c76b0c8cda3ab72c3f"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/caja/sale_receipt_screen.dart",
+      "sha256": "ad737aede0e7206e342eedb9adf9b738a3e8b5ae3544c2d13e9291e719dbd0d1",
+      "previous_sha256": "ad737aede0e7206e342eedb9adf9b738a3e8b5ae3544c2d13e9291e719dbd0d1"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/gestion_clientes/cliente_account_screen.dart",
+      "sha256": "154b3fbf3cd048638f206ac5414c40bbea5d07f7eca09689bc73f4e6ca5765e3",
+      "previous_sha256": "154b3fbf3cd048638f206ac5414c40bbea5d07f7eca09689bc73f4e6ca5765e3"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/gestion_clientes/customer_statement_image_generator.dart",
+      "sha256": "ffb79b4a185b3d8f0673dc519df718597b9507435a5a2dd8a13b0f5ff2929901",
+      "previous_sha256": "ffb79b4a185b3d8f0673dc519df718597b9507435a5a2dd8a13b0f5ff2929901"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/gestion_clientes/models/customer_statement_display.dart",
+      "sha256": "100b9a059f9d0e1061c85a6246ef9e9a9620800aa9879358ebc141c6807c3bd8",
+      "previous_sha256": "100b9a059f9d0e1061c85a6246ef9e9a9620800aa9879358ebc141c6807c3bd8"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/hoy/today_sales_screen.dart",
+      "sha256": "f057870b5bbe9e9b7c8197e135f8e89609429851539e0fec940db8ce4ffb2cfe",
+      "previous_sha256": "f057870b5bbe9e9b7c8197e135f8e89609429851539e0fec940db8ce4ffb2cfe"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/informes/models/sales_reports_calculator.dart",
+      "sha256": "424988cb2c99b0018f9231eaca8dd242d550eadc22a69ee9f11b2bfe0fd234c4",
+      "previous_sha256": "424988cb2c99b0018f9231eaca8dd242d550eadc22a69ee9f11b2bfe0fd234c4"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/informes/sales_by_method_detail_screen.dart",
+      "sha256": "6aa914e49e252c7b21704da390edbdfc88cb4be2436d2db4cb9cec6ebd9d54d7",
+      "previous_sha256": "6aa914e49e252c7b21704da390edbdfc88cb4be2436d2db4cb9cec6ebd9d54d7"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "lib/presentation/pages/informes/widgets/method_bar_chart.dart",
+      "sha256": "d936492ac4825b2a86e1b40f9105aea4a67b01b1a055b49ca0afef6d44f7f5d9",
+      "previous_sha256": "d936492ac4825b2a86e1b40f9105aea4a67b01b1a055b49ca0afef6d44f7f5d9"
+    },
+    {
+      "project": "/Users/benjamin/Projects/POS/pos_flutter",
+      "file": "test/data/local/drift/inventory_schema_migration_test.dart",
+      "sha256": "e82b0614243a13cf0c592f8c1d4c3a3a361b8c0f55b2cd62cf6d70f5b09a1b34",
+      "previous_sha256": "e82b0614243a13cf0c592f8c1d4c3a3a361b8c0f55b2cd62cf6d70f5b09a1b34"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "contracts/sale_adjustments/README.md",
+      "sha256": "0b0f925cedb79d40eddf2d3b0c5ae6c8c190829937f9d9a700e9519cb39095e8",
+      "previous_sha256": "0b0f925cedb79d40eddf2d3b0c5ae6c8c190829937f9d9a700e9519cb39095e8"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "contracts/sale_adjustments/v1.json",
+      "sha256": "494a26a085fa980dfeeb4e6279c4cb9b1a5007f99f65a0c4170f164ec77252e2",
+      "previous_sha256": "494a26a085fa980dfeeb4e6279c4cb9b1a5007f99f65a0c4170f164ec77252e2"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/sale-adjustment-line.entity.ts",
+      "sha256": "3d7903fd25912d8a8aa9dcbeabf781c56bbde3aa6abb97f6e8951755d5f67051",
+      "previous_sha256": "3d7903fd25912d8a8aa9dcbeabf781c56bbde3aa6abb97f6e8951755d5f67051"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/sale-adjustment.entity.ts",
+      "sha256": "c5153f7fae211cc778bbc367ad343d72ea85eb85c048e58d76b58d34ffbec4ca",
+      "previous_sha256": "c5153f7fae211cc778bbc367ad343d72ea85eb85c048e58d76b58d34ffbec4ca"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/sale-credit-reduction.entity.ts",
+      "sha256": "5f1e29c1c4966c248cc6db618839fbe7df6057aab38c7fd9e6ee7954168b5592",
+      "previous_sha256": "5f1e29c1c4966c248cc6db618839fbe7df6057aab38c7fd9e6ee7954168b5592"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/sale-reconciliation-credit-allocation.entity.ts",
+      "sha256": "c3a4be6cf4be5877ae1c0f04f61c6e8b88f4d3d909b9c45376833c7dc591584b",
+      "previous_sha256": "c3a4be6cf4be5877ae1c0f04f61c6e8b88f4d3d909b9c45376833c7dc591584b"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/sale-reconciliation-effect.entity.ts",
+      "sha256": "0b11f47f208780825d5cb6f18b94c2d2cab55821f0d853bcdfa3b64588c187b6",
+      "previous_sha256": "0b11f47f208780825d5cb6f18b94c2d2cab55821f0d853bcdfa3b64588c187b6"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/migrations/1793145600000-CreateSaleAdjustments.ts",
+      "sha256": "910329a418fbd8f3b3b1320dd1d161d554a32b04c6fc6f88b3863c69f4a7c524",
+      "previous_sha256": "910329a418fbd8f3b3b1320dd1d161d554a32b04c6fc6f88b3863c69f4a7c524"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/migrations/1793232000000-CreateSaleReconciliationEffects.ts",
+      "sha256": "fb5ab36dede1ae349dbfbd616cf710507c14060571ba5d33ba0d2f0afa975fe5",
+      "previous_sha256": "fb5ab36dede1ae349dbfbd616cf710507c14060571ba5d33ba0d2f0afa975fe5"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/devolucion-venta-registrada.payload.ts",
+      "sha256": "1f773026dcd57d1acfbd0a817d3c9767c3d5ca8cc92e1696180829701c4dc1ae",
+      "previous_sha256": "1f773026dcd57d1acfbd0a817d3c9767c3d5ca8cc92e1696180829701c4dc1ae"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/operacion-venta-conciliada.payload.ts",
+      "sha256": "1483d1de99027977b3fce4924ff573913ffefe457a4d1fafdc3f976387f61e98",
+      "previous_sha256": "1483d1de99027977b3fce4924ff573913ffefe457a4d1fafdc3f976387f61e98"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-command-contract.ts",
+      "sha256": "2f3fbbb621fb4199ec561ece379e5184d763019766fa6000d6479e49981f867d",
+      "previous_sha256": "2f3fbbb621fb4199ec561ece379e5184d763019766fa6000d6479e49981f867d"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-contract.spec.ts",
+      "sha256": "350e105c19a8edc28ee464b1f9792c3045f028cce4a19f17ebfe199509453bf5",
+      "previous_sha256": "350e105c19a8edc28ee464b1f9792c3045f028cce4a19f17ebfe199509453bf5"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-credit-rules.ts",
+      "sha256": "80f4a1316f92a4513109cf28e950abcc39812bbda656107272091c96b79d0dc4",
+      "previous_sha256": "80f4a1316f92a4513109cf28e950abcc39812bbda656107272091c96b79d0dc4"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-data.ts",
+      "sha256": "8beffd2c0f88a659185b14db5a8e3be6efdc2f82f33a38b9098057a24eea2af5",
+      "previous_sha256": "8beffd2c0f88a659185b14db5a8e3be6efdc2f82f33a38b9098057a24eea2af5"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-delivery-policy.ts",
+      "sha256": "a91468de54a1669c8460880994e261dee8883de3fc1580aa2431e0543bf08c67",
+      "previous_sha256": "a91468de54a1669c8460880994e261dee8883de3fc1580aa2431e0543bf08c67"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-identity.ts",
+      "sha256": "2c437baf19eeacad2d866e7f68c37013fafb8fe7b2b25623e6feadb4b341dc1a",
+      "previous_sha256": "2c437baf19eeacad2d866e7f68c37013fafb8fe7b2b25623e6feadb4b341dc1a"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-adjustment-rules.ts",
+      "sha256": "4c8ad854cf6859b976760667aeb804a0931c73c905e9e1c08a3565cc39d077e4",
+      "previous_sha256": "4c8ad854cf6859b976760667aeb804a0931c73c905e9e1c08a3565cc39d077e4"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/sale-reconciliation-evidence.ts",
+      "sha256": "2df3b281b63add237222d5a1215f70b104b219ba8033a1f924f26167a9ec934d",
+      "previous_sha256": "2df3b281b63add237222d5a1215f70b104b219ba8033a1f924f26167a9ec934d"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/venta-anulada.payload.ts",
+      "sha256": "cee22a014f1cd186ff357d2c494c39d85e141e9e96b1e74c445851815c7db9c4",
+      "previous_sha256": "cee22a014f1cd186ff357d2c494c39d85e141e9e96b1e74c445851815c7db9c4"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/sale-adjustment-event.handler.ts",
+      "sha256": "0fc55407f0cf813ca462d7060ae90ae510ee8ff54782af1d43f67d92c6d55bb1",
+      "previous_sha256": "0fc55407f0cf813ca462d7060ae90ae510ee8ff54782af1d43f67d92c6d55bb1"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/sale-adjustments.postgres.spec.ts",
+      "sha256": "572aa44fd483fb8cd3968a210d9c1adace2e4e7cf70037f5585443f9c7a6d1ba",
+      "previous_sha256": "572aa44fd483fb8cd3968a210d9c1adace2e4e7cf70037f5585443f9c7a6d1ba"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/sale-reconciliation-event.handler.ts",
+      "sha256": "dbc025d32e002c13ba8379180815b8a4882f28c8314c4d3f57524ba69bb78fbe",
+      "previous_sha256": "dbc025d32e002c13ba8379180815b8a4882f28c8314c4d3f57524ba69bb78fbe"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "test/support/sale-adjustments-server.ts",
+      "sha256": "0f18323f64df2855fe638c52a9cadb007724c1972455aa2ac292ee37ea1735e5",
+      "previous_sha256": "0f18323f64df2855fe638c52a9cadb007724c1972455aa2ac292ee37ea1735e5"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/app.module.ts",
+      "sha256": "beea3dfac847379965ee1d82eee66d9f5481a799d08e242c9eaf80e3360ff94f",
+      "previous_sha256": "beea3dfac847379965ee1d82eee66d9f5481a799d08e242c9eaf80e3360ff94f"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/cash-movement.entity.ts",
+      "sha256": "52e0eb06fab71a6d75a6e7bb282a0437a690cd146652ade45f2b8389db5af60b",
+      "previous_sha256": "52e0eb06fab71a6d75a6e7bb282a0437a690cd146652ade45f2b8389db5af60b"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/entities/inventory-movement.entity.ts",
+      "sha256": "9aef65352973e8b061698016f49de5071af9443d9a46091e9be5ef82e73aa090",
+      "previous_sha256": "9aef65352973e8b061698016f49de5071af9443d9a46091e9be5ef82e73aa090"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/cash-event.handler.ts",
+      "sha256": "b262e49d9218ea5f0509549d52d6eef8c98345ca8177ca5bd483bddfcd039300",
+      "previous_sha256": "b262e49d9218ea5f0509549d52d6eef8c98345ca8177ca5bd483bddfcd039300"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/customer-credit.projector.ts",
+      "sha256": "c179e8ff14691db1a57e7a1b761211e200368f943cd2c128849268f23b76e63e",
+      "previous_sha256": "c179e8ff14691db1a57e7a1b761211e200368f943cd2c128849268f23b76e63e"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/caja-cerrada.payload.ts",
+      "sha256": "040ef23cbfc131061789fa9324c39e88185897cb7ff15e14c79338522b465b5c",
+      "previous_sha256": "040ef23cbfc131061789fa9324c39e88185897cb7ff15e14c79338522b465b5c"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/cash-event-identity.ts",
+      "sha256": "a9c5f15b02dd378dcd274257ffbef99686c814cee4dfe39f03f79fd24fcc7a19",
+      "previous_sha256": "a9c5f15b02dd378dcd274257ffbef99686c814cee4dfe39f03f79fd24fcc7a19"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/cash-movement-evidence.ts",
+      "sha256": "ec670d11f8add8149dfb7099b8241d7ef4f72d9abefbeb354fc989865b12e32c",
+      "previous_sha256": "ec670d11f8add8149dfb7099b8241d7ef4f72d9abefbeb354fc989865b12e32c"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/payloads/cash-operation.payload.ts",
+      "sha256": "ad8b55b403713cc1465fdd975ba1d9a3e2575e955d623d79772350a031ecd27a",
+      "previous_sha256": "ad8b55b403713cc1465fdd975ba1d9a3e2575e955d623d79772350a031ecd27a"
+    },
+    {
+      "project": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+      "file": "src/sync/sync.service.ts",
+      "sha256": "12b19cec0d7ecf3f576508d0f1cc3940aebb695525a4774dee5a79e1926bb27e",
+      "previous_sha256": "12b19cec0d7ecf3f576508d0f1cc3940aebb695525a4774dee5a79e1926bb27e"
+    }
+  ]
+}

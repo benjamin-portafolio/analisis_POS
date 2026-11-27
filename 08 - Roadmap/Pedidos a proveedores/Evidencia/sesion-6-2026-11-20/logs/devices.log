@@ -1,0 +1,12 @@
+Found 3 connected devices:
+  iPhone 17 (mobile) • 5A57FAD3-8535-4EE4-8D60-9E6E6DF87B50 • ios            • com.apple.CoreSimulator.SimRuntime.iOS-26-5 (simulator)
+  macOS (desktop)    • macos                                • darwin-arm64   • macOS 27.2.1 26B131 darwin-arm64
+  Chrome (web)       • chrome                               • web-javascript • Google Chrome 158.0.8127.36
+
+Checking for wireless devices...
+
+No wireless devices were found.
+
+Run "flutter emulators" to list and start any available device emulators.
+
+If you expected another device to be detected, please run "flutter doctor" to diagnose potential issues. You may also try increasing the time to wait for connected devices with the "--device-timeout" flag. Visit https://flutter.dev/setup/ for troubleshooting tips.

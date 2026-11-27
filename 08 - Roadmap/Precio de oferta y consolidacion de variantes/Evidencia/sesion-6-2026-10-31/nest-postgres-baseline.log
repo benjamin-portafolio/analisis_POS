@@ -1,0 +1,706 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand
+
+FAIL src/sync/cash-events.postgres.spec.ts
+  ● Caja PostgreSQL temporal, transacciones y causalidad › fixtures compartidos y rechazo de totales divergentes
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › event_id con contenido distinto se rechaza sin mutar caja
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › apertura repetida y dos aperturas concurrentes, una sola abierta
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › cash in/out, transfer excluido, corte recalculado, reintento y tardío conservado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › cierre antes de dependencia queda pending y acepta retry tras recibir operación
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › dependencia conflictiva y segundo escritor nunca aceptan cierre ni operación
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › concurrencia operación/cierre no cambia un corte aceptado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › corte con lista incompleta o total alterado no es aceptado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › migración aditiva y down protegido en esquema temporal
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+FAIL src/sync/account-balance-baselines.postgres.spec.ts
+  ● Saldo en cuenta bancaria PostgreSQL temporal › acepta la declaración y la fila queda sincronizada
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › admite un saldo sobregirado y no lo recorta
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › la segunda declaración se conserva como conflicto y no borra la primera
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › misma identidad con otro event_id también se conserva sin pisar la fila
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › el reintento del mismo event_id se reconoce como duplicado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › sobre inválido se rechaza sin guardar evento
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › una declaración con dependencia ausente se conserva como pendiente
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › migración aditiva y down protegido en esquema temporal
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+[Nest] 22182  - 10/31/2026, 1:40:43 AM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+    at SubjectExecutor.executeInsertOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:322:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'INSERT INTO "adjustments_22182_1793432440841"."sale_reconciliation_effects"("effect_id", "event_id", "ledger", "target_id", "delta", "cash_session_id", "is_recovery", "payload") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+  parameters: [
+    '00000000-0000-4000-8000-000000000022',
+    '67558b46-9a33-40ac-8118-6b5ef78526df',
+    'stock',
+    '00000000-0000-4000-8000-000000000005',
+    '2',
+    null,
+    false,
+    '{"utc_offset_minutes":-360,"business_date":"2026-10-28","effect_id":"00000000-0000-4000-8000-000000000022","ledger":"stock","target_id":"00000000-0000-4000-8000-000000000005","delta":2,"occurred_at_ms":1793203200000,"cash_session_id":null,"opening_event_id":null}'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+      at SubjectExecutor.executeInsertOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:435:42)
+      at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:137:9)
+      at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:322:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+[Nest] 22182  - 10/31/2026, 1:40:43 AM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at UpdateQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/UpdateQueryBuilder.ts:148:33)
+    at updateSubject (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:597:38)
+    at SubjectExecutor.executeUpdateOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:645:17)
+    at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:148:9)
+    at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:339:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'UPDATE "adjustments_22182_1793432440841"."inventory_balances" SET "quantity_on_hand_atomic" = $1, "quantity_available_atomic" = $2, "last_event_id" = $3, "last_server_sequence" = $4 WHERE (("inventory_item_id" = $5))',
+  parameters: [
+    '1',
+    '1',
+    '9fe2e77c-b38d-4077-8469-cad5723d6fe7',
+    '101',
+    '00000000-0000-4000-8000-000000000005'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at UpdateQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/UpdateQueryBuilder.ts:148:33)
+      at updateSubject (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:597:38)
+      at SubjectExecutor.executeUpdateOperations (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:645:17)
+      at SubjectExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/SubjectExecutor.ts:148:9)
+      at EntityPersistExecutor.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/persistence/EntityPersistExecutor.ts:190:21)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:339:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+[Nest] 22182  - 10/31/2026, 1:40:43 AM   ERROR [ExceptionsHandler] QueryFailedError: injected reconciliation failure
+    at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:345:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+    at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:342:7)
+    at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+    at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+    at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+    at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+  query: 'INSERT INTO "adjustments_22182_1793432440841"."event_refs"("event_ref_id", "event_id", "ref_type", "ref_id", "relationship", "server_sequence", "source") VALUES ($1, $2, $3, $4, $5, $6, $7)',
+  parameters: [
+    '4eec2567-9f57-48b9-bb5a-46315bfa4c5e',
+    '92d011a5-b617-403a-8405-8eb862b1231c',
+    'event',
+    '39f39c9d-3e91-4d4a-bbad-0bfa9c358a7f',
+    'uses',
+    '107',
+    'server'
+  ],
+  driverError: error: injected reconciliation failure
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/pg/lib/client.js:646:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at PostgresQueryRunner.query (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/driver/postgres/PostgresQueryRunner.ts:274:25)
+      at InsertQueryBuilder.execute (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/query-builder/InsertQueryBuilder.ts:168:33)
+      at SaleReconciliationEventHandler.apply (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sale-reconciliation-event.handler.ts:342:7)
+      at EntityManager.transaction (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/entity-manager/EntityManager.ts:160:28)
+      at SyncService.processEvent (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:476:14)
+      at SyncService.pushEvents (/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/src/sync/sync.service.ts:163:22)
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-execution-context.js:47:62
+      at /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/router/router-proxy.js:9:17 {
+    length: 158,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  length: 158,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function reject_reconciliation_write() line 1 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+
+Summary of all failing tests
+FAIL sync/cash-events.postgres.spec.ts
+  ● Caja PostgreSQL temporal, transacciones y causalidad › fixtures compartidos y rechazo de totales divergentes
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › event_id con contenido distinto se rechaza sin mutar caja
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › apertura repetida y dos aperturas concurrentes, una sola abierta
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › cash in/out, transfer excluido, corte recalculado, reintento y tardío conservado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › cierre antes de dependencia queda pending y acepta retry tras recibir operación
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › dependencia conflictiva y segundo escritor nunca aceptan cierre ni operación
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › concurrencia operación/cierre no cambia un corte aceptado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › corte con lista incompleta o total alterado no es aceptado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+  ● Caja PostgreSQL temporal, transacciones y causalidad › migración aditiva y down protegido en esquema temporal
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      23 |  const device='cash-test-'+randomUUID();
+      24 |  beforeAll(async()=>{
+    > 25 |   if(!process.env.DATABASE_NAME?.startsWith('pos_cash_test_')) throw new Error('Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.');
+         |                                                                      ^
+      26 |   db=new DataSource({type:'postgres',host:process.env.DATABASE_HOST,port:Number(process.env.DATABASE_PORT),username:process.env.DATABASE_USER,password:process.env.DATABASE_PASSWORD,database:process.env.DATABASE_NAME,synchronize:true,entities:[__dirname+'/../entities/*.entity.ts']});
+      27 |   await db.initialize();
+      28 |   service=new SyncService(db,{notifyEventsAvailable:jest.fn()} as unknown as EventsGateway,new SyncConflictService(),undefined,undefined,undefined,undefined,undefined,undefined,new FinancialCategoryEventHandler(new SyncConflictService()),new FinancialEntryEventHandler(new SyncConflictService()),handler);
+
+      at Object.<anonymous> (sync/cash-events.postgres.spec.ts:25:70)
+
+FAIL sync/account-balance-baselines.postgres.spec.ts
+  ● Saldo en cuenta bancaria PostgreSQL temporal › acepta la declaración y la fila queda sincronizada
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › admite un saldo sobregirado y no lo recorta
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › la segunda declaración se conserva como conflicto y no borra la primera
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › misma identidad con otro event_id también se conserva sin pisar la fila
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › el reintento del mismo event_id se reconoce como duplicado
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › sobre inválido se rechaza sin guardar evento
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › una declaración con dependencia ausente se conserva como pendiente
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+  ● Saldo en cuenta bancaria PostgreSQL temporal › migración aditiva y down protegido en esquema temporal
+
+    Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.
+
+      26 |   beforeAll(async () => {
+      27 |     if (!process.env.DATABASE_NAME?.startsWith('pos_cash_test_'))
+    > 28 |       throw new Error(
+         |             ^
+      29 |         'Estas pruebas exigen DATABASE_NAME temporal pos_cash_test_*.',
+      30 |       );
+      31 |     db = new DataSource({
+
+      at Object.<anonymous> (sync/account-balance-baselines.postgres.spec.ts:28:13)
+
+
+Test Suites: 2 failed, 52 passed, 54 total
+Tests:       17 failed, 795 passed, 812 total
+Snapshots:   0 total
+Time:        23.264 s
+Ran all test suites.

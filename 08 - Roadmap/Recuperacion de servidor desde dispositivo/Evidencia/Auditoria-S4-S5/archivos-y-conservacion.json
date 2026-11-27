@@ -1,0 +1,213 @@
+[
+  {
+    "root": "/Users/benjamin/Projects/POS/pos_flutter",
+    "head": "d95f0c29119d0f754bc8c0795b70324dc292d42f",
+    "preserved_preexisting_files": [
+      "lib/application/recovery/baseline_bootstrap_installer.dart",
+      "lib/application/recovery/baseline_bootstrap_service.dart",
+      "lib/application/recovery/baseline_bootstrap_transport.dart",
+      "lib/application/recovery/recovery_cancellation.dart",
+      "lib/application/recovery/recovery_destination_inspector.dart",
+      "lib/application/recovery/recovery_diagnostic.dart",
+      "lib/application/recovery/recovery_json.dart",
+      "lib/application/recovery/recovery_logical_schema.dart",
+      "lib/application/recovery/recovery_package_reader.dart",
+      "lib/application/recovery/recovery_package_service.dart",
+      "lib/application/recovery/recovery_physical_provenance.dart",
+      "lib/application/recovery/recovery_readiness_service.dart",
+      "lib/application/recovery/recovery_reconciliation_validator.dart",
+      "lib/application/recovery/recovery_snapshot.dart",
+      "lib/application/recovery/recovery_snapshot_source.dart",
+      "lib/application/sync/sync_network_gate.dart",
+      "lib/data/local/drift/recovery_revision_schema.dart",
+      "lib/data/local/drift/tables/recovery_local_state.dart",
+      "lib/data/local/recovery/drift_recovery_snapshot_source.dart",
+      "lib/data/local/recovery/http_baseline_bootstrap_transport.dart",
+      "lib/data/local/recovery/http_recovery_destination_inspector.dart",
+      "lib/data/local/recovery/recovery_columns.dart",
+      "lib/data/local/recovery/recovery_row_mapper.dart",
+      "lib/data/local/recovery/sqlite_recovery_snapshot.dart",
+      "lib/data/local/sync/guarded_sync_client.dart",
+      "lib/presentation/pages/recovery/recovery_access_tile.dart",
+      "lib/presentation/pages/recovery/recovery_readiness_screen.dart",
+      "test/application/sync/sync_network_gate_test.dart",
+      "test/data/local/recovery/baseline_bootstrap_test.dart",
+      "test/data/local/recovery/recovery_capture_test.dart",
+      "test/data/local/recovery/recovery_destination_inspector_test.dart",
+      "test/data/local/recovery/recovery_interruption_test.dart",
+      "test/data/local/recovery/recovery_migration_test.dart",
+      "test/data/local/recovery/recovery_readiness_test.dart",
+      "test/data/local/recovery/recovery_reconciliation_test.dart",
+      "test/data/local/recovery/recovery_schema_test.dart",
+      "test/fixtures/recovery_s3/000000-event_provenance.ndjson",
+      "test/fixtures/recovery_s3/000001-event_refs.ndjson",
+      "test/fixtures/recovery_s3/000002-events.ndjson",
+      "test/fixtures/recovery_s3/000003-suppliers.ndjson",
+      "test/fixtures/recovery_s3/000004-units.ndjson",
+      "test/fixtures/recovery_s3/manifest.json",
+      "test/presentation/pages/recovery/recovery_readiness_screen_test.dart",
+      "test/support/recovery_export_crash_worker.dart",
+      "lib/application/sync/sync_availability_monitor.dart",
+      "lib/application/sync/sync_socket_listener.dart",
+      "lib/core/di/application_dependencies.dart",
+      "lib/core/di/data_dependencies.dart",
+      "lib/data/local/drift/app_database.dart",
+      "lib/data/local/drift/app_database.g.dart",
+      "lib/data/local/drift/current_database_schema.dart",
+      "lib/data/local/drift/offer_pricing_schema.dart",
+      "lib/presentation/onboarding/first_run_setup_screen.dart",
+      "lib/presentation/pages/pantalla_principal/sync_settings_screen.dart",
+      "test/application/commands/articulos/actualizar_articulo_csv_test.dart",
+      "test/application/commands/articulos/asignar_codigo_barras_variante_test.dart",
+      "test/application/commands/edicion_masiva/recepcion_reapertura_test.dart",
+      "test/data/local/drift/minimum_stock_schema_test.dart",
+      "test/data/local/drift/offer_pricing_migration_test.dart",
+      "test/data/local/drift/quotation_backup_test.dart",
+      "test/data/local/drift/supplier_backup_test.dart",
+      "test/data/local/drift/supplier_local_acceptance_test.dart",
+      "test/data/local/drift/supplier_schema_test.dart",
+      "test/data/local/drift/variant_inventory_memory_schema_test.dart",
+      "test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart",
+      "test/support/inventory_barcode_fixture.dart",
+      "test/support/quotation_harness.dart",
+      "test/support/recepcion_masiva_fixture.dart"
+    ],
+    "changes": [
+      {
+        "path": "lib/application/recovery/recovery_event_contract.dart",
+        "before": "96f717fce771ca9ebd82064d1d16de7616628b2248580926f00b309e38bb933a",
+        "after": "555154986b20be729e1abb87152776bcfca92f804f38ce906610cd91613c6833",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart",
+        "before": "5474eb62cd98b89a2b537cfaa940b4be2acf3377deb92e89e683f8738016845f",
+        "after": "46fd480b7cf9eede953756dd891fec61b16cd11e34442cdd55b44810b5d751bb",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "test/data/local/recovery/recovery_event_contract_test.dart",
+        "before": null,
+        "after": "1cbb13082cd2d93915dda68159a2db87e590d669b412d116f0b95bc3386f380f",
+        "origin": "new_file"
+      },
+      {
+        "path": "test/support/baseline_bootstrap_http_worker.dart",
+        "before": "eba5d3f6f2f686f1b4d66e10abfab8237b02b904f618b4d943a19c31569c854b",
+        "after": "0db1e6decad223f51c198d19220f430050a4aa441c109f40274f61c4efab0ef7",
+        "origin": "dirty_at_start"
+      }
+    ]
+  },
+  {
+    "root": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+    "head": "cd94513a144ed8acbbf15196b502bfe097f977f6",
+    "preserved_preexisting_files": [
+      "src/migrations/1794096000000-CreateRecoveryProtocol.ts",
+      "src/migrations/1794182400000-CreateRecoveryDataset.ts",
+      "src/recovery/baseline-bootstrap.controller.ts",
+      "src/recovery/baseline-bootstrap.service.ts",
+      "src/recovery/recovery-admin.ts",
+      "src/recovery/recovery-authorization.service.ts",
+      "src/recovery/recovery-body-parser.ts",
+      "src/recovery/recovery-contract.spec.ts",
+      "src/recovery/recovery-contract.ts",
+      "src/recovery/recovery-eligibility.service.ts",
+      "src/recovery/recovery-errors.ts",
+      "src/recovery/recovery-runtime-policy.service.ts",
+      "src/recovery/recovery-schema.ts",
+      "src/recovery/recovery-staging.service.ts",
+      "src/recovery/recovery.controller.ts",
+      "src/recovery/recovery.postgres.spec.ts",
+      "src/recovery/server-state.interceptor.ts",
+      "src/recovery/server-state.service.ts",
+      "test/fixtures/recovery_s3/000000-event_provenance.ndjson",
+      "test/fixtures/recovery_s3/000001-event_refs.ndjson",
+      "test/fixtures/recovery_s3/000002-events.ndjson",
+      "test/fixtures/recovery_s3/000003-suppliers.ndjson",
+      "test/fixtures/recovery_s3/000004-units.ndjson",
+      "test/fixtures/recovery_s3/manifest.json",
+      "test/support/recovery-s4-server.ts",
+      "test/support/recovery-server.ts",
+      "src/app.module.ts",
+      "src/events/events.gateway.ts",
+      "src/inventory/inventory-unit-seed.service.ts",
+      "src/main.ts",
+      "src/sync/sync.controller.ts"
+    ],
+    "changes": [
+      {
+        "path": "src/recovery/recovery-event-references.ts",
+        "before": null,
+        "after": "6e605f3ebff2cd8d9531458462251b52e91aa4595fb19bdd1915fa45d1894e43",
+        "origin": "new_file"
+      },
+      {
+        "path": "src/recovery/recovery-financial-validation.ts",
+        "before": null,
+        "after": "f69ecf0b8ec459dc7a28e691695e59c02e89684961d5a435bb3f0d0c7beb0050",
+        "origin": "new_file"
+      },
+      {
+        "path": "src/recovery/recovery-import.postgres.spec.ts",
+        "before": "5f8a23c63e00a3d592d35b91925a877400bb839087821c8a64b90f503e17de0e",
+        "after": "ab3c8084cff100d8caeb68e83093bba73a31a832178aee03f715925174118b0e",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "src/recovery/recovery-inventory-validation.ts",
+        "before": null,
+        "after": "7fd60ffaf0e32ec59d5d809626c60f52d4950a40ea8287aa5d96924c9fa68976",
+        "origin": "new_file"
+      },
+      {
+        "path": "src/recovery/recovery-logical-schema.ts",
+        "before": "8fff3910c7483157ba3e5001035eeb8b342065f3eb60cf86494627970ffcafb3",
+        "after": "1fea53cef5e458f1940d14b3efd70e2c8f41634b67b1d2da4920a52dff0931ef",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "src/recovery/recovery-payload-shape.spec.ts",
+        "before": null,
+        "after": "03393f16cb6c579c8c2faf2bc4b26327488b67dce082386dd70b8737cc1fa8a4",
+        "origin": "new_file"
+      },
+      {
+        "path": "src/recovery/recovery-payload-shape.ts",
+        "before": null,
+        "after": "da6873afae439b57b456f5fcd02a2d27bd4daa3bc5a85b9b92daca262d3de552",
+        "origin": "new_file"
+      },
+      {
+        "path": "src/recovery/recovery-publication.service.ts",
+        "before": "a2767b041f06302fab4b2fe307e0460546974a366b8b2a209820964e9464e746",
+        "after": "9f1cb58db0bfdc3822854a9027d31c0adb0aa2233773d0ab4a0f11ae625a9132",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "src/recovery/recovery-session.service.ts",
+        "before": "c36e68aa5adfb86c98dd568f3025ca42fe86d3e39dd4657cefcbf956da1ae0fc",
+        "after": "cdc6b3769a277ffe51c0c57594af120594f38ffb9bd763f6c084e37cbe1c891a",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "src/recovery/recovery-validation.service.ts",
+        "before": "9f5f4545496732d3c6ce9c4100de3b4c5da1e80c55cd5543ba3cefe4a1ed80a4",
+        "after": "7f95f617daf2a530da05d1e61c3c04f9310821cbc69835e0bd54ae3f121e55a1",
+        "origin": "dirty_at_start"
+      },
+      {
+        "path": "src/sync/financial-events.postgres.spec.ts",
+        "before": "5df4e04ac1ccbfd6591138caa9e282b31d06762aaae84282e4a619aa8794948e",
+        "after": "1b747dbf92d9489483c50b4150076a692721238b8b02b11bb6ccccaf651f6c55",
+        "origin": "tracked_clean_at_start"
+      },
+      {
+        "path": "src/sync/sync.service.ts",
+        "before": "f16629cf807a40614b45bfcc9f6a03f9e05e9e01d08c13d4f2bab9f0cd821b03",
+        "after": "51894bb4c626385168e5c9a6430c6367305e0876c3d57af622cd8e7a45ddfed5",
+        "origin": "dirty_at_start"
+      }
+    ]
+  }
+]

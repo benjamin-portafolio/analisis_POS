@@ -1,0 +1,37 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_assignment_test.dart
+00:00 +0: alta guarda código y agrega a la misma venta, buscador=false, oferta=false, camara=false
+00:02 +1: alta guarda código y agrega a la misma venta, buscador=true, oferta=false, camara=false
+00:03 +2: alta guarda código y agrega a la misma venta, buscador=false, oferta=true, camara=false
+00:04 +3: alta guarda código y agrega a la misma venta, buscador=true, oferta=true, camara=false
+00:05 +4: alta guarda código y agrega a la misma venta, buscador=false, oferta=true, camara=true
+00:07 +5: asignación desconocida conserva y aplica oferta en standalone, camara=false
+00:08 +6: asignación desconocida conserva y aplica oferta en serverSync, camara=false
+00:09 +7: asignación desconocida conserva y aplica oferta en serverSync, camara=true
+00:10 +8: asigna y agrega al mismo borrador, standalone/macOS
+00:11 +9: asigna y agrega al mismo borrador, standalone/windows
+00:12 +10: asigna y agrega al mismo borrador, standalone/android
+00:13 +11: asigna y agrega al mismo borrador, serverSync/macOS
+00:14 +12: asigna y agrega al mismo borrador, serverSync/windows
+00:15 +13: asigna y agrega al mismo borrador, serverSync/android
+00:16 +14: cancelar aviso conserva catálogo y venta
+00:16 +15: cancelar selector conserva catálogo y venta
+00:17 +16: cancelar confirmación conserva catálogo y venta
+00:17 +17: buscador: cancelar aviso conserva catálogo y venta
+00:18 +18: buscador: cancelar selector conserva catálogo y venta
+00:19 +19: buscador: cancelar confirmación conserva catálogo y venta
+00:19 +20: reemplazo explícito y código compartido conservan la variante elegida
+00:20 +21: asignación pausa admisión y conserva FIFO de lecturas aceptadas
+00:21 +22: base obsoleta exige confirmar de nuevo antes de agregar
+00:22 +23: fallo al asignar conserva selección; reintento agrega una vez
+00:22 +24: buscador: asignación conserva guardado y regreso solo con éxito, fallo=false
+00:23 +25: buscador: asignación conserva guardado y regreso solo con éxito, fallo=true
+00:24 +26: fallo al agregar conserva código y reanuda resto sin reintentar
+00:25 +27: segundo plano conserva asignación y exige reanudar antes de agregar
+00:26 +28: salir espera asignación y agregado antes de liberar Caja
+00:27 +29: cantidad medida después de asignar, cancelar=false, pesaje=false, oferta=false
+00:27 +30: cantidad medida después de asignar, cancelar=true, pesaje=false, oferta=false
+00:28 +31: cantidad medida después de asignar, cancelar=false, pesaje=true, oferta=false
+00:29 +32: cantidad medida después de asignar, cancelar=true, pesaje=true, oferta=false
+00:30 +33: cantidad medida después de asignar, cancelar=false, pesaje=false, oferta=true
+00:31 +34: cantidad medida después de asignar, cancelar=false, pesaje=true, oferta=true
+00:32 +35: All tests passed!

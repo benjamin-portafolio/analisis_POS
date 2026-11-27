@@ -1,0 +1,600 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart
+00:00 +0: public DI mode=AppMode.standalone: durable effects, compatibility, refs and no promotion
+Error while creating SyncHealthService
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleAdjustmentAvailability
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleReconciliationEventHandler
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating EventProcessor
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating LocalEventStore
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleAdjustmentCommandService
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:00 +0 -1: public DI mode=AppMode.standalone: durable effects, compatibility, refs and no promotion [E]
+  Bad state: Network forbidden
+  test/core/di/sale_adjustment_dependencies_test.dart 127:13           main.<fn>.<fn>
+  dart:_http                                                           new HttpClient
+  package:http/src/io_client.dart 101:53                               new IOClient
+  package:http/src/io_client.dart 19:10                                createClient
+  package:http/src/client.dart 42:37                                   new Client
+  package:pos_flutter/application/sync/sync_health_service.dart 18:33  new SyncHealthService
+  package:pos_flutter/core/di/application_dependencies.dart 207:11     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 203:20     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 395:26     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 505:18     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 626:28     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 410:20     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  test/core/di/sale_adjustment_dependencies_test.dart 62:35            main.<fn>.<fn>
+  
+00:00 +0 -1: public DI mode=AppMode.serverSync: durable effects, compatibility, refs and no promotion
+Error while creating SyncHealthService
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleAdjustmentAvailability
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleReconciliationEventHandler
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating EventProcessor
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating LocalEventStore
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+Error while creating SaleAdjustmentCommandService
+Stack trace:
+ #0      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:127:13)
+#1      _HttpOverridesScope.createHttpClient (dart:_http/overrides.dart:104:58)
+#2      new HttpClient (dart:_http:1349:22)
+#3      new IOClient (package:http/src/io_client.dart:101:53)
+#4      createClient (package:http/src/io_client.dart:19:10)
+#5      new Client (package:http/src/client.dart:42:37)
+#6      new SyncHealthService (package:pos_flutter/application/sync/sync_health_service.dart:18:33)
+#7      registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:207:11)
+#8      _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#9      _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#10     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#11     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:203:20)
+#12     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#13     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#14     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#15     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:395:26)
+#16     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#17     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#18     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#19     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:505:18)
+#20     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#21     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#22     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#23     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:626:28)
+#24     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#25     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#26     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#27     registerApplicationDependencies.<anonymous closure> (package:pos_flutter/core/di/application_dependencies.dart:410:20)
+#28     _ServiceFactory.getObject (package:get_it/get_it_impl.dart:182:41)
+#29     _GetItImplementation.get (package:get_it/get_it_impl.dart:481:34)
+#30     _GetItImplementation.call (package:get_it/get_it_impl.dart:554:12)
+#31     main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:62:35)
+<asynchronous suspension>
+#32     main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/core/di/sale_adjustment_dependencies_test.dart:45:9)
+<asynchronous suspension>
+#33     Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#34     Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#35     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:00 +0 -2: public DI mode=AppMode.serverSync: durable effects, compatibility, refs and no promotion [E]
+  Bad state: Network forbidden
+  test/core/di/sale_adjustment_dependencies_test.dart 127:13           main.<fn>.<fn>
+  dart:_http                                                           new HttpClient
+  package:http/src/io_client.dart 101:53                               new IOClient
+  package:http/src/io_client.dart 19:10                                createClient
+  package:http/src/client.dart 42:37                                   new Client
+  package:pos_flutter/application/sync/sync_health_service.dart 18:33  new SyncHealthService
+  package:pos_flutter/core/di/application_dependencies.dart 207:11     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 203:20     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 395:26     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 505:18     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 626:28     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  package:pos_flutter/core/di/application_dependencies.dart 410:20     registerApplicationDependencies.<fn>
+  package:get_it/get_it_impl.dart 182:41                               _ServiceFactory.getObject
+  package:get_it/get_it_impl.dart 481:34                               _GetItImplementation.get
+  package:get_it/get_it_impl.dart 554:12                               _GetItImplementation.call
+  test/core/di/sale_adjustment_dependencies_test.dart 62:35            main.<fn>.<fn>
+  
+00:00 +0 -2: Some tests failed.

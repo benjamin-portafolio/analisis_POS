@@ -1,0 +1,5 @@
+Analyzing pos_flutter...
+
+  error - lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart:202:52 - The method 'isBiggerThanValue' isn't defined for the type 'GeneratedColumn'. Try correcting the name to the name of an existing method, or defining a method named 'isBiggerThanValue'. - undefined_method
+
+1 issue found.

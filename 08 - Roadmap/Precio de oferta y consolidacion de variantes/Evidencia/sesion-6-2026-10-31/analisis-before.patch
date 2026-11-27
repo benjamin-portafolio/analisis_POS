@@ -1,0 +1,169 @@
+diff --git a/.DS_Store b/.DS_Store
+index 71a568d1d8a56e00a46f022d06c4185edb1069e0..e84ba0b3be0bb683311d5ce15e71cfe8e3b890c4 100644
+GIT binary patch
+literal 8196
+zcmeHMYitx%6u#fIv@>>qX(>>U$!;yLV6od$g@WMHmPe%(WLvr|#k!B79huJ5o!Kpq
+z)RY)skwoJw@fY#=vr(f_Vo>y#iLYoH5=kURO~gO`;twXE=gyr)+d|?GVn~?N+<Wf1
+z_ndR*esj*=JzK^YTJzaP#%dU2GBwV%3hJ&we4V#hBn2~N#6k9qMOg>4naMKLLJAQG
+z5eN|o5eN|o5x5x<pgWtBe4Tq=tcHDvK#0ICi2(n6h*IM`9`Fgl{f`dn{1Sk8DNXxC
+zW2ysun`pq}0iO`uHzl8<dO%=`pu~VMr}ZdTCms*@gy6!QL6|cHJ0qx2;O|a$QD2=Q
+zE_m372!sgCMu6Au6)Z-7QMQ)aKlQs)NaSqGv4=>5C*1<lX%4g!RNvcF<>#2=*ZW6V
+z%CGrJN{_jtY0F8I#i{hDWx8H0b{0}e>7251qKfhZiD73f;ibI1+nUPl=Tf)hSn1+8
+zmELC>V}n|Cn`3(^(>8LxftfW(WuVuzv(8wnlee?3Z<`Pc3eljp<k+#smZn&JbbZTs
+zee_sk^LiS$G_4ySSLB6t4V(539<oMk=UI9<BJg8znk(4V{sfKw<8fzzR8D~8na4)`
+z-nHC9n*gIEQ3T^$0EVpGR-w+-dy{?r>Oj)WICjE3Y7A=gT|%UT#63BqKuGjv94kL!
+zyMtO~CS_&vR?0KBS{7HPx%qA;=UCPr$2C3EvHOyqao8(5nzoeecb%Nq<~tkIw7hHV
+zHOQA)Fxtr@xvJv3?H=WB+<ivQC0-Yg2~d>Dd5a^<SFdeae{XzSN7sW>^R>z<wOU=&
+zTQFTSZ5cgdX4V_-OSu`t&YJd6KfM;)GY^_ZPN_t_(ru?kjH#-cB};E#rt34ci(ZoX
+zwE1Y>^p0qCvMlzf)$0`P19>1z5835pxyP)(qSxxHWO+ZIZ_63fi)nR@Uax2=x!Wax
+zgo_5XQPEtb`w+#BFl|=vk+rPSW2MrDC8k=`O|rI2=`Dzpi^*#BK3Pd-oRJYaj4S3^
+z^>$hNLVk#E+?jH{-J^zGe56)=r!4oo!>OFHdyFEtXwfOl{)?q~Zn7<FdQQ$q<AGXT
+z@8hnvX0t|?4!yKyNtK?^dt~i<ve8VtU{bEoyAUZO*A=6*F1|(#>(1D5f8=AVR2LNj
+z&Tm$otz;YMChcYiDL{|26YL~=pPgo(u&>!!cAovp{$Q8bpX@Tbf)c2x!ZIw!S~MVr
+zMr_0;Y{nMsLN|J_4{02N1se`LjN>s(;5eSdb9f#v;6=QO*YO74!rPd{hxiDm@HxK3
+zSNI0s;yixC1^kYSxQr|KORAKXO3S4c(n_g8ib+k<I%&JKL)s(tNoi?F8WtyzifMXa
+z`pKjtB+pK`;L}H%ymrDxcI@o9U+ui<6Yht3JjE7NFI==Zx?)X3^M=h^uLh!s+hVBx
+zI|clxpO!0r)ccV!Gh#(9s*xT_3*+$hQc^4D=_^lh?b<ukh&G23M~Ev|kyu7aBg8xF
+zBN0uaToq!hF`{ZEl!=OOdv`sF2!xi6s;ZSzPKvcHI*BY0THDAC&oKE$$NG2d9Q%n~
+zU>DgXl%WC|B3O;P&`hzt9Xlz$JJCh)okTzOV*mz*VB!&qb`J#{#t|IF<9Gs3;b}ZW
+zvHlWX#w$39*C^iKq==uyJ9roG;bWY}r#OSp{K%iekN6qC%!uW#>9LH9vtxP2)iT}S
+zMo1;XNe!?6w_X4D{~NJY=p#fRMBpYx0Hy7T_Evhh;zc|2IeD!erS>p2PF!z7aNmSF
+puEOX2a-8_pe;Cp@8mz?wJ|Q@*5dH5z1cdj0@QpRR|8M2{|8LhLwq*bS
+
+delta 116
+zcmZp1XfcprU|?W$DortDU=RQ@Ie-{MGjUEV6q~50$jH1gU^gQp^JX3aKgP*h#e+6B
+yM6)br=im@z2C4!A0d64S3evE#@H_Klei=uQi42Sk3@jj;31TEzY;!!%9A*GvxDkB-
+
+diff --git a/.obsidian/workspace.json b/.obsidian/workspace.json
+index c975dab..101bad7 100644
+--- a/.obsidian/workspace.json
++++ b/.obsidian/workspace.json
+@@ -187,51 +187,51 @@
+   },
+   "active": "5c5fc9361a1cd884",
+   "lastOpenFiles": [
+-    "08 - Roadmap/Escaneo en inventario/Plan de implementacion.md",
+-    "08 - Roadmap/Escaneo en inventario/Estado y continuidad.md",
+-    "08 - Roadmap/Escaneo en inventario",
+-    "08 - Roadmap/Venta a granel por importe/Prompts/02 - Ventana e integracion.md",
+-    "08 - Roadmap/Venta a granel por importe/Prompts/01 - Conversion y comandos.md",
+-    "08 - Roadmap/Venta a granel por importe/Prompts",
+-    "08 - Roadmap/Venta a granel por importe/Plan de implementacion.md",
+-    "08 - Roadmap/Venta a granel por importe",
+-    "tmp/catalogo3_20261013/barcodes_fuentes.png",
+-    "tmp/catalogo3_20261013/barcodes_despues.png",
+-    "tmp/catalogo3_20261013/catalogo3_antes_de_codigos.xlsx",
+-    "tmp/catalogo3_20261013/catalogo3_antes_de_codigos.csv",
+-    "tmp/catalogo3_20261013/barcodes_antes.png",
+-    "tmp/catalogo3_20261013/completar_codigos.mjs",
+-    "tmp/catalogo3_20261013/codigos_verificados.json",
+-    "tmp/catalogo3_20261013/multipack_preview.png",
+-    "tmp/catalogo3_20261013/origen_preview.png",
+-    "tmp/catalogo3_20261013/carga_preview.png",
+-    "outputs/catalogo3_20261013/catalogo3_revision.xlsx.inspect.ndjson",
+-    "outputs/catalogo3_20261013/catalogo3_revision.xlsx",
+-    "tmp/catalogo3_20261013/mapeo_validado.json",
+-    "tmp/catalogo3_20261013/danone_licuado_detalle.png",
+-    "tmp/catalogo3_20261013/danone.png",
+-    "tmp/catalogo3_20261013/bebidas_derecha.png",
+-    "tmp/catalogo3_20261013/bebidas_izquierda.png",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/presentations/api/references/cookbook/imported-deck.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/presentations/api/references/cookbook/layout.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/session-management.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/video-recording.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/tracing.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/test-generation.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/storage-state.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/running-code.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/request-mocking.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/playwright-tests.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/element-attributes.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/vue.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/react.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/migration.md",
+-    "tmp/categoria_20261013/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/gallery-spec.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/thread.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/table.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/sparkline.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/sheet.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/shape.md",
+-    "tmp/categoria_20261013/node_modules/@oai/artifact-tool/docs/spreadsheets/references/ops/range.md"
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/evidencia.sha256.json",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/resultado.json",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/analisis-continuidad.patch",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/nest-after-status.txt",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/flutter-after-status.txt",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/archivos-sesion5.json",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/flutter-archivos.txt",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/flutter-sesion5.patch",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/desarrollo/ui-third.log.gz",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/desarrollo/ui-sixth.log.gz",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/desarrollo/ui-seventh.log.gz",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-total-800x1280.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-total-360x740.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-total-1280x800.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-800x1280.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-360x740.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/ticket-1280x800.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/revision-texto-160-360x740.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/revision-800x1280.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/revision-360x740.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/visual/revision-1280x800.png",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-5-2026-10-31/Verificacion sesion 5.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-4-2026-10-31/Verificacion sesion 4.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-3-2026-10-30/Verificacion sesion 3.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-3-2026-10-30/Auditoria de escrituras.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Evidencia/sesion-2-2026-10-30/Verificacion sesion 2.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Mapa de cambios y dependencias.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Matriz de aceptacion.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Contrato funcional y de eventos.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Estado y continuidad.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Guia de sesiones.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Plan de precio de oferta.md",
++    "08 - Roadmap/Precio de oferta y consolidacion de variantes/Estrategia de migracion de datos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-5-2026-10-29/Archivos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-5-2026-10-29/Verificacion.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-4-2026-10-28/Archivos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-4-2026-10-28/Verificacion.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-4-2026-10-28/Decisiones.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-3-2026-10-28/Archivos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-3-2026-10-28/Verificacion.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-2-2026-10-28/Verificacion.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-2-2026-10-28/Estado previo revision 2.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-2-2026-10-28/Archivos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-1-2026-10-28/Verificacion.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Evidencia/sesion-1-2026-10-28/Archivos.md",
++    "08 - Roadmap/Anulaciones y devoluciones/Contrato tecnico.md"
+   ]
+ }
+\ No newline at end of file
+diff --git a/00 - Inicio/Mapa del vault.md b/00 - Inicio/Mapa del vault.md
+index 4fc6291..f8d9218 100644
+--- a/00 - Inicio/Mapa del vault.md	
++++ b/00 - Inicio/Mapa del vault.md	
+@@ -1,7 +1,7 @@
+ ---
+ tipo: indice
+ estado: activo
+-actualizado: 2026-10-19
++actualizado: 2026-10-20
+ ---
+ 
+ # Mapa del vault
+@@ -37,6 +37,8 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ 24. [[08 - Roadmap/Edicion masiva y recepcion de mercancia/Plan de implementacion|Plan de edición masiva y recepción compacta con costo, venta y existencias, en seis sesiones]]
+ 25. [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion|Plan de alertas de existencias mínimas por variante, en cinco sesiones]]
+ 26. [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion|Plan de carga CSV de hasta 200 filas, seguimiento y sincronización por paquetes]]
++27. [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion|Plan de registro de básculas y pesaje con importe en vivo en Caja, en cinco sesiones]]
++28. [[08 - Roadmap/Anulaciones y devoluciones/Plan de implementacion|Plan de anulación por error y devoluciones desde Hoy, en cinco sesiones para ambos modos]]
+ 
+ ## Secciones
+ 
+@@ -93,6 +95,7 @@ Este vault organiza el analisis del POS offline-first. La idea es que cada decis
+ | Seguimiento directo de existencias | Decidido e implementado en alta y edición de recursos | [[02 - Decisiones/ADR-0014 Seguimiento directo de existencias por variante|ADR-0014]] |
+ | Alertas de existencias mínimas por variante | Implementadas; A01–A41 verificados, A42 parcial por hardware físico. Sesión 5: 2567 Flutter incluidas 23 HTTP sin skips, restore/manual macOS | [[08 - Roadmap/Alertas de existencias minimas/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Alertas de existencias minimas/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Alertas de existencias minimas/Evidencia/2026-10-19-sesion5/README\|Verificación final y pendiente físico]] |
+ | Carga masiva CSV y seguimiento remoto | Plan documentado; implementación pendiente; hasta 200 filas y una carga pendiente a la vez en modo servidor | [[08 - Roadmap/Carga masiva y sincronizacion/Plan de implementacion\|Plan en cuatro fases]] |
++| Básculas y pesaje en Caja | Plan documentado; implementación y prueba física pendientes; Rhino BAR-8RS en Windows como primera integración | [[08 - Roadmap/Basculas y pesaje en caja/Plan de implementacion\|Plan en cinco sesiones]], [[08 - Roadmap/Basculas y pesaje en caja/Estado y continuidad\|Continuidad]], [[08 - Roadmap/Basculas y pesaje en caja/Matriz de verificacion\|Matriz B01–B38]] |
+ | Recuperación y descarte de recursos de seguimiento | Decidido; plan documentado, implementación pendiente | [[08 - Roadmap/Seguimiento de existencias/Plan de implementacion\|Plan en cinco fases]], [[02 - Decisiones/ADR-0017 Reutilizacion y descarte seguro de recursos de inventario\|ADR-0017]] |
+ | Crecimiento de eventos | En analisis | [[05 - Datos/Crecimiento y retencion de eventos|Crecimiento y retencion de eventos]] |
+ | Categorias | Implementado con pendientes identificados | [[03 - Dominio/Modulos/Categorias|Modulo Categorias]] |

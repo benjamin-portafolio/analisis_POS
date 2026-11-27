@@ -1,0 +1,4751 @@
+diff --git a/src/app.module.ts b/src/app.module.ts
+index 0ab0e5a..2cfc06d 100644
+--- a/src/app.module.ts
++++ b/src/app.module.ts
+@@ -1,3 +1,18 @@
++import { BaselineBootstrapService } from './recovery/baseline-bootstrap.service';
++import { BaselineBootstrapController } from './recovery/baseline-bootstrap.controller';
++import { RecoveryStagingService } from './recovery/recovery-staging.service';
++import { RecoveryValidationService } from './recovery/recovery-validation.service';
++import { RecoveryPublicationService } from './recovery/recovery-publication.service';
++import { CreateRecoveryDataset1794182400000 } from './migrations/1794182400000-CreateRecoveryDataset';
++import { RecoveryRuntimePolicyService } from './recovery/recovery-runtime-policy.service';
++import { APP_INTERCEPTOR } from '@nestjs/core';
++import { CreateRecoveryProtocol1794096000000 } from './migrations/1794096000000-CreateRecoveryProtocol';
++import { RecoveryController } from './recovery/recovery.controller';
++import { RecoverySessionService } from './recovery/recovery-session.service';
++import { RecoveryAuthorizationService } from './recovery/recovery-authorization.service';
++import { RecoveryEligibilityService } from './recovery/recovery-eligibility.service';
++import { ServerStateService } from './recovery/server-state.service';
++import { ServerStateInterceptor } from './recovery/server-state.interceptor';
+ import { AddOfferPricing1793404800000 } from './migrations/1793404800000-AddOfferPricing';
+ import { SaleReconciliationCreditAllocationEntity } from './entities/sale-reconciliation-credit-allocation.entity';
+ import { SaleReconciliationEffectEntity } from './entities/sale-reconciliation-effect.entity';
+@@ -66,7 +81,10 @@ import { FinancialReportController } from './reports/financial-report.controller
+ 
+ @Module({
+   imports: [
+-    ConfigModule.forRoot({ isGlobal: true }),
++    ConfigModule.forRoot({
++      isGlobal: true,
++      ignoreEnvFile: process.env.POS_IGNORE_ENV_FILE === '1',
++    }),
+     TypeOrmModule.forRootAsync({
+       inject: [ConfigService],
+       useFactory: (config: ConfigService) => ({
+@@ -79,9 +97,22 @@ import { FinancialReportController } from './reports/financial-report.controller
+         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+         synchronize: false,
+         // Registro para ejecución explícita; nunca ejecutar migraciones al arrancar.
+-        migrations: [AddOfferPricing1793404800000, AddVariantMinimumStock1792368000000, CreateSaleAdjustments1793145600000, CreateSaleReconciliationEffects1793232000000, AlignSaleAdjustmentProjectionComments1793318400000],
++        migrations: [
++          CreateRecoveryProtocol1794096000000,
++          CreateRecoveryDataset1794182400000,
++          AddOfferPricing1793404800000,
++          AddVariantMinimumStock1792368000000,
++          CreateSaleAdjustments1793145600000,
++          CreateSaleReconciliationEffects1793232000000,
++          AlignSaleAdjustmentProjectionComments1793318400000,
++        ],
+         migrationsRun: false,
+-        entities: [SaleReconciliationCreditAllocationEntity, SaleReconciliationEffectEntity, SaleAdjustmentEntity, SaleAdjustmentLineEntity, SaleCreditReductionEntity,
++        entities: [
++          SaleReconciliationCreditAllocationEntity,
++          SaleReconciliationEffectEntity,
++          SaleAdjustmentEntity,
++          SaleAdjustmentLineEntity,
++          SaleCreditReductionEntity,
+           CreditSaleEntity,
+           CustomerPaymentEntity,
+           CreditAllocationEntity,
+@@ -116,12 +147,25 @@ import { FinancialReportController } from './reports/financial-report.controller
+     }),
+   ],
+   controllers: [
++    RecoveryController,
++    BaselineBootstrapController,
+     AppController,
+     SyncController,
+     CollectionsReportController,
+     FinancialReportController,
+   ],
+-  providers: [SaleAdjustmentEventHandler,
++  providers: [
++    RecoveryRuntimePolicyService,
++    RecoverySessionService,
++    RecoveryStagingService,
++    BaselineBootstrapService,
++    RecoveryValidationService,
++    RecoveryPublicationService,
++    RecoveryAuthorizationService,
++    RecoveryEligibilityService,
++    ServerStateService,
++    { provide: APP_INTERCEPTOR, useClass: ServerStateInterceptor },
++    SaleAdjustmentEventHandler,
+     CashEventHandler,
+     AccountBalanceBaselineEventHandler,
+     CollectionsReportService,
+diff --git a/src/sync/sync.service.ts b/src/sync/sync.service.ts
+index 98af4cb..b80d0f7 100644
+--- a/src/sync/sync.service.ts
++++ b/src/sync/sync.service.ts
+@@ -1,3 +1,4 @@
++import { ServerStateService } from '../recovery/server-state.service';
+ import { SaleAdjustmentEventHandler } from './sale-adjustment-event.handler';
+ import { adjustmentDuplicateMatches, isSaleAdjustment } from './payloads/sale-adjustment-identity';
+ import { ProveedorEventHandler } from './proveedor-event.handler';
+@@ -136,6 +137,7 @@ export class SyncService {
+     private readonly accountBalanceBaselineEventHandler?: AccountBalanceBaselineEventHandler,
+     @Optional() private readonly proveedorEventHandler?: ProveedorEventHandler,
+     @Optional() private readonly saleAdjustmentEventHandler?: SaleAdjustmentEventHandler,
++    @Optional() private readonly recoveryState?: ServerStateService,
+   ) {}
+ 
+   async health(): Promise<SyncHealthResponseDto> {
+@@ -175,7 +177,7 @@ export class SyncService {
+     }
+ 
+     if (acceptedEvents.length > 0) {
+-      this.eventsGateway.notifyEventsAvailable({
++      await this.eventsGateway.notifyEventsAvailable({
+         latestServerSequence: this.maxServerSequence(acceptedEvents),
+         eventTypes: [
+           ...new Set(acceptedEvents.map((event) => event.eventType)),
+@@ -1387,7 +1389,7 @@ export class SyncService {
+       })
+       .getRawOne<{ latest_server_sequence: string | number | null }>();
+ 
+-    return Number(result?.latest_server_sequence ?? 0);
++    return Math.max(Number(result?.latest_server_sequence ?? 0),this.recoveryState?Number((await this.recoveryState.status()).baseline_high_watermark):0);
+   }
+ 
+   private toNullableString(value: string | number | null | undefined) {
+diff --git a/src/migrations/1794182400000-CreateRecoveryDataset.ts b/src/migrations/1794182400000-CreateRecoveryDataset.ts
+new file mode 100644
+index 0000000..5e9e70e
+--- /dev/null
++++ b/src/migrations/1794182400000-CreateRecoveryDataset.ts
+@@ -0,0 +1,58 @@
++import { MigrationInterface, QueryRunner } from 'typeorm';
++
++/** Durable private baseline. No automatic migration or business schema relaxation. */
++export class CreateRecoveryDataset1794182400000 implements MigrationInterface {
++  async up(q: QueryRunner): Promise<void> {
++    await q.query(
++      'SELECT singleton FROM server_state WHERE singleton FOR UPDATE',
++    );
++    const [sequence] = await q.query(
++      "SELECT pg_get_serial_sequence('events','server_sequence') AS name",
++    );
++    if (!sequence?.name)
++      throw new Error('Recovery requires the event sequence generator');
++    const identifier = sequence.name
++      .split('.')
++      .map((part: string) => '"' + part.replace(/"/g, '') + '"')
++      .join('.');
++    await q.query(`ALTER SEQUENCE ${identifier} MAXVALUE 9007199254740991`);
++    await q.query(`CREATE TABLE recovery_rows (
++      recovery_id uuid NOT NULL REFERENCES recovery_sessions(recovery_id),
++      entity text NOT NULL, row_key text NOT NULL, row_data jsonb NOT NULL,
++      PRIMARY KEY(recovery_id,entity,row_key)
++    )`);
++    await q.query(`CREATE TABLE recovery_datasets (
++      dataset_id uuid PRIMARY KEY, recovery_id uuid NOT NULL UNIQUE REFERENCES recovery_sessions(recovery_id),
++      generation_id uuid NOT NULL, manifest_bytes bytea NOT NULL, digest char(64) NOT NULL,
++      summary jsonb NOT NULL, imported_at timestamptz NOT NULL
++    )`);
++    await q.query(`CREATE TABLE recovery_dataset_chunks (
++      dataset_id uuid NOT NULL REFERENCES recovery_datasets(dataset_id),
++      chunk_index integer NOT NULL, content bytea NOT NULL CHECK(octet_length(content)<=4194304),
++      PRIMARY KEY(dataset_id,chunk_index)
++    )`);
++    await q.query(`CREATE TABLE recovery_bootstrap_grants (
++      token_hash char(64) PRIMARY KEY, server_instance_id uuid NOT NULL,
++      generation_id uuid NOT NULL, dataset_id uuid NOT NULL REFERENCES recovery_datasets(dataset_id),
++      expires_at timestamptz NOT NULL, revoked boolean NOT NULL DEFAULT false,
++      device_id text UNIQUE, issuer text NOT NULL, recipient text NOT NULL
++    )`);
++  }
++  async down(q: QueryRunner): Promise<void> {
++    const [r] = await q.query(
++      'SELECT count(*)::int AS count FROM recovery_datasets',
++    );
++    if (r.count) throw new Error('Cannot remove published recovery datasets');
++    const [sequence] = await q.query(
++      "SELECT pg_get_serial_sequence('events','server_sequence') AS name",
++    );
++    const identifier = sequence.name
++      .split('.')
++      .map((part: string) => '"' + part.replace(/"/g, '') + '"')
++      .join('.');
++    await q.query(`ALTER SEQUENCE ${identifier} NO MAXVALUE`);
++    await q.query(
++      'DROP TABLE recovery_bootstrap_grants,recovery_dataset_chunks,recovery_datasets,recovery_rows',
++    );
++  }
++}
+diff --git a/src/recovery/baseline-bootstrap.controller.ts b/src/recovery/baseline-bootstrap.controller.ts
+new file mode 100644
+index 0000000..618b138
+--- /dev/null
++++ b/src/recovery/baseline-bootstrap.controller.ts
+@@ -0,0 +1,53 @@
++import {
++  Body,
++  Controller,
++  Get,
++  Headers,
++  Param,
++  Post,
++  Res,
++} from '@nestjs/common';
++import type { Response } from 'express';
++import { BaselineBootstrapService } from './baseline-bootstrap.service';
++import { recoveryError } from './recovery-errors';
++@Controller('sync')
++export class BaselineBootstrapController {
++  constructor(private readonly bootstrap: BaselineBootstrapService) {}
++  private access(h: Record<string, string>) {
++    return {
++      protocol: h['x-pos-protocol'],
++      server: h['x-pos-server'],
++      generation: h['x-pos-generation'],
++      token: h.authorization?.replace(/^Bearer /, ''),
++    };
++  }
++  @Get('bootstrap') async descriptor(
++    @Headers() h: Record<string, string>,
++    @Res() res: Response,
++  ) {
++    const r = await this.bootstrap.descriptor(this.access(h));
++    res
++      .type('application/json')
++      .set('X-Bootstrap-Sha256', r.digest)
++      .send(r.bytes);
++  }
++  @Get('bootstrap/chunks/:index') async chunk(
++    @Headers() h: Record<string, string>,
++    @Param('index') index: string,
++    @Res() res: Response,
++  ) {
++    if (!/^(0|[1-9][0-9]*)$/.test(index))
++      recoveryError(400, 'invalid_chunk_index');
++    const r = await this.bootstrap.chunk(this.access(h), Number(index));
++    res
++      .type('application/x-ndjson')
++      .set('X-Chunk-Sha256', r.digest)
++      .send(r.bytes);
++  }
++  @Post('bindings') bind(
++    @Headers() h: Record<string, string>,
++    @Body() body: any,
++  ) {
++    return this.bootstrap.bind(this.access(h), body);
++  }
++}
+diff --git a/src/recovery/baseline-bootstrap.service.ts b/src/recovery/baseline-bootstrap.service.ts
+new file mode 100644
+index 0000000..b3c1a2c
+--- /dev/null
++++ b/src/recovery/baseline-bootstrap.service.ts
+@@ -0,0 +1,189 @@
++import { Injectable } from '@nestjs/common';
++import { randomBytes, randomUUID } from 'node:crypto';
++import { DataSource, EntityManager } from 'typeorm';
++import { recoveryError } from './recovery-errors';
++import { sha256 } from './recovery-contract';
++import { BusinessAccess } from './server-state.service';
++
++/** Local operator grants enrollment; HTTP never accepts a historical user_id as authority. */
++@Injectable()
++export class BaselineBootstrapService {
++  constructor(private readonly db: DataSource) {}
++  static async grant(m: EntityManager, issuer: string, recipient: string) {
++    if (
++      ![issuer, recipient].every(
++        (x) => typeof x === 'string' && x.trim() && x.length <= 120,
++      )
++    )
++      recoveryError(400, 'invalid_enrollment');
++    const [s] = await m.query(
++      'SELECT * FROM server_state WHERE singleton FOR UPDATE',
++    );
++    if (s.mode !== 'active' || !s.dataset_id)
++      recoveryError(409, 'bootstrap_unavailable');
++    const token = randomBytes(32).toString('hex');
++    await m.query(
++      "INSERT INTO recovery_bootstrap_grants(token_hash,server_instance_id,generation_id,dataset_id,expires_at,issuer,recipient) VALUES($1,$2,$3,$4,now()+interval '30 minutes',$5,$6)",
++      [
++        sha256(token),
++        s.server_instance_id,
++        s.generation_id,
++        s.dataset_id,
++        issuer,
++        recipient,
++      ],
++    );
++    await m.query(
++      "INSERT INTO recovery_audit(action,details) VALUES('bootstrap_grant',$1)",
++      [{ issuer, recipient, dataset_id: s.dataset_id }],
++    );
++    return {
++      token,
++      server_instance_id: s.server_instance_id,
++      generation_id: s.generation_id,
++      dataset_id: s.dataset_id,
++    };
++  }
++  private access<T>(
++    a: BusinessAccess,
++    fn: (m: EntityManager, s: any, g: any, d: any) => Promise<T>,
++  ) {
++    return this.db.transaction(async (m) => {
++      const [s] = await m.query(
++        'SELECT * FROM server_state WHERE singleton FOR SHARE',
++      );
++      if (a.protocol !== '2' || !a.server || !a.generation)
++        recoveryError(426, 'client_upgrade_required');
++      if (a.server !== s.server_instance_id || a.generation !== s.generation_id)
++        recoveryError(409, 'generation_mismatch');
++      if (s.mode === 'recovering') recoveryError(423, 'server_recovering');
++      if (s.mode !== 'active' || !s.dataset_id)
++        recoveryError(409, 'bootstrap_unavailable');
++      if (!a.token || !/^[0-9a-f]{64}$/.test(a.token))
++        recoveryError(401, 'enrollment_required');
++      const [g] = await m.query(
++        'SELECT * FROM recovery_bootstrap_grants WHERE token_hash=$1 FOR UPDATE',
++        [sha256(a.token)],
++      );
++      if (
++        !g ||
++        g.revoked ||
++        new Date(g.expires_at).getTime() <= Date.now() ||
++        g.server_instance_id !== s.server_instance_id ||
++        g.generation_id !== s.generation_id ||
++        g.dataset_id !== s.dataset_id
++      )
++        recoveryError(403, 'invalid_enrollment');
++      const [d] = await m.query(
++        'SELECT * FROM recovery_datasets WHERE dataset_id=$1',
++        [s.dataset_id],
++      );
++      if (!d || sha256(d.manifest_bytes) !== d.digest)
++        recoveryError(422, 'bootstrap_integrity');
++      return fn(m, s, g, d);
++    });
++  }
++  descriptor(a: BusinessAccess) {
++    return this.access(a, async (_m, _s, _g, d) => ({
++      bytes: d.manifest_bytes,
++      digest: d.digest,
++    }));
++  }
++  chunk(a: BusinessAccess, index: number) {
++    if (!Number.isSafeInteger(index) || index < 0)
++      recoveryError(400, 'invalid_chunk_index');
++    return this.access(a, async (m, _s, _g, d) => {
++      const descriptor = JSON.parse(d.manifest_bytes.toString('utf8')).chunks[
++        index
++      ];
++      if (!descriptor) recoveryError(404, 'bootstrap_chunk_not_found');
++      const [c] = await m.query(
++        'SELECT content FROM recovery_dataset_chunks WHERE dataset_id=$1 AND chunk_index=$2',
++        [d.dataset_id, index],
++      );
++      if (
++        !c ||
++        sha256(c.content) !== descriptor.sha256 ||
++        c.content.length !== descriptor.bytes
++      )
++        recoveryError(422, 'bootstrap_integrity');
++      return { bytes: c.content, digest: descriptor.sha256 };
++    });
++  }
++  bind(a: BusinessAccess, body: any) {
++    if (
++      !body ||
++      body.protocol_version !== 1 ||
++      Object.keys(body).length !== 3 ||
++      !Object.hasOwn(body, 'dataset_id') ||
++      !Object.hasOwn(body, 'bootstrap_digest')
++    )
++      recoveryError(400, 'invalid_bootstrap_ack');
++    return this.access(a, async (m, s, g, d) => {
++      if (
++        body.dataset_id !== d.dataset_id ||
++        body.bootstrap_digest !== d.digest
++      )
++        recoveryError(409, 'bootstrap_digest_mismatch');
++      // Stable response after a lost reply without storing the plaintext secret.
++      const token = sha256('pos.sync.binding/1/' + a.token);
++      let device = g.device_id;
++      if (!device) {
++        do {
++          device = randomUUID();
++        } while (
++          (
++            await m.query('SELECT 1 FROM events WHERE device_id=$1 LIMIT 1', [
++              device,
++            ])
++          ).length
++        );
++        await m.query(
++          'UPDATE recovery_bootstrap_grants SET device_id=$2 WHERE token_hash=$1',
++          [g.token_hash, device],
++        );
++        await m.query(
++          "INSERT INTO sync_bindings(token_hash,server_instance_id,generation_id,dataset_id,device_id,bootstrap_digest,baseline_high_watermark,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval '30 days')",
++          [
++            sha256(token),
++            s.server_instance_id,
++            s.generation_id,
++            d.dataset_id,
++            device,
++            d.digest,
++            s.baseline_high_watermark,
++          ],
++        );
++        await m.query(
++          "INSERT INTO recovery_audit(action,details) VALUES('bootstrap_bound',$1)",
++          [
++            {
++              dataset_id: d.dataset_id,
++              device_id: device,
++              recipient: g.recipient,
++            },
++          ],
++        );
++      }
++      const [binding] = await m.query(
++        'SELECT expires_at,revoked FROM sync_bindings WHERE token_hash=$1',
++        [sha256(token)],
++      );
++      if (
++        !binding ||
++        binding.revoked ||
++        new Date(binding.expires_at).getTime() <= Date.now()
++      )
++        recoveryError(403, 'invalid_binding');
++      return {
++        token,
++        device_id: device,
++        server_instance_id: s.server_instance_id,
++        generation_id: s.generation_id,
++        dataset_id: d.dataset_id,
++        baseline_high_watermark: String(s.baseline_high_watermark),
++        expires_at: binding.expires_at,
++      };
++    });
++  }
++}
+diff --git a/src/recovery/recovery-admin.ts b/src/recovery/recovery-admin.ts
+new file mode 100644
+index 0000000..e1fa6a6
+--- /dev/null
++++ b/src/recovery/recovery-admin.ts
+@@ -0,0 +1,114 @@
++import { BaselineBootstrapService } from './baseline-bootstrap.service';
++import { CreateRecoveryDataset1794182400000 } from '../migrations/1794182400000-CreateRecoveryDataset';
++/** Local-only operator tool. Never loads .env or accepts an HTTP request. */
++import 'reflect-metadata';
++import { readFileSync, writeFileSync } from 'node:fs';
++import { DataSource } from 'typeorm';
++import { CreateRecoveryProtocol1794096000000 } from '../migrations/1794096000000-CreateRecoveryProtocol';
++import {
++  RecoveryAuthorizationService,
++  RecoveryGrant,
++} from './recovery-authorization.service';
++
++async function main() {
++  const [command, inputFile, outputFile] = process.argv.slice(2);
++  if (
++    ![
++      'migrate',
++      'enable',
++      'disable',
++      'grant',
++      'bootstrap-grant',
++      'status',
++    ].includes(command)
++  )
++    throw new Error(
++      'Usage: recovery-admin migrate|enable|disable|status OR grant|bootstrap-grant input.json secret-output.json',
++    );
++  const db = await new DataSource({
++    type: 'postgres',
++    host: process.env.DATABASE_HOST,
++    port: Number(process.env.DATABASE_PORT),
++    username: process.env.DATABASE_USER,
++    password: process.env.DATABASE_PASSWORD,
++    database: process.env.DATABASE_NAME,
++    synchronize: false,
++    migrationsRun: false,
++    migrations: [
++      CreateRecoveryProtocol1794096000000,
++      CreateRecoveryDataset1794182400000,
++    ],
++  }).initialize();
++  try {
++    if (command === 'migrate') {
++      console.log(
++        (await db.runMigrations({ transaction: 'all' })).map((m) => m.name),
++      );
++      return;
++    }
++    const result = await db.transaction(async (m) => {
++      const [s] = await m.query(
++        'SELECT * FROM server_state WHERE singleton FOR UPDATE',
++      );
++      if (command === 'status') return s;
++      if (command === 'enable' || command === 'disable') {
++        if (command === 'enable' && s.dataset_id)
++          throw new Error('Published dataset cannot be recovered again');
++        await m.query(
++          'UPDATE server_state SET recovery_enabled=$1,revision=revision+1 WHERE singleton',
++          [command === 'enable'],
++        );
++        if (command === 'disable')
++          await m.query('UPDATE recovery_authorizations SET revoked=true');
++        await m.query(
++          'INSERT INTO recovery_audit(action,details) VALUES($1,$2)',
++          [command, { issuer: process.env.USER ?? 'local-operator' }],
++        );
++        return { recovery_enabled: command === 'enable', mode: s.mode };
++      }
++      if (!inputFile || !outputFile)
++        throw new Error(
++          'Grant requires input JSON and a new private output path',
++        );
++      const input = JSON.parse(
++        readFileSync(inputFile, 'utf8'),
++      ) as RecoveryGrant;
++      if (command === 'bootstrap-grant') {
++        const grant = await BaselineBootstrapService.grant(
++          m,
++          input.issuer,
++          input.recipient,
++        );
++        writeFileSync(outputFile, JSON.stringify(grant), {
++          mode: 0o600,
++          flag: 'wx',
++        });
++        return { dataset_id: grant.dataset_id, secret_file: outputFile };
++      }
++      const token = await new RecoveryAuthorizationService().grant(m, input);
++      // Exclusive create + 0600; never print secret or replace an existing file.
++      writeFileSync(
++        outputFile,
++        JSON.stringify({
++          token,
++          recovery_id: input.recovery_id,
++          package_id: input.package_id,
++          server_instance_id: s.server_instance_id,
++          generation_id: s.generation_id,
++        }),
++        { mode: 0o600, flag: 'wx' },
++      );
++      return { recovery_id: input.recovery_id, secret_file: outputFile };
++    });
++    console.log(JSON.stringify(result));
++  } finally {
++    await db.destroy();
++  }
++}
++if (require.main === module)
++  void main().catch((e: unknown) => {
++    console.error(
++      e instanceof Error ? e.message : 'Administrative operation failed',
++    );
++    process.exitCode = 1;
++  });
+diff --git a/src/recovery/recovery-authorization.service.ts b/src/recovery/recovery-authorization.service.ts
+new file mode 100644
+index 0000000..923fbb4
+--- /dev/null
++++ b/src/recovery/recovery-authorization.service.ts
+@@ -0,0 +1,127 @@
++import { Injectable } from '@nestjs/common';
++import { randomBytes } from 'node:crypto';
++import { EntityManager } from 'typeorm';
++import { recoveryError } from './recovery-errors';
++import { isUuid, sha256 } from './recovery-contract';
++export interface RecoveryGrant {
++  recovery_id: string;
++  package_id: string;
++  manifest_digest: string;
++  source_device_id: string;
++  issuer: string;
++  recipient: string;
++}
++export const RECOVERY_OPERATIONS = [
++  'eligibility',
++  'start',
++  'chunk',
++  'progress',
++  'abort',
++  'validate',
++  'finalize',
++];
++@Injectable()
++export class RecoveryAuthorizationService {
++  async authorize(
++    m: EntityManager,
++    state: any,
++    token: string,
++    operation: string,
++    recoveryId?: string,
++  ) {
++    if (!token || !/^[0-9a-f]{64}$/.test(token))
++      recoveryError(401, 'recovery_unauthorized');
++    const [grant] = await m.query(
++      'SELECT * FROM recovery_authorizations WHERE token_hash=$1 FOR UPDATE',
++      [sha256(token)],
++    );
++    const completed =
++      !state.recovery_enabled &&
++      ['progress', 'finalize'].includes(operation) &&
++      recoveryId &&
++      (
++        await m.query(
++          "SELECT 1 FROM recovery_sessions WHERE recovery_id=$1 AND state='completed'",
++          [recoveryId],
++        )
++      ).length > 0;
++    if (
++      (!state.recovery_enabled && !completed) ||
++      !grant ||
++      grant.revoked ||
++      new Date(grant.expires_at).getTime() <= Date.now() ||
++      grant.server_instance_id !== state.server_instance_id ||
++      !grant.operations.includes(operation) ||
++      (recoveryId && grant.recovery_id !== recoveryId)
++    )
++      recoveryError(403, 'recovery_forbidden');
++    return grant;
++  }
++  /** Only called by the local administrative tool; no HTTP route. Renew keeps ID/digest. */
++  async grant(m: EntityManager, input: RecoveryGrant): Promise<string> {
++    if (
++      !isUuid(input.recovery_id) ||
++      !isUuid(input.package_id) ||
++      !/^[0-9a-f]{64}$/.test(input.manifest_digest) ||
++      ![input.source_device_id, input.issuer, input.recipient].every(
++        (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 120,
++      )
++    )
++      recoveryError(400, 'invalid_grant');
++    const [s] = await m.query(
++      'SELECT * FROM server_state WHERE singleton FOR UPDATE',
++    );
++    const [session] = await m.query(
++      'SELECT * FROM recovery_sessions WHERE recovery_id=$1 OR package_id=$2',
++      [input.recovery_id, input.package_id],
++    );
++    const completed =
++      session?.state === 'completed' &&
++      session.receipt?.dataset_id === s.dataset_id;
++    if (!s.recovery_enabled && !completed)
++      recoveryError(403, 'recovery_disabled');
++    if (
++      (s.dataset_id && !completed) ||
++      (s.active_recovery_id && s.active_recovery_id !== input.recovery_id)
++    )
++      recoveryError(409, 'active_recovery');
++    if (
++      session &&
++      (session.recovery_id !== input.recovery_id ||
++        session.package_id !== input.package_id ||
++        session.manifest_digest !== input.manifest_digest ||
++        session.source_device_id !== input.source_device_id ||
++        session.state === 'aborted')
++    )
++      recoveryError(409, 'digest_reuse');
++    await m.query(
++      'UPDATE recovery_authorizations SET revoked=true WHERE recovery_id=$1',
++      [input.recovery_id],
++    );
++    const token = randomBytes(32).toString('hex');
++    await m.query(
++      `INSERT INTO recovery_authorizations(token_hash,server_instance_id,generation_id,recovery_id,package_id,manifest_digest,source_device_id,operations,expires_at,issuer,recipient,consumed)
++      VALUES($1,$2,$3,$4,$5,$6,$7,$8,now()+interval '30 minutes',$9,$10,$11)`,
++      [
++        sha256(token),
++        s.server_instance_id,
++        s.generation_id,
++        input.recovery_id,
++        input.package_id,
++        input.manifest_digest,
++        input.source_device_id,
++        session?.state === 'completed'
++          ? ['progress', 'finalize']
++          : RECOVERY_OPERATIONS,
++        input.issuer,
++        input.recipient,
++        !!session,
++      ],
++    );
++    await m.query(
++      `INSERT INTO recovery_audit(recovery_id,action,details) VALUES($1,'grant',$2)`,
++      [input.recovery_id, { ...input, renewed: !!session }],
++    );
++    return token;
++  }
++}
+diff --git a/src/recovery/recovery-contract.ts b/src/recovery/recovery-contract.ts
+new file mode 100644
+index 0000000..d5a355b
+--- /dev/null
++++ b/src/recovery/recovery-contract.ts
+@@ -0,0 +1,253 @@
++import { createHash } from 'node:crypto';
++import { TextDecoder } from 'node:util';
++import { RECOVERY_ENTITIES } from './recovery-schema';
++import { recoveryError } from './recovery-errors';
++export const RECOVERY_LIMITS = {
++  manifest_bytes: 16777216,
++  chunk_bytes: 4194304,
++  chunk_rows: 1000,
++  chunks: 100000,
++  total_bytes: 107374182400,
++  progress_page: 500,
++} as const;
++export const sha256 = (bytes: Buffer | string) =>
++  createHash('sha256').update(bytes).digest('hex');
++export const isUuid = (v: unknown): v is string =>
++  typeof v === 'string' &&
++  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
++export function canonical(value: any): string {
++  if (value === null || typeof value === 'string' || typeof value === 'boolean')
++    return JSON.stringify(value);
++  if (
++    typeof value === 'number' &&
++    Number.isSafeInteger(value) &&
++    !Object.is(value, -0)
++  )
++    return String(value);
++  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
++  if (value && typeof value === 'object')
++    return (
++      '{' +
++      Object.keys(value)
++        .sort()
++        .map((k) => JSON.stringify(k) + ':' + canonical(value[k]))
++        .join(',') +
++      '}'
++    );
++  return recoveryError(400, 'invalid_canonical_json');
++}
++export function parseCanonical(bytes: Buffer): any {
++  try {
++    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
++    const value = JSON.parse(text);
++    if (canonical(value) !== text) recoveryError(400, 'noncanonical_json');
++    return value;
++  } catch (e) {
++    if (e?.getStatus) throw e;
++    return recoveryError(400, 'invalid_json');
++  }
++}
++function keys(value: any, expected: string[]) {
++  if (
++    !value ||
++    typeof value !== 'object' ||
++    Array.isArray(value) ||
++    Object.keys(value).some((k) => !expected.includes(k)) ||
++    expected.some((k) => !(k in value))
++  )
++    recoveryError(400, 'invalid_manifest_fields');
++}
++function decimal(v: unknown) {
++  return (
++    typeof v === 'string' &&
++    /^(0|[1-9][0-9]*)$/.test(v) &&
++    BigInt(v) <= 9007199254740991n
++  );
++}
++function iso(v: unknown) {
++  try {
++    return (
++      typeof v === 'string' &&
++      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v) &&
++      new Date(v).toISOString() === v
++    );
++  } catch {
++    return false;
++  }
++}
++export interface RecoveryChunk {
++  index: number;
++  entity: string;
++  file: string;
++  rows: number;
++  bytes: number;
++  sha256: string;
++}
++export interface RecoveryManifest {
++  package_id: string;
++  source: {
++    device_id: string;
++    schema_version: number;
++    schema_fingerprint: string;
++  };
++  chunks: RecoveryChunk[];
++  [key: string]: any;
++}
++export function parseManifest(bytes: Buffer): RecoveryManifest {
++  if (
++    !Buffer.isBuffer(bytes) ||
++    !bytes.length ||
++    bytes.length > RECOVERY_LIMITS.manifest_bytes
++  )
++    recoveryError(413, 'manifest_size');
++  const v = parseCanonical(bytes);
++  keys(v, [
++    'format',
++    'package_id',
++    'cut_at',
++    'source',
++    'checkpoint',
++    'baseline_high_watermark',
++    'contracts',
++    'eligibility',
++    'coverage',
++    'exclusions',
++    'chunks',
++  ]);
++  if (v.format !== 'pos-server-recovery/1')
++    recoveryError(412, 'incompatible_contract');
++  keys(v.source, [
++    'mode',
++    'device_id',
++    'server_instance_id',
++    'generation_id',
++    'identity_provenance',
++    'schema_version',
++    'schema_fingerprint',
++    'app_revision',
++  ]);
++  keys(v.checkpoint, ['last_full_pull_sequence', 'last_full_pull_at']);
++  keys(v.contracts, ['recovery', 'bootstrap', 'sale_adjustments', 'pricing']);
++  keys(v.eligibility, ['pending', 'failed', 'unresolved_incidents']);
++  keys(v.coverage, ['global_completeness', 'dependency_closure']);
++  if (
++    !isUuid(v.package_id) ||
++    !iso(v.cut_at) ||
++    v.source.mode !== 'server_sync' ||
++    typeof v.source.device_id !== 'string' ||
++    !v.source.device_id.trim() ||
++    v.source.device_id.length > 120 ||
++    !Number.isSafeInteger(v.source.schema_version) ||
++    v.source.schema_version < 1 ||
++    !/^[0-9a-f]{64}$/.test(v.source.schema_fingerprint) ||
++    typeof v.source.app_revision !== 'string' ||
++    !v.source.app_revision ||
++    !['legacy_unknown', 'known'].includes(v.source.identity_provenance) ||
++    (v.source.identity_provenance === 'legacy_unknown'
++      ? v.source.server_instance_id !== null || v.source.generation_id !== null
++      : !isUuid(v.source.server_instance_id) ||
++        !isUuid(v.source.generation_id)) ||
++    (v.checkpoint.last_full_pull_sequence !== null &&
++      !decimal(v.checkpoint.last_full_pull_sequence)) ||
++    (v.checkpoint.last_full_pull_at !== null &&
++      !iso(v.checkpoint.last_full_pull_at)) ||
++    (v.checkpoint.last_full_pull_sequence === null &&
++      v.checkpoint.last_full_pull_at !== null) ||
++    !decimal(v.baseline_high_watermark) ||
++    (v.checkpoint.last_full_pull_sequence !== null &&
++      BigInt(v.baseline_high_watermark) <
++        BigInt(v.checkpoint.last_full_pull_sequence)) ||
++    !Object.values(v.eligibility).every(
++      (x) => Number.isSafeInteger(x) && Number(x) >= 0,
++    ) ||
++    !['unknown', 'known_incomplete'].includes(v.coverage.global_completeness) ||
++    !['validated', 'unchecked'].includes(v.coverage.dependency_closure) ||
++    !Array.isArray(v.exclusions) ||
++    !Array.isArray(v.chunks)
++  )
++    recoveryError(400, 'invalid_manifest');
++  if (
++    v.contracts.recovery !== 1 ||
++    v.contracts.bootstrap !== 1 ||
++    v.contracts.sale_adjustments !== 1 ||
++    canonical(v.contracts.pricing) !== '[1,2]'
++  )
++    recoveryError(412, 'incompatible_contract');
++  // Receiving authenticates transport, never attests business eligibility/closure.
++  for (const x of v.exclusions) {
++    keys(x, ['entity', 'count', 'reason']);
++    if (
++      !['drafts', 'quotations', 'preferences', 'local_journals'].includes(
++        x.entity,
++      ) ||
++      !Number.isSafeInteger(x.count) ||
++      x.count < 0 ||
++      typeof x.reason !== 'string'
++    )
++      recoveryError(400, 'invalid_exclusion');
++  }
++  let total = 0;
++  if (v.chunks.length > RECOVERY_LIMITS.chunks)
++    recoveryError(413, 'chunk_count');
++  for (const [index, c] of v.chunks.entries()) {
++    keys(c, ['index', 'entity', 'file', 'rows', 'bytes', 'sha256']);
++    if (
++      c.index !== index ||
++      !RECOVERY_ENTITIES.includes(c.entity) ||
++      c.file !== `${String(index).padStart(6, '0')}-${c.entity}.ndjson` ||
++      !Number.isInteger(c.rows) ||
++      c.rows < 1 ||
++      c.rows > RECOVERY_LIMITS.chunk_rows ||
++      !Number.isInteger(c.bytes) ||
++      c.bytes < 1 ||
++      c.bytes > RECOVERY_LIMITS.chunk_bytes ||
++      !/^[0-9a-f]{64}$/.test(c.sha256)
++    )
++      recoveryError(400, 'invalid_chunk_descriptor');
++    total += c.bytes;
++  }
++  if (total > RECOVERY_LIMITS.total_bytes) recoveryError(413, 'package_size');
++  return v;
++}
++export function validateChunk(bytes: Buffer, descriptor: RecoveryChunk): void {
++  if (!Buffer.isBuffer(bytes) || bytes.length > RECOVERY_LIMITS.chunk_bytes)
++    recoveryError(413, 'chunk_size');
++  if (bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
++    recoveryError(422, 'chunk_integrity');
++  let text: string;
++  try {
++    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
++  } catch {
++    return recoveryError(400, 'invalid_utf8');
++  }
++  if (!text.endsWith('\n')) recoveryError(400, 'ndjson_requires_lf');
++  const lines = text.slice(0, -1).split('\n');
++  if (lines.length !== descriptor.rows) recoveryError(422, 'chunk_rows');
++  const seen = new Set<string>();
++  for (const line of lines) {
++    const v = parseCanonical(Buffer.from(line));
++    keys(v, ['entity', 'row']);
++    if (
++      v.entity !== descriptor.entity ||
++      !v.row ||
++      typeof v.row !== 'object' ||
++      Array.isArray(v.row) ||
++      !Object.keys(v.row).length
++    )
++      recoveryError(400, 'invalid_chunk_row');
++    if (seen.has(line)) recoveryError(422, 'duplicate_chunk_row');
++    seen.add(line);
++  }
++  // Typed fields, cross-chunk primary keys and business invariants belong to S4.
++}
++/** S4 requests: no success endpoint is exposed until a real engine exists. */
++export interface RecoveryValidationRequest {
++  protocol_version: 1;
++  manifest_digest: string;
++  expected_revision: number;
++}
++export interface RecoveryFinalizationRequest {
++  protocol_version: 1;
++  validation_digest: string;
++  expected_revision: number;
++}
+diff --git a/src/recovery/recovery-import.postgres.spec.ts b/src/recovery/recovery-import.postgres.spec.ts
+new file mode 100644
+index 0000000..4e64565
+--- /dev/null
++++ b/src/recovery/recovery-import.postgres.spec.ts
+@@ -0,0 +1,756 @@
++import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
++import { execFile, execFileSync } from 'node:child_process';
++import { promisify } from 'node:util';
++import 'reflect-metadata';
++import { DataSource } from 'typeorm';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { randomUUID } from 'node:crypto';
++import { spawn, ChildProcess } from 'node:child_process';
++import { once } from 'node:events';
++import { CreateRecoveryProtocol1794096000000 } from '../migrations/1794096000000-CreateRecoveryProtocol';
++import { CreateRecoveryDataset1794182400000 } from '../migrations/1794182400000-CreateRecoveryDataset';
++import { RecoveryAuthorizationService } from './recovery-authorization.service';
++import { BaselineBootstrapService } from './baseline-bootstrap.service';
++import { InventoryUnitSeedService } from '../inventory/inventory-unit-seed.service';
++import { canonical, sha256 } from './recovery-contract';
++import { BUSINESS_TABLES } from './recovery-schema';
++
++jest.setTimeout(30000);
++const integration =
++  process.env.RUN_RECOVERY_S4_POSTGRES === '1' ? describe : describe.skip;
++integration(
++  'S4: isolated PostgreSQL, real HTTP module, S3 Flutter package',
++  () => {
++    let db: DataSource,
++      child: ChildProcess,
++      url: string,
++      token: string,
++      state: any,
++      id: string,
++      manifest: any,
++      chunks: Buffer[],
++      digest: string;
++    const fixture = join(process.cwd(), 'test/fixtures/recovery_s3');
++    const sourceManifest = JSON.parse(
++      readFileSync(join(fixture, 'manifest.json'), 'utf8'),
++    );
++    const sourceChunks = sourceManifest.chunks.map((c: any) =>
++      readFileSync(join(fixture, c.file)),
++    );
++    async function connect() {
++      db = await new DataSource({
++        type: 'postgres',
++        host: '127.0.0.1',
++        port: 55484,
++        username: 'recovery_test',
++        database: 'pos_nest_test_recovery_s4',
++        entities: [__dirname + '/../entities/*.entity.ts'],
++        synchronize: false,
++      }).initialize();
++    }
++    async function server() {
++      child = spawn(
++        process.execPath,
++        ['-r', 'ts-node/register', 'test/support/recovery-s4-server.ts'],
++        {
++          env: {
++            ...process.env,
++            POS_IGNORE_ENV_FILE: '1',
++            DATABASE_USER: 'recovery_s4_runtime',
++            DATABASE_PASSWORD: 'isolated_fixture',
++          },
++          stdio: ['ignore', 'pipe', 'pipe'],
++        },
++      );
++      let log = '';
++      url = await new Promise<string>((resolve, reject) => {
++        const t = setTimeout(() => reject(new Error(log)), 25000);
++        child.stdout!.on('data', (d) => {
++          log += d;
++          const m = /RECOVERY_READY (http:\/\/[^\s]+)/.exec(log);
++          if (m) {
++            clearTimeout(t);
++            resolve(m[1]);
++          }
++        });
++        child.stderr!.on('data', (d) => {
++          log += d;
++        });
++        child.once('exit', () => {
++          clearTimeout(t);
++          reject(new Error(log));
++        });
++      });
++    }
++    async function stop() {
++      if (child && child.exitCode === null && !child.signalCode) {
++        const p = once(child, 'exit');
++        child.kill('SIGTERM');
++        await p;
++      }
++    }
++    const headers = () => ({
++      'X-POS-Protocol': '1',
++      'X-POS-Server': state.server_instance_id,
++      'X-POS-Generation': state.generation_id,
++      Authorization: 'Bearer ' + token,
++      'Content-Type': 'application/json',
++    });
++    async function request(
++      path: string,
++      body?: any,
++      extra: any = {},
++      method = body === undefined ? 'GET' : 'POST',
++    ) {
++      const r = await fetch(url + path, {
++        method,
++        headers: { ...headers(), ...extra },
++        body:
++          body === undefined
++            ? undefined
++            : Buffer.isBuffer(body)
++              ? body
++              : JSON.stringify(body),
++      });
++      const bytes = Buffer.from(await r.arrayBuffer());
++      let value: any;
++      try {
++        value = JSON.parse(bytes.toString());
++      } catch {
++        value = bytes;
++      }
++
++      return { status: r.status, body: value, bytes };
++    }
++    async function prepare(mutate?: (m: any, chunks: Buffer[]) => void) {
++      manifest = JSON.parse(JSON.stringify(sourceManifest));
++      manifest.package_id = randomUUID();
++      chunks = sourceChunks.map(Buffer.from);
++      mutate?.(manifest, chunks);
++      manifest.chunks.forEach((c: any, i: number) => {
++        c.bytes = chunks[i].length;
++        c.rows = chunks[i].toString().trimEnd().split('\n').length;
++        c.sha256 = sha256(chunks[i]);
++      });
++      digest = sha256(canonical(manifest));
++      id = randomUUID();
++      token = await db.transaction((m) =>
++        new RecoveryAuthorizationService().grant(m, {
++          recovery_id: id,
++          package_id: manifest.package_id,
++          manifest_digest: digest,
++          source_device_id: manifest.source.device_id,
++          issuer: 'fixture-admin',
++          recipient: 'fixture-operator',
++        }),
++      );
++      expect(
++        (
++          await request(
++            '/recovery/sessions',
++            Buffer.from(canonical(manifest)),
++            {
++              'Idempotency-Key': manifest.package_id,
++              'X-Manifest-Sha256': digest,
++            },
++          )
++        ).status,
++      ).toBe(201);
++    }
++    async function upload(skip = -1) {
++      for (const c of manifest.chunks)
++        if (c.index !== skip) {
++          const r = await request(
++            `/recovery/sessions/${id}/chunks/${c.index}`,
++            chunks[c.index],
++            {
++              'Content-Type': 'application/x-ndjson',
++              'X-Chunk-Sha256': c.sha256,
++            },
++            'PUT',
++          );
++          expect(r.status).toBe(201);
++        }
++    }
++    const progress = () => request(`/recovery/sessions/${id}`);
++    const validate = async () =>
++      request(`/recovery/sessions/${id}/validate`, {
++        protocol_version: 1,
++        manifest_digest: digest,
++        expected_revision: (await progress()).body.revision,
++      });
++    const finalize = (v: any) =>
++      request(`/recovery/sessions/${id}/finalize`, {
++        protocol_version: 1,
++        validation_digest: v.validation_digest,
++        expected_revision: v.revision,
++      });
++    beforeAll(async () => {
++      if (
++        process.env.DATABASE_HOST !== '127.0.0.1' ||
++        process.env.DATABASE_PORT !== '55484' ||
++        process.env.DATABASE_NAME !== 'pos_nest_test_recovery_s4'
++      )
++        throw new Error('Dedicated S4 cluster required');
++      await connect();
++      const [identity] = await db.query(
++        "SELECT current_database() AS database,current_setting('data_directory') AS directory",
++      );
++      expect(identity).toEqual({
++        database: 'pos_nest_test_recovery_s4',
++        directory: '/tmp/pos-recovery-s4-pg',
++      });
++      await db.query('DROP SCHEMA public CASCADE');
++      await db.query('CREATE SCHEMA public');
++      await db.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
++      await db.synchronize();
++      const q = db.createQueryRunner();
++      await q.startTransaction();
++      try {
++        await new CreateRecoveryProtocol1794096000000().up(q);
++        await new CreateRecoveryDataset1794182400000().up(q);
++        await q.commitTransaction();
++      } catch (e) {
++        await q.rollbackTransaction();
++        throw e;
++      } finally {
++        await q.release();
++      }
++      await db.query(
++        "DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='recovery_s4_runtime') THEN CREATE ROLE recovery_s4_runtime LOGIN PASSWORD 'isolated_fixture' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF; END $$",
++      );
++      await db.query('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
++      await db.query('GRANT USAGE ON SCHEMA public TO recovery_s4_runtime');
++      await db.query(
++        'GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO recovery_s4_runtime',
++      );
++      await db.query(
++        'GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO recovery_s4_runtime',
++      );
++      await db.query(
++        'GRANT UPDATE ON SEQUENCE events_server_sequence_seq TO recovery_s4_runtime',
++      );
++      await server();
++    }, 60000);
++    afterAll(async () => {
++      await stop();
++      if (db?.isInitialized) await db.destroy();
++    }, 30000);
++    beforeEach(async () => {
++      await db.query(
++        "UPDATE server_state SET mode='empty',active_recovery_id=null,dataset_id=null,baseline_high_watermark=0,recovery_enabled=true",
++      );
++      await db.query(
++        'TRUNCATE recovery_bootstrap_grants,recovery_dataset_chunks,recovery_datasets,recovery_rows,recovery_chunks,recovery_authorizations,recovery_audit,sync_bindings,recovery_sessions CASCADE',
++      );
++      for (const table of BUSINESS_TABLES)
++        await db.query(`TRUNCATE "${table}" CASCADE`);
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      [state] = await db.query('SELECT * FROM server_state');
++    });
++    test('valid S3 package, idempotent validation/finalize, restart and lost response; new event sequence > H; post-publication abort rejected', async () => {
++      await prepare();
++      await upload();
++      const v = (await validate()).body;
++      expect(v.state).toBe('ready_to_commit');
++      expect(v.diagnostic.valid).toBe(true);
++      expect(
++        (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++      ).toBe(0);
++      expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++        'recovering',
++      );
++      expect((await validate()).body.validation_digest).toBe(
++        v.validation_digest,
++      );
++      const f = await finalize(v);
++      expect(f.status).toBe(200);
++      expect(f.body.state).toBe('completed');
++      expect((await finalize(v)).body.receipt).toEqual(f.body.receipt);
++      await stop();
++      await server();
++      expect((await progress()).body.receipt).toEqual(f.body.receipt);
++      expect(
++        (
++          await request(`/recovery/sessions/${id}/abort`, {
++            protocol_version: 1,
++            expected_revision: f.body.revision,
++            reason: 'after publication',
++          })
++        ).status,
++      ).toBe(409);
++      await db.query(
++        "UPDATE recovery_authorizations SET expires_at=now()-interval '1 second' WHERE recovery_id=$1",
++        [id],
++      );
++      expect((await progress()).status).toBe(403);
++      await db.query('UPDATE server_state SET recovery_enabled=false');
++      token = await db.transaction((m) =>
++        new RecoveryAuthorizationService().grant(m, {
++          recovery_id: id,
++          package_id: manifest.package_id,
++          manifest_digest: digest,
++          source_device_id: manifest.source.device_id,
++          issuer: 'fixture-admin',
++          recipient: 'receipt-reader',
++        }),
++      );
++      expect((await progress()).body.receipt).toEqual(f.body.receipt);
++      expect((await finalize(v)).body.receipt).toEqual(f.body.receipt);
++      const [event] = await db.query(
++        "INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,created_at_local,payload,sync_status) VALUES($1,'supplier',$2,'fixture','new-device','fixture',now(),'{}','synced') RETURNING server_sequence",
++        [randomUUID(), randomUUID()],
++      );
++      expect(BigInt(event.server_sequence)).toBeGreaterThan(99n);
++      expect(
++        (
++          await request(`/recovery/sessions/${id}/abort`, {
++            protocol_version: 1,
++            expected_revision: f.body.revision,
++            reason: 'too late',
++          })
++        ).status,
++      ).toBe(403);
++      expect(
++        (await db.query('SELECT count(*)::int AS n FROM events'))[0].n,
++      ).toBe(2);
++    });
++    test.each([
++      'incomplete',
++      'corrupt-storage',
++      'missing-creator',
++      'wrong-amount-shape',
++      'unknown-contract',
++      'duplicate-pk',
++      'unsupported-business',
++      'invalid-units',
++    ])(
++      '%s blocks activation durably without partial business',
++      async (kind) => {
++        await prepare((m, cs) => {
++          if (kind === 'missing-creator') {
++            const row = JSON.parse(cs[3].toString()).row;
++            row.created_event_id = randomUUID();
++            cs[3] = Buffer.from(canonical({ entity: 'suppliers', row }) + '\n');
++          }
++          if (kind === 'wrong-amount-shape') {
++            const row = JSON.parse(cs[3].toString()).row;
++            row.version = '1';
++            cs[3] = Buffer.from(canonical({ entity: 'suppliers', row }) + '\n');
++          }
++          if (kind === 'unknown-contract') {
++            const row = JSON.parse(cs[2].toString()).row;
++            row.event_type = 'future_event';
++            cs[2] = Buffer.from(canonical({ entity: 'events', row }) + '\n');
++          }
++          if (kind === 'duplicate-pk') {
++            cs[3] = Buffer.concat([cs[3], cs[3]]);
++          }
++          if (kind === 'unsupported-business') {
++            m.chunks[3].entity = 'sales';
++            m.chunks[3].file = '000003-sales.ndjson';
++            const row = JSON.parse(cs[3].toString()).row;
++            cs[3] = Buffer.from(canonical({ entity: 'sales', row }) + '\n');
++          }
++          if (kind === 'invalid-units') {
++            const rows = cs[4]
++              .toString()
++              .trimEnd()
++              .split('\n')
++              .map((x: string) => JSON.parse(x));
++            rows[0].row.atomic_factor = '2';
++            cs[4] = Buffer.from(rows.map(canonical).join('\n') + '\n');
++          }
++        });
++        if (kind === 'duplicate-pk') {
++          // Transport itself rejects identical rows before a validation can start.
++          for (const c of manifest.chunks) {
++            const r = await request(
++              `/recovery/sessions/${id}/chunks/${c.index}`,
++              chunks[c.index],
++              {
++                'Content-Type': 'application/x-ndjson',
++                'X-Chunk-Sha256': c.sha256,
++              },
++              'PUT',
++            );
++            expect(r.status).toBe(c.index === 3 ? 422 : 201);
++          }
++        } else await upload(kind === 'incomplete' ? 3 : -1);
++        if (kind === 'corrupt-storage')
++          await db.query(
++            "UPDATE recovery_chunks SET content=decode('00','hex') WHERE recovery_id=$1 AND chunk_index=3",
++            [id],
++          );
++        const v = (await validate()).body;
++        expect(v.state).toBe('failed_validation');
++        expect(v.diagnostic.valid).toBe(false);
++        expect((await validate()).body.validation_digest).toBe(
++          v.validation_digest,
++        );
++        expect((await finalize(v)).status).toBe(409);
++        expect(
++          (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++        ).toBe(0);
++        expect(
++          (
++            await db.query('SELECT count(*)::int AS n FROM recovery_datasets')
++          )[0].n,
++        ).toBe(0);
++        expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++          'recovering',
++        );
++      },
++    );
++    test('publication failure rolls back business, artifact and completion; retry works', async () => {
++      await prepare();
++      await upload();
++      const v = (await validate()).body;
++      expect(v.state).toBe('ready_to_commit');
++      await db.query(
++        `CREATE FUNCTION fail_dataset_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected publication failure'; END $$`,
++      );
++      await db.query(
++        'CREATE TRIGGER fail_dataset_fixture BEFORE INSERT ON recovery_dataset_chunks FOR EACH STATEMENT EXECUTE FUNCTION fail_dataset_fixture()',
++      );
++      try {
++        expect((await finalize(v)).status).toBe(500);
++        expect((await progress()).body.state).toBe('ready_to_commit');
++        expect(
++          (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++        ).toBe(0);
++        expect(
++          (
++            await db.query('SELECT count(*)::int AS n FROM recovery_datasets')
++          )[0].n,
++        ).toBe(0);
++      } finally {
++        await db.query(
++          'DROP TRIGGER fail_dataset_fixture ON recovery_dataset_chunks',
++        );
++        await db.query('DROP FUNCTION fail_dataset_fixture()');
++      }
++      expect((await finalize(v)).body.state).toBe('completed');
++    });
++    test('failure after sequence reservation rolls back publication and never reduces the generator', async () => {
++      await prepare();
++      await upload();
++      const v = (await validate()).body;
++      await db.query("SELECT setval('events_server_sequence_seq',1,true)");
++      await db.query(
++        `CREATE FUNCTION fail_complete_s4_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='completed' THEN RAISE EXCEPTION 'injected post-sequence failure'; END IF; RETURN NEW; END $$`,
++      );
++      await db.query(
++        'CREATE TRIGGER fail_complete_s4_fixture BEFORE INSERT ON recovery_audit FOR EACH ROW EXECUTE FUNCTION fail_complete_s4_fixture()',
++      );
++      try {
++        expect((await finalize(v)).status).toBe(500);
++        expect((await progress()).body.state).toBe('ready_to_commit');
++        expect(
++          (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++        ).toBe(0);
++        expect(
++          (
++            await db.query('SELECT count(*)::int AS n FROM recovery_datasets')
++          )[0].n,
++        ).toBe(0);
++        expect(
++          BigInt(
++            (
++              await db.query(
++                'SELECT last_value FROM events_server_sequence_seq',
++              )
++            )[0].last_value,
++          ),
++        ).toBeGreaterThanOrEqual(99n);
++      } finally {
++        await db.query(
++          'DROP TRIGGER fail_complete_s4_fixture ON recovery_audit',
++        );
++        await db.query('DROP FUNCTION fail_complete_s4_fixture()');
++      }
++      expect((await finalize(v)).body.state).toBe('completed');
++      expect(
++        BigInt(
++          (
++            await db.query('SELECT last_value FROM events_server_sequence_seq')
++          )[0].last_value,
++        ),
++      ).toBeGreaterThanOrEqual(99n);
++    });
++    test('duplicate logical identity across separately valid chunks is rejected; no silent overwrite', async () => {
++      await prepare((m, cs) => {
++        const original = m.chunks[3];
++        const index = cs.length;
++        m.chunks.push({
++          ...original,
++          index,
++          file: String(index).padStart(6, '0') + '-suppliers.ndjson',
++        });
++        const row = JSON.parse(cs[3].toString()).row;
++        row.name = 'different duplicate';
++        cs.push(Buffer.from(canonical({ entity: 'suppliers', row }) + '\n'));
++      });
++      await upload();
++      const v = (await validate()).body;
++      expect(v.state).toBe('failed_validation');
++      expect(v.diagnostic.error.code).toBe('duplicate_or_unordered_key');
++      expect(
++        (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++      ).toBe(0);
++    });
++    test('client catalog and absent refs are materialized with deterministic reconstructed references', async () => {
++      await prepare((m, cs) => {
++        const event = JSON.parse(cs[2].toString()).row;
++        event.aggregate_type = 'cliente';
++        event.event_type = 'cliente_creado';
++        event.payload = { nombre: 'Cliente acreditado', telefono: null };
++        cs[2] = Buffer.from(canonical({ entity: 'events', row: event }) + '\n');
++        const row = JSON.parse(cs[3].toString()).row;
++        const client = {
++          active: row.active,
++          version: row.version,
++          created_event_id: row.created_event_id,
++          last_event_id: row.last_event_id,
++          last_server_sequence: row.last_server_sequence,
++          cliente_id: row.supplier_id,
++          nombre: 'Cliente acreditado',
++          telefono: null,
++        };
++        m.chunks[3].entity = 'clientes';
++        cs[3] = Buffer.from(
++          canonical({ entity: 'clientes', row: client }) + '\n',
++        );
++        m.chunks.splice(1, 1);
++        cs.splice(1, 1);
++        m.chunks.forEach((c: any, i: number) => {
++          c.index = i;
++          c.file = String(i).padStart(6, '0') + '-' + c.entity + '.ndjson';
++        });
++      });
++      await upload();
++      const v = (await validate()).body;
++      expect(v.state).toBe('ready_to_commit');
++      const f = (await finalize(v)).body;
++      expect(f.state).toBe('completed');
++      expect(f.receipt.summary.clientes).toBe('1');
++      expect(f.receipt.summary.event_refs).toBe('1');
++      expect(
++        (await db.query('SELECT ref_type,source FROM event_refs'))[0],
++      ).toEqual({ ref_type: 'cliente', source: 'server' });
++    });
++    test.each(['recovery_rows', 'validation_trial', 'recovery_dataset_chunks'])(
++      'SIGKILL during %s keeps maintenance and no partial business; restart resumes',
++      async (table) => {
++        const target = table === 'validation_trial' ? 'recovery_rows' : table;
++        await prepare();
++        await upload();
++        const v =
++          table === 'recovery_dataset_chunks' ? (await validate()).body : null;
++        const lock = db.createQueryRunner();
++        await lock.connect();
++        await lock.query('SELECT pg_advisory_lock(841904)');
++        await db.query(
++          `CREATE FUNCTION pause_s4_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN ${table === 'validation_trial' ? "IF (SELECT mode FROM server_state WHERE singleton)='active' THEN PERFORM pg_advisory_xact_lock(841904); END IF;" : 'PERFORM pg_advisory_xact_lock(841904);'} RETURN NULL; END $$`,
++        );
++        await db.query(
++          `CREATE TRIGGER pause_s4_fixture BEFORE INSERT ON ${target} FOR EACH STATEMENT EXECUTE FUNCTION pause_s4_fixture()`,
++        );
++        const pending = (v ? finalize(v) : validate()).catch((e) => ({
++          transport_error: true,
++        }));
++        try {
++          let waiting = false;
++          for (let i = 0; i < 200; i++) {
++            const [r] = await db.query(
++              "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE usename='recovery_s4_runtime' AND wait_event='advisory') AS waiting",
++            );
++            if (r.waiting) {
++              waiting = true;
++              break;
++            }
++            await new Promise((r) => setTimeout(r, 10));
++          }
++          expect(waiting).toBe(true);
++          expect(
++            (await db.query('SELECT mode FROM server_state'))[0].mode,
++          ).toBe('recovering');
++          expect(
++            (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++          ).toBe(0);
++          expect(
++            (
++              await db.query(
++                "SELECT count(*)::int AS n FROM recovery_audit WHERE action='completed'",
++              )
++            )[0].n,
++          ).toBe(0);
++          const exited = once(child, 'exit');
++          child.kill('SIGKILL');
++          await exited;
++          await lock.query('SELECT pg_advisory_unlock(841904)');
++          await pending;
++          // Await rollback of the dead writer before deleting only our fixture hook.
++          await db.transaction((m) =>
++            m.query('SELECT * FROM server_state FOR SHARE'),
++          );
++        } finally {
++          await lock.query('SELECT pg_advisory_unlock_all()');
++          await lock.release();
++          await db.query(`DROP TRIGGER pause_s4_fixture ON ${target}`);
++          await db.query('DROP FUNCTION pause_s4_fixture()');
++        }
++        await server();
++        expect((await progress()).body.state).toBe(
++          v ? 'ready_to_commit' : 'validating',
++        );
++        const ready = v ?? (await validate()).body;
++        expect(ready.state).toBe('ready_to_commit');
++        const results = await Promise.all([finalize(ready), finalize(ready)]);
++        expect(results.map((r) => r.body.state)).toEqual([
++          'completed',
++          'completed',
++        ]);
++        expect(results[0].body.receipt).toEqual(results[1].body.receipt);
++        expect(
++          (await db.query('SELECT count(*)::int AS n FROM suppliers'))[0].n,
++        ).toBe(1);
++      },
++    );
++    test('empty real Flutter client downloads HTTP baseline, edits recovered supplier, pushes and pulls only new evidence', async () => {
++      await prepare();
++      await upload();
++      const v = (await validate()).body;
++      const f = (await finalize(v)).body;
++      expect(f.state).toBe('completed');
++      const grant = await db.transaction((m) =>
++        BaselineBootstrapService.grant(m, 'fixture-admin', 'Flutter-C'),
++      );
++      const dir = mkdtempSync('/tmp/pos-recovery-s4-http-');
++      const input = join(dir, 'private-input.json');
++      writeFileSync(
++        input,
++        JSON.stringify({ ...grant, url, digest: f.receipt.bootstrap_digest }),
++        { mode: 0o600 },
++      );
++      try {
++        const result = await promisify(execFile)(
++          'flutter',
++          [
++            'test',
++            '--no-pub',
++            'test/support/baseline_bootstrap_http_worker.dart',
++            '--reporter',
++            'expanded',
++          ],
++          {
++            cwd: '/Users/benjamin/Projects/POS/pos_flutter',
++            env: { ...process.env, POS_RECOVERY_S4_BOOTSTRAP: input },
++            timeout: 80000,
++            maxBuffer: 4 * 1024 * 1024,
++          },
++        );
++        writeFileSync(
++          '/tmp/pos-recovery-s4-flutter-http.log',
++          result.stdout + result.stderr,
++        );
++        expect(result.stdout).toContain('All tests passed!');
++        expect(
++          (await db.query('SELECT name,version FROM suppliers'))[0],
++        ).toEqual({ name: 'Proveedor editado desde C', version: 2 });
++        expect(
++          (await db.query('SELECT count(*)::int AS n FROM events'))[0].n,
++        ).toBe(2);
++      } catch (e) {
++        writeFileSync(
++          '/tmp/pos-recovery-s4-flutter-http.log',
++          (e.stdout ?? '') + (e.stderr ?? ''),
++        );
++        throw new Error(
++          'Flutter HTTP integration failed; see /tmp/pos-recovery-s4-flutter-http.log',
++        );
++      } finally {
++        rmSync(dir, { recursive: true, force: true });
++      }
++    }, 90000);
++    test('authenticated immutable bootstrap, separate binding and sync starts at H; legacy/incompatible rejected', async () => {
++      await prepare();
++      await upload();
++      const v = (await validate()).body;
++      const f = (await finalize(v)).body;
++      const grant = await db.transaction((m) =>
++        BaselineBootstrapService.grant(m, 'fixture-admin', 'empty-client-C'),
++      );
++      const h = {
++        'X-POS-Protocol': '2',
++        Authorization: 'Bearer ' + grant.token,
++      };
++      const d = await request('/sync/bootstrap', undefined, h);
++      expect(d.status).toBe(200);
++      expect(sha256(d.bytes)).toBe(f.receipt.bootstrap_digest);
++      for (const c of d.body.chunks) {
++        const r = await request(
++          '/sync/bootstrap/chunks/' + c.index,
++          undefined,
++          h,
++        );
++        expect(r.status).toBe(200);
++        expect(sha256(r.bytes)).toBe(c.sha256);
++      }
++      expect((await request('/sync/pull?since=0', undefined, h)).status).toBe(
++        403,
++      );
++      const body = {
++        protocol_version: 1,
++        dataset_id: f.receipt.dataset_id,
++        bootstrap_digest: f.receipt.bootstrap_digest,
++      };
++      const binding = (await request('/sync/bindings', body, h)).body;
++      expect(binding.device_id).not.toBe(manifest.source.device_id);
++      expect(binding.token).not.toBe(grant.token);
++      expect((await request('/sync/bindings', body, h)).body).toEqual(binding);
++      const bh = {
++        'X-POS-Protocol': '2',
++        'X-POS-Device': binding.device_id,
++        Authorization: 'Bearer ' + binding.token,
++      };
++      expect((await request('/sync/pull?since=0', undefined, bh)).status).toBe(
++        409,
++      );
++      const pull = await request('/sync/pull?since=99', undefined, bh);
++      expect(pull.status).toBe(200);
++      expect(pull.body.events).toEqual([]);
++      expect(pull.body.next_cursor).toBe(99);
++      expect(
++        (
++          await request(
++            '/sync/preflight',
++            {
++              device_id: binding.device_id,
++              last_full_pull_server_sequence: 99,
++              pending_refs: [],
++            },
++            bh,
++          )
++        ).body.preflight_sequence,
++      ).toBe(99);
++      expect(
++        (
++          await request('/sync/pull?since=99', undefined, {
++            ...bh,
++            'X-POS-Protocol': '1',
++          })
++        ).status,
++      ).toBe(426);
++      expect(
++        (
++          await request('/sync/pull?since=99', undefined, {
++            ...bh,
++            'X-POS-Generation': randomUUID(),
++          })
++        ).status,
++      ).toBe(409);
++    });
++  },
++);
+diff --git a/src/recovery/recovery-logical-schema.ts b/src/recovery/recovery-logical-schema.ts
+new file mode 100644
+index 0000000..1ab17a2
+--- /dev/null
++++ b/src/recovery/recovery-logical-schema.ts
+@@ -0,0 +1,403 @@
++/** Closed wire v1 columns, paired with Flutter recovery_columns.dart (S3). */
++export const RECOVERY_COLUMNS: Record<string, Record<string, string>> = {
++  account_balance_baselines: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    device_id: 'text',
++    declared_by_user_id: 'text',
++    amount_minor: 'bigint',
++    as_of_ms: 'bigint',
++  },
++  cash_sessions: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    device_id: 'text',
++    opened_by_user_id: 'text',
++    closed_by_user_id: 'text',
++    status: 'text',
++    opened_at_ms: 'bigint',
++    closed_at_ms: 'bigint',
++    opening_minor: 'bigint',
++    counted_minor: 'bigint',
++    income_minor: 'numeric',
++    expense_minor: 'numeric',
++    expected_minor: 'numeric',
++    difference_minor: 'numeric',
++    close_snapshot: 'jsonb',
++    previous_close_event_id: 'uuid',
++    notes: 'text',
++  },
++  clientes: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    cliente_id: 'uuid',
++    nombre: 'text',
++    telefono: 'text',
++  },
++  sales: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    pricing_contract_version: 'integer',
++    pricing_mode: 'varchar',
++    cliente_id: 'uuid',
++    sale_id: 'uuid',
++    user_id: 'varchar',
++    device_id: 'varchar',
++    status: 'varchar',
++    total_minor: 'bigint',
++    currency: 'varchar',
++    created_at_local: 'timestamptz',
++  },
++  sale_payments: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    payment_id: 'uuid',
++    sale_id: 'uuid',
++    method: 'varchar',
++    currency: 'varchar',
++    reference: 'varchar',
++    amount_minor: 'bigint',
++    received_minor: 'bigint',
++    change_minor: 'bigint',
++  },
++  customer_payments: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    cliente_id: 'uuid',
++    amount_minor: 'bigint',
++    method: 'text',
++    reference: 'text',
++    occurred_at_ms: 'bigint',
++  },
++  financial_categories: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    name: 'varchar',
++    direction: 'text',
++    nature: 'text',
++  },
++  financial_entries: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    category_id: 'uuid',
++    category_name_snapshot: 'varchar',
++    direction: 'text',
++    nature: 'text',
++    amount_minor: 'bigint',
++    currency: 'varchar',
++    method: 'text',
++    occurred_at_ms: 'bigint',
++    notes: 'text',
++    reference: 'text',
++  },
++  events: {
++    event_id: 'uuid',
++    aggregate_type: 'varchar',
++    aggregate_id: 'uuid',
++    event_type: 'varchar',
++    device_id: 'varchar',
++    user_id: 'varchar',
++    local_sequence: 'integer',
++    server_sequence: 'bigint',
++    base_server_sequence: 'bigint',
++    base_version: 'integer',
++    created_at_local: 'timestamptz',
++    created_at_server: 'timestamptz',
++    payload: 'jsonb',
++    sync_status: 'enum',
++    rejection_reason: 'text',
++    updated_at_server: 'timestamptz',
++  },
++  sale_adjustments: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    event_id: 'uuid',
++    sale_id: 'uuid',
++    revision: 'integer',
++    kind: 'text',
++    reason: 'text',
++    total_minor: 'bigint',
++    occurred_at_ms: 'bigint',
++    utc_offset_minutes: 'integer',
++    business_date: 'text',
++    currency: 'text',
++    method: 'text',
++    settlement_action: 'text',
++    reference: 'text',
++    payment_id: 'uuid',
++    cliente_id: 'uuid',
++  },
++  cash_movements: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    sale_adjustment_id: 'uuid',
++    id: 'uuid',
++    session_id: 'uuid',
++    direction: 'text',
++    amount_minor: 'bigint',
++    sale_payment_id: 'uuid',
++    customer_payment_id: 'uuid',
++    financial_entry_id: 'uuid',
++  },
++  categories: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    category_id: 'uuid',
++    name: 'varchar',
++    color_key: 'varchar',
++    sort_order: 'integer',
++  },
++  credit_sales: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    id: 'uuid',
++    sale_id: 'uuid',
++    cliente_id: 'uuid',
++    amount_minor: 'bigint',
++    occurred_at_ms: 'bigint',
++  },
++  credit_allocations: {
++    payment_id: 'uuid',
++    credit_id: 'uuid',
++    amount_minor: 'bigint',
++  },
++  espacios: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    espacio_id: 'uuid',
++    nombre: 'varchar',
++    identificacion: 'varchar',
++    visibilidad: 'integer',
++  },
++  event_refs: {
++    event_ref_id: 'uuid',
++    event_id: 'uuid',
++    ref_type: 'varchar',
++    ref_id: 'text',
++    relationship: 'varchar',
++    server_sequence: 'bigint',
++    source: 'varchar',
++  },
++  units: {
++    unit_id: 'uuid',
++    code: 'varchar',
++    name: 'varchar',
++    symbol: 'varchar',
++    dimension: 'varchar',
++    atomic_factor: 'bigint',
++    max_fraction_digits: 'integer',
++    active: 'boolean',
++  },
++  inventory_items: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    inventory_item_id: 'uuid',
++    default_unit_id: 'uuid',
++    name: 'varchar',
++    origin_variant_id: 'uuid',
++  },
++  inventory_balances: {
++    inventory_item_id: 'uuid',
++    quantity_on_hand_atomic: 'bigint',
++    quantity_available_atomic: 'bigint',
++    version: 'integer',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++  },
++  products: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    product_id: 'uuid',
++    name: 'varchar',
++    category_id: 'uuid',
++    sale_mode: 'varchar',
++    sale_unit_id: 'uuid',
++    price_reference_quantity_atomic: 'bigint',
++  },
++  product_variants: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    variant_id: 'uuid',
++    product_id: 'uuid',
++    name: 'varchar',
++    name_key: 'varchar',
++    barcode: 'varchar',
++    sale_price_minor: 'bigint',
++    offer_price_minor: 'bigint',
++    standard_cost_minor: 'bigint',
++    minimum_stock_atomic: 'bigint',
++    inventory_item_id: 'uuid',
++    sort_order: 'integer',
++  },
++  sale_items: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    sale_item_id: 'uuid',
++    sale_id: 'uuid',
++    variant_id: 'uuid',
++    total_minor: 'bigint',
++    sort_order: 'integer',
++    snapshot: 'jsonb',
++  },
++  inventory_movements: {
++    sale_adjustment_id: 'uuid',
++    movement_id: 'uuid',
++    inventory_item_id: 'uuid',
++    sale_item_id: 'uuid',
++    event_id: 'uuid',
++    reversal_of_movement_id: 'uuid',
++    movement_type: 'varchar',
++    quantity_delta_atomic: 'bigint',
++    total_cost_minor: 'bigint',
++    reason: 'varchar',
++    created_at_local: 'timestamptz',
++    server_sequence: 'bigint',
++  },
++  recipe_components: {
++    variant_id: 'uuid',
++    inventory_item_id: 'uuid',
++    quantity_atomic: 'bigint',
++  },
++  sale_adjustment_lines: {
++    operation_id: 'uuid',
++    sale_item_id: 'uuid',
++    quantity_atomic: 'bigint',
++    amount_minor: 'bigint',
++    recovered_cost_minor: 'bigint',
++    destination: 'text',
++    reason: 'text',
++  },
++  sale_credit_reductions: {
++    operation_id: 'uuid',
++    credit_id: 'uuid',
++    amount_minor: 'bigint',
++  },
++  sale_reconciliation_effects: {
++    effect_id: 'uuid',
++    event_id: 'uuid',
++    ledger: 'text',
++    target_id: 'uuid',
++    delta: 'bigint',
++    cash_session_id: 'uuid',
++    is_recovery: 'boolean',
++    payload: 'jsonb',
++  },
++  suppliers: {
++    active: 'boolean',
++    version: 'integer',
++    created_event_id: 'uuid',
++    last_event_id: 'uuid',
++    last_server_sequence: 'bigint',
++    supplier_id: 'uuid',
++    name: 'text',
++    phone: 'text',
++    notes: 'text',
++  },
++  variant_inventory_memory: {
++    variant_id: 'uuid',
++    inventory_item_id: 'uuid',
++    source_event_id: 'uuid',
++    source_server_sequence: 'bigint',
++  },
++  variant_suppliers: {
++    variant_id: 'uuid',
++    supplier_id: 'uuid',
++    quoted_price_minor: 'bigint',
++    quoted_at_ms: 'bigint',
++  },
++};
++export const RECOVERY_KEYS: Record<string, string[]> = {
++  account_balance_baselines: ['id'],
++  cash_movements: ['id'],
++  cash_sessions: ['id'],
++  categories: ['category_id'],
++  clientes: ['cliente_id'],
++  credit_allocations: ['payment_id', 'credit_id'],
++  credit_sales: ['id'],
++  customer_payments: ['id'],
++  espacios: ['espacio_id'],
++  event_refs: ['event_ref_id'],
++  events: ['event_id'],
++  event_provenance: ['event_id'],
++  projection_provenance: ['entity', 'row_id'],
++  financial_categories: ['id'],
++  financial_entries: ['id'],
++  inventory_balances: ['inventory_item_id'],
++  inventory_item_discards: ['inventory_item_id'],
++  inventory_items: ['inventory_item_id'],
++  inventory_movements: ['movement_id'],
++  product_variants: ['variant_id'],
++  products: ['product_id'],
++  recipe_components: ['variant_id', 'inventory_item_id'],
++  sale_adjustment_lines: ['operation_id', 'sale_item_id'],
++  sale_adjustments: ['id'],
++  sale_adjustment_evidence: ['id'],
++  sale_credit_reductions: ['operation_id', 'credit_id'],
++  sale_delivery_incidents: ['id'],
++  sale_items: ['sale_item_id'],
++  sale_payments: ['payment_id'],
++  sale_reconciliation_effects: ['effect_id'],
++  sales: ['sale_id'],
++  suppliers: ['supplier_id'],
++  units: ['unit_id'],
++  variant_inventory_memory: ['variant_id'],
++  variant_suppliers: ['variant_id', 'supplier_id'],
++  sale_presentation_metadata: ['sale_id'],
++};
+diff --git a/src/recovery/recovery-publication.service.ts b/src/recovery/recovery-publication.service.ts
+new file mode 100644
+index 0000000..e9ebef9
+--- /dev/null
++++ b/src/recovery/recovery-publication.service.ts
+@@ -0,0 +1,242 @@
++import { Injectable } from '@nestjs/common';
++import { createHash, randomUUID } from 'node:crypto';
++import { EntityManager } from 'typeorm';
++import { canonical, sha256, RECOVERY_LIMITS } from './recovery-contract';
++import { RECOVERY_COLUMNS } from './recovery-logical-schema';
++import { recoveryError } from './recovery-errors';
++import { RecoveryValidationService } from './recovery-validation.service';
++
++/** Caller holds server_state FOR UPDATE. No handlers, notifications or external I/O. */
++@Injectable()
++export class RecoveryPublicationService {
++  constructor(private readonly validation: RecoveryValidationService) {}
++  async materialize(
++    m: EntityManager,
++    id: string,
++    manifest: any,
++    importedAt: string,
++  ) {
++    // This mode change is uncommitted. Other writers/readers wait on the singleton,
++    // and see recovering again on rollback. The SQL trigger is never disabled.
++    await this.sequence(m);
++    await m.query("UPDATE server_state SET mode='active' WHERE singleton");
++    const order = ['events', 'units', 'suppliers', 'clientes'];
++    for (const entity of order) {
++      const columns = Object.keys(RECOVERY_COLUMNS[entity]);
++      const timestamps =
++        entity === 'events'
++          ? []
++          : ['created_at_server', 'updated_at_server'].filter(
++              (c) => entity !== 'units',
++            );
++      const all = [...columns, ...timestamps];
++      const select = columns
++        .map((c) =>
++          entity === 'events' && c === 'updated_at_server'
++            ? `coalesce(r."${c}",$3::timestamptz)`
++            : `r."${c}"`,
++        )
++        .concat(timestamps.map(() => '$3::timestamptz'));
++      // Identifiers come solely from the reviewed closed schema above.
++      await m.query(
++        `INSERT INTO "${entity}" (${all.map((c) => '"' + c + '"').join(',')}) SELECT ${select.join(',')} FROM recovery_rows s CROSS JOIN LATERAL jsonb_populate_record(NULL::"${entity}",s.row_data) r WHERE s.recovery_id=$1 AND s.entity=$2 ORDER BY s.row_key ${entity === 'units' ? 'ON CONFLICT(unit_id) DO NOTHING' : ''}`,
++        entity === 'units' ? [id, entity] : [id, entity, importedAt],
++      );
++    }
++    // References form a deterministic set. Do not accept extra semantic refs.
++    let refAfter = '';
++    for (;;) {
++      const suppliedRefs = await m.query(
++        "SELECT row_data FROM recovery_rows WHERE recovery_id=$1 AND entity='event_refs' AND row_key>$2 ORDER BY row_key LIMIT 500",
++        [id, refAfter],
++      );
++      if (!suppliedRefs.length) break;
++      for (const { row_data: r } of suppliedRefs) {
++        refAfter = canonical([r.event_ref_id]);
++        if (
++          r.event_ref_id !==
++          this.refId([r.event_id, r.ref_type, r.ref_id, r.relationship])
++        )
++          recoveryError(422, 'invalid_reference_identity');
++      }
++    }
++    await m.query(
++      `INSERT INTO event_refs SELECT r.* FROM recovery_rows s CROSS JOIN LATERAL jsonb_populate_record(NULL::event_refs,s.row_data) r WHERE s.recovery_id=$1 AND s.entity='event_refs'`,
++      [id],
++    );
++    let cursor = '';
++    for (;;) {
++      const events = await m.query(
++        "SELECT * FROM events WHERE event_id::text>$1 AND sync_status='synced' ORDER BY event_id LIMIT 500",
++        [cursor],
++      );
++      if (!events.length) break;
++      for (const e of events) {
++        cursor = e.event_id;
++        const ref = {
++          event_ref_id: this.refId([
++            e.event_id,
++            e.aggregate_type,
++            e.aggregate_id,
++            'affects',
++          ]),
++          event_id: e.event_id,
++          ref_type: e.aggregate_type,
++          ref_id: e.aggregate_id,
++          relationship: 'affects',
++          server_sequence: String(e.server_sequence),
++          source: 'server',
++        };
++        await m.query(
++          'INSERT INTO event_refs SELECT r.* FROM jsonb_populate_record(NULL::event_refs,$1) r ON CONFLICT(event_ref_id) DO NOTHING',
++          [ref],
++        );
++        await m.query(
++          "INSERT INTO recovery_rows VALUES($1,'event_refs',$2,$3) ON CONFLICT(recovery_id,entity,row_key) DO NOTHING",
++          [id, canonical([ref.event_ref_id]), ref],
++        );
++      }
++    }
++    // Ensure non-business extras cannot disappear during materialization.
++    const summary = await this.validation.check(m, {
++      ...manifest,
++      recovery_id: id,
++    });
++    return summary;
++  }
++  async dataset(
++    m: EntityManager,
++    id: string,
++    manifest: any,
++    summary: any,
++    importedAt: string,
++  ) {
++    const datasetId = randomUUID();
++    // The artifact lives in PG and commits with the business. Streaming downloads
++    // never paginate live projections, even when new operations arrive later.
++    const chunks: any[] = [];
++    await m.query(
++      'INSERT INTO recovery_datasets(dataset_id,recovery_id,generation_id,manifest_bytes,digest,summary,imported_at) SELECT $1,$2,candidate_generation_id,$3,$4,$5,$6 FROM recovery_sessions WHERE recovery_id=$2',
++      [datasetId, id, Buffer.from('{}'), '0'.repeat(64), summary, importedAt],
++    );
++    let entityAfter = '',
++      keyAfter = '',
++      buffer: Buffer[] = [],
++      size = 0,
++      entity = '',
++      totalBytes = 0;
++    const flush = async () => {
++      if (!buffer.length) return;
++      const content = Buffer.concat(buffer),
++        index = chunks.length;
++      totalBytes += content.length;
++      if (
++        index >= RECOVERY_LIMITS.chunks ||
++        totalBytes > RECOVERY_LIMITS.total_bytes
++      )
++        recoveryError(413, 'bootstrap_size');
++      chunks.push({
++        index,
++        entity,
++        rows: buffer.length,
++        bytes: content.length,
++        sha256: sha256(content),
++      });
++      await m.query('INSERT INTO recovery_dataset_chunks VALUES($1,$2,$3)', [
++        datasetId,
++        index,
++        content,
++      ]);
++      buffer = [];
++      size = 0;
++    };
++    for (;;) {
++      const rows = await m.query(
++        'SELECT entity,row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND (entity,row_key)>($2,$3) ORDER BY entity,row_key LIMIT 500',
++        [id, entityAfter, keyAfter],
++      );
++      if (!rows.length) break;
++      for (const r of rows) {
++        const line = Buffer.from(
++          canonical({ entity: r.entity, row: r.row_data }) + '\n',
++        );
++        if (line.length > RECOVERY_LIMITS.chunk_bytes)
++          recoveryError(413, 'bootstrap_row_size');
++        if (
++          entity !== r.entity ||
++          buffer.length >= RECOVERY_LIMITS.chunk_rows ||
++          size + line.length > RECOVERY_LIMITS.chunk_bytes
++        )
++          await flush();
++        entity = r.entity;
++        buffer.push(line);
++        size += line.length;
++        entityAfter = r.entity;
++        keyAfter = r.row_key;
++      }
++    }
++    await flush();
++    const [state] = await m.query('SELECT * FROM server_state WHERE singleton');
++    const descriptor = {
++      format: 'pos-baseline-bootstrap/1',
++      bootstrap_version: 1,
++      dataset_id: datasetId,
++      server_instance_id: state.server_instance_id,
++      generation_id: state.generation_id,
++      baseline_high_watermark: manifest.baseline_high_watermark,
++      source_manifest_digest: sha256(Buffer.from(canonical(manifest))),
++      timestamp_origin: 'import',
++      imported_at: importedAt,
++      summary,
++      chunks,
++    };
++    const bytes = Buffer.from(canonical(descriptor)),
++      digest = sha256(bytes);
++    if (bytes.length > RECOVERY_LIMITS.manifest_bytes)
++      recoveryError(413, 'bootstrap_manifest_size');
++    await m.query(
++      'UPDATE recovery_datasets SET manifest_bytes=$2,digest=$3 WHERE dataset_id=$1',
++      [datasetId, bytes, digest],
++    );
++    return { dataset_id: datasetId, bootstrap_digest: digest, descriptor };
++  }
++  private refId(values: string[]) {
++    const ns = Buffer.from('edca57ade7135b349658a340690a788f', 'hex');
++    const bytes = createHash('sha1')
++      .update(ns)
++      .update(canonical(values))
++      .digest()
++      .subarray(0, 16);
++    bytes[6] = (bytes[6] & 15) | 80;
++    bytes[8] = (bytes[8] & 63) | 128;
++    const h = bytes.toString('hex');
++    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
++  }
++  private async sequence(m: EntityManager) {
++    const [r] = await m.query(
++      "SELECT pg_get_serial_sequence('events','server_sequence') AS name",
++    );
++    if (!r?.name) recoveryError(412, 'missing_event_sequence');
++    // USAGE alone cannot setval. Migration operator grants UPDATE only on this
++    // sequence to the runtime role; no ownership/DDL or general sequence privileges.
++    const [v] = await m.query(
++      `SELECT last_value::text AS value FROM ${r.name
++        .split('.')
++        .map((x: string) => '"' + x.replace(/"/g, '') + '"')
++        .join('.')}`,
++    );
++    if (BigInt(v.value) >= 9007199254740991n)
++      recoveryError(422, 'sequence_exhausted');
++    return { name: r.name, value: v.value };
++  }
++  async advanceSequence(m: EntityManager, h: string) {
++    const sequence = await this.sequence(m);
++    const v = { value: sequence.value },
++      r = { name: sequence.name };
++    const next = BigInt(v.value) > BigInt(h) ? v.value : h;
++    await m.query('SELECT setval($1::regclass,$2::bigint,true)', [
++      r.name,
++      next,
++    ]);
++  }
++}
+diff --git a/src/recovery/recovery-runtime-policy.service.ts b/src/recovery/recovery-runtime-policy.service.ts
+new file mode 100644
+index 0000000..be93198
+--- /dev/null
++++ b/src/recovery/recovery-runtime-policy.service.ts
+@@ -0,0 +1,39 @@
++import { Injectable, OnModuleInit } from '@nestjs/common';
++import { DataSource } from 'typeorm';
++import { BUSINESS_TABLES, TECHNICAL_TABLES } from './recovery-schema';
++/** The HTTP/WS process must not be able to disable the database gate or perform DDL. */
++@Injectable()
++export class RecoveryRuntimePolicyService implements OnModuleInit {
++  constructor(private readonly db: DataSource) {}
++  async onModuleInit() {
++    const [role] = await this.db.query(
++      "SELECT bool_or(rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls) AS privileged FROM pg_roles WHERE pg_has_role(current_user,oid,'MEMBER')",
++    );
++    const owned = await this.db.query(
++      `SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
++      WHERE n.nspname=current_schema() AND c.relname=ANY($1) AND pg_has_role(current_user,c.relowner,'MEMBER')`,
++      [[...BUSINESS_TABLES, ...TECHNICAL_TABLES]],
++    );
++    const [ddl] = await this.db.query(
++      "SELECT has_schema_privilege(current_schema(),'CREATE') AS allowed",
++    );
++    if (Object.values(role).some(Boolean) || owned.length || ddl.allowed)
++      throw new Error(
++        'Unsafe runtime PostgreSQL role: require non-owner, no privileged memberships or schema CREATE; use a separate migration operator',
++      );
++    const [datasetSchema] = await this.db.query(
++      "SELECT to_regclass('recovery_rows') IS NOT NULL AND to_regclass('recovery_datasets') IS NOT NULL AND to_regclass('recovery_dataset_chunks') IS NOT NULL AND to_regclass('recovery_bootstrap_grants') IS NOT NULL AS installed",
++    );
++    if (!datasetSchema.installed)
++      throw new Error(
++        'Recovery dataset migration missing; apply explicitly before starting',
++      );
++    const [state] = await this.db.query(
++      'SELECT singleton FROM server_state WHERE singleton',
++    );
++    if (!state)
++      throw new Error(
++        'Recovery migration/control missing; apply explicitly before starting',
++      );
++  }
++}
+diff --git a/src/recovery/recovery-schema.ts b/src/recovery/recovery-schema.ts
+new file mode 100644
+index 0000000..1e01e19
+--- /dev/null
++++ b/src/recovery/recovery-schema.ts
+@@ -0,0 +1,107 @@
++/** Closed inventory from S1. Unknown tables fail eligibility rather than disappear. */
++export const BUSINESS_TABLES = [
++  'account_balance_baselines',
++  'cash_movements',
++  'cash_sessions',
++  'categories',
++  'clientes',
++  'credit_allocations',
++  'credit_sales',
++  'customer_payments',
++  'espacios',
++  'event_refs',
++  'events',
++  'financial_categories',
++  'financial_entries',
++  'inventory_balances',
++  'inventory_items',
++  'inventory_movements',
++  'product_variants',
++  'products',
++  'recipe_components',
++  'sale_adjustment_lines',
++  'sale_adjustments',
++  'sale_credit_reductions',
++  'sale_items',
++  'sale_payments',
++  'sale_reconciliation_credit_allocations',
++  'sale_reconciliation_effects',
++  'sales',
++  'suppliers',
++  'sync_conflict_participants',
++  'sync_conflicts',
++  'units',
++  'variant_inventory_memory',
++  'variant_suppliers',
++] as const;
++export const TECHNICAL_TABLES = [
++  'recovery_rows',
++  'recovery_datasets',
++  'recovery_dataset_chunks',
++  'recovery_bootstrap_grants',
++  'migrations',
++  'server_state',
++  'recovery_sessions',
++  'recovery_chunks',
++  'recovery_authorizations',
++  'recovery_audit',
++  'sync_bindings',
++];
++// Include physical columns, constraints, indexes and the installed gate triggers.
++export const SCHEMA_FINGERPRINT_SQL = `SELECT encode(sha256(convert_to(string_agg(definition, E'\\n' ORDER BY definition),'UTF8')),'hex') AS fingerprint FROM (
++ SELECT 'column:'||c.relname||':'||a.attnum||':'||a.attname||':'||format_type(a.atttypid,a.atttypmod)||':'||a.attnotnull||':'||coalesce(pg_get_expr(d.adbin,d.adrelid),'') AS definition
++ FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid
++ LEFT JOIN pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum
++ WHERE n.nspname=current_schema() AND c.relname=ANY($1) AND a.attnum>0 AND NOT a.attisdropped
++ UNION ALL SELECT 'constraint:'||c.relname||':'||pg_get_constraintdef(x.oid) FROM pg_constraint x JOIN pg_class c ON c.oid=x.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND c.relname=ANY($1)
++ UNION ALL SELECT 'index:'||tablename||':'||indexdef FROM pg_indexes WHERE schemaname=current_schema() AND tablename=ANY($1)
++ UNION ALL SELECT 'trigger:'||c.relname||':'||t.tgenabled::text||':'||pg_get_triggerdef(t.oid) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND c.relname=ANY($1) AND NOT t.tgisinternal
++ UNION ALL SELECT DISTINCT 'trigger-function:'||pg_get_functiondef(t.tgfoid) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND c.relname=ANY($1) AND NOT t.tgisinternal
++) s`;
++
++export const ADMITTED_MIGRATIONS = [
++  'CreateSyncConflicts1783382400000',
++  'CreateInventoryResources1787140800000',
++  'AddProductSaleConfiguration1787227200000',
++  'RemoveVariantInventoryConfiguration1787313600000',
++  'AddAdvancedProductVariants1787400000000',
++  'AddDirectVariantInventoryTracking1787745600000',
++  'UpdateInventoryMovementFlow1788177600000',
++  'CreateRecipeComponents1788264000000',
++  'AddActiveVariantUniqueness1788912000000',
++  'RemoveVariantDefault1788998400000',
++  'AddCashSales1789516800000',
++  'CreateClientes1789646400000',
++  'AddCustomerCredit1790035200000',
++  'AddTransferSales1790208000000',
++  'CreateFinancialCategoriesAndEntries1790251200000',
++  'CreateCashSessions1790337600000',
++  'CreateAccountBalanceBaselines1790424000000',
++  'AddVariantBarcode1790683200000',
++  'AddInventoryOriginAndVariantMemory1790774400000',
++  'ReconstructLegacyVariantInventoryMemory1790860800000',
++  'CreateProductSuppliers1791417600000',
++  'AddVariantMinimumStock1792368000000',
++  'CreateSaleAdjustments1793145600000',
++  'CreateSaleReconciliationEffects1793232000000',
++  'AlignSaleAdjustmentProjectionComments1793318400000',
++  'AddOfferPricing1793404800000',
++  'CreateRecoveryProtocol1794096000000',
++  'CreateRecoveryDataset1794182400000',
++];
++
++/** Transport only: unavailable remote conflict history cannot be recreated from local rows.
++ * Sidecars preserve the evidence explicitly required in S1; S4 validates their typed rows.
++ */
++export const RECOVERY_ENTITIES: readonly string[] = [
++  ...BUSINESS_TABLES.filter(
++    (t) => t !== 'sync_conflicts' && t !== 'sync_conflict_participants',
++  ),
++  'inventory_item_discards',
++  'sale_delivery_incidents',
++  'sale_adjustment_evidence',
++  'sale_presentation_metadata',
++  // S3: observed local ordering and non-official evidence are not EventEntity.
++  'event_provenance',
++  'projection_provenance',
++];
+diff --git a/src/recovery/recovery-session.service.ts b/src/recovery/recovery-session.service.ts
+new file mode 100644
+index 0000000..0723ab9
+--- /dev/null
++++ b/src/recovery/recovery-session.service.ts
+@@ -0,0 +1,492 @@
++import { RecoveryStagingService } from './recovery-staging.service';
++import { RecoveryPublicationService } from './recovery-publication.service';
++import {
++  canonical,
++  RecoveryValidationRequest,
++  RecoveryFinalizationRequest,
++} from './recovery-contract';
++import { Injectable } from '@nestjs/common';
++import { DataSource, EntityManager } from 'typeorm';
++import { RecoveryAuthorizationService } from './recovery-authorization.service';
++import { RecoveryEligibilityService } from './recovery-eligibility.service';
++import {
++  parseManifest,
++  RECOVERY_LIMITS,
++  sha256,
++  validateChunk,
++} from './recovery-contract';
++import { recoveryError } from './recovery-errors';
++export interface RecoveryAccess {
++  token: string;
++  protocol: string;
++  server: string;
++  generation: string;
++}
++@Injectable()
++export class RecoverySessionService {
++  constructor(
++    private readonly db: DataSource,
++    private readonly auth: RecoveryAuthorizationService,
++    private readonly eligibility: RecoveryEligibilityService,
++    private readonly staging: RecoveryStagingService,
++    private readonly publication: RecoveryPublicationService,
++  ) {}
++  private async access<T>(
++    a: RecoveryAccess,
++    op: string,
++    id: string | undefined,
++    write: boolean,
++    fn: (m: EntityManager, s: any, g: any) => Promise<T>,
++  ): Promise<T> {
++    return this.db.transaction(async (m) => {
++      const [s] = await m.query(
++        `SELECT * FROM server_state WHERE singleton FOR ${write ? 'UPDATE' : 'SHARE'}`,
++      );
++      if (!s) recoveryError(412, 'incompatible_schema');
++      if (a.protocol !== '1') recoveryError(412, 'incompatible_contract');
++      if (a.server !== s.server_instance_id || a.generation !== s.generation_id)
++        recoveryError(409, 'generation_mismatch');
++      const g = await this.auth.authorize(m, s, a.token, op, id);
++      if (g.generation_id !== s.generation_id)
++        recoveryError(409, 'generation_mismatch');
++      return fn(m, s, g);
++    });
++  }
++  private response(s: any, session?: any) {
++    return {
++      protocol_version: 1,
++      server_instance_id: s.server_instance_id,
++      generation_id: session?.candidate_generation_id ?? s.generation_id,
++      recovery_id: session?.recovery_id ?? null,
++      revision: session?.revision ?? s.revision,
++      state: session?.state ?? s.mode,
++      server_time: new Date().toISOString(),
++    };
++  }
++  eligibilityFor(a: RecoveryAccess) {
++    return this.access(a, 'eligibility', undefined, false, async (m, s) => ({
++      ...this.response(s),
++      ...(await this.eligibility.inspect(m, s)),
++      limits: RECOVERY_LIMITS,
++      capabilities: ['recovery_transport_v1', 'baseline_bootstrap_required'],
++      validation_available: true,
++      publication_available: true,
++      validated_entities: [
++        'units',
++        'suppliers',
++        'clientes',
++        'events',
++        'event_refs',
++        'event_provenance',
++      ],
++      commercial_recovery_complete: false,
++    }));
++  }
++  start(a: RecoveryAccess, bytes: Buffer, digest: string, key: string) {
++    const manifest = parseManifest(bytes);
++    if (digest !== sha256(bytes)) recoveryError(422, 'manifest_integrity');
++    if (key !== manifest.package_id)
++      recoveryError(400, 'idempotency_key_required');
++    return this.access(a, 'start', undefined, true, async (m, s, g) => {
++      if (
++        manifest.package_id !== g.package_id ||
++        digest !== g.manifest_digest ||
++        manifest.source.device_id !== g.source_device_id
++      )
++        recoveryError(403, 'recovery_scope');
++      const [prior] = await m.query(
++        'SELECT * FROM recovery_sessions WHERE package_id=$1 OR recovery_id=$2',
++        [g.package_id, g.recovery_id],
++      );
++      if (prior) {
++        if (
++          prior.manifest_digest !== digest ||
++          prior.recovery_id !== g.recovery_id ||
++          !prior.manifest_bytes.equals(bytes)
++        )
++          recoveryError(409, 'digest_reuse');
++        if (prior.state === 'aborted') recoveryError(409, 'session_aborted');
++        return this.response(s, prior);
++      }
++      if (g.consumed) recoveryError(409, 'authorization_consumed');
++      const e = await this.eligibility.inspect(m, s);
++      if (!e.eligible)
++        recoveryError(
++          e.reasons.includes('incompatible_schema') ? 412 : 409,
++          e.reasons[0],
++          e,
++        );
++      const [session] = await m.query(
++        `INSERT INTO recovery_sessions(recovery_id,package_id,manifest_digest,manifest_bytes,source_device_id,candidate_generation_id,state)
++        VALUES($1,$2,$3,$4,$5,$6,'receiving') RETURNING *`,
++        [
++          g.recovery_id,
++          g.package_id,
++          digest,
++          bytes,
++          g.source_device_id,
++          g.generation_id,
++        ],
++      );
++      await m.query(
++        "UPDATE server_state SET mode='recovering',active_recovery_id=$1,revision=revision+1 WHERE singleton",
++        [g.recovery_id],
++      );
++      await m.query(
++        'UPDATE recovery_authorizations SET consumed=true WHERE token_hash=$1',
++        [g.token_hash],
++      );
++      await this.audit(m, g.recovery_id, 'receiving', {
++        manifest_digest: digest,
++        package_id: g.package_id,
++      });
++      return this.response(s, session);
++    });
++  }
++  private async session(m: EntityManager, id: string) {
++    const [v] = await m.query(
++      'SELECT * FROM recovery_sessions WHERE recovery_id=$1 FOR UPDATE',
++      [id],
++    );
++    if (!v) recoveryError(404, 'recovery_not_found');
++    return v;
++  }
++  chunk(
++    a: RecoveryAccess,
++    id: string,
++    index: number,
++    bytes: Buffer,
++    digest: string,
++  ) {
++    if (
++      !Number.isInteger(index) ||
++      index < 0 ||
++      index >= RECOVERY_LIMITS.chunks
++    )
++      recoveryError(400, 'invalid_chunk_index');
++    return this.access(a, 'chunk', id, true, async (m, s) => {
++      const v = await this.session(m, id);
++      if (v.state !== 'receiving' || s.active_recovery_id !== id)
++        recoveryError(409, 'state_changed');
++      const descriptor = parseManifest(v.manifest_bytes).chunks[index];
++      if (!descriptor) recoveryError(400, 'unexpected_chunk');
++      const [prior] = await m.query(
++        'SELECT * FROM recovery_chunks WHERE recovery_id=$1 AND chunk_index=$2',
++        [id, index],
++      );
++      if (prior) {
++        if (
++          digest !== prior.digest ||
++          !Buffer.isBuffer(bytes) ||
++          !bytes.equals(prior.content)
++        )
++          recoveryError(409, 'digest_reuse');
++        return {
++          ...this.response(s, v),
++          duplicate: true,
++          index,
++          digest: prior.digest,
++        };
++      }
++      if (digest !== descriptor.sha256) recoveryError(422, 'chunk_integrity');
++      validateChunk(bytes, descriptor);
++      await m.query(
++        'INSERT INTO recovery_chunks(recovery_id,chunk_index,digest,content,row_count) VALUES($1,$2,$3,$4,$5)',
++        [id, index, digest, bytes, descriptor.rows],
++      );
++      await m.query(
++        'UPDATE recovery_sessions SET revision=revision+1,updated_at=now() WHERE recovery_id=$1',
++        [id],
++      );
++      const next = await this.session(m, id);
++      return { ...this.response(s, next), duplicate: false, index, digest };
++    });
++  }
++  progress(a: RecoveryAccess, id: string, offset = 0) {
++    if (
++      !Number.isInteger(offset) ||
++      offset < 0 ||
++      offset >= RECOVERY_LIMITS.chunks
++    )
++      recoveryError(400, 'invalid_offset');
++    return this.access(a, 'progress', id, false, async (m, s) => {
++      const v = await this.session(m, id),
++        manifest = parseManifest(v.manifest_bytes);
++      const received = await m.query(
++        'SELECT chunk_index,digest,octet_length(content) AS bytes FROM recovery_chunks WHERE recovery_id=$1 AND chunk_index >= $2 AND chunk_index < $3 ORDER BY chunk_index',
++        [id, offset, offset + RECOVERY_LIMITS.progress_page],
++      );
++      const page = manifest.chunks.slice(
++        offset,
++        offset + RECOVERY_LIMITS.progress_page,
++      );
++      return {
++        ...this.response(s, v),
++        manifest_digest: v.manifest_digest,
++        diagnostic: v.diagnostic,
++        receipt: v.receipt,
++        received,
++        missing: page
++          .filter((c) => !received.some((r) => r.chunk_index === c.index))
++          .map((c) => c.index),
++        next_offset:
++          offset + page.length < manifest.chunks.length
++            ? offset + page.length
++            : null,
++        total_chunks: manifest.chunks.length,
++      };
++    });
++  }
++  abort(a: RecoveryAccess, id: string, revision: number, reason: string) {
++    if (
++      !Number.isSafeInteger(revision) ||
++      revision < 0 ||
++      typeof reason !== 'string' ||
++      !reason.trim() ||
++      reason.length > 500
++    )
++      recoveryError(400, 'invalid_abort');
++    return this.access(a, 'abort', id, true, async (m, s) => {
++      const v = await this.session(m, id);
++      if (v.state === 'completed') recoveryError(409, 'already_completed');
++      if (v.state === 'aborted') return this.response(s, v);
++      if (v.revision !== revision || s.active_recovery_id !== id)
++        recoveryError(409, 'state_changed');
++      // S2 staging never touches business. Check again; never unlock unexpected data.
++      const e = await this.eligibility.inspect(m, s);
++      if (
++        e.reasons.some(
++          (r) => r !== 'unpublished_staging' && r !== 'active_recovery',
++        )
++      )
++        recoveryError(409, 'abort_destination_changed', e);
++      await m.query('DELETE FROM recovery_rows WHERE recovery_id=$1', [id]);
++      await m.query('DELETE FROM recovery_chunks WHERE recovery_id=$1', [id]);
++      await m.query(
++        "UPDATE recovery_sessions SET state='aborted',revision=revision+1,updated_at=now(),diagnostic=$2 WHERE recovery_id=$1",
++        [id, { reason }],
++      );
++      const next = await this.session(m, id);
++      await m.query(
++        "UPDATE server_state SET mode='empty',active_recovery_id=null,revision=revision+1 WHERE singleton",
++      );
++      // Revoke mutation scope, retain progress/abort for lost responses until TTL.
++      await m.query(
++        "UPDATE recovery_authorizations SET operations=ARRAY['progress','abort'] WHERE recovery_id=$1",
++        [id],
++      );
++      await this.audit(m, id, 'aborted', { reason });
++      return this.response(s, next);
++    });
++  }
++  async validate(
++    a: RecoveryAccess,
++    id: string,
++    request: RecoveryValidationRequest,
++  ) {
++    this.operationRequest(request, 'manifest_digest');
++    const prior = await this.access(a, 'validate', id, true, async (m, s) => {
++      const v = await this.session(m, id);
++      if (request.manifest_digest !== v.manifest_digest)
++        recoveryError(409, 'digest_reuse');
++      if (
++        ['ready_to_commit', 'failed_validation', 'completed'].includes(v.state)
++      )
++        return {
++          ...this.response(s, v),
++          diagnostic: v.diagnostic,
++          validation_digest: v.validation_digest,
++        };
++      if (
++        s.active_recovery_id !== id ||
++        !['receiving', 'validating'].includes(v.state)
++      )
++        recoveryError(409, 'state_changed');
++      if (v.state === 'receiving') {
++        if (request.expected_revision !== v.revision)
++          recoveryError(409, 'state_changed');
++        await m.query(
++          "UPDATE recovery_sessions SET state='validating',revision=revision+1,updated_at=now() WHERE recovery_id=$1",
++          [id],
++        );
++        await this.audit(m, id, 'validating', {
++          manifest_digest: v.manifest_digest,
++        });
++      }
++      return null;
++    });
++    if (prior) return prior;
++    return this.access(a, 'validate', id, true, async (m, s) => {
++      const v = await this.session(m, id);
++      if (
++        ['ready_to_commit', 'failed_validation', 'completed'].includes(v.state)
++      )
++        return {
++          ...this.response(s, v),
++          diagnostic: v.diagnostic,
++          validation_digest: v.validation_digest,
++        };
++      if (v.state !== 'validating' || s.active_recovery_id !== id)
++        recoveryError(409, 'state_changed');
++      await m.query('SAVEPOINT recovery_validation');
++      let diagnostic: any;
++      try {
++        const e = await this.eligibility.inspect(m, s);
++        if (e.reasons.some((r) => r !== 'active_recovery'))
++          recoveryError(409, 'destination_changed', e);
++        const { manifest, counts } = await this.staging.load(m, v);
++        const importedAt = new Date().toISOString();
++        const summary = await this.publication.materialize(
++          m,
++          id,
++          manifest,
++          importedAt,
++        );
++        // Trial business never survives validation. Keep original typed rows only.
++        diagnostic = {
++          valid: true,
++          manifest_digest: v.manifest_digest,
++          counts,
++          summary,
++          validated_at: importedAt,
++          timestamp_origin: 'import',
++          coverage: manifest.coverage,
++        };
++      } catch (error) {
++        if (!error.getStatus && !/^(22|23)/.test(error.code ?? '')) throw error;
++        diagnostic = {
++          valid: false,
++          error: error.getResponse?.() ?? {
++            code: 'business_constraint',
++            constraint: error.constraint ?? null,
++          },
++        };
++      }
++      await m.query('ROLLBACK TO SAVEPOINT recovery_validation');
++      await m.query('RELEASE SAVEPOINT recovery_validation');
++      // Re-read/hash typed transport after rollback; no rows from a failed trial.
++      if (diagnostic.valid) await this.staging.load(m, v);
++      const digest = sha256(canonical(diagnostic));
++      await m.query(
++        'UPDATE recovery_sessions SET state=$2,diagnostic=$3,validation_digest=$4,revision=revision+1,updated_at=now() WHERE recovery_id=$1',
++        [
++          id,
++          diagnostic.valid ? 'ready_to_commit' : 'failed_validation',
++          diagnostic,
++          digest,
++        ],
++      );
++      await this.audit(
++        m,
++        id,
++        diagnostic.valid ? 'ready_to_commit' : 'failed_validation',
++        { validation_digest: digest },
++      );
++      return {
++        ...this.response(s, await this.session(m, id)),
++        diagnostic,
++        validation_digest: digest,
++      };
++    });
++  }
++  finalize(
++    a: RecoveryAccess,
++    id: string,
++    request: RecoveryFinalizationRequest,
++  ) {
++    this.operationRequest(request, 'validation_digest');
++    return this.access(a, 'finalize', id, true, async (m, s) => {
++      const v = await this.session(m, id);
++      if (request.validation_digest !== v.validation_digest)
++        recoveryError(409, 'digest_reuse');
++      if (v.state === 'completed')
++        return { ...this.response(s, v), receipt: v.receipt };
++      if (
++        v.state !== 'ready_to_commit' ||
++        s.active_recovery_id !== id ||
++        v.revision !== request.expected_revision
++      )
++        recoveryError(409, 'state_changed');
++      if (
++        !v.diagnostic?.valid ||
++        sha256(canonical(v.diagnostic)) !== v.validation_digest
++      )
++        recoveryError(422, 'validation_integrity');
++      const e = await this.eligibility.inspect(m, s);
++      if (e.reasons.some((r) => r !== 'active_recovery'))
++        recoveryError(409, 'destination_changed', e);
++      const { manifest, counts } = await this.staging.load(m, v);
++      if (canonical(counts) !== canonical(v.diagnostic.counts))
++        recoveryError(422, 'validation_integrity');
++      const importedAt = new Date().toISOString();
++      const summary = await this.publication.materialize(
++        m,
++        id,
++        manifest,
++        importedAt,
++      );
++      if (canonical(summary) !== canonical(v.diagnostic.summary))
++        recoveryError(422, 'validation_integrity');
++      const artifact = await this.publication.dataset(
++        m,
++        id,
++        manifest,
++        summary,
++        importedAt,
++      );
++      await this.publication.advanceSequence(
++        m,
++        manifest.baseline_high_watermark,
++      );
++      const receipt = {
++        protocol_version: 1,
++        recovery_id: id,
++        package_id: v.package_id,
++        server_instance_id: s.server_instance_id,
++        generation_id: s.generation_id,
++        dataset_id: artifact.dataset_id,
++        baseline_high_watermark: manifest.baseline_high_watermark,
++        bootstrap_digest: artifact.bootstrap_digest,
++        manifest_digest: v.manifest_digest,
++        validation_digest: v.validation_digest,
++        summary,
++        completed_at: new Date().toISOString(),
++      };
++      await m.query(
++        "UPDATE recovery_sessions SET state='completed',receipt=$2,revision=revision+1,updated_at=now() WHERE recovery_id=$1",
++        [id, receipt],
++      );
++      await m.query(
++        "UPDATE server_state SET mode='active',dataset_id=$1,baseline_high_watermark=$2,active_recovery_id=null,revision=revision+1 WHERE singleton",
++        [artifact.dataset_id, manifest.baseline_high_watermark],
++      );
++      await this.audit(m, id, 'completed', receipt);
++      return { ...this.response(s, await this.session(m, id)), receipt };
++    });
++  }
++  private operationRequest(request: any, digest: string) {
++    if (
++      !request ||
++      request.protocol_version !== 1 ||
++      !Number.isInteger(request.expected_revision) ||
++      request.expected_revision < 0 ||
++      typeof request[digest] !== 'string' ||
++      !/^[0-9a-f]{64}$/.test(request[digest]) ||
++      Object.keys(request).some(
++        (k) => !['protocol_version', 'expected_revision', digest].includes(k),
++      )
++    )
++      recoveryError(400, 'invalid_recovery_operation');
++  }
++  private audit(
++    m: EntityManager,
++    id: string,
++    action: string,
++    details: unknown,
++  ) {
++    return m.query(
++      'INSERT INTO recovery_audit(recovery_id,action,details) VALUES($1,$2,$3)',
++      [id, action, details],
++    );
++  }
++}
+diff --git a/src/recovery/recovery-staging.service.ts b/src/recovery/recovery-staging.service.ts
+new file mode 100644
+index 0000000..319d30c
+--- /dev/null
++++ b/src/recovery/recovery-staging.service.ts
+@@ -0,0 +1,194 @@
++import { Injectable } from '@nestjs/common';
++import { EntityManager } from 'typeorm';
++import {
++  parseManifest,
++  sha256,
++  validateChunk,
++  canonical,
++  isUuid,
++} from './recovery-contract';
++import { RECOVERY_COLUMNS, RECOVERY_KEYS } from './recovery-logical-schema';
++import { recoveryError } from './recovery-errors';
++
++/** Reads one transport chunk at a time; typed rows stay private and durable in PG. */
++@Injectable()
++export class RecoveryStagingService {
++  async load(m: EntityManager, session: any) {
++    if (sha256(session.manifest_bytes) !== session.manifest_digest)
++      recoveryError(422, 'manifest_integrity');
++    const manifest = parseManifest(session.manifest_bytes);
++    if (Object.values(manifest.eligibility).some((v) => v !== 0))
++      recoveryError(422, 'source_not_eligible');
++    if (BigInt(manifest.baseline_high_watermark) >= 9007199254740991n)
++      recoveryError(422, 'sequence_exhausted');
++    // Exact physical signature produced and verified by S3, rather than accepting any version integer.
++    if (
++      manifest.source.schema_version !== 10 ||
++      manifest.source.schema_fingerprint !==
++        'c5a129e2d98ad16a28983fe6b97e2d3e5facbce09e474e8cccc39693fc021254'
++    )
++      recoveryError(412, 'incompatible_source_schema');
++    const [count] = await m.query(
++      'SELECT count(*)::int AS count FROM recovery_chunks WHERE recovery_id=$1',
++      [session.recovery_id],
++    );
++    if (count.count !== manifest.chunks.length)
++      recoveryError(422, 'incomplete_package');
++    await m.query('DELETE FROM recovery_rows WHERE recovery_id=$1', [
++      session.recovery_id,
++    ]);
++    const last = new Map<string, string>();
++    const counts: Record<string, number> = {};
++    for (const d of manifest.chunks) {
++      const [chunk] = await m.query(
++        'SELECT * FROM recovery_chunks WHERE recovery_id=$1 AND chunk_index=$2',
++        [session.recovery_id, d.index],
++      );
++      if (!chunk || chunk.digest !== d.sha256 || chunk.row_count !== d.rows)
++        recoveryError(422, 'incomplete_package');
++      validateChunk(chunk.content, d);
++      for (const line of chunk.content.toString('utf8').trimEnd().split('\n')) {
++        const { row } = JSON.parse(line);
++        this.row(d.entity, row);
++        const key = canonical(RECOVERY_KEYS[d.entity].map((c) => row[c]));
++        if (last.has(d.entity) && last.get(d.entity)! >= key)
++          recoveryError(422, 'duplicate_or_unordered_key', {
++            entity: d.entity,
++            key,
++          });
++        last.set(d.entity, key);
++        await m.query(
++          'INSERT INTO recovery_rows(recovery_id,entity,row_key,row_data) VALUES($1,$2,$3,$4)',
++          [session.recovery_id, d.entity, key, row],
++        );
++        counts[d.entity] = (counts[d.entity] ?? 0) + 1;
++      }
++    }
++    return { manifest, counts };
++  }
++  row(entity: string, row: any) {
++    for (const key of RECOVERY_KEYS[entity] ?? [])
++      if (
++        typeof row[key] !== 'string' ||
++        (key !== 'entity' && !isUuid(row[key]))
++      )
++        recoveryError(422, 'invalid_primary_key', { entity, key });
++    const columns = RECOVERY_COLUMNS[entity];
++    if (!columns) {
++      // Complex physical reconciliation sidecars must have a semantic validator before activation.
++      if (!['event_provenance', 'sale_presentation_metadata'].includes(entity))
++        recoveryError(412, 'unsupported_recovery_sidecar', { entity });
++      const fields =
++        entity === 'event_provenance'
++          ? [
++              'event_id',
++              'observed_local_sequence',
++              'sequence_origin',
++              'application_status',
++              'delivery_status',
++              'non_official_evidence',
++            ]
++          : [
++              'sale_id',
++              'created_at_local',
++              'updated_at_local',
++              'timestamp_origin',
++            ];
++      this.fields(entity, row, fields);
++      if (
++        entity === 'event_provenance' &&
++        (row.sequence_origin !== 'sqlite_insertion_order' ||
++          row.application_status !== 'applied' ||
++          !['delivered', 'rejected', 'conflict'].includes(
++            row.delivery_status,
++          ) ||
++          !this.decimal(row.observed_local_sequence) ||
++          BigInt(row.observed_local_sequence) < 0n ||
++          BigInt(row.observed_local_sequence) > 9007199254740991n)
++      )
++        recoveryError(422, 'invalid_event_provenance');
++      if (
++        entity === 'sale_presentation_metadata' &&
++        (row.timestamp_origin !== 'source_sqlite' ||
++          !this.iso(row.created_at_local) ||
++          !this.iso(row.updated_at_local))
++      )
++        recoveryError(422, 'invalid_sale_metadata');
++      return;
++    }
++    this.fields(entity, row, Object.keys(columns));
++    for (const [key, type] of Object.entries(columns)) {
++      const v = row[key];
++      if (v === null) continue; // Nullability is enforced by actual PG constraints, not a guessed DTO default.
++      let valid = false;
++      switch (type) {
++        case 'uuid':
++          valid = isUuid(v);
++          break;
++        case 'boolean':
++          valid = typeof v === 'boolean';
++          break;
++        case 'integer':
++          valid = Number.isInteger(v) && v >= -2147483648 && v <= 2147483647;
++          break;
++        case 'bigint':
++          valid =
++            this.decimal(v) &&
++            BigInt(v) >= -9007199254740991n &&
++            BigInt(v) <= 9007199254740991n;
++          break;
++        case 'numeric':
++          valid = this.decimal(v);
++          break;
++        case 'timestamptz':
++          valid = this.iso(v);
++          break;
++        case 'jsonb':
++          valid = typeof v === 'object' && v !== null;
++          break;
++        default:
++          valid = typeof v === 'string';
++      }
++      if (!valid) recoveryError(422, 'invalid_typed_field', { entity, key });
++      if (
++        key.endsWith('server_sequence') ||
++        key === 'server_sequence' ||
++        key === 'source_server_sequence'
++      )
++        if (BigInt(v) < 0n) recoveryError(422, 'invalid_sequence');
++    }
++    if (
++      entity === 'events' &&
++      (row.local_sequence !== null ||
++        !['synced', 'rejected', 'conflict'].includes(row.sync_status) ||
++        row.server_sequence === null ||
++        row.created_at_server === null)
++    )
++      recoveryError(422, 'unaccredited_event');
++    if (
++      entity === 'espacios' &&
++      typeof row.identificacion === 'string' &&
++      !row.identificacion.trim()
++    )
++      recoveryError(422, 'empty_space_identification');
++  }
++  private fields(entity: string, row: any, keys: string[]) {
++    if (
++      Object.keys(row).length !== keys.length ||
++      keys.some((k) => !Object.hasOwn(row, k))
++    )
++      recoveryError(422, 'invalid_row_columns', { entity });
++  }
++  private decimal(v: any): v is string {
++    return (
++      typeof v === 'string' && v.length <= 100 && /^(0|-?[1-9][0-9]*)$/.test(v)
++    );
++  }
++  private iso(v: any) {
++    try {
++      return typeof v === 'string' && new Date(v).toISOString() === v;
++    } catch {
++      return false;
++    }
++  }
++}
+diff --git a/src/recovery/recovery-validation.service.ts b/src/recovery/recovery-validation.service.ts
+new file mode 100644
+index 0000000..60ee593
+--- /dev/null
++++ b/src/recovery/recovery-validation.service.ts
+@@ -0,0 +1,248 @@
++import { createHash } from 'node:crypto';
++import { RECOVERY_COLUMNS } from './recovery-logical-schema';
++import { Injectable } from '@nestjs/common';
++import { EntityManager } from 'typeorm';
++import { ProveedorCreadoPayload } from '../sync/payloads/proveedor-creado.payload';
++import { ProveedorActualizadoPayload } from '../sync/payloads/proveedor-actualizado.payload';
++import { ClienteCreadoPayload } from '../sync/payloads/cliente-creado.payload';
++import { ClienteActualizadoPayload } from '../sync/payloads/cliente-actualizado.payload';
++import { canonical } from './recovery-contract';
++import { recoveryError } from './recovery-errors';
++import { INVENTORY_UNIT_SEED } from '../inventory/inventory-unit-seed';
++
++/** Authoritative validators are explicit. A family without one cannot be activated. */
++@Injectable()
++export class RecoveryValidationService {
++  async check(m: EntityManager, manifest: any) {
++    const allowed = [
++      'units',
++      'events',
++      'event_refs',
++      'event_provenance',
++      'suppliers',
++      'clientes',
++    ];
++    // Fail closed until commercial validators for the other S1 families are accredited.
++    const unsupported = manifest.chunks
++      .filter((c: any) => !allowed.includes(c.entity))
++      .map((c: any) => c.entity);
++    if (unsupported.length)
++      recoveryError(412, 'unsupported_business_validation', {
++        entities: [...new Set(unsupported)],
++      });
++    const [wireUnits] = await m.query(
++      "SELECT count(*)::int AS n FROM recovery_rows WHERE recovery_id=$1 AND entity='units'",
++      [manifest.recovery_id],
++    );
++    if (wireUnits.n !== INVENTORY_UNIT_SEED.length)
++      recoveryError(422, 'incomplete_units');
++    const units = await m.query('SELECT * FROM units ORDER BY unit_id');
++    if (
++      units.length !== INVENTORY_UNIT_SEED.length ||
++      units.some(
++        (u) =>
++          !INVENTORY_UNIT_SEED.some(
++            (s) =>
++              u.unit_id === s.unitId &&
++              u.code === s.code &&
++              u.name === s.name &&
++              u.symbol === s.symbol &&
++              u.dimension === s.dimension &&
++              String(u.atomic_factor) === String(s.atomicFactor) &&
++              u.max_fraction_digits === s.maxFractionDigits &&
++              u.active,
++          ),
++      )
++    )
++      recoveryError(422, 'invalid_seed_units');
++    const [unitMismatch] = await m.query(
++      `SELECT s.row_key FROM recovery_rows s JOIN units u ON u.unit_id::text=s.row_data->>'unit_id' WHERE s.recovery_id=$1 AND s.entity='units' AND s.row_data IS DISTINCT FROM (to_jsonb(u)||jsonb_build_object('atomic_factor',u.atomic_factor::text)) LIMIT 1`,
++      [manifest.recovery_id],
++    );
++    if (unitMismatch) recoveryError(422, 'invalid_seed_units');
++    const parsers = [
++      ProveedorCreadoPayload,
++      ProveedorActualizadoPayload,
++      ClienteCreadoPayload,
++      ClienteActualizadoPayload,
++    ];
++    let after = '';
++    for (;;) {
++      const events = await m.query(
++        'SELECT * FROM events WHERE event_id::text>$1 ORDER BY event_id LIMIT 500',
++        [after],
++      );
++      if (!events.length) break;
++      for (const e of events) {
++        after = e.event_id;
++        const parser = parsers.find((p) => p.eventType === e.event_type);
++        if (!parser || parser.aggregateType !== e.aggregate_type)
++          recoveryError(412, 'unsupported_event_contract', {
++            event_id: e.event_id,
++            event_type: e.event_type,
++          });
++        let typed: any;
++        try {
++          typed = parser.fromJson(e.payload);
++        } catch {
++          recoveryError(422, 'invalid_event_payload', { event_id: e.event_id });
++        }
++        if (canonical(typed.toJson()) !== canonical(e.payload))
++          recoveryError(422, 'noncanonical_event_payload', {
++            event_id: e.event_id,
++          });
++        if (
++          BigInt(e.server_sequence) >
++            BigInt(manifest.baseline_high_watermark) ||
++          BigInt(e.server_sequence) <= 0n
++        )
++          recoveryError(422, 'invalid_high_watermark');
++        if (
++          e.event_type.endsWith('_creado') &&
++          (e.base_version !== 1 || e.base_server_sequence !== null)
++        )
++          recoveryError(422, 'invalid_event_version');
++        const dep = e.payload.base_event_id;
++        if (dep) {
++          const [prior] = await m.query(
++            'SELECT * FROM events WHERE event_id=$1',
++            [dep],
++          );
++          if (
++            !prior ||
++            canonical(prior.payload.after ?? prior.payload) !==
++              canonical(e.payload.before) ||
++            e.base_version !==
++              (prior.event_type.endsWith('_creado')
++                ? 1
++                : prior.base_version + 1) ||
++            (e.base_server_sequence !== null &&
++              String(e.base_server_sequence) !==
++                String(prior.server_sequence)) ||
++            prior.sync_status !== 'synced' ||
++            prior.aggregate_id !== e.aggregate_id ||
++            prior.aggregate_type !== e.aggregate_type ||
++            BigInt(prior.server_sequence) >= BigInt(e.server_sequence)
++          )
++            recoveryError(422, 'dependency_missing', {
++              event_id: e.event_id,
++              dependency: dep,
++            });
++        }
++      }
++    }
++    for (const [table, pk, aggregate] of [
++      ['suppliers', 'supplier_id', 'supplier'],
++      ['clientes', 'cliente_id', 'cliente'],
++    ]) {
++      const bad = await m.query(
++        `SELECT p."${pk}" AS id FROM "${table}" p LEFT JOIN events c ON c.event_id=p.created_event_id LEFT JOIN events e ON e.event_id=p.last_event_id WHERE c.sync_status IS DISTINCT FROM 'synced' OR e.sync_status IS DISTINCT FROM 'synced' OR c.aggregate_id<>p."${pk}" OR e.aggregate_id<>p."${pk}" OR c.aggregate_type<>$1 OR e.aggregate_type<>$1 OR p.last_server_sequence IS DISTINCT FROM e.server_sequence OR p.version<>CASE WHEN e.event_type LIKE '%_creado' THEN 1 ELSE e.base_version+1 END OR EXISTS(SELECT 1 FROM events n WHERE n.aggregate_id=e.aggregate_id AND n.aggregate_type=e.aggregate_type AND n.sync_status='synced' AND n.server_sequence>e.server_sequence) OR p.active IS DISTINCT FROM true OR c.event_type<>$2 LIMIT 1`,
++        [
++          aggregate,
++          aggregate === 'supplier' ? 'proveedor_creado' : 'cliente_creado',
++        ],
++      );
++      if (bad.length)
++        recoveryError(422, 'dependency_missing', {
++          entity: table,
++          id: bad[0].id,
++        });
++      const mismatch = await m.query(
++        `SELECT p."${pk}" AS id FROM "${table}" p JOIN events e ON e.event_id=p.last_event_id WHERE CASE WHEN e.event_type LIKE '%_actualizado' THEN e.payload->'after' ELSE e.payload END IS DISTINCT FROM ${table === 'suppliers' ? "jsonb_build_object('name',p.name,'phone',p.phone,'notes',p.notes)" : "jsonb_build_object('nombre',p.nombre,'telefono',p.telefono)"} LIMIT 1`,
++      );
++      if (mismatch.length)
++        recoveryError(422, 'business_invariant', {
++          entity: table,
++          id: mismatch[0].id,
++        });
++    }
++    const refs = await m.query(
++      `SELECT r.event_ref_id FROM event_refs r LEFT JOIN events e USING(event_id) WHERE e.event_id IS NULL OR e.sync_status<>'synced' OR r.source<>'server' OR r.ref_type<>e.aggregate_type OR r.ref_id<>e.aggregate_id::text OR r.relationship<>'affects' OR r.server_sequence IS DISTINCT FROM e.server_sequence LIMIT 1`,
++    );
++    if (refs.length) recoveryError(422, 'invalid_reference');
++    const [p] = await m.query(
++      `SELECT p.row_key FROM recovery_rows p LEFT JOIN events e ON e.event_id::text=p.row_data->>'event_id' WHERE p.recovery_id=$1 AND p.entity='event_provenance' AND (e.event_id IS NULL OR p.row_data->>'application_status'<>'applied' OR p.row_data->'non_official_evidence'<>'null'::jsonb OR p.row_data->>'delivery_status'<>CASE WHEN e.sync_status='synced' THEN 'delivered' ELSE e.sync_status::text END) LIMIT 1`,
++      [manifest.recovery_id],
++    );
++    if (p) recoveryError(422, 'invalid_event_provenance');
++    const duplicateCreators = await m.query(
++      "SELECT aggregate_id FROM events WHERE sync_status='synced' AND event_type IN ('proveedor_creado','cliente_creado') GROUP BY aggregate_type,aggregate_id HAVING count(*)>1 LIMIT 1",
++    );
++    if (duplicateCreators.length)
++      recoveryError(422, 'duplicate_aggregate_creation');
++    const summary: Record<string, unknown> = {};
++    const rowDigests: Record<string, string> = {};
++    for (const table of [
++      'units',
++      'events',
++      'event_refs',
++      'suppliers',
++      'clientes',
++    ]) {
++      const [r] = await m.query(
++        `SELECT count(*)::text AS count FROM "${table}"`,
++      );
++      const fields = Object.entries(RECOVERY_COLUMNS[table]).filter(
++        ([c]) => !(table === 'events' && c === 'updated_at_server'),
++      );
++      const projection =
++        'jsonb_build_object(' +
++        fields
++          .flatMap(([name, type]) => [
++            "'" + name + "'",
++            type === 'bigint'
++              ? `r."${name}"::text`
++              : type === 'timestamptz'
++                ? `to_char(r."${name}" AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
++                : `r."${name}"`,
++          ])
++          .join(',') +
++        ')';
++      const keys =
++        table === 'event_refs'
++          ? ['event_ref_id']
++          : table === 'units'
++            ? ['unit_id']
++            : table === 'events'
++              ? ['event_id']
++              : table === 'suppliers'
++                ? ['supplier_id']
++                : ['cliente_id'];
++      const join = keys
++        .map((k) => `r."${k}"::text=s.row_data->>'${k}'`)
++        .join(' AND ');
++      const [mismatch] = await m.query(
++        `SELECT s.row_key FROM recovery_rows s LEFT JOIN "${table}" r ON ${join} WHERE s.recovery_id=$1 AND s.entity=$2 AND ${projection} IS DISTINCT FROM ${table === 'events' ? "s.row_data-'updated_at_server'" : 's.row_data'} LIMIT 1`,
++        [manifest.recovery_id, table],
++      );
++      if (mismatch)
++        recoveryError(422, 'materialization_mismatch', {
++          entity: table,
++          key: mismatch.row_key,
++        });
++      const [expected] = await m.query(
++        'SELECT count(*)::text AS n FROM recovery_rows WHERE recovery_id=$1 AND entity=$2',
++        [manifest.recovery_id, table],
++      );
++      if (expected.n !== r.count)
++        recoveryError(422, 'materialization_count', { entity: table });
++      const hash = createHash('sha256');
++      let key = '';
++      for (;;) {
++        const rows = await m.query(
++          'SELECT row_key,row_data FROM recovery_rows WHERE recovery_id=$1 AND entity=$2 AND row_key>$3 ORDER BY row_key LIMIT 500',
++          [manifest.recovery_id, table, key],
++        );
++        if (!rows.length) break;
++        for (const row of rows) {
++          hash.update(canonical(row.row_data) + '\n');
++          key = row.row_key;
++        }
++      }
++      rowDigests[table] = hash.digest('hex');
++      summary[table] = r.count;
++    }
++    summary.row_digests = rowDigests;
++    return summary;
++  }
++}
+diff --git a/src/recovery/recovery.controller.ts b/src/recovery/recovery.controller.ts
+new file mode 100644
+index 0000000..8c44ae9
+--- /dev/null
++++ b/src/recovery/recovery.controller.ts
+@@ -0,0 +1,110 @@
++import {
++  Body,
++  Controller,
++  Get,
++  Headers,
++  HttpCode,
++  Param,
++  Post,
++  Put,
++  Query,
++  Res,
++} from '@nestjs/common';
++import type { Response } from 'express';
++import { isUuid } from './recovery-contract';
++import { recoveryError } from './recovery-errors';
++import { RecoverySessionService } from './recovery-session.service';
++@Controller('recovery')
++export class RecoveryController {
++  constructor(private readonly sessions: RecoverySessionService) {}
++  private access(h: Record<string, string>) {
++    return {
++      token: h.authorization?.replace(/^Bearer /, ''),
++      protocol: h['x-pos-protocol'],
++      server: h['x-pos-server'],
++      generation: h['x-pos-generation'],
++    };
++  }
++  private id(id: string) {
++    if (!isUuid(id)) recoveryError(400, 'invalid_recovery_id');
++    return id;
++  }
++  @Get('eligibility') eligibility(@Headers() h: Record<string, string>) {
++    return this.sessions.eligibilityFor(this.access(h));
++  }
++  @Post('sessions') start(
++    @Headers() h: Record<string, string>,
++    @Body() bytes: Buffer,
++  ) {
++    return this.sessions.start(
++      this.access(h),
++      bytes,
++      h['x-manifest-sha256'],
++      h['idempotency-key'],
++    );
++  }
++  @Put('sessions/:id/chunks/:index') async chunk(
++    @Headers() h: Record<string, string>,
++    @Param('id') id: string,
++    @Param('index') index: string,
++    @Body() bytes: Buffer,
++    @Res({ passthrough: true }) res: Response,
++  ) {
++    if (!/^(0|[1-9][0-9]*)$/.test(index))
++      recoveryError(400, 'invalid_chunk_index');
++    const result = await this.sessions.chunk(
++      this.access(h),
++      this.id(id),
++      Number(index),
++      bytes,
++      h['x-chunk-sha256'],
++    );
++    res.status(result.duplicate ? 200 : 201);
++    return result;
++  }
++  @Get('sessions/:id') progress(
++    @Headers() h: Record<string, string>,
++    @Param('id') id: string,
++    @Query('offset') offset = '0',
++  ) {
++    if (!/^(0|[1-9][0-9]*)$/.test(offset)) recoveryError(400, 'invalid_offset');
++    return this.sessions.progress(this.access(h), this.id(id), Number(offset));
++  }
++  @Post('sessions/:id/abort') abort(
++    @Headers() h: Record<string, string>,
++    @Param('id') id: string,
++    @Body() body: any,
++  ) {
++    if (
++      body?.protocol_version !== 1 ||
++      Object.keys(body).some(
++        (k) => !['protocol_version', 'expected_revision', 'reason'].includes(k),
++      )
++    )
++      recoveryError(400, 'invalid_abort');
++    return this.sessions.abort(
++      this.access(h),
++      this.id(id),
++      body.expected_revision,
++      body.reason,
++    );
++  }
++  @HttpCode(200)
++  @Post('sessions/:id/validate')
++  validate(
++    @Headers() h: Record<string, string>,
++    @Param('id') id: string,
++    @Body() body: any,
++  ) {
++    return this.sessions.validate(this.access(h), this.id(id), body);
++  }
++  @HttpCode(200)
++  @Post('sessions/:id/finalize')
++  finalize(
++    @Headers() h: Record<string, string>,
++    @Param('id') id: string,
++    @Body() body: any,
++  ) {
++    return this.sessions.finalize(this.access(h), this.id(id), body);
++  }
++}
+diff --git a/src/recovery/recovery.postgres.spec.ts b/src/recovery/recovery.postgres.spec.ts
+new file mode 100644
+index 0000000..c8d9c13
+--- /dev/null
++++ b/src/recovery/recovery.postgres.spec.ts
+@@ -0,0 +1,998 @@
++import { CreateRecoveryDataset1794182400000 } from '../migrations/1794182400000-CreateRecoveryDataset';
++import 'reflect-metadata';
++import { randomBytes, randomUUID } from 'node:crypto';
++import { spawn, execFileSync, ChildProcess } from 'node:child_process';
++import { once } from 'node:events';
++import { DataSource } from 'typeorm';
++import { CreateRecoveryProtocol1794096000000 } from '../migrations/1794096000000-CreateRecoveryProtocol';
++import { RecoveryAuthorizationService } from './recovery-authorization.service';
++import { BUSINESS_TABLES } from './recovery-schema';
++import { canonical, sha256 } from './recovery-contract';
++import { INVENTORY_UNIT_SEED } from '../inventory/inventory-unit-seed';
++import { RecoveryRuntimePolicyService } from './recovery-runtime-policy.service';
++import { InventoryUnitSeedService } from '../inventory/inventory-unit-seed.service';
++const integration =
++  process.env.RUN_RECOVERY_POSTGRES === '1' ? describe : describe.skip;
++integration(
++  'S2 recovery: isolated PostgreSQL + two HTTP server processes',
++  () => {
++    let db: DataSource,
++      first: { process: ChildProcess; url: string },
++      second: typeof first;
++    const migration = new CreateRecoveryProtocol1794096000000();
++    const auth = new RecoveryAuthorizationService();
++    let state: any,
++      token: string,
++      recoveryId: string,
++      packageId: string,
++      bytes: Buffer,
++      chunk: Buffer,
++      digest: string;
++    const children: ChildProcess[] = [];
++    async function server() {
++      const child = spawn(
++        process.execPath,
++        ['-r', 'ts-node/register', 'test/support/recovery-server.ts'],
++        {
++          cwd: process.cwd(),
++          env: {
++            ...process.env,
++            DATABASE_USER: 'recovery_s2_runtime',
++            DATABASE_PASSWORD: 'isolated_runtime_fixture',
++            POS_IGNORE_ENV_FILE: '1',
++          },
++          stdio: ['ignore', 'pipe', 'pipe'],
++        },
++      );
++      children.push(child);
++      let logs = '';
++      return new Promise<{ process: ChildProcess; url: string }>(
++        (resolve, reject) => {
++          const timer = setTimeout(() => {
++            child.kill('SIGKILL');
++            reject(new Error('Server timeout ' + logs));
++          }, 20000);
++          child.stdout!.on('data', (data) => {
++            logs += data;
++            const m = /RECOVERY_READY (http:\/\/[^\s]+)/.exec(logs);
++            if (m) {
++              clearTimeout(timer);
++              resolve({ process: child, url: m[1] });
++            }
++          });
++          child.stderr!.on('data', (data) => (logs += data));
++          child.once('exit', (code) => {
++            clearTimeout(timer);
++            reject(new Error('Server exit ' + code + ' ' + logs));
++          });
++        },
++      );
++    }
++    async function stop(child: ChildProcess) {
++      if (child.exitCode !== null || child.signalCode) return;
++      const exited = once(child, 'exit');
++      child.kill('SIGTERM');
++      await exited;
++    }
++    const headers = () => ({
++      'X-POS-Protocol': '1',
++      'X-POS-Server': state.server_instance_id,
++      'X-POS-Generation': state.generation_id,
++      Authorization: 'Bearer ' + token,
++    });
++    async function request(
++      url: string,
++      path: string,
++      method = 'GET',
++      body?: any,
++      extra: Record<string, string> = {},
++    ) {
++      const r = await fetch(url + path, {
++        method,
++        headers: { ...headers(), ...extra },
++        body:
++          body === undefined
++            ? undefined
++            : Buffer.isBuffer(body)
++              ? body
++              : JSON.stringify(body),
++      });
++      const text = await r.text();
++      let parsed: any;
++      try {
++        parsed = JSON.parse(text);
++      } catch {
++        parsed = { response: text.slice(0, 200) };
++      }
++      return { status: r.status, body: parsed };
++    }
++    const start = (url = first.url) =>
++      request(url, '/recovery/sessions', 'POST', bytes, {
++        'Content-Type': 'application/json',
++        'X-Manifest-Sha256': digest,
++        'Idempotency-Key': packageId,
++      });
++    const upload = (data = chunk, hash = sha256(data)) =>
++      request(
++        first.url,
++        `/recovery/sessions/${recoveryId}/chunks/0`,
++        'PUT',
++        data,
++        { 'Content-Type': 'application/x-ndjson', 'X-Chunk-Sha256': hash },
++      );
++    async function grant() {
++      token = await db.transaction((m) =>
++        auth.grant(m, {
++          recovery_id: recoveryId,
++          package_id: packageId,
++          manifest_digest: digest,
++          source_device_id: 'source-A',
++          issuer: 'test-admin',
++          recipient: 'test-operator',
++        }),
++      );
++    }
++    async function prepare() {
++      recoveryId = randomUUID();
++      packageId = randomUUID();
++      chunk = Buffer.from(
++        canonical({
++          entity: 'products',
++          row: { product_id: randomUUID(), name: 'Café' },
++        }) + '\n',
++      );
++      const manifest = {
++        format: 'pos-server-recovery/1',
++        package_id: packageId,
++        cut_at: '2026-11-08T12:00:00.000Z',
++        source: {
++          mode: 'server_sync',
++          device_id: 'source-A',
++          server_instance_id: null,
++          generation_id: null,
++          identity_provenance: 'legacy_unknown',
++          schema_version: 9,
++          schema_fingerprint: 'a'.repeat(64),
++          app_revision: 'fixture-s2',
++        },
++        checkpoint: {
++          last_full_pull_sequence: '0',
++          last_full_pull_at: '2026-11-08T12:00:00.000Z',
++        },
++        baseline_high_watermark: '0',
++        contracts: {
++          recovery: 1,
++          bootstrap: 1,
++          sale_adjustments: 1,
++          pricing: [1, 2],
++        },
++        eligibility: { pending: 0, failed: 0, unresolved_incidents: 0 },
++        coverage: {
++          global_completeness: 'unknown',
++          dependency_closure: 'unchecked',
++        },
++        exclusions: [],
++        chunks: [
++          {
++            index: 0,
++            entity: 'products',
++            file: '000000-products.ndjson',
++            rows: 1,
++            bytes: chunk.length,
++            sha256: sha256(chunk),
++          },
++        ],
++      };
++      bytes = Buffer.from(canonical(manifest));
++      digest = sha256(bytes);
++      await grant();
++    }
++    beforeAll(async () => {
++      if (
++        process.env.DATABASE_HOST !== '127.0.0.1' ||
++        process.env.DATABASE_PORT !== '55482' ||
++        process.env.DATABASE_NAME !== 'pos_nest_test_recovery_s2'
++      )
++        throw new Error('Dedicated S2 cluster required');
++      db = await new DataSource({
++        type: 'postgres',
++        host: '127.0.0.1',
++        port: 55482,
++        username: process.env.DATABASE_USER,
++        database: process.env.DATABASE_NAME,
++        entities: [__dirname + '/../entities/*.entity.ts'],
++        synchronize: false,
++        migrationsRun: false,
++      }).initialize();
++      const [identity] = await db.query(
++        'SELECT current_database() AS database,inet_server_port() AS port',
++      );
++      expect(identity).toEqual({
++        database: 'pos_nest_test_recovery_s2',
++        port: 55482,
++      });
++      // Only this new, explicitly named fixture database is reset; never uses .env.
++      await db.query('DROP SCHEMA public CASCADE');
++      await db.query('CREATE SCHEMA public');
++      await db.query('CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\"');
++      await db.synchronize(); // Existing schema fixture only; recovery DDL uses migration.
++      const q = db.createQueryRunner();
++      await q.startTransaction();
++      try {
++        await migration.up(q);
++        await new CreateRecoveryDataset1794182400000().up(q);
++        await q.commitTransaction();
++      } catch (e) {
++        await q.rollbackTransaction();
++        throw e;
++      } finally {
++        await q.release();
++      }
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      await db.query(
++        "DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='recovery_s2_runtime') THEN CREATE ROLE recovery_s2_runtime LOGIN PASSWORD 'isolated_runtime_fixture' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF; END $$",
++      );
++      await db.query('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
++      await db.query('GRANT USAGE ON SCHEMA public TO recovery_s2_runtime');
++      await db.query(
++        'GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO recovery_s2_runtime',
++      );
++      await db.query(
++        'GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO recovery_s2_runtime',
++      );
++      await db.query(
++        'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT,INSERT,UPDATE,DELETE ON TABLES TO recovery_s2_runtime',
++      );
++      await db.query(
++        'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE,SELECT ON SEQUENCES TO recovery_s2_runtime',
++      );
++      first = await server();
++      second = await server();
++    }, 60000);
++    afterAll(async () => {
++      await Promise.all(children.map(stop));
++      if (db?.isInitialized) await db.destroy();
++    }, 30000);
++    beforeEach(async () => {
++      // Remove only synthetic fixtures between cases. No production connection exists.
++      await db.query(
++        "UPDATE server_state SET mode='empty',active_recovery_id=null,dataset_id=null,baseline_high_watermark=0,recovery_enabled=true",
++      );
++      await db.query(
++        'TRUNCATE recovery_bootstrap_grants,recovery_dataset_chunks,recovery_datasets,recovery_rows,recovery_chunks,recovery_authorizations,recovery_audit,sync_bindings,recovery_sessions',
++      );
++      for (const t of BUSINESS_TABLES)
++        await db.query(`TRUNCATE "${t}" CASCADE`);
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      [state] = await db.query('SELECT * FROM server_state');
++      await prepare();
++    });
++    test('R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts', async () => {
++      await db.query(
++        'INSERT INTO products(product_id,name,active) VALUES($1,$2,false)',
++        [randomUUID(), 'Zero'],
++      );
++      await db.query(
++        `INSERT INTO events(event_id,aggregate_type,aggregate_id,event_type,device_id,user_id,created_at_local,payload,sync_status) VALUES($1,'product',$2,'fixture','d','u',now(),'{}','rejected')`,
++        [randomUUID(), randomUUID()],
++      );
++      const health = await request(first.url, '/sync/health');
++      expect(health.body.latest_server_sequence).toBe(0);
++      const e = await request(first.url, '/recovery/eligibility');
++      expect(e.body.counts.products).toBe(1);
++      expect(e.body.counts.events).toBe(1);
++      expect(e.body.eligible).toBe(false);
++      expect((await start()).status).toBe(409);
++      expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++        'empty',
++      );
++    });
++    test('R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair', async () => {
++      expect(
++        (await request(first.url, '/recovery/eligibility')).body.eligible,
++      ).toBe(true);
++      await db.query('UPDATE units SET name=$1 WHERE unit_id=$2', [
++        'Changed',
++        INVENTORY_UNIT_SEED[0].unitId,
++      ]);
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      expect(
++        (await request(first.url, '/recovery/eligibility')).body
++          .invalid_unit_ids,
++      ).toEqual([INVENTORY_UNIT_SEED[0].unitId]);
++      await db.query('DELETE FROM units');
++      expect(
++        (await request(first.url, '/recovery/eligibility')).body.eligible,
++      ).toBe(true);
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      await db.query('UPDATE units SET active=false');
++      expect(
++        (await request(first.url, '/recovery/eligibility')).body.eligible,
++      ).toBe(false);
++    });
++    test('R04: unknown table or physical schema change fails closed', async () => {
++      await db.query('CREATE TABLE unexpected_business(id integer)');
++      try {
++        expect(
++          (await request(first.url, '/recovery/eligibility')).body
++            .unknown_tables,
++        ).toEqual(['unexpected_business']);
++        expect((await start()).status).toBe(412);
++      } finally {
++        await db.query('DROP TABLE unexpected_business');
++      }
++      await db.query('ALTER TABLE products ADD COLUMN unexpected integer');
++      try {
++        expect((await start()).status).toBe(412);
++      } finally {
++        await db.query('ALTER TABLE products DROP COLUMN unexpected');
++      }
++    });
++    test('R06: simultaneous starts in distinct Node processes reserve only one session; retry stable', async () => {
++      const responses = await Promise.all([
++        start(first.url),
++        start(second.url),
++      ]);
++      expect(responses.map((r) => r.status)).toEqual([201, 201]);
++      expect(responses[0].body.recovery_id).toBe(responses[1].body.recovery_id);
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_sessions')
++        )[0].count,
++      ).toBe(1);
++      expect((await start()).body.recovery_id).toBe(recoveryId);
++      const originalId = recoveryId;
++      await expect(prepare()).rejects.toMatchObject({ status: 409 });
++      expect(
++        (await db.query('SELECT active_recovery_id FROM server_state'))[0]
++          .active_recovery_id,
++      ).toBe(originalId);
++    });
++    test('R06: two distinct authorized packages race across separate processes; only one reserves', async () => {
++      const original = { token, bytes, digest, packageId, recoveryId };
++      await prepare();
++      const one = request(
++        first.url,
++        '/recovery/sessions',
++        'POST',
++        original.bytes,
++        {
++          'Content-Type': 'application/json',
++          'X-Manifest-Sha256': original.digest,
++          'Idempotency-Key': original.packageId,
++          Authorization: 'Bearer ' + original.token,
++        },
++      );
++      const responses = await Promise.all([one, start(second.url)]);
++      expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_sessions')
++        )[0].count,
++      ).toBe(1);
++    });
++    test('R02: standalone references and resolved conflict participants still make health-0 destination nonempty', async () => {
++      const eventId = randomUUID(),
++        conflictId = randomUUID();
++      await db.query(
++        "INSERT INTO event_refs(event_ref_id,event_id,ref_type,ref_id,relationship,source) VALUES($1,$2,'fixture','zero','affects','server')",
++        [randomUUID(), eventId],
++      );
++      await db.query(
++        "INSERT INTO sync_conflicts(conflict_id,conflict_type,ref_type,ref_id) VALUES($1,'fixture','fixture','zero')",
++        [conflictId],
++      );
++      await db.query(
++        "INSERT INTO sync_conflict_participants(conflict_id,event_id,participant_role,aggregate_type,aggregate_id,event_type,sync_status) VALUES($1,$2,'contender','fixture',$3,'fixture','conflict')",
++        [conflictId, eventId, randomUUID()],
++      );
++      expect(
++        (await request(first.url, '/sync/health')).body.latest_server_sequence,
++      ).toBe(0);
++      const e = await request(first.url, '/recovery/eligibility');
++      expect(e.body.counts).toMatchObject({
++        event_refs: 1,
++        sync_conflicts: 1,
++        sync_conflict_participants: 1,
++      });
++      expect((await start()).status).toBe(409);
++    });
++    test('runtime SQL role cannot disable gate, bypass triggers or create unclassified tables', async () => {
++      await expect(
++        new RecoveryRuntimePolicyService(db).onModuleInit(),
++      ).rejects.toThrow('Unsafe runtime');
++      const runtime = await new DataSource({
++        type: 'postgres',
++        host: '127.0.0.1',
++        port: 55482,
++        username: 'recovery_s2_runtime',
++        password: 'isolated_runtime_fixture',
++        database: 'pos_nest_test_recovery_s2',
++      }).initialize();
++      try {
++        await expect(
++          runtime.query(
++            'ALTER TABLE products DISABLE TRIGGER recovery_business_gate',
++          ),
++        ).rejects.toMatchObject({ driverError: { code: '42501' } });
++        await expect(
++          runtime.query("SET session_replication_role='replica'"),
++        ).rejects.toMatchObject({ driverError: { code: '42501' } });
++        await expect(
++          runtime.query('CREATE TABLE bypass_business(id integer)'),
++        ).rejects.toMatchObject({ driverError: { code: '42501' } });
++        await start();
++        await expect(
++          runtime.query('DELETE FROM sync_conflicts WHERE false'),
++        ).rejects.toMatchObject({ driverError: { code: '55000' } });
++      } finally {
++        await runtime.destroy();
++      }
++    });
++    test.each(['products', 'sync_conflicts'])(
++      'R05/R07: in-flight %s writer wins; reservation waits and sees committed row',
++      async (table) => {
++        const writer = db.createQueryRunner();
++        await writer.startTransaction();
++        if (table === 'products')
++          await writer.query(
++            'INSERT INTO products(product_id,name) VALUES($1,$2)',
++            [randomUUID(), 'writer first'],
++          );
++        else
++          await writer.query(
++            "INSERT INTO sync_conflicts(conflict_type,ref_type,ref_id) VALUES('fixture','fixture','writer first')",
++          );
++        let settled = false;
++        const pending = start(second.url).then((r) => {
++          settled = true;
++          return r;
++        });
++        await new Promise((resolve) => setTimeout(resolve, 100));
++        expect(settled).toBe(false);
++        await writer.commitTransaction();
++        await writer.release();
++        expect((await pending).status).toBe(409);
++      },
++    );
++    test('R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked', async () => {
++      expect((await start()).status).toBe(201);
++      for (const t of BUSINESS_TABLES) {
++        await expect(
++          db.query(`DELETE FROM "${t}" WHERE false`),
++        ).rejects.toMatchObject({ driverError: { code: '55000' } });
++        await expect(db.query(`TRUNCATE "${t}" CASCADE`)).rejects.toMatchObject(
++          { driverError: { code: '55000' } },
++        );
++      }
++      await new InventoryUnitSeedService(db).onApplicationBootstrap();
++      expect(
++        (await db.query('SELECT count(*)::int AS count FROM units'))[0].count,
++      ).toBe(5);
++    });
++    test('R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation', async () => {
++      const modern = {
++        'X-POS-Protocol': '2',
++        'X-POS-Device': 'source-A',
++        'Content-Type': 'application/json',
++      };
++      const results = await Promise.all([
++        start(),
++        request(
++          second.url,
++          '/sync/push',
++          'POST',
++          { device_id: 'source-A', events: [] },
++          modern,
++        ),
++        request(
++          second.url,
++          '/sync/conflicts/report',
++          'POST',
++          { device_id: 'source-A', events: [] },
++          modern,
++        ),
++      ]);
++      expect(results[0].status).toBe(201);
++      expect([409, 423]).toContain(results[1].status);
++      expect([409, 423]).toContain(results[2].status);
++      expect(
++        (await db.query('SELECT count(*)::int AS count FROM events'))[0].count,
++      ).toBe(0);
++    });
++    test('R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored', async () => {
++      expect(
++        (
++          await request(first.url, '/recovery/eligibility', 'GET', undefined, {
++            Authorization: '',
++          })
++        ).status,
++      ).toBe(401);
++      expect(
++        (
++          await request(first.url, '/recovery/eligibility', 'GET', undefined, {
++            'X-POS-Server': randomUUID(),
++          })
++        ).status,
++      ).toBe(409);
++      expect(
++        (
++          await request(first.url, '/recovery/eligibility', 'GET', undefined, {
++            Authorization: 'Bearer ' + 'f'.repeat(64),
++          })
++        ).status,
++      ).toBe(403);
++      await db.query('UPDATE server_state SET recovery_enabled=false');
++      expect((await start()).status).toBe(403);
++      await db.query('UPDATE server_state SET recovery_enabled=true');
++      await db.query(
++        "UPDATE recovery_authorizations SET expires_at=now()-interval '1 second'",
++      );
++      expect((await start()).status).toBe(403);
++      await grant();
++      await db.query(
++        "UPDATE recovery_authorizations SET operations=ARRAY['progress'] WHERE token_hash=$1",
++        [sha256(token)],
++      );
++      expect((await start()).status).toBe(403);
++      await grant();
++      await db.query(
++        'UPDATE recovery_authorizations SET manifest_digest=$1 WHERE token_hash=$2',
++        ['0'.repeat(64), sha256(token)],
++      );
++      expect((await start()).status).toBe(403);
++      expect(
++        JSON.stringify(await db.query('SELECT * FROM recovery_authorizations')),
++      ).not.toContain(token);
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_sessions')
++        )[0].count,
++      ).toBe(0);
++    });
++    test('R09/R19: incompatible protocol/format, noncanonical manifest and invalid limits rejected', async () => {
++      expect(
++        (
++          await request(first.url, '/recovery/eligibility', 'GET', undefined, {
++            'X-POS-Protocol': '0',
++          })
++        ).status,
++      ).toBe(412);
++      const original = bytes;
++      bytes = Buffer.from(original.toString() + ' ');
++      digest = sha256(bytes);
++      expect((await start()).status).toBe(400);
++      const v = JSON.parse(original.toString());
++      v.format = 'pos-server-recovery/99';
++      bytes = Buffer.from(canonical(v));
++      digest = sha256(bytes);
++      expect((await start()).status).toBe(412);
++      v.format = 'pos-server-recovery/1';
++      v.chunks[0].bytes = 4194305;
++      bytes = Buffer.from(canonical(v));
++      digest = sha256(bytes);
++      expect((await start()).status).toBe(400);
++    });
++    test('R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected', async () => {
++      expect((await start()).status).toBe(201);
++      const one = await upload();
++      expect(one.status).toBe(201);
++      expect(one.body.revision).toBe(1);
++      const two = await upload();
++      expect(two.status).toBe(200);
++      expect(two.body.revision).toBe(1);
++      expect((await upload(Buffer.from('changed'))).status).toBe(409);
++      expect((await upload(chunk, '0'.repeat(64))).status).toBe(409);
++      expect(
++        (
++          await request(
++            first.url,
++            `/recovery/sessions/${recoveryId}/chunks/1`,
++            'PUT',
++            chunk,
++            {
++              'Content-Type': 'application/x-ndjson',
++              'X-Chunk-Sha256': sha256(chunk),
++            },
++          )
++        ).status,
++      ).toBe(400);
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_chunks')
++        )[0].count,
++      ).toBe(1);
++      const p = await request(first.url, `/recovery/sessions/${recoveryId}`);
++      expect(p.body.received).toHaveLength(1);
++      expect(p.body.missing).toEqual([]);
++    });
++    test('R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence', async () => {
++      await start();
++      expect((await upload(Buffer.from('changed'))).status).toBe(422);
++      expect((await upload(Buffer.alloc(4194305, 97))).status).toBe(413);
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_chunks')
++        )[0].count,
++      ).toBe(0);
++    });
++    test('S4 operations require digest/revision DTOs and preserve receiving on malformed requests', async () => {
++      await start();
++      await upload();
++      expect(
++        (
++          await request(
++            first.url,
++            `/recovery/sessions/${recoveryId}/validate`,
++            'POST',
++          )
++        ).status,
++      ).toBe(400);
++      expect(
++        (
++          await request(
++            first.url,
++            `/recovery/sessions/${recoveryId}/finalize`,
++            'POST',
++          )
++        ).status,
++      ).toBe(400);
++      expect(
++        (await db.query('SELECT state FROM recovery_sessions'))[0].state,
++      ).toBe('receiving');
++    });
++    test('R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent', async () => {
++      await start();
++      await upload();
++      const crashed = first.process;
++      const exited = once(crashed, 'exit');
++      crashed.kill('SIGKILL');
++      await exited;
++      first = await server();
++      const progress = await request(
++        first.url,
++        `/recovery/sessions/${recoveryId}`,
++      );
++      expect(progress.body.state).toBe('receiving');
++      expect(progress.body.received).toHaveLength(1);
++      expect((await upload()).status).toBe(200);
++      await db.query(
++        "UPDATE recovery_authorizations SET expires_at=now()-interval '1 second'",
++      );
++      expect(
++        (await request(first.url, `/recovery/sessions/${recoveryId}`)).status,
++      ).toBe(403);
++      expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++        'recovering',
++      );
++      await grant();
++      expect(
++        (await request(first.url, `/recovery/sessions/${recoveryId}`)).status,
++      ).toBe(200);
++      const path = `/recovery/sessions/${recoveryId}/abort`;
++      expect(
++        (
++          await request(
++            first.url,
++            path,
++            'POST',
++            { protocol_version: 1, expected_revision: 0, reason: 'fixture' },
++            { 'Content-Type': 'application/json' },
++          )
++        ).status,
++      ).toBe(409);
++      const body = {
++        protocol_version: 1,
++        expected_revision: 1,
++        reason: 'fixture',
++      };
++      const abort = await request(first.url, path, 'POST', body, {
++        'Content-Type': 'application/json',
++      });
++      expect(abort.body.state).toBe('aborted');
++      expect(
++        (
++          await request(second.url, path, 'POST', body, {
++            'Content-Type': 'application/json',
++          })
++        ).body,
++      ).toMatchObject({ state: 'aborted', revision: 2 });
++      expect(
++        (await db.query('SELECT mode,active_recovery_id FROM server_state'))[0],
++      ).toEqual({ mode: 'empty', active_recovery_id: null });
++      expect(
++        (
++          await db.query('SELECT count(*)::int AS count FROM recovery_chunks')
++        )[0].count,
++      ).toBe(0);
++      expect((await upload()).status).toBe(403);
++    }, 30000);
++    test('R20: PostgreSQL restart preserves acknowledged staging and durable maintenance mode', async () => {
++      await start();
++      await upload();
++      const [directory] = await db.query('SHOW data_directory');
++      expect(directory.data_directory).toBe('/tmp/pos-recovery-s2-pg');
++      await Promise.all([stop(first.process), stop(second.process)]);
++      const options = db.options;
++      await db.destroy();
++      execFileSync(
++        '/Applications/Postgres.app/Contents/Versions/latest/bin/pg_ctl',
++        [
++          '-D',
++          '/tmp/pos-recovery-s2-pg',
++          '-l',
++          '/tmp/pos-recovery-s2-pg/server.log',
++          '-m',
++          'fast',
++          '-w',
++          'restart',
++        ],
++        { stdio: 'pipe' },
++      );
++      db = await new DataSource(options).initialize();
++      first = await server();
++      second = await server();
++      const p = await request(first.url, `/recovery/sessions/${recoveryId}`);
++      expect(p.body.state).toBe('receiving');
++      expect(p.body.received).toHaveLength(1);
++      expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++        'recovering',
++      );
++      expect((await upload()).status).toBe(200);
++    }, 30000);
++    test('R20: rollback before chunk commit leaves no acknowledged or orphan chunk', async () => {
++      await start();
++      const writer = db.createQueryRunner();
++      await writer.startTransaction();
++      await writer.query(
++        'SELECT * FROM server_state WHERE singleton FOR UPDATE',
++      );
++      await writer.query(
++        'INSERT INTO recovery_chunks(recovery_id,chunk_index,digest,content,row_count) VALUES($1,0,$2,$3,1)',
++        [recoveryId, sha256(chunk), chunk],
++      );
++      // Explicit rollback verifies the unacknowledged transaction boundary.
++      await writer.rollbackTransaction();
++      await writer.release();
++      const p = await request(first.url, `/recovery/sessions/${recoveryId}`);
++      expect(p.body.received).toEqual([]);
++      expect(p.body.missing).toEqual([0]);
++      expect((await upload()).status).toBe(201);
++    });
++    test('R23: completed session cannot abort or downgrade even with unrevoked scope', async () => {
++      await start();
++      await db.query("UPDATE recovery_sessions SET state='completed'");
++      expect(
++        (
++          await request(
++            first.url,
++            `/recovery/sessions/${recoveryId}/abort`,
++            'POST',
++            { protocol_version: 1, expected_revision: 0, reason: 'fixture' },
++            { 'Content-Type': 'application/json' },
++          )
++        ).status,
++      ).toBe(409);
++      const q = db.createQueryRunner();
++      await q.startTransaction();
++      try {
++        await expect(migration.down(q)).rejects.toThrow('downgrade');
++      } finally {
++        await q.rollbackTransaction();
++        await q.release();
++      }
++    });
++    test('R33/R34: legacy, wrong identity, no bootstrap/binding on every business route', async () => {
++      const routes = [
++        ['/SYNC/PUSH', 'POST'],
++        ['/Reports/Financial?from_ms=0&to_ms=1000', 'GET'],
++        ['/sync/push', 'POST'],
++        ['/sync/conflicts/report', 'POST'],
++        ['/sync/preflight', 'POST'],
++        ['/sync/pull?since=0', 'GET'],
++        ['/sync/conflicts', 'GET'],
++        ['/reports/collections?from_ms=0&to_ms=1000', 'GET'],
++        ['/reports/financial?from_ms=0&to_ms=1000', 'GET'],
++      ];
++      for (const [path, method] of routes)
++        expect(
++          (
++            await request(
++              first.url,
++              path,
++              method,
++              method === 'POST' ? {} : undefined,
++              { 'Content-Type': 'application/json', 'X-POS-Protocol': '' },
++            )
++          ).status,
++        ).toBe(426);
++      expect(
++        (
++          await request(first.url, '/sync/pull?since=0', 'GET', undefined, {
++            'X-POS-Protocol': '2',
++            'X-POS-Generation': randomUUID(),
++          })
++        ).status,
++      ).toBe(409);
++      await start();
++      for (const [path, method] of routes)
++        expect(
++          (
++            await request(
++              first.url,
++              path,
++              method,
++              method === 'POST' ? {} : undefined,
++              { 'Content-Type': 'application/json', 'X-POS-Protocol': '2' },
++            )
++          ).status,
++        ).toBe(423);
++    });
++    test('R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark', async () => {
++      const dataset = randomUUID(),
++        binding = randomBytes(32).toString('hex');
++      await db.query(
++        "UPDATE server_state SET mode='active',dataset_id=$1,baseline_high_watermark=10",
++        [dataset],
++      );
++      const modern = {
++        'X-POS-Protocol': '2',
++        'X-POS-Device': 'bound-device',
++        Authorization: 'Bearer ' + binding,
++      };
++      expect(
++        (
++          await request(
++            first.url,
++            '/sync/pull?since=10',
++            'GET',
++            undefined,
++            modern,
++          )
++        ).status,
++      ).toBe(403);
++      await db.query(
++        `INSERT INTO sync_bindings(token_hash,server_instance_id,generation_id,dataset_id,device_id,bootstrap_digest,baseline_high_watermark,expires_at) VALUES($1,$2,$3,$4,'bound-device',$5,10,now()+interval '10 minutes')`,
++        [
++          sha256(binding),
++          state.server_instance_id,
++          state.generation_id,
++          dataset,
++          'b'.repeat(64),
++        ],
++      );
++      expect(
++        (
++          await request(
++            first.url,
++            '/sync/pull?since=0',
++            'GET',
++            undefined,
++            modern,
++          )
++        ).status,
++      ).toBe(409);
++      expect(
++        (
++          await request(
++            first.url,
++            '/sync/pull?since=11',
++            'GET',
++            undefined,
++            modern,
++          )
++        ).status,
++      ).toBe(409);
++      expect(
++        (
++          await request(
++            first.url,
++            '/sync/pull?since=10',
++            'GET',
++            undefined,
++            modern,
++          )
++        ).status,
++      ).toBe(200);
++      expect(
++        (await request(first.url, '/sync/health')).body.latest_server_sequence,
++      ).toBe(10);
++      expect(
++        (
++          await request(first.url, '/sync/pull?since=10', 'GET', undefined, {
++            ...modern,
++            'X-POS-Device': 'other',
++          })
++        ).status,
++      ).toBe(403);
++      await db.query('UPDATE sync_bindings SET revoked=true');
++      expect(
++        (
++          await request(
++            first.url,
++            '/sync/pull?since=10',
++            'GET',
++            undefined,
++            modern,
++          )
++        ).status,
++      ).toBe(403);
++    });
++    test('no partial projection or notifications, WS generic channel cannot subscribe during recovery', async () => {
++      await start();
++      await upload();
++      expect(
++        (await db.query('SELECT count(*)::int AS count FROM products'))[0]
++          .count,
++      ).toBe(0);
++      // Engine.IO websocket transport + Socket.IO CONNECT packet; no client dependency.
++      const WebSocket = require('ws');
++      const ws = new WebSocket(
++        first.url.replace('http:', 'ws:') +
++          '/socket.io/?EIO=4&transport=websocket',
++      );
++      const messages: string[] = [];
++      await new Promise<void>((resolve, reject) => {
++        const timer = setTimeout(() => {
++          ws.close();
++          reject(new Error('WS did not reject'));
++        }, 3000);
++        ws.on('message', (raw: any) => {
++          const msg = raw.toString();
++          messages.push(msg);
++          if (msg.startsWith('0'))
++            ws.send(
++              '40' +
++                JSON.stringify({
++                  protocol: '2',
++                  server_instance_id: state.server_instance_id,
++                  generation_id: state.generation_id,
++                  device_id: 'old',
++                  token,
++                }),
++            );
++        });
++        ws.once('close', () => {
++          clearTimeout(timer);
++          resolve();
++        });
++        ws.once('error', reject);
++      });
++      expect(
++        messages.some(
++          (m) =>
++            m.includes('sync:events_available') ||
++            m.includes('messageFromServer'),
++        ),
++      ).toBe(false);
++      expect((await db.query('SELECT mode FROM server_state'))[0].mode).toBe(
++        'recovering',
++      );
++    });
++    test('explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL', async () => {
++      await db.query('TRUNCATE recovery_authorizations');
++      const units = await db.query('SELECT * FROM units ORDER BY unit_id');
++      const q = db.createQueryRunner();
++      await q.startTransaction();
++      try {
++        await new CreateRecoveryDataset1794182400000().down(q);
++        await migration.down(q);
++        await migration.up(q);
++        await new CreateRecoveryDataset1794182400000().up(q);
++        await q.commitTransaction();
++      } catch (e) {
++        await q.rollbackTransaction();
++        throw e;
++      } finally {
++        await q.release();
++      }
++      expect(await db.query('SELECT * FROM units ORDER BY unit_id')).toEqual(
++        units,
++      );
++      expect(
++        (await db.query('SELECT recovery_enabled FROM server_state'))[0]
++          .recovery_enabled,
++      ).toBe(false);
++    });
++  },
++);
+diff --git a/src/recovery/server-state.service.ts b/src/recovery/server-state.service.ts
+new file mode 100644
+index 0000000..83a68c2
+--- /dev/null
++++ b/src/recovery/server-state.service.ts
+@@ -0,0 +1,68 @@
++import { Injectable } from '@nestjs/common';
++import { DataSource, EntityManager } from 'typeorm';
++import { recoveryError } from './recovery-errors';
++import { sha256 } from './recovery-contract';
++export interface BusinessAccess {
++  protocol?: string;
++  server?: string;
++  generation?: string;
++  token?: string;
++  device?: string;
++}
++@Injectable()
++export class ServerStateService {
++  constructor(private readonly db: DataSource) {}
++  async status() {
++    const [s] = await this.db.query(
++      'SELECT * FROM server_state WHERE singleton',
++    );
++    return {
++      server_instance_id: s.server_instance_id,
++      generation_id: s.generation_id,
++      server_mode: s.mode,
++      recovery_protocol: 1,
++      sync_protocol: 2,
++      baseline_high_watermark: String(s.baseline_high_watermark),
++      recovery_enabled: s.recovery_enabled,
++      validation_available: true,
++      publication_available: true,
++      commercial_recovery_complete: false,
++    };
++  }
++  async business<T>(
++    a: BusinessAccess,
++    fn: (state: any, binding: any, m: EntityManager) => Promise<T>,
++  ): Promise<T> {
++    return this.db.transaction(async (m) => {
++      const [s] = await m.query(
++        'SELECT * FROM server_state WHERE singleton FOR SHARE',
++      );
++      if (!s) recoveryError(412, 'incompatible_schema');
++      if (a.protocol !== '2' || !a.server || !a.generation)
++        recoveryError(426, 'client_upgrade_required');
++      if (s.server_instance_id !== a.server || s.generation_id !== a.generation)
++        recoveryError(409, 'generation_mismatch');
++      if (s.mode === 'recovering') recoveryError(423, 'server_recovering');
++      if (s.mode !== 'active' || !s.dataset_id)
++        recoveryError(409, 'bootstrap_required');
++      if (!a.token || !/^[0-9a-f]{64}$/.test(a.token))
++        recoveryError(401, 'binding_required');
++      const [b] = await m.query(
++        'SELECT * FROM sync_bindings WHERE token_hash=$1 FOR SHARE',
++        [sha256(a.token)],
++      );
++      if (
++        !b ||
++        b.revoked ||
++        new Date(b.expires_at).getTime() <= Date.now() ||
++        b.server_instance_id !== s.server_instance_id ||
++        b.generation_id !== s.generation_id ||
++        b.dataset_id !== s.dataset_id ||
++        b.device_id !== a.device ||
++        String(b.baseline_high_watermark) !== String(s.baseline_high_watermark)
++      )
++        recoveryError(403, 'invalid_binding');
++      return fn(s, b, m);
++    });
++  }
++}
+diff --git a/test/fixtures/recovery_s3/000000-event_provenance.ndjson b/test/fixtures/recovery_s3/000000-event_provenance.ndjson
+new file mode 100644
+index 0000000..0ab958f
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000000-event_provenance.ndjson
+@@ -0,0 +1 @@
++{"entity":"event_provenance","row":{"application_status":"applied","delivery_status":"delivered","event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","non_official_evidence":null,"observed_local_sequence":"1","sequence_origin":"sqlite_insertion_order"}}
+diff --git a/test/fixtures/recovery_s3/000001-event_refs.ndjson b/test/fixtures/recovery_s3/000001-event_refs.ndjson
+new file mode 100644
+index 0000000..23b0ce0
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000001-event_refs.ndjson
+@@ -0,0 +1 @@
++{"entity":"event_refs","row":{"event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","event_ref_id":"0eb49f2e-f581-52ca-ab30-c9d35eb9aca2","ref_id":"557f43bd-54fc-4b8e-a637-94e474959398","ref_type":"supplier","relationship":"affects","server_sequence":"7","source":"server"}}
+diff --git a/test/fixtures/recovery_s3/000002-events.ndjson b/test/fixtures/recovery_s3/000002-events.ndjson
+new file mode 100644
+index 0000000..3fee040
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000002-events.ndjson
+@@ -0,0 +1 @@
++{"entity":"events","row":{"aggregate_id":"557f43bd-54fc-4b8e-a637-94e474959398","aggregate_type":"supplier","base_server_sequence":null,"base_version":1,"created_at_local":"2026-11-09T12:05:09.000Z","created_at_server":"2026-11-08T16:00:00.000Z","device_id":"supplier-device","event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","event_type":"proveedor_creado","local_sequence":null,"payload":{"name":"Proveedor acreditado","notes":null,"phone":null},"rejection_reason":null,"server_sequence":"7","sync_status":"synced","updated_at_server":null,"user_id":"supplier-user"}}
+diff --git a/test/fixtures/recovery_s3/000003-suppliers.ndjson b/test/fixtures/recovery_s3/000003-suppliers.ndjson
+new file mode 100644
+index 0000000..a915116
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000003-suppliers.ndjson
+@@ -0,0 +1 @@
++{"entity":"suppliers","row":{"active":true,"created_event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","last_event_id":"543bdfae-0a07-46f1-b9a4-2b49773de68e","last_server_sequence":"7","name":"Proveedor acreditado","notes":null,"phone":null,"supplier_id":"557f43bd-54fc-4b8e-a637-94e474959398","version":1}}
+diff --git a/test/fixtures/recovery_s3/000004-units.ndjson b/test/fixtures/recovery_s3/000004-units.ndjson
+new file mode 100644
+index 0000000..26eb697
+--- /dev/null
++++ b/test/fixtures/recovery_s3/000004-units.ndjson
+@@ -0,0 +1,5 @@
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"piece","dimension":"count","max_fraction_digits":0,"name":"Pieza","symbol":"pza","unit_id":"10000000-0000-4000-8000-000000000001"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"g","dimension":"mass","max_fraction_digits":0,"name":"Gramo","symbol":"g","unit_id":"10000000-0000-4000-8000-000000000002"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1000","code":"kg","dimension":"mass","max_fraction_digits":3,"name":"Kilogramo","symbol":"kg","unit_id":"10000000-0000-4000-8000-000000000003"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1","code":"ml","dimension":"volume","max_fraction_digits":0,"name":"Mililitro","symbol":"ml","unit_id":"10000000-0000-4000-8000-000000000004"}}
++{"entity":"units","row":{"active":true,"atomic_factor":"1000","code":"l","dimension":"volume","max_fraction_digits":3,"name":"Litro","symbol":"L","unit_id":"10000000-0000-4000-8000-000000000005"}}
+diff --git a/test/fixtures/recovery_s3/manifest.json b/test/fixtures/recovery_s3/manifest.json
+new file mode 100644
+index 0000000..29f0f60
+--- /dev/null
++++ b/test/fixtures/recovery_s3/manifest.json
+@@ -0,0 +1 @@
++{"baseline_high_watermark":"99","checkpoint":{"last_full_pull_at":"2026-11-08T16:00:00.000Z","last_full_pull_sequence":"12"},"chunks":[{"bytes":251,"entity":"event_provenance","file":"000000-event_provenance.ndjson","index":0,"rows":1,"sha256":"92f97f14a5c462367a726643ad76c588901f005ec913d6e74144e18023f4852f"},{"bytes":271,"entity":"event_refs","file":"000001-event_refs.ndjson","index":1,"rows":1,"sha256":"b0e80a5b42c93b0432e8bdd894480248598a9654c494a1b46965e7c8e1c18e8a"},{"bytes":570,"entity":"events","file":"000002-events.ndjson","index":2,"rows":1,"sha256":"02df6e4fb9e1e6aca696e248dd678f03092688a21dfd79d3fc258718c8a63e82"},{"bytes":306,"entity":"suppliers","file":"000003-suppliers.ndjson","index":3,"rows":1,"sha256":"46ecddf552759c4b8178cb42f4ba1fe4ea14fd511015fef5ca38619588cfb6f4"},{"bytes":989,"entity":"units","file":"000004-units.ndjson","index":4,"rows":5,"sha256":"37c68970def2d60e75bb2e9726ccdb6ba17a18828e71abab8266facfc9c9de36"}],"contracts":{"bootstrap":1,"pricing":[1,2],"recovery":1,"sale_adjustments":1},"coverage":{"dependency_closure":"unchecked","global_completeness":"unknown"},"cut_at":"2026-11-09T12:05:09.159Z","eligibility":{"failed":0,"pending":0,"unresolved_incidents":0},"exclusions":[{"count":0,"entity":"drafts","reason":"local_only"},{"count":0,"entity":"quotations","reason":"local_only"},{"count":0,"entity":"preferences","reason":"outside_sqlite_not_read"},{"count":0,"entity":"local_journals","reason":"local_only"}],"format":"pos-server-recovery/1","package_id":"e8bba43e-1866-40dc-9bf1-0a2ae4a57544","source":{"app_revision":"fixture-s3","device_id":"fixture-device","generation_id":null,"identity_provenance":"legacy_unknown","mode":"server_sync","schema_fingerprint":"c5a129e2d98ad16a28983fe6b97e2d3e5facbce09e474e8cccc39693fc021254","schema_version":10,"server_instance_id":null}}
+\ No newline at end of file
+diff --git a/test/support/recovery-s4-server.ts b/test/support/recovery-s4-server.ts
+new file mode 100644
+index 0000000..ec94df6
+--- /dev/null
++++ b/test/support/recovery-s4-server.ts
+@@ -0,0 +1,23 @@
++/** Child process harness: real production module, only explicit isolated database. */
++import 'reflect-metadata';
++import { NestFactory } from '@nestjs/core';
++import { AppModule } from '../../src/app.module';
++import { configureRecoveryBodyParser } from '../../src/recovery/recovery-body-parser';
++async function main() {
++  if (
++    process.env.DATABASE_HOST !== '127.0.0.1' ||
++    process.env.DATABASE_NAME !== 'pos_nest_test_recovery_s4' ||
++    process.env.DATABASE_PORT !== '55484' ||
++    process.env.POS_IGNORE_ENV_FILE !== '1'
++  )
++    throw new Error('Isolated S4 database required');
++  const app = await NestFactory.create(AppModule, {
++    bodyParser: false,
++    logger: ['error'],
++  });
++  configureRecoveryBodyParser(app);
++  await app.listen(0, '127.0.0.1');
++  console.log('RECOVERY_READY ' + (await app.getUrl()));
++  process.once('SIGTERM', () => void app.close().then(() => process.exit(0)));
++}
++void main();

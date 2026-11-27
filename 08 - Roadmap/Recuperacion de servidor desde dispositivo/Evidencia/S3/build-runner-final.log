@@ -1,0 +1,10 @@
+  0s drift_dev on 4396 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 4396 inputs: 1 skipped; lib/application/backup/backup_scheduler.dart
+  3s drift_dev on 4396 inputs: 324 skipped, 9 output, 2 same; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  5s drift_dev on 4396 inputs: 503 skipped, 15 output, 57 same; spent 4s analyzing; lib/presentation/app/app_restart_scope.dart
+  6s drift_dev on 4396 inputs: 1534 skipped, 36 output, 557 same, 5 no-op; spent 4s analyzing; test/presentation/pages/gestion_inventario/margen_promedio_ui_test.dart
+  7s drift_dev on 4396 inputs: 3041 skipped, 36 output, 594 same, 144 no-op; spent 5s analyzing; test/application/commands/finanzas/financial_flow_test.dart.types.temp.dart
+  7s drift_dev on 4396 inputs: 3447 skipped, 36 output, 594 same, 319 no-op; spent 5s analyzing, 1s building
+  0s source_gen:combining_builder on 2198 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 2198 inputs: 2182 skipped, 1 same, 15 no-op
+  Built with build_runner/aot in 8s; wrote 631 outputs.

@@ -1,0 +1,41 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart
+test/application/sync/sale_adjustment_delivery_test.dart:159:32: Error: The method 'cerrar' isn't defined for the type 'CashEventHandler'.
+ - 'CashEventHandler' is from 'package:pos_flutter/application/sync/handlers/cash_event_handler.dart' ('lib/application/sync/handlers/cash_event_handler.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'cerrar'.
+      final close=await h.cash.cerrar(CerrarCajaCommand(sessionId:session,countedMinor:0));
+                               ^^^^^^
+00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: test/application/sync/sale_adjustment_delivery_test.dart:159:32: Error: The method 'cerrar' isn't defined for the type 'CashEventHandler'.
+   - 'CashEventHandler' is from 'package:pos_flutter/application/sync/handlers/cash_event_handler.dart' ('lib/application/sync/handlers/cash_event_handler.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'cerrar'.
+        final close=await h.cash.cerrar(CerrarCajaCommand(sessionId:session,countedMinor:0));
+                                 ^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar selector conserva relaciones y eventos SQLite
+00:02 +1 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:02 +2 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar artículo conserva relaciones y eventos SQLite
+00:03 +3 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+00:07 +4 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: fallo atómico al guardar conserva borrador y reintento persiste una vez
+00:09 +5 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: alta de artículo desde menú guarda proveedores solo al finalizar
+00:10 +6 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: edición medida muestra y conserva referencia original al guardar precios
+00:11 +7 -1: Some tests failed.

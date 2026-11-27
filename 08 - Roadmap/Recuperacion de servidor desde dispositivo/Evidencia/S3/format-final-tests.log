@@ -1,0 +1,43 @@
+Could not format because the source could not be parsed:
+
+line 92, column 3 of test/data/local/recovery/recovery_interruption_test.dart: Expected to find '}'.
+   ╷
+92 │   );
+   │   ^
+   ╵
+line 35, column 7 of test/data/local/recovery/recovery_interruption_test.dart: A try block must be followed by an 'on', 'catch', or 'finally' clause.
+   ╷
+35 │       try {
+   │       ^^^
+   ╵
+line 90, column 6 of test/data/local/recovery/recovery_interruption_test.dart: Expected an identifier.
+   ╷
+90 │     },
+   │      ^
+   ╵
+line 90, column 5 of test/data/local/recovery/recovery_interruption_test.dart: Expected to find ';'.
+   ╷
+90 │     },
+   │     ^
+   ╵
+line 90, column 6 of test/data/local/recovery/recovery_interruption_test.dart: Unexpected text ';'.
+   ╷
+90 │     },
+   │      ^
+   ╵
+line 91, column 48 of test/data/local/recovery/recovery_interruption_test.dart: Expected to find ';'.
+   ╷
+91 │     timeout: const Timeout(Duration(minutes: 2)),
+   │                                                ^
+   ╵
+line 91, column 49 of test/data/local/recovery/recovery_interruption_test.dart: Expected an identifier.
+   ╷
+91 │     timeout: const Timeout(Duration(minutes: 2)),
+   │                                                 ^
+   ╵
+line 91, column 49 of test/data/local/recovery/recovery_interruption_test.dart: Unexpected text ';'.
+   ╷
+91 │     timeout: const Timeout(Duration(minutes: 2)),
+   │                                                 ^
+   ╵
+Formatted 1 file (0 changed) in 0.01 seconds.

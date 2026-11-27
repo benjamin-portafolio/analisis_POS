@@ -1,0 +1,442 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery.postgres.spec.ts
+
+FAIL src/recovery/recovery.postgres.spec.ts
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R01/R02: health sequence zero is not empty, includes inactive projections, rejected events and conflicts
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R03: exact seed allowed, missing seed allowed, altered or extra/inactive unit rejected without repair
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R04: unknown table or physical schema change fails closed
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R06: simultaneous starts in distinct Node processes reserve only one session; retry stable
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05: business writer in-flight wins before reservation; reservation waits and sees committed row
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07: reservation wins; SQL writers on every business/conflict table and TRUNCATE are blocked
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R05/R07/R33/R34: concurrent HTTP push and conflict report cannot cross reservation
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R08: disabled, absent, expired, wrong operation and wrong scope credentials fail before mutation; no secret stored
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R09/R19: incompatible protocol/format, noncanonical manifest and invalid limits rejected
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R17/R18: durable idempotent chunks, altered identity/content, wrong hash and extra index rejected
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R18/R19: corrupt first chunk never acknowledged; oversized body rejected before persistence
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › S4 not installed: validate/finalize return explicit 501 and preserve receiving state
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R20/R23: process crash, restart, resume, expired credential and renewal keep reservation; abort durable/idempotent
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R23: completed session cannot abort or downgrade even with unrevoked scope
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R33/R34: legacy, wrong identity, no bootstrap/binding on every business route
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › R34: binding is generation/dataset/device/expiry scoped and cursors never precede H or exceed watermark
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › no partial projection or notifications, WS generic channel cannot subscribe during recovery
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+  ● S2 recovery: isolated PostgreSQL + two HTTP server processes › explicit up/down/up preserves seed, refuses active state and does not synchronize recovery DDL
+
+    Server exit 1 [Nest] 25202  - 11/08/2026, 7:26:45 PM   ERROR [ExceptionHandler] TypeError: Configuration key "DATABASE_PASSWORD" does not exist
+
+      83 |         port: Number(config.getOrThrow<string>('DATABASE_PORT')),
+      84 |         username: config.getOrThrow<string>('DATABASE_USER'),
+    > 85 |         password: config.getOrThrow<string>('DATABASE_PASSWORD'),
+         |                          ^
+      86 |         database: config.getOrThrow<string>('DATABASE_NAME'),
+      87 |         // Las relaciones/constraints de ajustes se instalan por migración explícita.
+      88 |         synchronize: false,
+
+      at ConfigService.getOrThrow (../node_modules/@nestjs/config/dist/config.service.js:132:19)
+      at InstanceWrapper.useFactory [as metatype] (app.module.ts:85:26)
+      at Injector.instantiateClass (../node_modules/@nestjs/core/injector/injector.js:435:55)
+      at callback (../node_modules/@nestjs/core/injector/injector.js:72:45)
+      at async Injector.resolveConstructorParams (../node_modules/@nestjs/core/injector/injector.js:180:24)
+      at async Injector.loadInstance (../node_modules/@nestjs/core/injector/injector.js:77:13)
+      at async Injector.loadProvider (../node_modules/@nestjs/core/injector/injector.js:111:9)
+      at ../async /Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest/node_modules/@nestjs/core/injector/instance-loader.js:56:13
+          at async Promise.all (index 3)
+      at async InstanceLoader.createInstancesOfProviders (../node_modules/@nestjs/core/injector/instance-loader.js:55:9)
+      at ChildProcess.<anonymous> (recovery/recovery.postgres.spec.ts:27:59)
+
+Test Suites: 1 failed, 1 total
+Tests:       18 failed, 18 total
+Snapshots:   0 total
+Time:        2.024 s
+Ran all test suites matching src/recovery/recovery.postgres.spec.ts.

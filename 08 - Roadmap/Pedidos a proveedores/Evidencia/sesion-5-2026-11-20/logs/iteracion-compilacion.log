@@ -1,0 +1,199 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:00 +0 -2: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_invariants_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_invariants_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_invariants_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+00:00 +0 -2: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -2: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_crash_test.dart: SIGKILL before_commit: reapertura recupera cero o una aplicación y reintenta con identidad original
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:01 +0 -3: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_crash_test.dart: SIGKILL before_commit: reapertura recupera cero o una aplicación y reintenta con identidad original [E]
+  Expected: <true>
+    Actual: <false>
+  00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart
+  00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart [E]
+    Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart":
+    Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+        ).eventById(order.lastEventId);
+                          ^
+    .
+  00:00 +0 -1: Some tests failed.
+  
+  lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  
+  
+  package:matcher                                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18                            expect
+  test/application/commands/proveedores/supplier_receipt_crash_test.dart 31:11  main.<fn>
+  
+00:01 +0 -3: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_crash_test.dart: SIGKILL after_commit: reapertura recupera cero o una aplicación y reintenta con identidad original
+00:01 +0 -4: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/proveedor_command_service_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/proveedor_command_service_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/proveedor_command_service_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+00:01 +0 -4: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:01 +0 -5: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_local_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_local_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_local_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+00:01 +0 -5: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+00:02 +0 -6: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_receipt_crash_test.dart: SIGKILL after_commit: reapertura recupera cero o una aplicación y reintenta con identidad original [E]
+  Expected: <true>
+    Actual: <false>
+  00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart
+  00:00 +0 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart [E]
+    Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart":
+    Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/support/supplier_receipt_crash_worker.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+        ).eventById(order.lastEventId);
+                          ^
+    .
+  00:00 +0 -1: Some tests failed.
+  
+  lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  
+  
+  package:matcher                                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18                            expect
+  test/application/commands/proveedores/supplier_receipt_crash_test.dart 31:11  main.<fn>
+  
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:04 +0 -7: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+00:04 +0 -7: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/proveedores/supplier_order_local_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+    ).eventById(order.lastEventId);
+                      ^
+00:06 +0 -8: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart [E]
+  Failed to load "/Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart":
+  Compilation failed for testPath=/Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart: lib/data/repositories/drift_supplier_order_repository.dart:73:23: Error: The argument type 'String?' can't be assigned to the parameter type 'String'.
+      ).eventById(order.lastEventId);
+                        ^
+  .
+00:06 +0 -8: Some tests failed.

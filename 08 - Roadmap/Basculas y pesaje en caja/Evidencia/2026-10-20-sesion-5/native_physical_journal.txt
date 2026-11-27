@@ -1,0 +1,22 @@
+Reinicio: nueva instancia nativa de PRUEBA BASCULAS S5, cierre normal Alt+F4 y posterior lanzamiento.
+scale_settings_before_restart.json y scale_settings_after_restart.json: bytes iguales.
+restart_before.json y restart_after.json: mismas filas completas products/product_variants/sales/events.
+Apertura: AppDatabase de produccion con PathProvider de prueba; no se borro una base para preparar el ensayo.
+Tras entrada manual de 604722012947 + Enter: usuario informa 0.438 kg/$21.90; árbol accesible lo confirma. SQLite events=0 y sale_items=0 antes de aceptar.
+El lector real no escribió en Bloc de notas según usuario. La entrada de código de esta prueba fue teclado manual; no se declara HID físico aprobado.
+Primera aceptación: usuario redujo carga y reportó 0.278 kg/$13.90 antes de pulsar Aceptar.
+Al volver al chat antes de completar el coordinador, Caja quedó en pausa y aún no había escritura.
+Reanudar lector, sin reenviar código ni volver a pesar, completó la intención: measured_quantity_atomic=278, total_minor=1390, 1 evento y misma venta 6e368230-d103-4089-9e90-8734d92b7190.
+La recuperación explícita de la intención en curso no es un reintento del comando: antes de reanudar no se había llamado/agregado ningún evento. Evidencia button_acceptance_persisted.json y button_acceptance_after_resume.json.
+Prueba nativa optativa sobre revisión entregada: 1 aprobada; Rhino real 278 g; bytes 2020302e323738206b670d; cierre y exclusión confirmados. hardware_configuration_delivered.txt.
+Segunda aceptación: usuario confirma haber visto 0.422 kg/$21.10 y haber usado Enter deliberado en una pesada separada.
+Caja/SQLite: misma venta y misma línea, 700 g/3500 centavos y exactamente dos eventos. enter_accumulation_persisted.json y enter_accumulation_caja.jpg.
+Tercera pesada: usuario retira toda carga y confirma Aceptar deshabilitado; vuelve a poner carga y cancela. UI Cantidad cancelada. SQLite conserva 700 g/3500 centavos y dos eventos. after_cancel.json y after_cancel_ui.jpg.
+Estas pruebas usan Rhino física y teclado manual; no son prueba de lector HID real.
+Cuarta pesada: desconectar USB tras una muestra positiva deshabilita Aceptar y muestra Se perdió la comunicación con la báscula. SetupAPI/PnP sin puertos presentes. usb_disconnected_ui y ports_disconnected.json.
+Reconectar no se trata como aceptación: usuario confirma recuperación explícita mediante Reanudar/Reintentar y cancelación, sin aceptar otra captura. Verificación SQLite posterior conserva dos agregados. No se registró el valor numérico exacto de esa lectura recuperada.
+Quinta pesada: apagar el interruptor manteniendo USB conectado deshabilita Aceptar y muestra La báscula no respondió. Revisa la conexión. Confirmado por usuario y captura/árbol; PnP conserva COM3. Evidencia usb_present_no_response y ports_power_off_check.json. No se midió una nueva latencia física.
+Sexta comprobación: usuario confirma minimizar/restaurar invalida lectura y bloquea Aceptar; reanudar obtiene muestra nueva y cancelar no agrega. Antes de generar ticket: SQLite conserva exactamente 700 g/3500 centavos y dos eventos. before_test_ticket.json.
+Ticket nativo: primer intento rechazó variant_id no UUID de la semilla S5. Se archivó SQLite completa antes de corregir identificadores SOLO de datos de prueba (mapping y campos en fixture_uuid_correction.json); cantidades, importes y número de eventos sin cambios. No fue un defecto de producción. Tras corrección, confirmación sintética con UI/command/evento de producción, sin compra real ni impresión: ticket misma venta, 0.700 kg/$35.00, subtotal/total $35.00. native_test_ticket_totals.jpg y native_test_ticket_persisted.json: dos producto_agregado_borrador + un venta_confirmada, todos not_required.
+Revisión visual nativa: usuario reduce ventana y confirma peso/importe/mensajes/botones completos, luego cancela. Captura posterior en Caja: 569x714, native_reduced_caja.jpg. Texto 2x: evidencia automatizada vigente a 480x640, no prueba del ajuste global de Windows.
+Repetición final de Configuración en app completa: usuario confirma lectura, minimizar/restaurar, Reanudar prueba y muestra nueva permaneciendo en ventana. Cierra prueba al terminar. La captura configuration_after_manual_resume.jpg es estado posterior de Configuración; no se presenta como captura de la muestra.

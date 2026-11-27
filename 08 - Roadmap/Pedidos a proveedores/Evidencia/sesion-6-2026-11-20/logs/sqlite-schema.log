@@ -1,0 +1,5 @@
+COMMAND ['flutter', 'test', 'test/tools/export_er_schema_test.dart', '--dart-define=ER_SCHEMA_OUTPUT=/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/analisis /08 - Roadmap/Pedidos a proveedores/Evidencia/sesion-6-2026-11-20/sqlite-estructura-codigo.json']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/tools/export_er_schema_test.dart
+00:00 +0: exporta el esquema ER desde una base efímera
+Shell: Exportadas 43 tablas; esquema v11.
+00:00 +1: All tests passed!

@@ -1,0 +1,25 @@
+{
+  "schema": "seg_phase3_http_22491_1793432452085",
+  "columns": [
+    {
+      "table_name": "product_variants",
+      "column_name": "offer_price_minor",
+      "data_type": "bigint",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "sales",
+      "column_name": "pricing_contract_version",
+      "data_type": "integer",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "sales",
+      "column_name": "pricing_mode",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    }
+  ],
+  "migrations": []
+}
+{"applied":["AddOfferPricing1793404800000"]}

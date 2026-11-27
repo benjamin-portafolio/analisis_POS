@@ -1,0 +1,32 @@
+Window: "PRUEBA BASCULAS S5", App: pos_weighing_s5.exe.
+	0 ventana PRUEBA BASCULAS S5 Secondary Actions: Raise
+		7 panel
+			3628 grupo
+				3629 grupo
+					3630 grupo
+						3631 grupo
+							3632 grupo
+								3633 botón Back
+								3634 grupo Básculas
+							3635 grupo
+								3636 grupo
+									3637 texto Básculas de esta instalación. Configuración local disponible en ambos modos. Guardar un perfil no lo conecta.
+									3638 grupo
+										3639 botón Agregar báscula
+									3640 texto Predeterminada: R
+									3641 grupo
+										3642 botón Dejar sin predeterminada
+									3643 grupo
+										3644 grupo R Rhino BAR-8RS · COM3 · 9600 / 8N1 Predeterminada
+											3645 botón Editar
+											3646 botón Elegir predeterminada
+											3647 botón Quitar
+											3648 botón Probar lectura
+		1 barra de título (settable, string) Value: PRUEBA BASCULAS S5
+			2 barra de menús Sistema ID: MenuBar
+				3 elemento de menú Sistema
+			4 botón Minimizar
+			5 botón Maximizar
+			6 botón Cerrar
+
+The focused UI element is 7 panel.

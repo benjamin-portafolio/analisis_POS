@@ -1,0 +1,20 @@
+[
+  {
+    "path": "lib/data/weighing/rhino_bar8rs_protocol.dart",
+    "session2Sha256": "FA9532E12B8AA815BBE0EFB46FD7EEF8FABD11795DBA5562BE35B1FFCD530ACC",
+    "session3Sha256": "FA9532E12B8AA815BBE0EFB46FD7EEF8FABD11795DBA5562BE35B1FFCD530ACC",
+    "unchanged": true
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_gateway.dart",
+    "session2Sha256": "8D28B911C28FB4EA51008D114B55C999490F42E5035F95578355845618CA503F",
+    "session3Sha256": "8D28B911C28FB4EA51008D114B55C999490F42E5035F95578355845618CA503F",
+    "unchanged": true
+  },
+  {
+    "path": "lib/data/weighing/windows_scale_native.dart",
+    "session2Sha256": "B58BBE5BACCC98CDF4C95905D96B71092C5C3E1F4E915D3B4258348353FCB09E",
+    "session3Sha256": "B58BBE5BACCC98CDF4C95905D96B71092C5C3E1F4E915D3B4258348353FCB09E",
+    "unchanged": true
+  }
+]

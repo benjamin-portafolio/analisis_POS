@@ -1,0 +1,8 @@
+Analyzing pos_flutter...
+
+  error - test/application/sync/sync_availability_monitor_test.dart:186:7 - Missing concrete implementation of 'getter SyncHealthService.capabilityStore'. Try implementing the missing method, or make the class abstract. - non_abstract_class_inherits_abstract_member
+  error - test/integration/sale_adjustments_server_test.dart:676:11 - The argument type 'Object' can't be assigned to the parameter type 'bool?'.  - argument_type_not_assignable
+  error - test/support/sale_adjustment_public_http_ui.dart:120:51 - The getter 'lines' isn't defined for the type 'ConfirmedSale'. Try importing the library that defines 'lines', correcting the name to the name of an existing getter, or defining a getter or field named 'lines'. - undefined_getter
+  error - test/support/sale_adjustment_public_http_ui.dart:152:23 - The getter 'lines' isn't defined for the type 'ConfirmedSale'. Try importing the library that defines 'lines', correcting the name to the name of an existing getter, or defining a getter or field named 'lines'. - undefined_getter
+
+4 issues found.

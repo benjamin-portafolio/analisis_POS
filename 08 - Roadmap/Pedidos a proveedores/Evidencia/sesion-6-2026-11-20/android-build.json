@@ -1,0 +1,7 @@
+{
+  "exit": 0,
+  "seconds": 1880.7755951881409,
+  "estado": "fallo_descarga_primer_intento_reintento_interrumpido",
+  "exit_no_acredita_build": true,
+  "motivo": "Gradle no completó descarga de armeabi_v7a_debug/x86_64_debug. Se interrumpió reintento tras ~31 minutos; Flutter devolvió 0 al recibir SIGINT, sin acreditar APK."
+}

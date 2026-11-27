@@ -1,0 +1,107 @@
+00:00 +0: loading C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart
+00:00 +0: standalone: HID suffix, deliberate Enter, one persisted event and replay
+00:02 +1: serverSync: HID suffix, deliberate Enter, one persisted event and replay
+00:03 +2: HID queue waits for native release; barcode burst cannot accept weight
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ['M', 'A']
+  Actual: MappedListIterable<AgregarProductoBorradorCommand, String>:[]
+   Which: at location [0] is MappedListIterable<AgregarProductoBorradorCommand, String>:[] which
+shorter than expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:217:7)
+<asynchronous suspension>
+#5      main.integrationTest.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:110:9)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart line 217
+The test description was:
+  HID queue waits for native release; barcode burst cannot accept weight
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +2 -1: HID queue waits for native release; barcode burst cannot accept weight [E]
+  Test failed. See exception logs above.
+  The test description was: HID queue waits for native release; barcode burst cannot accept weight
+  
+00:04 +2 -1: cancel while connecting writes nothing and releases before returning
+00:05 +3 -1: focus loss pauses reader and weighing; explicit resume needs fresh sample
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.last (dart:core/iterable.dart:679:7)
+#1      _LastFinderMixin.filter (package:flutter_test/src/finders.dart:1410:28)
+#3      _AncestorFinderMixin.allCandidates (package:flutter_test/src/finders.dart:1857:49)
+#4      FinderBase.evaluate (package:flutter_test/src/finders.dart:1030:76)
+#5      WidgetController.widgetList (package:flutter_test/src/controller.dart:848:19)
+#6      WidgetController._maybeViewOf (package:flutter_test/src/controller.dart:795:34)
+#7      WidgetController.tap (package:flutter_test/src/controller.dart:1078:31)
+#8      main.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:253:20)
+<asynchronous suspension>
+#9      main.integrationTest.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:110:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async-patch and package:stack_trace)
+
+The test description was:
+  focus loss pauses reader and weighing; explicit resume needs fresh sample
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +3 -2: focus loss pauses reader and weighing; explicit resume needs fresh sample [E]
+  Test failed. See exception logs above.
+  The test description was: focus loss pauses reader and weighing; explicit resume needs fresh sample
+  
+00:06 +3 -2: precio rejects acceptance without automatic retry or reused weight
+00:06 +4 -2: referencia rejects acceptance without automatic retry or reused weight
+00:07 +5 -2: unidad rejects acceptance without automatic retry or reused weight
+00:08 +6 -2: modo rejects acceptance without automatic retry or reused weight
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: SqliteException:<SqliteException(275): while executing statement, CHECK constraint failed:
+(sale_mode = 'unit' AND sale_unit_id IS NULL AND
+                  price_reference_quantity_atomic IS NULL) OR
+                (sale_mode = 'measured' AND sale_unit_id IS NOT NULL AND
+                  price_reference_quantity_atomic > 0), constraint failed (code 275)
+            Causing statement: UPDATE "products" SET "sale_mode" = ? WHERE "id" = ?;, parameters:
+unit, product-M>
+
+When the exception was thrown, this was the stack:
+#4      settle (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart:1393:3)
+<asynchronous suspension>
+#5      main.drain (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:94:5)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:298:9)
+<asynchronous suspension>
+#7      main.integrationTest.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:110:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/physical_barcode_reader_test.dart line 1393
+The test description was:
+  modo rejects acceptance without automatic retry or reused weight
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +6 -3: modo rejects acceptance without automatic retry or reused weight [E]
+  Test failed. See exception logs above.
+  The test description was: modo rejects acceptance without automatic retry or reused weight
+  
+00:09 +6 -3: guardado rejects acceptance without automatic retry or reused weight
+00:09 +7 -3: ambiguous code selects variant before connecting
+00:10 +8 -3: sin predeterminada preserves manual/unit flow without opening scale

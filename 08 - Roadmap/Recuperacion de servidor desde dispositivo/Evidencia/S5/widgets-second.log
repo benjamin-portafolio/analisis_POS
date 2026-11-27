@@ -1,0 +1,32 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+00:00 +0: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: Too many elements
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:696:24)
+#1      WidgetController.widget (package:flutter_test/src/controller.dart:823:30)
+#2      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2422:15)
+#5      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#6      WidgetController.scrollUntilVisible (package:flutter_test/src/controller.dart:2420:27)
+#7      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/recovery/recovery_readiness_screen_test.dart:169:20)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The test description was:
+  revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta [E]
+  Test failed. See exception logs above.
+  The test description was: revisión muestra corte, exclusiones, pendientes y capacidad comercial incompleta
+  
+00:00 +0 -1: doble pulsación y salida durante diagnóstico no duplican ni usan widget eliminado
+00:00 +1 -1: acceso real inicial preserva modo/setup/endpoint y pausa hasta volver
+00:00 +2 -1: acceso real configurado preserva modo/setup/endpoint y pausa hasta volver
+00:00 +3 -1: Some tests failed.

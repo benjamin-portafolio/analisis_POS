@@ -1,0 +1,153 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: medido exacto draft
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: medido exacto confirmed
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: precio desconocido
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: precio cero
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido quantity_atomic 0
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido quantity_atomic 1.5
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido quantity_atomic 750
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido quantity_atomic 9007199254740992
+00:00 +8: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido reference_quantity_atomic 0
+00:00 +9: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido unit_atomic_factor 0
+00:00 +10: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido dimension length
+00:00 +11: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido product_name_snapshot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+00:00 +12: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido quoted_price_minor -1
+00:00 +13: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: inválido total_minor 2625
+00:00 +14: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: unidad incoherente
+00:00 +15: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: confirmación sin base
+00:00 +16: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: borrador inicial sin base
+00:00 +17: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: partida repetida
+00:00 +18: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: vacío
+00:00 +19: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: 50 partidas
+00:00 +20: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: 51 partidas
+00:00 +21: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: recepción parcial
+00:00 +22: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: recepción inválida quantity_atomic
+00:00 +23: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: recepción inválida total_minor
+00:00 +24: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: recepción inválida overage_acknowledged
+00:00 +25: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: movimiento duplicado
+00:00 +26: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: cancelar
+00:00 +27: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: cerrar faltante
+00:00 +28: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: cerrar cero
+00:00 +29: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: legado
+00:00 +30: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: null explícito
+00:00 +31: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: cero
+00:00 +32: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: valor
+00:00 +33: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: objetivo inválido -1
+00:00 +34: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: objetivo inválido 1.5
+00:00 +35: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: objetivo inválido 1
+00:00 +36: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: objetivo inválido True
+00:00 +37: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: objetivo inválido 9007199254740992
+00:00 +38: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: redondeo {price: 1, quantity: 1, reference: 2, total: 1}
+00:00 +39: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: redondeo {price: 1, quantity: 499, reference: 1000, total: 0}
+00:00 +40: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: redondeo {price: 0, quantity: 9007199254740991, reference: 1, total: 0}
+00:00 +41: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: redondeo {price: 9007199254740991, quantity: 9007199254740991, reference: 9007199254740991, total: 9007199254740991}
+00:00 +42: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/supplier_order_contract_test.dart: overflow y payload acotado
+00:00 +43: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: v8 físico completo -> v9: conserva todas las filas y segunda apertura
+00:00 +44: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: v8 físico completo -> v9: conserva todas las filas y segunda apertura
+00:00 +45: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: v8 físico completo -> v9: conserva todas las filas y segunda apertura
+00:01 +46: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_schema_test.dart: v8 -> v11 conserva todas las columnas anteriores (not_required)
+00:01 +47: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +48: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +49: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +50: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +51: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +52: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_restore_test.dart: documentos: restricciones, backup y restore staging (AppMode.standalone)
+00:01 +53: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_order_schema_test.dart: v10_migrated -> v11 conserva todas las columnas anteriores (not_required)
+00:01 +54: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +55: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +56: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +57: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +58: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +59: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +60: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +61: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:01 +62: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: muerte del proceso tras ALTER revierte transacción al reabrir
+00:02 +63: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: v8 reconocida con datos confirmados todavía en WAL conserva esos valores
+00:02 +64: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: esquema desconocido conserva archivo, WAL y SHM
+00:02 +65: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: restore de v8 migra staging sin cambiar original y abre dos veces
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase (package:pos_flutter/data/local/drift/app_database.dart:168:19)
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart:363:16)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase (package:pos_flutter/data/local/drift/app_database.dart:168:19)
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart:370:14)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase (package:pos_flutter/data/local/drift/app_database.dart:168:19)
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart:370:14)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:02 +66: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: restore inválido o hash erróneo conserva destino utilizable
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase (package:pos_flutter/data/local/drift/app_database.dart:168:19)
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart:407:16)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:02 +67: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: fallo y recuperación por diario conservan última base válida
+00:02 +68: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart: esquema nuevo exige oferta <= normal y snapshot v2 completo
+WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$AppDatabase (package:pos_flutter/data/local/drift/app_database.g.dart:30187:36)
+#4      new AppDatabase (package:pos_flutter/data/local/drift/app_database.dart:168:19)
+#5      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/offer_pricing_migration_test.dart:455:16)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:02 +69: All tests passed!

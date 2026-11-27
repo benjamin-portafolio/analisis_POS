@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-08",
+  "missing_local_links": [],
+  "code_hash_changes_since_test_inventory": [],
+  "nest_files": 22,
+  "flutter_clean": true,
+  "postgres_stopped": "waiting for server to shut down.... done\nserver stopped",
+  "tests": {
+    "directed": 39,
+    "directed_postgres": 24,
+    "full_regression": 840
+  },
+  "code_build": "passed",
+  "S2": "complete_for_scope",
+  "S3": "not_started",
+  "source_review_cwd_error": "FileNotFoundError corrected by using analysis cwd"
+}

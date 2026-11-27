@@ -1,0 +1,60 @@
+diff --git a/lib/presentation/pages/recovery/recovery_readiness_screen.dart b/lib/presentation/pages/recovery/recovery_readiness_screen.dart
+index 60ea1c1..2921898 100644
+--- a/lib/presentation/pages/recovery/recovery_readiness_screen.dart
++++ b/lib/presentation/pages/recovery/recovery_readiness_screen.dart
+@@ -210,6 +210,10 @@ class _RecoveryReadinessScreenState extends State<RecoveryReadinessScreen> {
+   @override
+   Widget build(BuildContext context) {
+     final source = _package ?? _source;
++    // El manifiesto toma su identidad de origen de este mismo corte.
++    final packageCut = _package?['cut'] as Map?;
++    final packageSource = packageCut?['source'] as Map?;
++    final sourceDeviceId = packageSource?['device_id'];
+     final diagnostic = source?['diagnostic'] as Map?;
+     final cut = source?['cut'] as Map?;
+     final target = _target;
+@@ -287,9 +291,12 @@ class _RecoveryReadinessScreenState extends State<RecoveryReadinessScreen> {
+             if (_package != null) ...[
+               Text('Paquete: ${_package!['package_id']}'),
+               SelectableText('Digest: ${_package!['manifest_digest']}'),
++              if (sourceDeviceId is String && sourceDeviceId.isNotEmpty)
++                SelectableText('ID del dispositivo de origen: $sourceDeviceId'),
+               Text('Conservado en: ${_package!['package_path']}'),
+               const Text(
+-                'Entrega el ID y digest al operador para obtener la credencial temporal de este paquete.',
++                'Entrega el ID del paquete, el digest y el ID del dispositivo de origen '
++                'al operador para obtener la credencial temporal.',
+               ),
+             ],
+             if (widget.mode == AppMode.serverSync) ...[
+diff --git a/test/presentation/pages/recovery/recovery_readiness_screen_test.dart b/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+index 5f1e0f6..03e6946 100644
+--- a/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
++++ b/test/presentation/pages/recovery/recovery_readiness_screen_test.dart
+@@ -102,7 +102,10 @@ class _WorkflowService extends _Service {
+     'manifest_digest': 'digest-fixture',
+     'package_path': '/private/package',
+     'snapshot_path': '/private/source.sqlite',
+-    'cut': {'cut_at': '2026-11-09T12:00:00Z'},
++    'cut': {
++      'cut_at': '2026-11-09T12:00:00Z',
++      'source': {'device_id': 'package-origin-fixture'},
++    },
+     'diagnostic': {
+       'admissible': true,
+       'counts': {},
+@@ -242,6 +245,14 @@ void main() {
+       );
+       await tester.pumpWidget(screen());
+       await tester.pumpAndSettle();
++      expect(
++        find.byWidgetPredicate(
++          (widget) =>
++              widget is SelectableText &&
++              widget.data == 'ID del dispositivo de origen: package-origin-fixture',
++        ),
++        findsOneWidget,
++      );
+       await tester.enterText(
+         find.widgetWithText(TextField, 'URL HTTPS del destino'),
+         'https://destination.example',

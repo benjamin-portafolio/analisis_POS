@@ -1,0 +1,17 @@
+{
+  "base": "62204fb8b231c469a31eab46c5933d4529e55c47",
+  "passed": 2598,
+  "failed": 74,
+  "skipped": 24,
+  "focusedPassed": 156,
+  "focusedSkipped": 1,
+  "newTests": 34,
+  "matchedSession2Failures": 74,
+  "onlyCurrent": [],
+  "onlySession2": [
+    "test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz"
+  ],
+  "weighingFailures": [],
+  "allTestsGreen": false,
+  "session2NameNote": "La etiqueta de catálogo vacío se normalizó para lectura; el archivo original S2 se conserva sin cambios."
+}

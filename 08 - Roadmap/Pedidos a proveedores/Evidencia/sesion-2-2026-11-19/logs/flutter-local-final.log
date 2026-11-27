@@ -1,0 +1,10 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/articulos/supplier_replenishment_local_test.dart
+00:00 +0: standalone: undo retira variante nueva seleccionada y creación rechazada
+00:00 +1: standalone medido=false: persistir/reabrir, conservar, cero, null, selección, undo y sin stock
+00:00 +2: standalone medido=true: persistir/reabrir, conservar, cero, null, selección, undo y sin stock
+00:00 +3: standalone: CSV v2 exportar/importar y errores previos al guardado
+00:00 +4: serverSync: undo retira variante nueva seleccionada y creación rechazada
+00:01 +5: serverSync medido=false: persistir/reabrir, conservar, cero, null, selección, undo y sin stock
+00:01 +6: serverSync medido=true: persistir/reabrir, conservar, cero, null, selección, undo y sin stock
+00:01 +7: serverSync: CSV v2 exportar/importar y errores previos al guardado
+00:01 +8: All tests passed!

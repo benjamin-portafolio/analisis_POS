@@ -1,0 +1,29 @@
+Window: "PRUEBA BASCULAS S5", App: pos_weighing_s5.exe.
+	0 ventana PRUEBA BASCULAS S5 Secondary Actions: Raise
+		7 panel
+			10962 grupo
+				10963 grupo
+					10964 grupo
+						10965 grupo
+							10966 grupo
+								10967 grupo
+									10968 grupo Alert
+										10969 grupo
+											10970 texto Croquetas de prueba
+											10971 grupo
+												10972 texto Precio: $50.00 / 1 kg
+												10973 texto Báscula: R
+												10974 texto Esperando lectura nueva…
+												10975 texto Se perdió la comunicación con la báscula.
+										10976 botón Cancelar
+										10977 botón Captura manual
+										10978 botón Reintentar
+										10979 botón Aceptar
+		1 barra de título (settable, string) Value: PRUEBA BASCULAS S5
+			2 barra de menús Sistema ID: MenuBar
+				3 elemento de menú Sistema
+			4 botón Minimizar
+			5 botón Maximizar
+			6 botón Cerrar
+
+The focused UI element is 10967 grupo.

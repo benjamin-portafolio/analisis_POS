@@ -1,0 +1,34 @@
+{
+  "flutter": {
+    "preexisting_dirty_files_preserved": 54,
+    "modified_preexisting_dirty": [
+      "lib/core/di/application_dependencies.dart",
+      "lib/core/di/data_dependencies.dart"
+    ],
+    "modified_previously_clean": [
+      "lib/application/sync/sync_availability_monitor.dart",
+      "lib/application/sync/sync_socket_listener.dart",
+      "lib/presentation/onboarding/first_run_setup_screen.dart",
+      "lib/presentation/pages/pantalla_principal/sync_settings_screen.dart"
+    ],
+    "created": [
+      "lib/application/recovery/recovery_destination_inspector.dart",
+      "lib/application/recovery/recovery_readiness_service.dart",
+      "lib/application/sync/sync_network_gate.dart",
+      "lib/data/local/recovery/http_recovery_destination_inspector.dart",
+      "lib/data/local/sync/guarded_sync_client.dart",
+      "lib/presentation/pages/recovery/recovery_access_tile.dart",
+      "lib/presentation/pages/recovery/recovery_readiness_screen.dart",
+      "test/application/sync/sync_network_gate_test.dart",
+      "test/data/local/recovery/recovery_destination_inspector_test.dart",
+      "test/data/local/recovery/recovery_readiness_test.dart",
+      "test/presentation/pages/recovery/recovery_readiness_screen_test.dart"
+    ]
+  },
+  "nest": {
+    "preexisting_dirty_files_preserved": 37,
+    "modified_preexisting_dirty": [],
+    "modified_previously_clean": [],
+    "created": []
+  }
+}

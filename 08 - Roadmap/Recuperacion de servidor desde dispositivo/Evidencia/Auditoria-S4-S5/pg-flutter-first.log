@@ -1,0 +1,9 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts --testNamePattern=empty real Flutter
+
+Test Suites: 1 passed, 1 total
+Tests:       27 skipped, 2 passed, 29 total
+Snapshots:   0 total
+Time:        7.278 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "empty real Flutter".

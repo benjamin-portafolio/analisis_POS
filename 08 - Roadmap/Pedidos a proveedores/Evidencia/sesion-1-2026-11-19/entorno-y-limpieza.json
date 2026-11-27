@@ -1,0 +1,15 @@
+{
+  "flutter": "3.41.6 (db50e20168)",
+  "dart": "3.11.4",
+  "node": "26.0.0",
+  "postgres": "18.4 Postgres.app",
+  "python": "3.9.6",
+  "clúster_temporal": "detenido y eliminado después de pruebas",
+  "copia_HEAD_temporal": "eliminada tras preservar logs",
+  "directorios_propios_eliminados": [
+    "/tmp/pos-supplier-s1-pg.NUjZdH",
+    "/tmp/pos-supplier-s1-baseline.yAPzYf"
+  ],
+  "bases_operativas_migradas": false,
+  "lockfile_flutter": "restaurado al contenido inicial; SDK resolvió meta/test_api localmente para ejecutar pruebas"
+}

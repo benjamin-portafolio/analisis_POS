@@ -1,0 +1,32 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart
+00:00 +0: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown while running async test code:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2382:32)
+#3      verifyPublicHttpUi.tap (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:93:18)
+#4      verifyPublicHttpUi (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/sale_adjustment_public_http_ui.dart:236:11)
+<asynchronous suspension>
+#5      main.<anonymous closure>.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:666:9)
+<asynchronous suspension>
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/integration/sale_adjustments_server_test.dart:42:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +0 -1: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio [E]
+  Test failed. See exception logs above.
+  The test description was: 3B/4B HTTP/PG: causalidad, incidencia, conciliación, respuesta perdida, corte y replay limpio
+  
+00:03 +0 -1: Some tests failed.

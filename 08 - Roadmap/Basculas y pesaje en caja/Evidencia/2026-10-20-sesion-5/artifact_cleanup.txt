@@ -1,0 +1,3 @@
+El bundle anterior al fix se conserva marcado OBSOLETO-NO-USAR.txt; su eliminación recursiva fue rechazada por la revisión automática.
+La alternativa segura no borra datos: marcador visible con ruta al bundle final. No hay diagnósticos ni binarios de ensayo en lib/test del repositorio.
+Se conservan de forma deliberada la app completa y los datos de prueba fuera del repositorio para retomar la verificación física.

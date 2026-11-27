@@ -1,0 +1,9 @@
+
+> pos-nest@0.0.1 test
+> jest --runInBand src/recovery/recovery-import.postgres.spec.ts --testNamePattern=failure after sequence reservation
+
+Test Suites: 1 passed, 1 total
+Tests:       19 skipped, 1 passed, 20 total
+Snapshots:   0 total
+Time:        2.538 s, estimated 474 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "failure after sequence reservation".

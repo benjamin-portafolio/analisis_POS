@@ -1,0 +1,245 @@
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite measured_first_33
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite void_cash_net_not_received_plus_change
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S16/S17 reconocimiento, ACK, eco y nueva consulta conservan libro físico
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S16/S17 reconocimiento, ACK, eco y nueva consulta conservan libro físico
+00:01 +4: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S16/S17 reconocimiento, ACK, eco y nueva consulta conservan libro físico
+00:01 +5: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite measured_final_exact_100
+00:01 +6: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +7: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +8: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +9: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +10: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +11: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +12: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +13: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:01 +14: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +15: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +16: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +17: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +18: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +19: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +20: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +21: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +22: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +23: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +24: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +25: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +26: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +27: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +28: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +29: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +30: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +31: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +32: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +33: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +34: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +35: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +36: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +37: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +38: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +39: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +40: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +41: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +42: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +43: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +44: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +45: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +46: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +47: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +48: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +49: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +50: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +51: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +52: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +53: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 rechazo conserva recuperación; nueva intención reutiliza evidencia sin repetirla
+00:01 +54: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +55: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +56: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +57: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +58: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +59: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +60: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +61: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +62: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +63: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +64: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +65: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +66: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +67: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +68: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +69: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +70: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +71: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +72: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +73: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +74: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +75: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +76: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +77: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +78: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +79: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +80: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +81: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +82: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +83: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +84: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +85: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +86: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +87: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +88: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +89: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +90: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +91: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +92: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +93: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +94: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +95: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +96: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +97: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +98: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +99: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +100: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +101: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +102: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +103: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +104: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +105: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +106: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +107: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +108: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +109: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +110: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +111: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +112: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +113: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +114: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +115: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +116: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +117: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +118: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +119: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +120: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +121: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +122: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +123: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +124: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +125: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +126: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +127: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +128: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +129: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +130: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +131: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +132: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +133: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +134: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +135: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +136: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +137: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +138: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +139: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +140: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +141: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +142: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +143: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:01 +144: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:02 +145: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:02 +146: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:02 +147: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:02 +148: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B accepted conserva documento/stock/caja y respeta resultado original
+00:02 +149: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite credit_return_reduce_charge_no_refund
+00:02 +150: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite credit_return_reduce_charge_no_refund
+00:02 +151: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 transferencia conservada no se duplica al reconocerla
+00:02 +152: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B pending conserva documento/stock/caja y respeta resultado original
+00:02 +153: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B pending conserva documento/stock/caja y respeta resultado original
+00:02 +154: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite untracked_partial_unknown_cost
+00:02 +155: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 recuperación en caja actual se incluye en nuevo corte y conserva corte anterior
+00:02 +156: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 recuperación en caja actual se incluye en nuevo corte y conserva corte anterior
+00:02 +157: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 recuperación en caja actual se incluye en nuevo corte y conserva corte anterior
+00:02 +158: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 recuperación en caja actual se incluye en nuevo corte y conserva corte anterior
+00:02 +159: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 recuperación en caja actual se incluye en nuevo corte y conserva corte anterior
+00:02 +160: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite zero_money_must_not_create_drawer_movement
+00:02 +161: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite zero_money_must_not_create_drawer_movement
+00:02 +162: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B rejected conserva documento/stock/caja y respeta resultado original
+00:02 +163: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B rejected conserva documento/stock/caja y respeta resultado original
+00:02 +164: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 una conciliación independiente no cambia la revisión comercial al reanudar
+00:02 +165: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 una conciliación independiente no cambia la revisión comercial al reanudar
+00:02 +166: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite duplicate_line
+00:02 +167: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:synced conserva documento/stock/caja y respeta resultado original
+00:02 +168: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:synced conserva documento/stock/caja y respeta resultado original
+00:02 +169: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:synced conserva documento/stock/caja y respeta resultado original
+00:02 +170: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_availability_test.dart: unknown, compatible, restart offline, endpoint change, revoke and recover
+00:02 +171: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 fallo durante aceptación revierte metadata, resolución y reconocimiento
+00:02 +172: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_reconciliation_test.dart: S17 fallo durante aceptación revierte metadata, resolución y reconocimiento
+00:02 +173: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite fractional_quantity
+00:03 +174: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite fractional_quantity
+00:03 +175: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:conflict conserva documento/stock/caja y respeta resultado original
+00:03 +176: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:conflict conserva documento/stock/caja y respeta resultado original
+00:03 +177: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite unknown_version
+00:03 +178: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A21 fechas congeladas al cruzar medianoche sin alterar original
+00:03 +179: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A21 fechas congeladas al cruzar medianoche sin alterar original
+00:03 +180: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:rejected conserva documento/stock/caja y respeta resultado original
+00:03 +181: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite wrong_business_day
+00:03 +182: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A17 parcial crédito con abonos: FIFO sobre netos, sin alterar documentos
+00:03 +183: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:pending conserva documento/stock/caja y respeta resultado original
+00:03 +184: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B duplicate:pending conserva documento/stock/caja y respeta resultado original
+00:03 +185: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A17 devolución total tras parcial libera saldo a favor y conserva abonos
+00:03 +186: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A17 devolución total tras parcial libera saldo a favor y conserva abonos
+00:03 +187: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B incompatible:adjustments conserva documento/stock/caja y respeta resultado original
+00:03 +188: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite unknown_field
+00:03 +189: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A27 dos formularios distintos concurrentes: una revisión ganadora
+00:03 +190: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B incompatible:reconciliation conserva documento/stock/caja y respeta resultado original
+00:03 +191: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: 3B incompatible:reconciliation conserva documento/stock/caja y respeta resultado original
+00:03 +192: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución pagada: rollback de cajón y cierre posterior coherente
+00:03 +193: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución pagada: rollback de cajón y cierre posterior coherente
+00:03 +194: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: S08 dependencia ausente: espera o propaga al corte sin deshacer hechos
+00:03 +195: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite missing_cash_binding
+00:03 +196: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A25/A27 doble ejecución simultánea y dos formularios sobre misma revisión
+00:03 +197: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: S08 dependencia terminal: espera o propaga al corte sin deshacer hechos
+00:04 +198: /Users/benjamin/Projects/POS/pos_flutter/test/application/sync/sale_adjustment_delivery_test.dart: S08 dependencia terminal: espera o propaga al corte sin deshacer hechos
+00:04 +199: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A25 reinicio antes del retry y después del commit conserva IDs e intención
+00:04 +200: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite missing_stock
+00:04 +201: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_adjustment_lines
+00:04 +202: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_adjustment_lines
+00:04 +203: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite unsafe_negative_offset
+00:04 +204: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras inventory_movements
+00:04 +205: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite bad_uuid
+00:04 +206: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras inventory_balances
+00:04 +207: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite duplicate_dependency
+00:04 +208: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_credit_reductions
+00:04 +209: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_credit_reductions
+00:04 +210: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:04 +211: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:04 +212: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:04 +213: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:04 +214: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:04 +215: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:05 +216: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A SQLite temporal: FK, unicidad, rollback, lectura reactiva e idempotencia
+00:05 +217: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:05 +218: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:05 +219: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:05 +220: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:05 +221: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_schema_test.dart: 2A reinicio conserva esquema actual y protege respaldo incompatible
+00:05 +222: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de sale_adjustment_lines; intención recuperable
+00:05 +223: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=true
+00:05 +224: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=true
+00:05 +225: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de inventory_balances; intención recuperable
+00:05 +226: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de cash_movements; intención recuperable
+00:05 +227: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de sale_credit_reductions; intención recuperable
+00:06 +228: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B gate server_sync desde servicio y handler antes de escrituras
+00:06 +229: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:06 +230: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:06 +231: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:06 +232: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:06 +233: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:07 +234: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:08 +235: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: tablet void cancel without writes
+00:08 +236: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_menu_test.dart: A18 menú Hoy/detalle, cancelación y bloqueo sin compatibilidad server=false
+00:09 +237: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_menu_test.dart: A18 menú Hoy/detalle, cancelación y bloqueo sin compatibilidad server=false
+00:09 +238: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_menu_test.dart: A18 menú Hoy/detalle, cancelación y bloqueo sin compatibilidad server=false
+00:09 +239: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_menu_test.dart: A18 menú Hoy/detalle, cancelación y bloqueo sin compatibilidad server=false
+00:10 +240: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: all valid fixture intentions prepare and historical reports net once
+00:10 +241: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/ajustes/sale_adjustment_form_test.dart: all valid fixture intentions prepare and historical reports net once
+00:11 +242: All tests passed!

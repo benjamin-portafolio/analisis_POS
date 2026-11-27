@@ -1,0 +1,67 @@
+--- a/src/sync/sale-adjustments.postgres.spec.ts
++++ b/src/sync/sale-adjustments.postgres.spec.ts
+@@ -307,6 +307,34 @@
+       ).events.at(-1)?.event_id,
+     ).toBe(p.event_id);
+   });
++  it.each(['return', 'void'])('S4 oferta histórica %s por HTTP conserva cobro y devolución con catálogo distinto', async (kind) => {
++    const original = structuredClone(fixture.original);
++    const priceId = randomUUID();
++    original.pricing_contract_version = 2;
++    original.pricing_mode = 'offer';
++    original.dependency_event_ids.push(priceId);
++    const line = original.lines[0];
++    Object.assign(line.snapshot, {
++      price_snapshot_version: 2, normal_price_minor_snapshot: 700,
++      offer_price_minor_snapshot: 500, unit_price_minor: 500,
++      effective_price_source: 'offer', price_selection: 'inherit',
++      price_configuration_event_id: priceId,
++    });
++    await db.manager.update(EventEntity, {eventId: p.confirmation_event_id}, {payload: original});
++    await db.manager.update(SaleItemEntity, {id: line.sale_item_id}, {snapshot: line});
++    await db.manager.update(ProductVariantEntity, {id: line.snapshot.variant_id}, {
++      salePriceMinor: '9000', offerPriceMinor: '100', standardCostMinor: '8000', active: false,
++    });
++    const adjustment = kind === 'return' ? partial() : p;
++    expect((await push(envelope(adjustment))).status).toBe('accepted');
++    expect((await push(envelope(adjustment))).status).toBe('duplicate');
++    expect((await db.manager.findOneByOrFail(SaleAdjustmentEntity, {id: adjustment.operation_id})).totalMinor)
++      .toBe(String(adjustment.total_minor));
++    expect((await db.manager.findOneByOrFail(EventEntity, {eventId: p.confirmation_event_id})).payload).toEqual(original);
++    expect((await db.manager.findOneByOrFail(SaleItemEntity, {id: line.sale_item_id})).snapshot).toEqual(line);
++    const pulled = await service.pullEvents({since: sequence - 1, limit: 100});
++    expect(pulled.events.find(e => e.event_id === p.confirmation_event_id)?.payload).toEqual(original);
++  });
+   it('S04 manipulación rechaza sin efectos; S06 contenido diferente rápido', async () => {
+     const bad = structuredClone(p);
+     bad.total_minor++;
+--- a/src/sync/venta-event.handler.postgres.spec.ts
++++ b/src/sync/venta-event.handler.postgres.spec.ts
+@@ -307,6 +307,27 @@
+     Object.assign((base.payload.variants as any[])[0],{offer_price_minor:8000,standard_cost_minor:900});
+     await db.manager.save(base);
+   }
++  it.each(['cash', 'transfer', 'credit'])('S4 v2 %s recibe el importe efectivo y conserva costo histórico', async (method) => {
++    await knownPrice();
++    const e = v2Sale();
++    if (method === 'transfer') Object.assign(e.payload, {payment_method: method, received_minor:8000, change_minor:0});
++    if (method === 'credit') {
++      const c = await customer();
++      Object.assign(e.payload, {payment_method: method, payment_id:null, received_minor:0, change_minor:0,
++        cliente_id:c.aggregate_id, cliente_event_id:c.event_id, cliente_nombre:'Ana', occurred_at_ms:Date.now(),
++        dependency_event_ids:[configId,c.event_id]});
++    }
++    expect((await push(e)).status).toBe('accepted');
++    const line = (await db.manager.find(SaleItemEntity, {where:{saleId:e.aggregate_id}}))[0];
++    expect(line.snapshot).toEqual((e.payload.lines as any[])[0]);
++    expect((await db.manager.findOneByOrFail(SaleEntity,{id:e.aggregate_id})).totalMinor).toBe('8000');
++    if (method === 'credit') {
++      expect((await db.manager.findOneByOrFail(CreditSaleEntity,{saleId:e.aggregate_id})).amountMinor).toBe('8000');
++      expect(await db.manager.count(SalePaymentEntity)).toBe(0);
++    } else {
++      expect((await db.manager.findOneByOrFail(SalePaymentEntity,{saleId:e.aggregate_id})).amountMinor).toBe('8000');
++    }
++  });
+   it('oferta v2: evento, proyección, pull y duplicado conservan snapshot; precio actual distinto',async()=>{
+     await knownPrice();
+     const e=v2Sale();

@@ -1,0 +1,7 @@
+Analyzing pos_flutter...
+
+  error - lib/data/local/recovery/recovery_row_mapper.dart:41:16 - The getter 'variantId' isn't defined for the type 'ConfirmedSaleLine'. Try importing the library that defines 'variantId', correcting the name to the name of an existing getter, or defining a getter or field named 'variantId'. - undefined_getter
+  error - lib/data/local/recovery/recovery_row_mapper.dart:41:58 - The getter 'sortOrder' isn't defined for the type 'ConfirmedSaleLine'. Try importing the library that defines 'sortOrder', correcting the name to the name of an existing getter, or defining a getter or field named 'sortOrder'. - undefined_getter
+   info - test/data/local/recovery/schema_probe_test.dart:10:2 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+
+3 issues found.

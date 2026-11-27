@@ -1,0 +1,17 @@
+COMMAND ['flutter', 'test', '--reporter', 'expanded', 'test/data/local/drift/supplier_receipt_backup_test.dart', 'test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart']
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_receipt_backup_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/supplier_receipt_backup_test.dart: Recepción real: backup/restore por staging conserva conjunto y modo standalone
+00:03 +1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar selector conserva relaciones y eventos SQLite
+00:03 +2: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar selector conserva relaciones y eventos SQLite
+00:18 +3: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar variante conserva relaciones y eventos SQLite
+00:29 +4: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: cancelar artículo conserva relaciones y eventos SQLite
+00:38 +5: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI
+01:17 +5 -1: loading /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 766:43  FlutterPlatform._startTest
+  
+One or more uncaught errors occurred shutting down:
+  Bad state: Cannot add event while adding stream.
+01:17 +5 -1: /Users/benjamin/Projects/POS/pos_flutter/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: seleccionar, guardar, reabrir, cambiar precio y retirar último desde UI - did not complete [E]
+01:17 +5 -1: Some tests failed.

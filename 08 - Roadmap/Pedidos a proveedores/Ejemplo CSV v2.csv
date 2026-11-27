@@ -1,0 +1,4 @@
+﻿product_id,variant_id,categoria,nombre_articulo,tipo_venta,unidad_venta,nombre_variante,precio_venta,precio_coste,seguimiento_existencias,existencias,codigo_barras,precio_oferta,eliminar_producto,eliminar_variante,recurso_inventario_id,version_csv,current_supplier_id,accion_proveedor_actual,target_stock_atomic,unidad_objetivo_id,accion_objetivo
+30000000-0000-4000-8000-000000000001,30000000-0000-4000-8000-000000000002,,Ejemplo piezas,unidad,,,10,,si,3,,,,,,2,30000000-0000-4000-8000-000000000009,establecer,7,10000000-0000-4000-8000-000000000001,establecer
+30000000-0000-4000-8000-000000000003,30000000-0000-4000-8000-000000000004,,Ejemplo medido,fraccion,g,,10,,si,1.5,,,,,,2,,conservar,1500,10000000-0000-4000-8000-000000000003,establecer
+30000000-0000-4000-8000-000000000005,30000000-0000-4000-8000-000000000006,,Ejemplo retirada,unidad,,,10,,si,3,,,,,,2,,retirar,,,retirar

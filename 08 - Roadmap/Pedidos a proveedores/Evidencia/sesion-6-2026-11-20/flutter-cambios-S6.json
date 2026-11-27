@@ -1,0 +1,25 @@
+{
+  "changed": {
+    "test/application/commands/proveedores/supplier_order_delivery_test.dart": {
+      "before": null,
+      "after": "7bf2490745efa5832acd2df0646579d5a9cb350bbf623439ad6be790075e8d67"
+    },
+    "test/data/local/drift/supplier_receipt_backup_test.dart": {
+      "before": "c221744be1592445dce8f79f6174c156192e2bdd2cc0b700a137141ea9990d5f",
+      "after": "e9879d2b615abd847f9dfa14f900885ded3b04b9687a0526726e8b936cde5be3"
+    },
+    "test/integration/supplier_orders_public_server_test.dart": {
+      "before": null,
+      "after": "e6fd69af04489fa7f6fe49d8675b76dac5ef58f6a4a64780894c2546041a9d18"
+    },
+    "docs/architecture/offline_feature_flow.md": {
+      "before": "da6c71ab6610295b55bd2019ecccf15d2c99058cd37fbf50e9f1a4b39e1a6f55",
+      "after": "50224cfec2deb07cf3b5b9b8313d732aa229b4879f8344d9df98b8cdc8632dfc"
+    },
+    "test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart": {
+      "before": "a0754d87ee34bbf155f132d4faed19bad652c0add19b440c8f960b40d3d1b53a",
+      "after": "3d5ed2ce16c4f9fc0c375208240a7f0fb4f7f0227142234f6393a155ff4922a0"
+    }
+  },
+  "missing": []
+}

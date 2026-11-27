@@ -1,0 +1,332 @@
+[
+  {
+    "path": "docs/offer_pricing_catalog.md",
+    "sha256": "4ed9dda2685afb0ee12a74ff1024a06c3bbeb18d315da99da9adf75b7c9206e4",
+    "size": 4533,
+    "new_in_session3": true
+  },
+  {
+    "path": "lib/application/commands/articulos/actualizar_articulo_variante_csv_command.dart",
+    "sha256": "6e9af6ce7ac2a1b92fb989834e4f96741bf58d87c71bb38d2e0f992ccdfb6866",
+    "size": 768,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/commands/articulos/crear_articulo_variante_command.dart",
+    "sha256": "3b7d90ceca2c145695d23b7faab2cbd7e653ee25b78c1a57a27a297b5dace44c",
+    "size": 2746,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/commands/articulos/editar_articulo_comercial_command.dart",
+    "sha256": "be621f8db3ff60fe104f2420e1a5b4d6fbd9ff351fa7fd414d933b03b0397d97",
+    "size": 839,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/commands/articulos/producto_command_service.dart",
+    "sha256": "03a3b66e5ddce199143015e2c020a40bbd011238ff1e822db615dbdc36ca868b",
+    "size": 64519,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/edicion_masiva/cambio_variante_masiva.dart",
+    "sha256": "8ef4c1d8c56456e828b2ce24760e36fad84383ce43f37d706f0dacd572ff1024",
+    "size": 1062,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/edicion_masiva/fila_catalogo_masivo.dart",
+    "sha256": "b3e2ded00ccaf3b4567ea81de21dd217cba3c7a973a4169c3ded4d7d49e17a8a",
+    "size": 1419,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/edicion_masiva/operacion_edicion_masiva.dart",
+    "sha256": "b4d92d8cbb5a093b218077539d047b2eeaf0a1cabec2cac0e05b06c2ed97745e",
+    "size": 7199,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/import/articulo_catalog_import_service.dart",
+    "sha256": "8930db188dcc2e885354d57a90a98d83c86b6821509d43eaff149bb8a517eae5",
+    "size": 7514,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/import/articulo_csv_contract.dart",
+    "sha256": "59163cfa4086952a49f6df2ee1449960852fc793023f11af180b70e707960a78",
+    "size": 677,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/import/articulo_import_batch_service.dart",
+    "sha256": "76e982c3bd42fc98c5f76caccf289343b10d8ffdba3ae83d1a7d8f45fcda64a0",
+    "size": 8281,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/import/articulo_import_variante_cambio.dart",
+    "sha256": "7aadb9da34a6b70763645418cac64258f1aeae64e56e88af3e4d87cf1e6d332c",
+    "size": 620,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/import/articulo_import_variante_local.dart",
+    "sha256": "6f8e22fdca8a02f84b15247e6a5f2549aee41dc8cc20c97ba45e4544034423d0",
+    "size": 766,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/application/sync/offer_pricing_availability.dart",
+    "sha256": "cc4d67bdde9a67a43ffa64d8ad7b4d9c62dd6007cef3e49c6436f713eb5ab8a3",
+    "size": 1017,
+    "new_in_session3": true
+  },
+  {
+    "path": "lib/application/sync/sync_push_service.dart",
+    "sha256": "aa5135432e14c09bf11b5af33bce40ad9b44a430cbc0f832a41447a7592a92f9",
+    "size": 19772,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/core/di/application_dependencies.dart",
+    "sha256": "4e89e284336c4637465c3974aa45329ae545755f510e6f1490a481a9ce0df189",
+    "size": 35783,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/local/drift/drift_diario_edicion_masiva.dart",
+    "sha256": "7bf1055421e02c9bc074bf5bc9878de6cf3026d91144ddec975965ab56a40a0e",
+    "size": 7321,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/local/drift/drift_producto_projection_store.dart",
+    "sha256": "13314d8dc81bf46cf078116057d09a60b9b80d5640518b373d181ea0649edd39",
+    "size": 19995,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/local/export/articulo_catalog_csv.dart",
+    "sha256": "88ea58f166651718a047cd75091643aaebcfda09440d20a5b1b7400bf0f0a343",
+    "size": 14128,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/local/import/articulo_import_csv.dart",
+    "sha256": "7548d99d4ed1873a2f8c8449f993cf98dd3e96fb65b6e130ec0c7a29be8d1ba9",
+    "size": 39684,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/local/import/drift_articulo_import_catalog_reader.dart",
+    "sha256": "48ebcee5af28245350e8aa2e5d5fde227ba464578b4e37f66d074b166aa4e229",
+    "size": 5357,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/repositories/drift_catalogo_edicion_masiva.dart",
+    "sha256": "ab6bf24fb6bef28dbd27308b660d3ab9a856fc72a4d71caa86d7e1e840b4bc02",
+    "size": 8573,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/data/repositories/producto_repository_impl.dart",
+    "sha256": "0f58dfe6e0a803e76633f7b99a743537e9727537d2a5d3d8fdaf1660047e5cfe",
+    "size": 10114,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/domain/articulos/precio_venta.dart",
+    "sha256": "40b6824a79a535bcc7ec2721055cb36632a02b5fee0d928ff8810088262b5c16",
+    "size": 1255,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/domain/articulos/variante_detalle.dart",
+    "sha256": "8128a789ec9b78fac9d5acbfe668d21532a7b4065de44f324c31b2387823717d",
+    "size": 1130,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/domain/articulos/variante_listado.dart",
+    "sha256": "7bee86b29b62310fe379a0d3dc25efa222f13f3bb202afc2382ba7338c42e769",
+    "size": 993,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/articulos/article_form_screen.dart",
+    "sha256": "f72d7b558519ba13b5d08c223ac385d0611d2df24985debc4737e6677a592f6b",
+    "size": 42044,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart",
+    "sha256": "8ffd431e21b33411c91e0dc28e65492bfe396e010e4a1b0004919eab8df993a6",
+    "size": 1555,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart",
+    "sha256": "6f66981c30016063011243a3efb9d040a46cabd3b1749b94d2871b45f9fc9fc3",
+    "size": 4775,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/articulos/models/articulo_preview_form.dart",
+    "sha256": "ea57a7b264348b9d50b9a3c05937639bac21dc03dd445dd30befe2028fb86469",
+    "size": 2645,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart",
+    "sha256": "4861aa24da7583c9ac2bdef31391c23ce0c64c13145943f420a37f7f0279154a",
+    "size": 43766,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/carga_masiva/bulk_import_review.dart",
+    "sha256": "c93589214d88160087c6143f964f7a8340745dc12d4a8825989c00154216fb62",
+    "size": 7839,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart",
+    "sha256": "6ba89e2ab3ea4ad771729bb6c65d358b03c9c7c641caea7a33bca42b1b291a26",
+    "size": 16927,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/capturar_oferta_masiva.dart",
+    "sha256": "637ce3f14a12ec45e0770968b4086d6af7b61dcb48c2bf4b94f0ff229da7850e",
+    "size": 3573,
+    "new_in_session3": true
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/controlador_edicion_masiva.dart",
+    "sha256": "08ac48abdfca46dcf8d99fd7cac3f8fd8b5ee3b386901e226f8c106be2455a4d",
+    "size": 25927,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_form.dart",
+    "sha256": "5583aa59a2f39f3db314d9d9475004a45e2cdd24e753bad310757e5f840182b6",
+    "size": 1828,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_masiva.dart",
+    "sha256": "7d83d994a95f22940f714b5f95b944669e7deb3b974d54affeaeef0a1e54d5ad",
+    "size": 17349,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_edicion_masiva.dart",
+    "sha256": "3876009917a25ca4b214e31c0ae664cd904da6566b6714b6504caff158333ca5",
+    "size": 8735,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_masiva.dart",
+    "sha256": "0d7031d030f4112436f7d0fffdc706d8b22ee9ac8c052ac3e474a4aad5bc9620",
+    "size": 985,
+    "new_in_session3": false
+  },
+  {
+    "path": "lib/presentation/pages/gestion_inventario/edicion_masiva/pantalla_edicion_masiva_por_tarea.dart",
+    "sha256": "f9d7bf4cf5f07b0aa3f0c70503dd0a0c66b3dc8506141b9c3e649625dfae0c7e",
+    "size": 16833,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/application/commands/articulos/actualizar_articulo_csv_test.dart",
+    "sha256": "c270e3e797c30d9cff686bbbcd03e358e22fef67e86fe604dc143b8a34903ee9",
+    "size": 34879,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/application/commands/articulos/offer_bulk_rollback_test.dart",
+    "sha256": "5b9aa3cebbeb1eba351604b5ea93f9adf59697789726f80217550f8beef96a40",
+    "size": 2500,
+    "new_in_session3": true
+  },
+  {
+    "path": "test/application/commands/articulos/offer_catalog_test.dart",
+    "sha256": "c25ee3346c96cc76c6de2e86147179199442e9c036ad883188de05756b058ad0",
+    "size": 22834,
+    "new_in_session3": true
+  },
+  {
+    "path": "test/application/import/articulo_import_batch_service_test.dart",
+    "sha256": "2d62caa64ace309b21fd33ce702f98ba33e6e786ee2652f926ca3703c027083a",
+    "size": 19518,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/application/import/articulo_import_mixed_batch_service_test.dart",
+    "sha256": "92a05e211e8a60d77ebfb860e14ea014a9969b7ba726d74363e991913b97f3c2",
+    "size": 22439,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/application/sync/offer_pricing_availability_test.dart",
+    "sha256": "9bd03bbb3130a35c0364ae82aa633f26dc6a0e8030fa7dbe0d8874befcc61d0b",
+    "size": 2087,
+    "new_in_session3": true
+  },
+  {
+    "path": "test/core/di/edicion_masiva_dependencies_test.dart",
+    "sha256": "2b33fc048ff4f15db9ca59441ed98158589652bd317e8b5bd24fce1a369f5762",
+    "size": 5883,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/data/local/drift/variant_tracking_phase3_test.dart",
+    "sha256": "3cbde6bd460160b859a89c448d4436f05e5d4c7747697791022712973405f0a4",
+    "size": 41851,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/data/local/export/drift_articulo_catalog_export_service_test.dart",
+    "sha256": "81096cd96e8e560abbe1e0af70703b2e30faaa70023c43cb78991aa7db34111a",
+    "size": 24593,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/data/local/import/articulo_import_csv_test.dart",
+    "sha256": "69f40693979eacbf9ca7d0c0db656d3b248e75e7659f483bcfb931fe03abee4f",
+    "size": 36074,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/data/local/import/articulo_import_identity_test.dart",
+    "sha256": "e8262566309d54ec630da3ed01e5c33f6c8c67d92a696c1fee1f92a7998ef4a5",
+    "size": 13811,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/data/local/import/drift_articulo_import_preparation_test.dart",
+    "sha256": "60b320f73dfe31a237aba141dfec5b9f8a6a9722a853425a5f47f26fb6512bd0",
+    "size": 9935,
+    "new_in_session3": false
+  },
+  {
+    "path": "test/integration/offer_catalog_server_test.dart",
+    "sha256": "a175b7283930750d77871597b5025fa8003eb8ef2046f929b65f170d36212a33",
+    "size": 17399,
+    "new_in_session3": true
+  },
+  {
+    "path": "test/presentation/pages/gestion_inventario/articulos/offer_editor_test.dart",
+    "sha256": "a240c1acd61b115aa540a6b4ca66d36f166702b8ef6b83af549a6e0c1518fa2d",
+    "size": 6504,
+    "new_in_session3": true
+  },
+  {
+    "path": "test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart",
+    "sha256": "a19f6e12e3ad0795640498afb671c012e12012ec584fa020ef41bc50f93c0863",
+    "size": 25435,
+    "new_in_session3": false
+  }
+]

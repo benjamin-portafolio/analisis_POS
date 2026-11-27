@@ -1,0 +1,72 @@
+00:00 +0: loading C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart
+00:00 +0: standalone: HID suffix, deliberate Enter, one persisted event and replay
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The value of a foundation debug variable was changed by the test.
+
+When the exception was thrown, this was the stack:
+#0      debugAssertAllFoundationVarsUnset.<anonymous closure> (package:flutter/src/foundation/debug.dart:45:7)
+#1      debugAssertAllFoundationVarsUnset (package:flutter/src/foundation/debug.dart:48:4)
+#2      TestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:1995:7)
+#3      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2524:11)
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1973:7)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  standalone: HID suffix, deliberate Enter, one persisted event and replay
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: standalone: HID suffix, deliberate Enter, one persisted event and replay [E]
+  Test failed. See exception logs above.
+  The test description was: standalone: HID suffix, deliberate Enter, one persisted event and replay
+  
+00:02 +0 -1: serverSync: HID suffix, deliberate Enter, one persisted event and replay
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The value of a foundation debug variable was changed by the test.
+
+When the exception was thrown, this was the stack:
+#0      debugAssertAllFoundationVarsUnset.<anonymous closure> (package:flutter/src/foundation/debug.dart:45:7)
+#1      debugAssertAllFoundationVarsUnset (package:flutter/src/foundation/debug.dart:48:4)
+#2      TestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:1995:7)
+#3      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2524:11)
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1973:7)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  serverSync: HID suffix, deliberate Enter, one persisted event and replay
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -2: serverSync: HID suffix, deliberate Enter, one persisted event and replay [E]
+  Test failed. See exception logs above.
+  The test description was: serverSync: HID suffix, deliberate Enter, one persisted event and replay
+  
+00:02 +0 -2: HID queue waits for native release; barcode burst cannot accept weight
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ['M', 'A']
+  Actual: MappedListIterable<AgregarProductoBorradorCommand, String>:[]
+   Which: at location [0] is MappedListIterable<AgregarProductoBorradorCommand, String>:[] which
+shorter than expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart:195:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/Benjamin/Documents/Proyects/POS/pos_flutter/test/presentation/pages/caja/weighing/sale_barcode_weighing_test.dart line 195
+The test description was:
+  HID queue waits for native release; barcode burst cannot accept weight
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +0 -3: HID queue waits for native release; barcode burst cannot accept weight [E]
+  Test failed. See exception logs above.
+  The test description was: HID queue waits for native release; barcode burst cannot accept weight
+  

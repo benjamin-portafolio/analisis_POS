@@ -1,0 +1,60 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart
+00:00 +0: S6 A screen → isolated B → empty C, offline operations and convergence
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown while running async test code:
+Bad state: UI stage timed out: Recuperar servidor desde este dispositivo | Revisa el corte y el
+destino antes de publicar. Puedes salir y reanudar el mismo intento; el origen y sus cambios se
+conservan. | La sincronización habitual permanece pausada mientras esta pantalla está abierta. |
+Diagnosticar origen | Servidor destino | URL HTTPS del destino | Credencial temporal del operador |
+Comprobar destino | Recuperar servidor
+
+When the exception was thrown, this was the stack:
+#0      main.<anonymous closure>.waitFor.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:71:11)
+<asynchronous suspension>
+<asynchronous suspension>
+#2      main.<anonymous closure>.waitFor (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:60:9)
+<asynchronous suspension>
+#3      main.<anonymous closure>.press (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:80:9)
+<asynchronous suspension>
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:154:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2382:32)
+#3      main.<anonymous closure>.press (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:78:22)
+#4      main.<anonymous closure> (file:///Users/benjamin/Projects/POS/pos_flutter/test/support/recovery_s6_ui_worker.dart:160:13)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  S6 A screen → isolated B → empty C, offline operations and convergence
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:30 +0 -1: S6 A screen → isolated B → empty C, offline operations and convergence [E]
+  Test failed. See exception logs above.
+  The test description was: S6 A screen → isolated B → empty C, offline operations and convergence
+  
+01:30 +0 -1: Some tests failed.

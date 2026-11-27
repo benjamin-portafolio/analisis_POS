@@ -1,0 +1,13 @@
+{
+  "session4Count": 74,
+  "session3Count": 74,
+  "sharedWithSession3": 73,
+  "notInSession3": [
+    "test/data/local/drift/supplier_local_acceptance_test.dart: F5 respaldo real entre directorios y reinicios: catálogo vacío, repositorios e interfaz"
+  ],
+  "session3NotFailedNow": [
+    "test/presentation/pages/informes/minimum_stock_restore_test.dart: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone)"
+  ],
+  "notObservedInPriorFinalRuns": [],
+  "targetFailures": []
+}

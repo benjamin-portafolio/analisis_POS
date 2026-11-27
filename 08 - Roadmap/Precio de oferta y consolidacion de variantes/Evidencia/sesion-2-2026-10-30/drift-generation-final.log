@@ -1,0 +1,10 @@
+  0s drift_dev on 4224 inputs; lib/application/backup/backup_manifest.dart
+  0s drift_dev on 4224 inputs: 25 skipped, 4 same; lib/application/commands/cotizaciones/guardar_cotizacion_command.dart
+  3s drift_dev on 4224 inputs: 244 skipped, 1 output, 68 same; spent 3s analyzing; lib/core/di/application_dependencies.dart
+  4s drift_dev on 4224 inputs: 407 skipped, 5 output, 134 same; spent 4s analyzing; lib/presentation/app/app_restart_scope.dart
+  5s drift_dev on 4224 inputs: 935 skipped, 14 output, 502 same, 3 no-op; spent 4s analyzing; lib/data/local/drift/tables/sale_credit_reductions.dart
+  6s drift_dev on 4224 inputs: 1910 skipped, 21 output, 799 same, 89 no-op; spent 5s analyzing; lib/data/local/drift/drift_espacio_projection_store.dart.types.temp.dart
+  7s drift_dev on 4224 inputs: 2993 skipped, 21 output, 799 same, 411 no-op; spent 5s analyzing, 1s building
+  0s source_gen:combining_builder on 2112 inputs; lib/application/backup/backup_manifest.dart
+  0s source_gen:combining_builder on 2112 inputs: 2107 skipped, 1 same, 4 no-op
+  Built with build_runner/aot in 8s; wrote 821 outputs.

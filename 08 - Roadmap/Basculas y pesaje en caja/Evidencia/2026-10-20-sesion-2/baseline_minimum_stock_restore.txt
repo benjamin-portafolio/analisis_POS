@@ -1,0 +1,34 @@
+00:00 +0: loading C:/Users/Benjamin/AppData/Local/Temp/pos_scale_s2_base_032049dd/test/presentation/pages/informes/minimum_stock_restore_test.dart
+00:00 +0: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown while running async test code:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      _edit (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_s2_base_032049dd/test/presentation/pages/informes/minimum_stock_restore_test.dart:226:16)
+<asynchronous suspension>
+#4      main.<anonymous closure>.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_s2_base_032049dd/test/presentation/pages/informes/minimum_stock_restore_test.dart:101:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_s2_base_032049dd/test/presentation/pages/informes/minimum_stock_restore_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +0 -1: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone) [E]
+  Test failed. See exception logs above.
+  The test description was: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone)
+  
+00:06 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_s2_base_032049dd/test/presentation/pages/informes/minimum_stock_restore_test.dart: A36/A37 disco y restore integrados conservan aviso, presencia y undo (standalone)

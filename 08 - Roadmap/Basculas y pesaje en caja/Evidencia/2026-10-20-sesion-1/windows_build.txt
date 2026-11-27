@@ -1,0 +1,4 @@
+Building Windows application...                                 
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppCommon.targets(254,5): error MSB8066: Compilación personalizada de "C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\6226d138e4fda96cd9f27f6dbfd3f54c\flutter_windows.dll.rule;C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\CMakeFiles\759b57142936e8125187284e36d4c481\flutter_assemble.rule" terminada con el código 1. [C:\Users\Benjamin\Documents\Proyects\POS\pos_flutter\build\windows\x64\flutter\flutter_assemble.vcxproj]
+Building Windows application...                                    75,5s
+Build process failed.

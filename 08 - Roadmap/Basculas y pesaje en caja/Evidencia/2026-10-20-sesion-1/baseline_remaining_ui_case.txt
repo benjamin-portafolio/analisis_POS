@@ -1,0 +1,33 @@
+00:00 +0: loading C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart
+00:00 +0: edición medida muestra y conserva referencia original al guardar precios
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      main.click (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:88:5)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart:472:9)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  edición medida muestra y conserva referencia original al guardar precios
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:13 +0 -1: edición medida muestra y conserva referencia original al guardar precios [E]
+  Test failed. See exception logs above.
+  The test description was: edición medida muestra y conserva referencia original al guardar precios
+  
+00:13 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/Benjamin/AppData/Local/Temp/pos_scale_baseline_80a05015/test/presentation/pages/gestion_inventario/articulos/product_supplier_ui_flow_test.dart: edición medida muestra y conserva referencia original al guardar precios

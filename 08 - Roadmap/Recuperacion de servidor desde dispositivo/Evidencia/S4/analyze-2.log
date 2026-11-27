@@ -1,0 +1,6 @@
+Analyzing pos_flutter...
+
+   info - test/support/baseline_bootstrap_http_worker.dart:27:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - test/support/baseline_bootstrap_http_worker.dart:31:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+2 issues found.

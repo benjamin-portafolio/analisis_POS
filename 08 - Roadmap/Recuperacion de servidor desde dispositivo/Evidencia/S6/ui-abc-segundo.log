@@ -1,0 +1,11 @@
+FAIL src/recovery/recovery-import.postgres.spec.ts (12.472 s)
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › complete authored commercial baseline validates and publishes atomically
+
+    Command failed: flutter test --no-pub test/support/recovery_s6_ui_worker.dart --reporter expanded
+
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 63 skipped, 64 total
+Snapshots:   0 total
+Time:        12.612 s, estimated 102 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "complete authored commercial baseline".

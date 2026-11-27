@@ -1,0 +1,454 @@
+[
+  {
+    "root": "/Users/benjamin/Projects/POS/pos_flutter",
+    "head": "4328a5fb19ff29590ed75f96bb1d2e09ed945ded",
+    "changed": [
+      {
+        "path": "docs/architecture/offline_feature_flow.md",
+        "before_sha256": "b79e35f473109c57e461dd41984eda48ced4619c8fee63e956b5ddf341160684",
+        "sha256": "83994dd8def40b3f66e7aae29a903a9233c2f0b204fa87b2ff544340108553f5",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/commands/proveedores/cancel_supplier_order_command.dart",
+        "before_sha256": null,
+        "sha256": "9fdb1f4ee2ad8d1d74279f0790e4cf97c849db917859ebc52b54c9e22d0e07fc",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/commands/proveedores/recover_supplier_order_command.dart",
+        "before_sha256": null,
+        "sha256": "71a1e56bf5c2c290795f2006cf8ba560402b8a7347d3645749a98eb28e02f63a",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/commands/proveedores/save_supplier_order_command.dart",
+        "before_sha256": null,
+        "sha256": "9b71de76a3aa75c3422b3ceb7ecae06fdc54d79cac93763c69f0257bf82f9bf6",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/commands/proveedores/supplier_order_command_service.dart",
+        "before_sha256": null,
+        "sha256": "681731d77922668dcb1207c903ca0931151f1933d59198bb08ce4a7cb1749321",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/recovery/recovery_diagnostic.dart",
+        "before_sha256": "773ddaac5208f691dca3828680031b088246d1b64863e3f99bf249d08511e11b",
+        "sha256": "acc25cd2c5885975266bc37269f457d8cbba863b21188cd4071a49dcf94e346d",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/recovery/recovery_event_contract.dart",
+        "before_sha256": "6a1f66c048a8c967bce4cb3aeb02a55618d3b919d195cbafa05b8bd81cfcaad8",
+        "sha256": "977e6cd4dadaa0ab816f331666a9293836e8554664d5711a96a1d892598cb458",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/recovery/recovery_logical_schema.dart",
+        "before_sha256": "588c339b3a9793a2f898a60ec1605cf50637688cc67bb7fcb9701c46055b0a80",
+        "sha256": "65c257099591f3f0e2d226e51e8c118eb90e8f72b2f960413b844ff1b8e97328",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/recovery/recovery_supplier_order_validator.dart",
+        "before_sha256": null,
+        "sha256": "011e596cef9eff289691ee4c728984197dcc16f1cd527f231d55c8d65c7eeea6",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/handlers/supplier_order_event_handler.dart",
+        "before_sha256": null,
+        "sha256": "80851eec2929f9b0a5c08771593181aa68c9837cb98343bee96bd86e00bf8f8a",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_cancelled_payload.dart",
+        "before_sha256": "4a814a68e7fb33d3c3a5f029ade1ee3f3f3c89d73f98eb4972f57d7699c0297f",
+        "sha256": "e1f267d9ff0edfa4c65822d6e4a9f89aad0df5de798b087658fd76fcd792a330",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_confirmed_payload.dart",
+        "before_sha256": "25482df8629aeda1b40f72a65f4cd0fe78a2bddef5d02f7d4e0b538591f83457",
+        "sha256": "34a2675698a4aed8b3e4c44a436aa29a66d0e9b45eef29d7d32c83cfae0d71ea",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_draft_saved_payload.dart",
+        "before_sha256": "f0cd0c33df76f184b15653671acbe11796f7668a0e37605f93d5105a046821f9",
+        "sha256": "8798284d82886b3850d1e39b0c86f31722327b363876d58ff55b34f2b141d2ce",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/payloads/supplier_order_line.dart",
+        "before_sha256": "1d9cb022228a79fb0188fb39ebad230f46be71aae07a6ef6ec7e1edbfe25ab4c",
+        "sha256": "f4377522c5154d094a0707ca7ab50a04dab35395e9e337d210ec340831eda513",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/pending_event_revalidator.dart",
+        "before_sha256": "83b29b474fb4e3bfb7a6ebfff798d394a8b3668176df6a37dcc166d48947cad5",
+        "sha256": "187f7d8fe820428baf10d96695f9fcfe91ace1dd1bf474192c002956c0d3cdf4",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/projections/supplier_order_projection.dart",
+        "before_sha256": null,
+        "sha256": "4482d464e9725b39bd8bd819528a632933f0da439fdc50e04f4ed130e60cd720",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/projections/supplier_order_projection_store.dart",
+        "before_sha256": null,
+        "sha256": "57e1ccbeda84e4342d436e2097f923e3df6d2a987ae701ed4fd4bb97c98b446e",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/remote_event_preparer.dart",
+        "before_sha256": "1c21e4eb41ad32ddd579f0fc97abe85a0c9685f76a9f400542b49d6be65cd062",
+        "sha256": "b7ec59f1ab80d476382801f10fcae0dddb5045070ce84bea02f2e4de5504f6fb",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/revalidation/supplier_order_pending_validator.dart",
+        "before_sha256": null,
+        "sha256": "d325df036552a65fbb9ea30b45106ad0492a94b9efea1798df88179c26b651e4",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/server_echo_acknowledger.dart",
+        "before_sha256": "3fbd700a2d94f4361d61c994168ef45da228eb91b6472168ea2fc7e63acee9bf",
+        "sha256": "4c071860b0ca949f218e9a1070944c161cc693ae30436128f62b7095dabe9917",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/supplier_order_operation.dart",
+        "before_sha256": null,
+        "sha256": "feea791cce614fe3a7f7b4b7d5edcffd1746b2e1cfc0473ca929be0f092cd68f",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/application/sync/supplier_replenishment_availability.dart",
+        "before_sha256": "bec0db7bc6d49bd67d618640579d100f7a0b0306751cd2ecaad988eb72c1c925",
+        "sha256": "94d1305828422888742720220a0f3cba52362123bd57e9a8276c065a0b602367",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/sync_conflict_projection_cleaner.dart",
+        "before_sha256": "80cbe8121a235d2132b658a54704cb0925e80ac95d5357f3e2e3663d9352184c",
+        "sha256": "295bb4c12e00f00d1373947a04768e53eac016c4ed4243a661d190b39e8055ef",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/sync_preflight_service.dart",
+        "before_sha256": "414bb49b15e4d61295bae1887cc10509f85fae76d92e3ea33ff8f500e3550694",
+        "sha256": "ee55a3e18e6e5a3344617c57bc99845ab6408cf49d48da0809e462e758d3ad60",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/application/sync/sync_push_service.dart",
+        "before_sha256": "825d128bb94ba6d1d088d5602f27721ac9cc15a497c40b7e707a79eeab305e2e",
+        "sha256": "93375d4c2acb654cf6e8cc0a02801c9cfb19e05ba2dc1035f78618fb0086f9e6",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/core/di/application_dependencies.dart",
+        "before_sha256": "807c4d62e689a16b24579c3221462727c4d876b1f2163a37e1ca04288768b21a",
+        "sha256": "137099cc82c24b42dd679349d2cdc138474a114c352a20a15970156fef756e1e",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/core/di/data_dependencies.dart",
+        "before_sha256": "a3cc51c498e343d054f86dc487280b667c7ef423b09fbdd03b2a1892db91b8e5",
+        "sha256": "0a29b5c597b52404a17893b6b00efb9a3c52a50e53e5ec43f3269f56be91585c",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/local/drift/drift_supplier_order_store.dart",
+        "before_sha256": null,
+        "sha256": "b3af2469e63d9bc2dc13e0e5cbc1c5ad3e2b1d631a7024083d04d42b757ddd4f",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/data/local/drift/tables/supplier_orders.dart",
+        "before_sha256": "40b00967ca46422f567e2d44261838401f1c41fc0e6ff0786dcc91f1e75f44bd",
+        "sha256": "9d1505823cc611bbd25d6814c523df9ae7d62ec26444a36e8e99a9fdabe5944e",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/local/recovery/drift_recovery_source_binder.dart",
+        "before_sha256": "ce8c55949244e09c0960d66de0e31450fb8ce6dc59469e5c89d763a357e9700e",
+        "sha256": "4c6330acc3861d59292298ddd40d587099958e5664da40b451a36942e98bef4a",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/local/recovery/recovery_columns.dart",
+        "before_sha256": "539c90de6a2d5133f8c011aa43ec5c97e6bd289a538717b3fffced1b753bc28a",
+        "sha256": "2015e14632bab8fc089c6427e59a7e92df6bfdaa55dfe998ce4b0d150bbd6f58",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/local/recovery/recovery_content_comparer.dart",
+        "before_sha256": "2fec89556e8cb4e52a2af25d08bba56d7cde0bf4a07b078e636d37640c66d5ee",
+        "sha256": "1af79b18e45862cbec1b40890a5a335d7d65b981221e76bf04aea0b94e7b0c43",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/local/recovery/sqlite_baseline_bootstrap_installer.dart",
+        "before_sha256": "6d23b3934f31beb3547f2fa74f28e37086c65fc903410acf4aa83e909b497c9b",
+        "sha256": "e0e44ba3d0f46dce0451228a114c78437dc929991d3cf4adc4d93c273fded524",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/data/repositories/drift_supplier_order_repository.dart",
+        "before_sha256": null,
+        "sha256": "e95342aed3690bee32e0c97aba55c6e172492a2dbf3f123bf45321b447dd0184",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/domain/proveedores/replenishment_candidate.dart",
+        "before_sha256": null,
+        "sha256": "8ed776f47fc2728660e54ba886ce1a8cdfe047497fc11ca1bce86435fb132e9e",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/domain/proveedores/replenishment_issue.dart",
+        "before_sha256": null,
+        "sha256": "b30755847741b6b66d3443e04c3d4bed2abccb9949ec6708811e0c10b8ca98e4",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/domain/proveedores/supplier_order_failed_attempt.dart",
+        "before_sha256": null,
+        "sha256": "d33be151f99af836c8589dd0b86d87a78a05fdf2a2b8f7ec95e4380c8259367d",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/domain/proveedores/supplier_order_summary.dart",
+        "before_sha256": null,
+        "sha256": "159fe1f9952a032763274f9695d580327d7e3e422eef855a3392bc61c5f0410c",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/domain/repositories/supplier_order_repository.dart",
+        "before_sha256": null,
+        "sha256": "8fd5c105690dc3ba54e26f2f6874a4a749cedaad2f753c13ca85702da9ca5f2f",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/inventory_management_screen.dart",
+        "before_sha256": "f390bc57927fd059d24709eb0277266187c3950189a94fc6217fc94e2e740c24",
+        "sha256": "3c03327bedc82d4d8980cc635aa5e0d5bd868c87005e0944795d5a3499f73c08",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/pedidos/supplier_order_editor_screen.dart",
+        "before_sha256": null,
+        "sha256": "954ca6ed0aa714a6c7e671f22deac4cfbc0422f4a6bc0984c5727b6b38826054",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/pedidos/supplier_order_forms.dart",
+        "before_sha256": null,
+        "sha256": "60f9074c699eb8824a6e2aab4eea7d2afe3c655a974319323f1b485c442539c5",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/pedidos/supplier_order_line_dialog.dart",
+        "before_sha256": null,
+        "sha256": "38ecd0cd873a3cf80c774fb0caf949e8342f566d879c5dde8158d758626b233c",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/pedidos/supplier_orders_screen.dart",
+        "before_sha256": null,
+        "sha256": "041fcb76999d6386b6f2db404813e1a6c7de51ee239437268daf22169cc66892",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "lib/presentation/pages/gestion_inventario/proveedores/proveedor_form_screen.dart",
+        "before_sha256": "b0e0382fbe88b112e689ebf070c7dff42707e209d0ab4b7b77e93c4563544c4d",
+        "sha256": "c2e86efd9d1a5b63442b97e196281fd2a35f0ef3b6c9c22af9c236a944443e6f",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "lib/presentation/pages/informes/remaining_stock_screen.dart",
+        "before_sha256": "cde30f5905866a9fb56dde061333dbe2909370d20297baab121ecafa27d49633",
+        "sha256": "7b2380e5f40df860b78a32012a292d7a42c8c8f3c338b7b8b1451e91b100a84a",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "test/application/commands/proveedores/supplier_order_invariants_test.dart",
+        "before_sha256": null,
+        "sha256": "910f8dc4230e5d3380520ceb47de8ed5cf052aad07173b9ed7e55b79dfe51ca9",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/application/commands/proveedores/supplier_order_local_test.dart",
+        "before_sha256": null,
+        "sha256": "0630c2370cf2e4a5c1b1a3f3636d56cb2378035610c1f611fba5c737ab065bed",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/integration/supplier_order_rejection_test.dart",
+        "before_sha256": null,
+        "sha256": "0061303634d4008205badaa371e86308a7a4f8fbf813fb3c75d4c1811fd45237",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/integration/supplier_orders_server_test.dart",
+        "before_sha256": null,
+        "sha256": "ee08c2dbca4da4cc6d08b5057ca72b18b8c29b10499366540e6e80f658e32d0b",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/presentation/pages/gestion_inventario/pedidos/supplier_order_navigation_test.dart",
+        "before_sha256": null,
+        "sha256": "5eb6cdfcf06e0cdc92d111afd5ef885db1bc410bb574f1743ab434b18077ee3f",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/presentation/pages/gestion_inventario/pedidos/supplier_orders_ui_test.dart",
+        "before_sha256": null,
+        "sha256": "8a6fcd6469b6f7667964a2676139de931dbc4ca6e780c23b8bf94e8df6b98ef2",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/support/recovery_commercial_http_worker.dart",
+        "before_sha256": "68a125927578c067d478961e8b0e6b7392532ccb6dfeaa4d4c120826e1a2f749",
+        "sha256": "d91a923cfb8c089095e981390a1ebc638fbe22fb8515d1dceaf0da8eae7b425f",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "test/support/supplier_order_harness.dart",
+        "before_sha256": null,
+        "sha256": "6f8b30292e3167ea7bed1e3bb766a3f3a255509c7cc464f9c04905b604ed7739",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "test/support/variant_tracking_harness.dart",
+        "before_sha256": "004c78787081a8bd550a5b3665749476078e3eedc521f9bd059cb06814386896",
+        "sha256": "8a0b81b72e5e40df1fc1002be0c8433aca1f3174fb8fade1517292e33a28587e",
+        "introduced_in_s3": false
+      }
+    ],
+    "missing_initial_files": []
+  },
+  {
+    "root": "/Users/benjamin/Library/CloudStorage/GoogleDrive-benjamin94833@gmail.com/My Drive/Projects/POS/pos-nest",
+    "head": "a1e05f32fb0d73ab69c7abee387316a1d8b9a6d3",
+    "changed": [
+      {
+        "path": "src/app.module.ts",
+        "before_sha256": "cf8d5155e165b7618e564ac0942c87e9d246c57486642a56d7b1595e352f172e",
+        "sha256": "28c3bfa1a53434b0d1d30abd8f3ddc886a4cc03ed45f7c20eff865faa93c9ddf",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/entities/supplier-order.entity.ts",
+        "before_sha256": "15b1c4c7d90363e0fb3bd09f1a8006bf72c0758ba44bc235782308cb72837985",
+        "sha256": "931c484653b064a7cc290135b6c1fa55879b9e6e61ee4b27e605fa2ea04b8797",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/recovery/recovery-event-references.ts",
+        "before_sha256": "44f5c5c1c7ead7115d817dae0ef6f682a769cbe7ed6abe93759576353b3a343c",
+        "sha256": "73051936a20be93b495b394f5e936180b11183cb03b24424071bb902a8aad966",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/recovery/recovery-import.postgres.spec.ts",
+        "before_sha256": "542b0d6a9333cb40a64542ad9c0f552ae4cea25c401c2731a8a44130d24fbb15",
+        "sha256": "cab88a29b5eb5ed5d80efdb777edf340e9c53ea3aec4fb2b88431dd3e323f1f6",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/recovery/recovery-logical-schema.ts",
+        "before_sha256": "3cb2bb88cee0ae67eb284838615dc20beff2862b396c8996783b3fbe000cfc69",
+        "sha256": "a3a1cf03d5e19103ff2fb7aecf2a85a8b622d734eefa85d03c4c29beeec9688a",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/recovery/recovery-publication.service.ts",
+        "before_sha256": "b86f91b1fc5b5c338df9174ba5ef5b00c4002d17412c28cfe992bd199075545b",
+        "sha256": "847059abeb49dc899745001354eeb438c24fd5661c9f22ff0c18b7037b825f66",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/recovery/recovery-supplier-order-validation.ts",
+        "before_sha256": null,
+        "sha256": "64b922a19463d1b8762753ae92f182c4c5547c54392975888da586b4f66ddbe0",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "src/recovery/recovery-validation.service.ts",
+        "before_sha256": "4728a04ede77c2af7c38809f025730a29c3020224af54cb1ac40bf32464e68d5",
+        "sha256": "3081dc33fea5c3218f5ceedb00b709ae06c3c38791a8161566f4ab5d64c97c39",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/payloads/supplier-event-identity.ts",
+        "before_sha256": "ad3e753463a3e11bf44a8a56214b147755e129e9e989f4e862e5fa268f8f5fe2",
+        "sha256": "fe04e663aa7d77e6a2543c3b5e4cf89b82455b9cbc63ae78330bd345afa0c097",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-cancelled-payload.ts",
+        "before_sha256": "46a47c7e937c1730f6a6dd7684b9b0b178c4a1fbf2852a15cc3f458ac53fd96a",
+        "sha256": "f612413701d86780ca9f5daa6be3950f0ea8366ee8995c593ee68f940d67ed5d",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-confirmed-payload.ts",
+        "before_sha256": "74cf2885ff7248f2b1dabada0dd631ac3dc7d8e531aae9a2ad0dd1877d87afc5",
+        "sha256": "a67f90d2550fcbb75f67040def89aa6fdbe5d6e4287a51db497dd823e340a771",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-draft-saved-payload.ts",
+        "before_sha256": "fffd0604abc175c8ae24de2af203b340aa5aed1ba66acdf17aa42cae3cd08f66",
+        "sha256": "c4db07197f3f7f076959a1773161496136d97b2f67cd60c3badabcc27125e439",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/payloads/supplier-order-line.ts",
+        "before_sha256": "8572fc68dec64a4e23112ce841b3a75354058426b2f4adbaabcc86645b3100b6",
+        "sha256": "20b6598a3953f6288f76dab6133cbcac3d63ce3ae629e6b0dc6a194dfc7543ba",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "src/sync/supplier-order-event.handler.ts",
+        "before_sha256": null,
+        "sha256": "02bc665e123c9800ba58b1787d4fb43dcac6813df4d201342b702b9f7d4dfa41",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "src/sync/supplier-order.postgres.spec.ts",
+        "before_sha256": null,
+        "sha256": "25ffc4b83a4b4eec44e38fc78984796bb65fed8bafcfbb2d52ec9745660de223",
+        "introduced_in_s3": true
+      },
+      {
+        "path": "src/sync/sync.service.ts",
+        "before_sha256": "5a1feeb7a2774c62de655cd765bf438ca6e4c9ad2cbc8fa05cab989a3a9a80c8",
+        "sha256": "ea5e5da5a72357b341fd72418c2ae8e6b9beedf04c51e5f48135e09338f7bc80",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "test/support/recovery-commercial-fixture.ts",
+        "before_sha256": "947bae46630b5de6da37fb119de2e7ec9ecfd2db4536ecb21b8ff653e9aa9e5d",
+        "sha256": "e9b69339c429d87238505bce4c1ab0cf34152dffaa31992eafa754a44388a03f",
+        "introduced_in_s3": false
+      },
+      {
+        "path": "test/support/supplier-orders-server.ts",
+        "before_sha256": null,
+        "sha256": "ec400e0a99dbba644d488f4c92a9cfea833783d6e609b4e8cea9cda7f96558a2",
+        "introduced_in_s3": true
+      }
+    ],
+    "missing_initial_files": []
+  }
+]

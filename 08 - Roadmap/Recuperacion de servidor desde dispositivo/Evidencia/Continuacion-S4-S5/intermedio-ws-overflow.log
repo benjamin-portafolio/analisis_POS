@@ -1,0 +1,29 @@
+RECOVERY_READY http://127.0.0.1:56097
+(node:88033) TimeoutOverflowWarning: 2591999296 does not fit into a 32-bit signed integer.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/recovery/recovery-import.postgres.spec.ts (613.272 s)
+  ● S4: isolated PostgreSQL, real HTTP module, S3 Flutter package › complete authored commercial baseline validates and publishes atomically
+
+    thrown: "Exceeded timeout of 240000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      259 |     }
+      260 |     beforeEach(resetDestination);
+    > 261 |     test('complete authored commercial baseline validates and publishes atomically', async () => {
+          |     ^
+      262 |       const commercial = await authorCommercialRecoveryFixture(
+      263 |         db,
+      264 |         sourceManifest,
+
+      at recovery/recovery-import.postgres.spec.ts:261:5
+      at Object.<anonymous> (recovery/recovery-import.postgres.spec.ts:24:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 62 skipped, 63 total
+Snapshots:   0 total
+Time:        613.399 s
+Ran all test suites matching src/recovery/recovery-import.postgres.spec.ts with tests matching "complete authored commercial".
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

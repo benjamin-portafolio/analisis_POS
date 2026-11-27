@@ -1,0 +1,98 @@
+ M AGENTS.md
+ M docs/architecture/offline_feature_flow.md
+ M docs/templates/new_offline_feature_checklist.md
+ M lib/application/commands/articulos/actualizar_articulo_variante_csv_command.dart
+ M lib/application/commands/articulos/crear_articulo_variante_command.dart
+ M lib/application/commands/articulos/editar_articulo_comercial_command.dart
+ M lib/application/commands/articulos/producto_command_service.dart
+ M lib/application/edicion_masiva/cambio_variante_masiva.dart
+ M lib/application/edicion_masiva/fila_catalogo_masivo.dart
+ M lib/application/edicion_masiva/operacion_edicion_masiva.dart
+ M lib/application/import/articulo_catalog_import_service.dart
+ M lib/application/import/articulo_csv_contract.dart
+ M lib/application/import/articulo_import_batch_service.dart
+ M lib/application/import/articulo_import_variante_cambio.dart
+ M lib/application/import/articulo_import_variante_local.dart
+ M lib/application/sync/handlers/producto_event_handler.dart
+ M lib/application/sync/payloads/producto_actualizado_payload.dart
+ M lib/application/sync/payloads/producto_creado_payload.dart
+ M lib/application/sync/payloads/sale_item_snapshot.dart
+ M lib/application/sync/payloads/venta_confirmada_payload.dart
+ M lib/application/sync/projections/producto_projection_store.dart
+ M lib/application/sync/projections/sale_projection.dart
+ M lib/application/sync/sync_push_service.dart
+ M lib/core/di/application_dependencies.dart
+ M lib/data/local/backup/database_restore_service.dart
+ M lib/data/local/drift/app_database.dart
+ M lib/data/local/drift/app_database.g.dart
+ M lib/data/local/drift/current_database_schema.dart
+ M lib/data/local/drift/daos/sale_dao.dart
+ M lib/data/local/drift/development_database_reset.dart
+ M lib/data/local/drift/drift_confirmed_sale_store.dart
+ M lib/data/local/drift/drift_diario_edicion_masiva.dart
+ M lib/data/local/drift/drift_producto_projection_store.dart
+ M lib/data/local/drift/tables/product_variants.dart
+ M lib/data/local/drift/tables/sale_items.dart
+ M lib/data/local/drift/tables/sales.dart
+ M lib/data/local/export/articulo_catalog_csv.dart
+ M lib/data/local/import/articulo_import_csv.dart
+ M lib/data/local/import/drift_articulo_import_catalog_reader.dart
+ M lib/data/repositories/drift_catalogo_edicion_masiva.dart
+ M lib/data/repositories/producto_repository_impl.dart
+ M lib/domain/articulos/precio_venta.dart
+ M lib/domain/articulos/variante_detalle.dart
+ M lib/domain/articulos/variante_listado.dart
+ M lib/presentation/pages/gestion_inventario/articulos/article_form_screen.dart
+ M lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_command.dart
+ M lib/presentation/pages/gestion_inventario/articulos/models/articulo_form_result.dart
+ M lib/presentation/pages/gestion_inventario/articulos/models/articulo_preview_form.dart
+ M lib/presentation/pages/gestion_inventario/articulos/widgets/variant_editor_screen.dart
+ M lib/presentation/pages/gestion_inventario/carga_masiva/bulk_import_review.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/borrador_edicion_masiva.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/controlador_edicion_masiva.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_form.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/fila_edicion_masiva.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_edicion_masiva.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/fila_revision_masiva.dart
+ M lib/presentation/pages/gestion_inventario/edicion_masiva/pantalla_edicion_masiva_por_tarea.dart
+ M test/application/commands/articulos/actualizar_articulo_csv_test.dart
+ M test/application/commands/cotizaciones/quotation_verification_test.dart
+ M test/application/commands/cotizaciones/recuperar_cotizacion_test.dart
+ M test/application/commands/edicion_masiva/recepcion_reapertura_test.dart
+ M test/application/import/articulo_import_batch_service_test.dart
+ M test/application/import/articulo_import_mixed_batch_service_test.dart
+ M test/core/di/edicion_masiva_dependencies_test.dart
+ M test/data/local/drift/account_balance_schema_test.dart
+ M test/data/local/drift/cash_backup_test.dart
+ M test/data/local/drift/financial_schema_reset_test.dart
+ M test/data/local/drift/inventory_schema_migration_test.dart
+ M test/data/local/drift/minimum_stock_schema_test.dart
+ M test/data/local/drift/product_deletion_schema_reset_test.dart
+ M test/data/local/drift/quotation_backup_test.dart
+ M test/data/local/drift/sale_adjustment_schema_test.dart
+ M test/data/local/drift/sale_draft_tabs_schema_test.dart
+ M test/data/local/drift/supplier_backup_test.dart
+ M test/data/local/drift/supplier_local_acceptance_test.dart
+ M test/data/local/drift/supplier_schema_test.dart
+ M test/data/local/drift/variant_inventory_memory_schema_test.dart
+ M test/data/local/drift/variant_memory_schema_reset_test.dart
+ M test/data/local/drift/variant_tracking_phase3_test.dart
+ M test/data/local/export/drift_articulo_catalog_export_service_test.dart
+ M test/data/local/import/articulo_import_csv_test.dart
+ M test/data/local/import/articulo_import_identity_test.dart
+ M test/data/local/import/drift_articulo_import_preparation_test.dart
+ M test/presentation/pages/gestion_inventario/carga_masiva/bulk_import_persistence_test.dart
+?? contracts/offer_pricing/
+?? docs/offer_pricing_catalog.md
+?? lib/application/sync/offer_pricing_availability.dart
+?? lib/data/local/backup/safe_database_replacement.dart
+?? lib/data/local/drift/offer_pricing_schema.dart
+?? lib/data/local/drift/recognized_schema_v8.dart
+?? lib/presentation/pages/gestion_inventario/edicion_masiva/capturar_oferta_masiva.dart
+?? test/application/commands/articulos/offer_catalog_test.dart
+?? test/application/sync/offer_pricing_availability_test.dart
+?? test/application/sync/offer_pricing_contract_test.dart
+?? test/data/local/drift/offer_pricing_migration_test.dart
+?? test/integration/offer_catalog_server_test.dart
+?? test/presentation/pages/gestion_inventario/articulos/offer_editor_test.dart
+?? test/support/offer_migration_crash.dart

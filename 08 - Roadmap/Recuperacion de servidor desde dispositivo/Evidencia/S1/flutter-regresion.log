@@ -1,0 +1,87 @@
+00:00 +0: loading /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart
+00:00 +0: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/drift_synced_event_store_test.dart: eco remoto de movimiento A conserva el movimiento local posterior B
+00:00 +1: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +2: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +3: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +4: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +5: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +6: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +7: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +8: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +9: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=false
+00:00 +10: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite measured_final_exact_100
+00:00 +11: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite cash_current_session_closed
+00:00 +12: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=true
+00:01 +13: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=true
+00:01 +14: /Users/benjamin/Projects/POS/pos_flutter/test/data/local/drift/sale_adjustment_backup_test.dart: S18 snapshot/restore real conserva ajustes, refs, intención y cursor; incidencia=true
+00:01 +15: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite stale_base_even_if_quantity_fits
+00:01 +16: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite recipe_void_exact_components
+00:01 +17: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite mixed_destinations_recover_cost_only_restock
+00:01 +18: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite credit_void
+00:01 +19: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite zero_money_valid_stock_no_zero_cash
+00:01 +20: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite transfer_reference_no_drawer
+00:01 +21: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite recipe_return_no_component_recovery
+00:01 +22: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite quantity_zero
+00:01 +23: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite recipe_restock_forbidden
+00:01 +24: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite recipe_restock_forbidden
+00:01 +25: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite quantity_excess
+00:01 +26: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite credit_return_reduce_charge_no_refund
+00:01 +27: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite foreign_line
+00:01 +28: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite untracked_partial_unknown_cost
+00:01 +29: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite missing_confirmation_dependency
+00:01 +30: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite return_after_void
+00:01 +31: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite tampered_stock
+00:01 +32: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite zero_money_must_not_create_drawer_movement
+00:01 +33: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite tampered_resource
+00:01 +34: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite previous_adjustment_dependency_missing
+00:01 +35: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite duplicate_line
+00:01 +36: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite fully_returned_cannot_return_again
+00:01 +37: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: 2C SQLite fully_returned_cannot_return_again
+00:01 +38: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite fractional_quantity
+00:01 +39: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A09/A10 sucesivas 33/34/33: remanente cero, importe 100 y stock histórico exacto
+00:01 +40: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite unknown_version
+00:01 +41: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A21 fechas congeladas al cruzar medianoche sin alterar original
+00:01 +42: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A21 fechas congeladas al cruzar medianoche sin alterar original
+00:01 +43: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite wrong_business_day
+00:01 +44: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A17 parcial crédito con abonos: FIFO sobre netos, sin alterar documentos
+00:01 +45: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite money_kept
+00:01 +46: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A17 devolución total tras parcial libera saldo a favor y conserva abonos
+00:01 +47: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite wrong_method
+00:01 +48: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A27 dos formularios distintos concurrentes: una revisión ganadora
+00:01 +49: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A27 dos formularios distintos concurrentes: una revisión ganadora
+00:01 +50: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite reused_stock_identity
+00:01 +51: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución pagada: rollback de cajón y cierre posterior coherente
+00:01 +52: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite void_after_return
+00:01 +53: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A25/A27 doble ejecución simultánea y dos formularios sobre misma revisión
+00:01 +54: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite missing_cash_binding
+00:01 +55: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A25 reinicio antes del retry y después del commit conserva IDs e intención
+00:01 +56: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite reused_cash_stock_id
+00:01 +57: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_adjustment_lines
+00:02 +58: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_adjustment_lines
+00:02 +59: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite wrong_payment_identity
+00:02 +60: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras inventory_movements
+00:02 +61: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite unsafe_negative_offset
+00:02 +62: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras inventory_balances
+00:02 +63: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite bad_uuid
+00:02 +64: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras sale_credit_reductions
+00:02 +65: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite duplicate_dependency
+00:02 +66: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras credit_allocations
+00:02 +67: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_return_test.dart: A28 devolución rollback tras credit_allocations
+00:02 +68: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite invented_cost
+00:02 +69: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite self_event_dependency
+00:02 +70: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite transfer_refund_requires_reference
+00:02 +71: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite recipe_measured_round_historical_components
+00:02 +72: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite recipe_zero_rounded_consumption_no_phantom_movement
+00:02 +73: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B SQLite refund_after_closed_cut_current_session
+00:02 +74: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de sale_adjustments; intención recuperable
+00:02 +75: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de sale_adjustment_lines; intención recuperable
+00:02 +76: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de inventory_movements; intención recuperable
+00:02 +77: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de inventory_balances; intención recuperable
+00:02 +78: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de cash_movements; intención recuperable
+00:02 +79: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B rollback SQLite después de sale_credit_reductions; intención recuperable
+00:02 +80: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B gate server_sync desde servicio y handler antes de escrituras
+00:02 +81: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B IDs estables con milisegundos, colisiones y revisión tras éxito
+00:02 +82: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: A04 crédito con abonos: deuda original intacta, FIFO a otra venta y saldo a favor
+00:02 +83: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: A23 efectivo habilitado sin apertura rechaza sin efectos
+00:02 +84: /Users/benjamin/Projects/POS/pos_flutter/test/application/commands/ventas/sale_adjustment_void_test.dart: 2B inexistente o borrador no genera efectos comerciales
+00:02 +85: All tests passed!
